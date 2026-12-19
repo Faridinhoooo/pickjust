@@ -6,7 +6,7 @@
 //  - jamais de qualité photo déduite des mégapixels, jamais d'autonomie déduite des seuls mAh ;
 //  - quand les données ne permettent pas de trancher, on le dit en une phrase.
 
-import { formatMatches, photoKnown, videoClass, type Answers, type Choice, type PhotoKey, type Priority } from "./engine";
+import { SCORE_TIE, formatMatches, photoKnown, videoClass, type Answers, type Choice, type PhotoKey, type Priority } from "./engine";
 import { keepYearsVerdict, securityDeadline, untilPhrase, type Deadline } from "./support";
 import { aspectPhrase, type Aspect } from "./reviews";
 import { summary, type DuelPhone } from "./duelSummary";
@@ -222,7 +222,7 @@ function tiedOnPriority(p0: Priority, a: Choice, b: Choice, today: Date): boolea
 /** Deux choix indiscernables pour le classement : même prix, même critère principal, même score. */
 function equivalent(p0: Priority, a: Choice, b: Choice, today: Date): boolean {
   const score = (c: Choice) => (c.parts ? c.parts.priorities + c.parts.usages + c.parts.profile : NaN);
-  return Math.abs(amount(a) - amount(b)) < 1 && tiedOnPriority(p0, a, b, today) && Math.abs(score(a) - score(b)) < 0.005;
+  return isUnconfirmedTotal(a) === isUnconfirmedTotal(b) && Math.abs(amount(a) - amount(b)) < 1 && tiedOnPriority(p0, a, b, today) && Math.abs(score(a) - score(b)) < SCORE_TIE;
 }
 
 /** Compromis principal documenté (jamais une donnée inconnue présentée comme un défaut technique). */
@@ -319,7 +319,7 @@ const datedPair = (a: Choice, b: Choice) => isUnconfirmedTotal(a) || isUnconfirm
 
 export type FactorKey = Priority | "taille" | "duree" | "lisible";
 /** Écart de points en dessous duquel une contribution ne départage pas (arrondis, données identiques). */
-const FACTOR_EPS = 0.005;
+const FACTOR_EPS = SCORE_TIE;
 
 export interface Decisive {
   /** Facteurs où x gagne des points sur y (du plus fort au plus faible), et ceux où il en perd. */
@@ -447,6 +447,9 @@ const priceLine = (diff: number, a: Choice, b: Choice) =>
 /** N°1 face au N°2 : ce qui le fait réellement passer devant (contributions), la concession, le prix, l'incertitude. */
 function leaderWhy(p0: Priority, a: Choice, b: Choice, answers: Answers, today: Date): string {
   const f = decisiveFactors(a, b);
+  if (f.tie && !isUnconfirmedTotal(a) && isUnconfirmedTotal(b)) {
+    return `À performances proches sur tes critères, ${le(a.model.name)} passe devant avec un total confirmé. ${b.kind === "date" ? "Le prix de l’autre modèle est ancien." : "Les frais de l’autre modèle restent à vérifier."}`;
+  }
   if (!f.wins.length) {
     const by = datedPair(a, b) ? (isUnconfirmedTotal(b) && !isUnconfirmedTotal(a) ? " : son total est confirmé, celui de l'autre reste à vérifier" : " ; totaux à vérifier avant de les départager") : f.priceDiff <= -1 ? ` : il passe devant parce qu'il coûte ${money(-f.priceDiff)} de moins` : " : même prix, départagés par la capacité de stockage";
     return `À égalité avec ${le(b.model.name)} sur tes critères, d'après les données disponibles${by}.`;
@@ -479,6 +482,9 @@ function altWhy(p0: Priority, alt: Choice, first: Choice, answers: Answers, toda
     : d >= 1
       ? own.length ? `Pour ${money(d)} de plus${incl(alt, first)}, il a ${joinFr(own)}.` : `Il coûte ${money(d)} de plus${incl(alt, first)}, sans avantage sur tes critères face ${au(first.model.name)}.`
       : own.length ? `Au même prix, il a ${joinFr(own)}.` : f.losses.length && !f.tie ? `Au même prix, il ne fait pas mieux que ${le(first.model.name)} sur tes critères.` : `Au même prix, il fait jeu égal avec ${le(first.model.name)} sur tes critères.`;
+  if (!isUnconfirmedTotal(first) && isUnconfirmedTotal(alt) && (f.tie || !f.losses.length)) {
+    return { why, behind: `${cap(le(first.model.name))} passe devant avec un total confirmé. ${alt.kind === "date" ? "Ce prix est ancien." : "Les frais de cet appareil restent à vérifier."}` };
+  }
   if (!f.losses.length) return { why, behind: `À égalité sur tes critères d'après les données disponibles${d >= 1 ? ` : ${le(first.model.name)} passe devant parce qu'il coûte moins cher` : ""}.` };
   if (f.tie) return { why, behind: `Quasi à égalité sur tes critères : ${le(first.model.name)} passe de justesse devant grâce ${grace(factorList(decisiveFactors(first, alt).wins, first, alt, answers, today, 1))}.` };
   const back = decisiveFactors(first, alt);

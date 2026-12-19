@@ -725,6 +725,9 @@ export function scoreEntries<E extends TechnicalEntry>(answers: Answers, entries
 /** Totaux comparables d'abord : total complet, puis total non confirmé (livraison inconnue), puis prix daté. */
 const kindRank = (x: { e: { kind?: PriceKindEntry } }) => (x.e.kind === "date" ? 2 : x.e.kind === "frais" ? 1 : 0);
 
+/** Même seuil que les explications de quasi-égalité. Les scores techniques restent intacts. */
+export const SCORE_TIE = 0.005;
+
 export function rank(answers: Answers, entries: Entry[], today: Date) {
   const prios = answers.priorities.slice(0, 3);
   let scored = scoreEntries(answers, entries, today);
@@ -756,7 +759,20 @@ export function rank(answers: Answers, entries: Entry[], today: Date) {
 
   // Une seule ligne par modèle : sa meilleure offre (déjà en tête après le tri).
   const seen = new Set<string>();
-  return scored.filter((x) => (seen.has(x.e.model.id) ? false : (seen.add(x.e.model.id), true)));
+  const distinct = scored.filter((x) => (seen.has(x.e.model.id) ? false : (seen.add(x.e.model.id), true)));
+  if (prios[0] === "prix" || rangeMode(answers) === "eco") return distinct;
+
+  // Grouper par rapport au meilleur score restant, jamais par écarts successifs
+  // (un comparateur à tolérance serait non transitif). Seul un total vérifié remonte.
+  const ordered: typeof distinct = [];
+  for (let i = 0; i < distinct.length;) {
+    let end = i + 1;
+    while (end < distinct.length && distinct[i].score - distinct[end].score < SCORE_TIE) end++;
+    const group = distinct.slice(i, end);
+    ordered.push(...group.filter(x => kindRank(x) === 0), ...group.filter(x => kindRank(x) !== 0));
+    i = end;
+  }
+  return ordered;
 }
 
 // ───────────── Explications ─────────────

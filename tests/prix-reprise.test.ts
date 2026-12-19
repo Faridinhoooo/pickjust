@@ -120,3 +120,61 @@ describe("tentatives par source : une nouvelle enseigne n'est jamais bloquée", 
     expect(att).toHaveLength(3);
   });
 });
+
+describe("livraison des relevés manuels directs", () => {
+  const at = "2026-12-19T13:00:00Z";
+  const policy = { seller: "Boutique test", freeFrom: 69, manualUrlPrefix: "https://example.test/ref/",
+    quote: "livraison offerte dès 69 €", url: "https://example.test/aide", checked_at: "2026-12-19" };
+  function writePolicy(root: string) {
+    fs.writeFileSync(path.join(root, "data/sources/shipping-policies.json"), JSON.stringify({ "src-ok": policy }));
+  }
+
+  it("applique le seuil inclusif, conserve le relevé, retire le barème sans changer la date", () => {
+    const raw = obs({ at, price: 69 });
+    const { db, root } = setup([raw]);
+    try {
+      loadObservationsIntoDb(db, root, T);
+      expect(live(db)[0].shipping).toBeNull();
+      writePolicy(root);
+      expect(loadObservationsIntoDb(db, root, T).offers).toBe(0);
+      expect(live(db)[0].shipping).toBe(0);
+      const data = () => JSON.parse(String(db.prepare("SELECT data FROM price_observations").get()?.data));
+      expect(data().proof).toContain(policy.url);
+      expect(data().observedAt).toBe(at);
+      expect(JSON.parse(fs.readFileSync(path.join(root, "data/sources/releves-prix.json"), "utf8")).observations[0]).toEqual(raw);
+      fs.unlinkSync(path.join(root, "data/sources/shipping-policies.json"));
+      loadObservationsIntoDb(db, root, T);
+      expect(live(db)[0].shipping).toBeNull();
+      expect(data()).toEqual(raw);
+    } finally { db.close(); fs.rmSync(root, { recursive: true }); }
+  });
+
+  it("ne complète ni une autre boutique, ni une autre date, ni une place de marché, ni un tarif explicite", () => {
+    const cases: Partial<PriceObservation>[] = [{ price: 68.99 }, { platform: "tiers" }, { seller: "Autre" },
+      { url: "https://example.test.invalid/ref/1" }, { url: "https://example.test/ref/../autre" },
+      { observedAt: "2026-12-18T14:00:00Z" }, { mandatoryFees: null }, { shipping: 7.99 }, { method: "flux" }];
+    for (const extra of cases) {
+      const o = obs({ at, price: 200, ...extra });
+      const { db, root } = setup([o]);
+      try {
+        writePolicy(root);
+        loadObservationsIntoDb(db, root, T);
+        expect(live(db)[0].shipping).toBe(o.shipping);
+      } finally { db.close(); fs.rmSync(root, { recursive: true }); }
+    }
+  });
+
+  it("retrait de l'approbation puis réactivation sans doublons", () => {
+    const { db, root } = setup([obs({ at, price: 200 })]);
+    try {
+      writePolicy(root);
+      for (const reuse of ["en_attente", "approuvee", "refusee", "approuvee"]) {
+        fs.writeFileSync(path.join(root, "data/sources/sources-prix.json"), JSON.stringify({ sources: [{ id: "src-ok", reuse }] }));
+        loadObservationsIntoDb(db, root, T);
+        const count = reuse === "approuvee" ? 1 : 0;
+        expect(live(db)).toHaveLength(count);
+        expect(db.prepare("SELECT * FROM price_observations").all()).toHaveLength(count);
+      }
+    } finally { db.close(); fs.rmSync(root, { recursive: true }); }
+  });
+});

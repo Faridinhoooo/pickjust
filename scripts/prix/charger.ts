@@ -2,6 +2,7 @@
  * Charge le registre des relevés (data/sources/releves-prix.json) dans la base, sources approuvées seulement.
  * Appelé par scripts/import.ts (étape « offers ») ; utilisable seul : npx tsx scripts/prix/charger.ts
  */
+import { loadShippingPolicies, withManualShipping } from "../shipping";
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
@@ -21,9 +22,22 @@ export function loadObservationsIntoDb(db: DatabaseSync, root: string, today = n
     observed_at TEXT NOT NULL, source_id TEXT NOT NULL, data TEXT NOT NULL)`);
   if (!fs.existsSync(storeFile) || !fs.existsSync(srcFile)) return { observations: 0, offers: 0, skipped: 0, superseded: 0 };
   const approved = new Set((JSON.parse(fs.readFileSync(srcFile, "utf8")) as { sources: PriceSource[] }).sources.filter((s) => s.reuse === "approuvee").map((s) => s.id));
+  const policies = loadShippingPolicies(root);
+  // Une source retirée doit aussi disparaître d'une base déjà chargée.
+  // Seule la projection SQLite est concernée, jamais les relevés bruts.
+  const disable = db.prepare("DELETE FROM offers WHERE id=? AND source='releve-manuel'");
+  const forget = db.prepare("DELETE FROM price_observations WHERE id=?");
   const list = (JSON.parse(fs.readFileSync(storeFile, "utf8")) as { observations: PriceObservation[] }).observations;
+  for (const row of db.prepare("SELECT id, source_id FROM price_observations").all()) {
+    if (!approved.has(String(row.source_id))) {
+      disable.run("releve:" + row.id);
+      forget.run(row.id);
+    }
+  }
   const hasModel = db.prepare("SELECT 1 FROM models WHERE id=?");
-  const ins = db.prepare("INSERT INTO price_observations (id, config_id, model_id, observed_at, source_id, data) VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING");
+  const ins = db.prepare("INSERT INTO price_observations (id, config_id, model_id, observed_at, source_id, data) VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE price_observations.data <> excluded.data");
+  // Réappliquer ou retirer la déduction au rechargement, sans recréer ni réactiver une offre.
+  const syncShipping = db.prepare("UPDATE offers SET shipping=? WHERE id=? AND source='releve-manuel' AND (shipping IS NULL OR shipping=0) AND shipping IS NOT ?");
   const cfg = db.prepare("INSERT INTO configs (id, model_id, storage_gb) VALUES (?,?,?) ON CONFLICT(id) DO NOTHING");
   const hasOffer = db.prepare("SELECT 1 FROM offers WHERE id=?");
   const offer = db.prepare(`INSERT INTO offers (id, config_id, condition, seller, platform, price, mandatory_fees, shipping, grade, url, available,
@@ -37,8 +51,10 @@ export function loadObservationsIntoDb(db: DatabaseSync, root: string, today = n
   for (const o of list) if (approved.has(o.sourceId)) { const k = keyOf(o), cur = latestKey.get(k); if (!cur || o.observedAt > cur) latestKey.set(k, o.observedAt); }
   const retire = db.prepare("UPDATE offers SET available=0 WHERE id LIKE 'releve:%' AND config_id=? AND condition=? AND seller=? AND IFNULL(grade,'')=? AND url=? AND checked_at < ? AND available=1");
   let observations = 0, offers = 0, skipped = 0, superseded = 0;
-  for (const o of list) {
-    if (!approved.has(o.sourceId) || !hasModel.get(o.modelId)) { skipped++; continue; }
+  for (const raw of list) {
+    if (!approved.has(raw.sourceId) || !hasModel.get(raw.modelId)) { skipped++; continue; }
+    const o = withManualShipping(raw, policies[raw.sourceId]);
+    if (raw.method === "manuel" && raw.shipping === null) syncShipping.run(o.shipping, "releve:" + o.id, o.shipping);
     const configId = `${o.modelId}-${o.storageGb}`;
     cfg.run(configId, o.modelId, o.storageGb);
     ins.run(o.id, configId, o.modelId, o.observedAt, o.sourceId, JSON.stringify(o));

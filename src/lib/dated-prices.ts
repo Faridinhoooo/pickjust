@@ -146,9 +146,9 @@ export function rejectReason(o: PriceObservation, today: Date, approved: Readonl
   if (o.conditions) return "prix soumis à conditions";
   if (o.validUntil && o.validUntil < today.toISOString().slice(0, 10)) return "promotion terminée";
   if (o.stock === "rupture") return "rupture chez le vendeur";
-  if (observedTotal(o) === null) return "total incomplet (frais inconnus)";
   if (!o.url || !/^https:\/\//.test(o.url)) return "lien vérifiable absent";
   if (!Number.isFinite(Date.parse(o.observedAt))) return "date d'observation invalide";
+  if (observedTotal(o) === null) return "total incomplet (frais inconnus)";
   return null;
 }
 

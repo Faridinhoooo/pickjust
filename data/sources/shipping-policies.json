@@ -1,5 +1,5 @@
 {
-  "_about": "Conditions de livraison publiées par les boutiques officielles (France métropolitaine, livraison standard). Une offre n'est déclarée « livraison gratuite » que si son prix atteint le seuil indiqué ici et si le vendeur est la boutique elle-même. Relues le 2026-12-03. Retirer une entrée remet les offres concernées en « livraison à vérifier ».",
+  "_about": "Conditions de livraison publiées par les boutiques officielles (France métropolitaine, livraison standard). Une offre n'est déclarée « livraison gratuite » que si son prix atteint le seuil indiqué ici et si le vendeur est la boutique elle-même. Date de vérification propre à chaque boutique. Retirer une entrée remet les offres concernées en « livraison à vérifier ».",
   "samsung-fr": {
     "seller": "Samsung",
     "freeFrom": 0,
@@ -9,10 +9,11 @@
   },
   "xiaomi-fr": {
     "seller": "Xiaomi",
+    "manualUrlPrefix": "https://www.mi.com/fr/product/",
     "freeFrom": 69,
     "quote": "Livraison gratuite à partir de 69 € (seuil le plus strict des deux pages officielles ; la page « Livraison » indique 20 €)",
     "url": "https://www.mi.com/fr/support/faq/details/KA-07864/",
     "otherUrls": ["https://www.mi.com/fr/support/terms/shipping/"],
-    "checked_at": "2026-12-03"
+    "checked_at": "2026-12-19"
   }
 }

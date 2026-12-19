@@ -1,3 +1,4 @@
+import { explainChoices } from "../src/lib/explain";
 // Étape 3 bis — total incomplet (livraison inconnue) distinct des prix datés, bornes P11 / P14 / P19.
 // Données FICTIVES uniquement (téléphones « fictif-… », vendeurs et URL example.test). Date figée : 19-12-2026 12:00 UTC.
 import { describe, expect, it } from "vitest";
@@ -106,5 +107,31 @@ describe("« Prix vérifiés uniquement » : détail et compteurs", () => {
     expect(r.toVerify).toHaveLength(0);
     expect(r.funnel.a_verifier).toBe(0);
     expect(r.funnel.confirmee).toBe(1);
+  });
+});
+
+describe("départage à pertinence proche", () => {
+  const a: Answers = { budget: 500, priorities: ["autonomie"], conditions: ["neuf"], os: "android" };
+  const full = phone("fictif-confirmé", 450);
+  function pending(hours: number) {
+    const m = phone("fictif-frais", 499.99, { shipping: null });
+    m.measured = { autonomy_h: hours };
+    return m;
+  }
+  it("préfère le total confirmé dans les deux ordres et explique ce choix sans modifier les scores", () => {
+    const near = pending(50.1);
+    for (const pair of [[near, full], [full, near]]) {
+      const choices = topChoices(a, pair, T);
+      expect(choices.map(c => c.kind)).toEqual(["verifie", "frais"]);
+      expect(choices[0].score! < choices[1].score!).toBe(true);
+      const items = explainChoices(choices, a, T).items;
+      expect([items[0].lead, items[0].versus].join(" ")).toContain("total confirmé");
+      expect(items[1].behind).toContain("total confirmé");
+    }
+  });
+  it("conserve un avantage net et exclut le prix incomplet du mode vérifié", () => {
+    const models = [full, pending(65)];
+    expect(topChoices(a, models, T)[0].kind).toBe("frais");
+    expect(topChoices({ ...a, verifiedOnly: true }, models, T).map(c => c.kind)).toEqual(["verifie"]);
   });
 });
