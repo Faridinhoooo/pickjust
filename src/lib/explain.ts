@@ -8,7 +8,7 @@
 
 import { SCORE_TIE, formatMatches, photoKnown, videoClass, type Answers, type Choice, type PhotoKey, type Priority } from "./engine";
 import { keepYearsVerdict, securityDeadline, untilPhrase, type Deadline } from "./support";
-import { aspectPhrase, type Aspect } from "./reviews";
+import { aspectPhrase, reviewSign, type Aspect } from "./reviews";
 import { summary, type DuelPhone } from "./duelSummary";
 import { evidence } from "./duelEvidence";
 import { era } from "./duelContext";
@@ -350,9 +350,16 @@ export function factorFact(k: FactorKey, x: Choice, y: Choice, answers: Answers,
   switch (k) {
     case "autonomie": {
       const hx = hours(x), hy = hours(y);
+      const pressGap = reviewSign(x.model.reviews?.autonomie?.verdict) - reviewSign(y.model.reviews?.autonomie?.verdict);
+      if (hx !== null && hy !== null && hx <= hy && pressGap > 0) {
+        const label = hx === hy ? `même durée mesurée de ${fr1(hx)} h` : `${fr1(hx)} h contre ${fr1(hy)} h sur l’étiquette UE`;
+        return `une note d’autonomie favorisée par les avis des tests (${label})`;
+      }
       if (hx !== null && hy !== null) return `une autonomie mesurée de ${fr1(hx)} h contre ${fr1(hy)} h (étiquette énergie UE)`;
       const mx = mah(x), my = mah(y);
       if (hx !== null) return `une autonomie mesurée de ${fr1(hx)} h (celle du ${y.model.name} est estimée d'après sa batterie)`;
+      if (hy !== null) return "une estimation d’autonomie favorable, à confirmer par une mesure";
+      if (mx !== null && my !== null && mx <= my) return "une estimation d’autonomie favorisée par les avis des tests";
       if (mx !== null && my !== null) return `une plus grosse batterie (${mx.toLocaleString("fr-FR")} mAh contre ${my.toLocaleString("fr-FR")}, simple indice : autonomie non mesurée)`;
       return "une meilleure autonomie selon les tests";
     }

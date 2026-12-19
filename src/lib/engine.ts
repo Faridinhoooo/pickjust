@@ -419,12 +419,11 @@ export function rawMetric(p: Priority, e: TechnicalEntry, answers: Answers, toda
       // Heures d'autonomie selon l'étiquette énergie UE (protocole commun à toutes les marques). Sans fiche : estimation
       // d'après la capacité, avec le rapport médian heures/mAh observé sur les fiches EPREL (0,0103 h/mAh) minoré de 10 %
       // par prudence, pour qu'une estimation ne passe jamais devant une mesure équivalente.
-      // Avis des tests publiés : ±15 % (autonomie réelle jugée très bonne ou faible par au moins deux tests).
-      const press = 1 + REVIEW_AUTONOMY_FACTOR * reviewSign(e.model.reviews?.autonomie?.verdict);
+      // La mesure brute reste celle de l'étiquette, y compris dans les diagnostics et comparaisons.
       const measured = num(e.model.measured.autonomy_h);
-      if (measured !== null) return measured * press;
+      if (measured !== null) return measured;
       const mah = num(s.battery_mah);
-      return mah === null ? null : mah * AUTONOMY_H_PER_MAH * 0.9 * press;
+      return mah === null ? null : mah * AUTONOMY_H_PER_MAH * 0.9;
     }
     case "jeux": {
       // Indice jeux mesuré (sous-score GPU) si connu, sinon indice général, sinon niveau 1–5.
@@ -517,7 +516,9 @@ export function quality(p: Priority, e: TechnicalEntry, answers: Answers, today:
   if (raw === null) return { value: null, coverage: "inconnu" };
   switch (p) {
     case "autonomie": {
-      const v = clamp01((raw - SCALES.autonomie.min) / (SCALES.autonomie.max - SCALES.autonomie.min));
+      // L'avis des tests intervient dans la note uniquement, sans ajouter d'heures à la mesure.
+      const factor = 1 + REVIEW_AUTONOMY_FACTOR * reviewSign(e.model.reviews?.autonomie?.verdict);
+      const v = clamp01((raw * factor - SCALES.autonomie.min) / (SCALES.autonomie.max - SCALES.autonomie.min));
       return { value: v, coverage: num(e.model.measured.autonomy_h) !== null ? "mesure" : "estimation" };
     }
     case "longevite": {
