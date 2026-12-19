@@ -22,6 +22,17 @@ export function loadObservationsIntoDb(db: DatabaseSync, root: string, today = n
     observed_at TEXT NOT NULL, source_id TEXT NOT NULL, data TEXT NOT NULL)`);
   if (!fs.existsSync(storeFile) || !fs.existsSync(srcFile)) return { observations: 0, offers: 0, skipped: 0, superseded: 0 };
   const approved = new Set((JSON.parse(fs.readFileSync(srcFile, "utf8")) as { sources: PriceSource[] }).sources.filter((s) => s.reuse === "approuvee").map((s) => s.id));
+  // Une redirection confirmée invalide uniquement les relevés antérieurs de cette URL.
+  // Une nouvelle fiche ou un relevé ultérieur peuvent à nouveau être retenus.
+  const retiredFile = path.join(root, "data", "sources", "liens-retires.json");
+  const retired = new Map<string, number>();
+  if (fs.existsSync(retiredFile)) {
+    const links: { url: string; checkedAt: string }[] = JSON.parse(fs.readFileSync(retiredFile, "utf8"));
+    for (const link of links) {
+      const ms = Date.parse(link.checkedAt);
+      if (ms <= today.getTime()) retired.set(link.url, Math.max(ms, retired.get(link.url) ?? 0));
+    }
+  }
   const policies = loadShippingPolicies(root);
   // Une source retirée doit aussi disparaître d'une base déjà chargée.
   // Seule la projection SQLite est concernée, jamais les relevés bruts.
@@ -53,7 +64,10 @@ export function loadObservationsIntoDb(db: DatabaseSync, root: string, today = n
   let observations = 0, offers = 0, skipped = 0, superseded = 0;
   for (const raw of list) {
     if (!approved.has(raw.sourceId) || !hasModel.get(raw.modelId)) { skipped++; continue; }
-    const o = withManualShipping(raw, policies[raw.sourceId]);
+    const cutoff = retired.get(raw.url);
+    const o: PriceObservation = cutoff !== undefined && Date.parse(raw.observedAt) <= cutoff
+      ? { ...raw, variantCheck: "incertaine", proof: raw.proof + " | Fiche retirée, lien non vérifiable." }
+      : withManualShipping(raw, policies[raw.sourceId]);
     if (raw.method === "manuel" && raw.shipping === null) syncShipping.run(o.shipping, "releve:" + o.id, o.shipping);
     const configId = `${o.modelId}-${o.storageGb}`;
     cfg.run(configId, o.modelId, o.storageGb);
@@ -70,6 +84,10 @@ export function loadObservationsIntoDb(db: DatabaseSync, root: string, today = n
   for (const [k, at] of latestKey) {
     const [configId, condition, seller, grade, url] = k.split("\u0001");
     superseded += Number(retire.run(configId, condition, seller, grade, url, at).changes);
+  }
+  if (retired.size) {
+    const hide = db.prepare("UPDATE offers SET available=0 WHERE url=? AND julianday(checked_at)<=julianday(?) AND available=1 AND source IN ('manuel','releve-manuel')");
+    for (const [url, cutoff] of retired) superseded += Number(hide.run(url, new Date(cutoff).toISOString()).changes);
   }
   return { observations, offers, skipped, superseded };
 }

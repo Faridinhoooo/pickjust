@@ -178,3 +178,25 @@ describe("livraison des relevés manuels directs", () => {
     } finally { db.close(); fs.rmSync(root, { recursive: true }); }
   });
 });
+
+describe("fiche redirigée vers un rayon", () => {
+  it("écarte la fiche en prix récent et daté, conserve les autres URL et accepte un contrôle ultérieur", () => {
+    const old = obs({ at: "2026-12-19T10:00:00Z", price: 250, shipping: 0 });
+    const other = obs({ at: "2026-12-19T10:30:00Z", price: 270, shipping: 0, url: "https://example.test/ref/2" });
+    const { db, root } = setup([old, other]);
+    try {
+      const dir = path.join(root, "data/sources");
+      fs.writeFileSync(path.join(dir, "liens-retires.json"), JSON.stringify([{ url: old.url, checkedAt: "2026-12-19T12:00:00Z" }]));
+      loadObservationsIntoDb(db, root, new Date("2026-12-19T11:00:00Z"));
+      expect(live(db)).toHaveLength(2);
+      loadObservationsIntoDb(db, root, T);
+      expect(live(db).map(o => o.price)).toEqual([270]);
+      const row = db.prepare("SELECT data FROM price_observations WHERE id=?").get(old.id);
+      expect(JSON.parse(String(row?.data)).variantCheck).toBe("incertaine");
+      const fresh = obs({ at: "2026-12-19T13:00:00Z", price: 240, shipping: 0 });
+      fs.writeFileSync(path.join(dir, "releves-prix.json"), JSON.stringify({ observations: [old, other, fresh] }));
+      loadObservationsIntoDb(db, root, T);
+      expect(live(db).map(o => o.price)).toEqual([240, 270]);
+    } finally { db.close(); fs.rmSync(root, { recursive: true }); }
+  });
+});
