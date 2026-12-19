@@ -1,0 +1,34 @@
+name: Contrôle des prix relevés à la main (tous les 20 jours)
+
+# Les prix des boutiques officielles sont actualisés chaque matin (actualisation.yml). Les prix relevés à la main
+# (fiches marchandes lues une à une) ne le sont pas : tous les 20 jours, ce contrôle liste ceux qui ont vieilli et
+# ouvre un ticket. Il ne publie rien et ne fait aucun commit : chaque nouveau relevé est vérifié puis validé par une
+# personne (scripts/prix/import-csv.ts --valider) avant d'être publié. Règles : scripts/prix/controle-periodique.ts.
+on:
+  schedule:
+    - cron: "30 6 * * *" # vérifié chaque jour ; le contrôle n'a lieu qu'un jour sur 20
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  controler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Lister les relevés à revérifier
+        id: liste
+        # Lancement manuel : contrôle immédiat. Lancement planifié : seulement le jour prévu.
+        run: npx tsx scripts/prix/controle-periodique.ts --sortie=controle-prix.md ${{ github.event_name == 'schedule' && '--si-echu' || '' }}
+      - name: Ouvrir le ticket de contrôle
+        if: steps.liste.outputs.due == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "Contrôle des prix relevés à la main — $(date -u +%F)" --body-file controle-prix.md

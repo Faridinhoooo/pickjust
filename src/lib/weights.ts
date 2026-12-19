@@ -57,6 +57,19 @@ export const UNKNOWN_VALUE = {
 export const UNKNOWN_PROFILE = 0.25;
 
 /**
+ * Plancher des priorités demandées (engine.ts : rank). Un modèle dont la note CONNUE sur l'une des priorités choisies
+ * est sous ce seuil passe après ceux qui n'ont aucune faiblesse de ce type, si au moins PRIORITY_FLOOR_MIN modèles
+ * différents n'en ont pas : un point fort exceptionnel (autonomie record, puce de jeu) ne compense plus une priorité
+ * ratée (photo de base pour « la photo d'abord »). Choix métier : un quart de l'échelle fixe du critère, même valeur que
+ * UNKNOWN_PROFILE. Aucun poids n'est modifié et une donnée inconnue n'est jamais traitée comme une faiblesse.
+ */
+export const PRIORITY_FLOOR = 0.25;
+export const PRIORITY_FLOOR_MIN = 3;
+/** Suivi minimal (mois de correctifs de sécurité restants, échéance connue) avant d'être classé derrière les autres.
+ * Choix métier : un téléphone acheté aujourd'hui doit rester protégé au moins un an. */
+export const SECURITY_MIN_MONTHS = 12;
+
+/**
  * Préférence automatique « haut de gamme » à partir de ce budget (inclus), sans priorité prix ni choix explicite
  * dans la question budget. Aucun plancher de prix : la gamme se juge sur les qualités (engine.ts : rangeEvidence).
  */

@@ -6,13 +6,14 @@
 //  - jamais de qualité photo déduite des mégapixels, jamais d'autonomie déduite des seuls mAh ;
 //  - quand les données ne permettent pas de trancher, on le dit en une phrase.
 
-import { SCORE_TIE, formatMatches, photoKnown, videoClass, type Answers, type Choice, type PhotoKey, type Priority } from "./engine";
+import { SCORE_TIE, formatMatches, photoKnown, quality, videoClass, type Answers, type Choice, type PhotoKey, type Priority } from "./engine";
 import { keepYearsVerdict, securityDeadline, untilPhrase, type Deadline } from "./support";
 import { aspectPhrase, reviewSign, type Aspect } from "./reviews";
 import { summary, type DuelPhone } from "./duelSummary";
 import { evidence } from "./duelEvidence";
 import { era } from "./duelContext";
 import { elide } from "./elide";
+import { PRIORITY_FLOOR } from "./weights";
 
 export interface ChoiceExplanation {
   /** Phrase affichée juste après le modèle et le prix : répond à la priorité du visiteur. */
@@ -228,12 +229,21 @@ function equivalent(p0: Priority, a: Choice, b: Choice, today: Date): boolean {
 /** Compromis principal documenté (jamais une donnée inconnue présentée comme un défaut technique). */
 function tradeoff(p0: Priority, c: Choice, answers: Answers, today: Date): string | null {
   const s = c.model.specs;
+  // Une priorité demandée sous le plancher (aucune meilleure option disponible) est dite d'abord, sans détour.
+  for (const p of answers.priorities) {
+    const w = weakPoint(p, c, answers, today);
+    if (w) return `point faible sur tes critères : ${w}.`;
+  }
   const second = answers.priorities[1];
   if (second && c.norms && c.norms[second] === null) return `le critère « ${PRIORITY_LABELS_SHORT[second]} » n'a pas pu être évalué faute de donnée publiée.`;
   if (second && c.norms && (c.norms[second] ?? 1) < 0.5) return `moins bien placé que d'autres pour ${PRIORITY_LABELS_SHORT[second]}.`;
   const d = sec(c, today);
   if (p0 !== "longevite" && d.state === "inconnue" && !d.announcedYears) return "durée restante des correctifs de sécurité à confirmer.";
   if (p0 !== "longevite" && (d.state === "periode_terminee" || d.state === "support_termine")) return "sa période de correctifs de sécurité est terminée.";
+  // Une faiblesse nette hors des critères demandés n'est pas masquée par les points forts du modèle.
+  // Jusqu'à deux faiblesses dites ensemble : un prix ou un critère brillant ne cache pas un ensemble faible.
+  const weak = GENERAL_CHECKS.filter(p => !answers.priorities.includes(p)).map(p => weakPoint(p, c, answers, today)).filter((w): w is string => !!w).slice(0, 2);
+  if (weak.length) return `${weak.length > 1 ? "points faibles" : "point faible"} hors de tes critères : ${weak.join(" ; ")}.`;
   const g = num(s.weight_g);
   if (p0 !== "une_main" && g !== null && g >= 215) return `plutôt lourd (${dec(g)} g).`;
   const w = num(s.width_mm);
@@ -241,6 +251,39 @@ function tradeoff(p0: Priority, c: Choice, answers: Answers, today: Date): strin
   const ram = c.config.ram_gb ?? num(s.ram_gb);
   if ((p0 === "jeux" || answers.usage === "intensif") && ram !== null && ram < 8) return `${dec(ram)} Go de mémoire vive seulement.`;
   return null;
+}
+
+// Suivi logiciel en premier : une fin proche des correctifs de sécurité pèse sur tout le reste.
+const GENERAL_CHECKS: Priority[] = ["longevite", "photo", "autonomie", "video", "fluidite"];
+
+/** Faiblesse documentée d'un critère (note connue sous PRIORITY_FLOOR), dite par un fait ; jamais sur une estimation. */
+function weakPoint(p: Priority, c: Choice, answers: Answers, today: Date): string | null {
+  const q = quality(p, { model: c.model, config: c.config, total: c.total }, answers, today);
+  if (q.value === null || q.value >= PRIORITY_FLOOR || q.coverage === "estimation" || q.coverage === "inconnu" || q.coverage === "partielle") return null;
+  const s = c.model.specs;
+  switch (p) {
+    case "photo": {
+      const missing = [num(s.optical_zoom) !== null && num(s.optical_zoom)! >= 2 ? null : "téléobjectif", s.ois === true ? null : "stabilisation optique"].filter(Boolean);
+      return missing.length ? `équipement photo basique (sans ${missing.join(" ni ")})` : "équipement photo basique";
+    }
+    case "autonomie": {
+      const h = num(c.model.measured.autonomy_h);
+      return h === null ? null : `autonomie mesurée faible (${dec(h)} h sur l'étiquette énergie UE)`;
+    }
+    case "video": {
+      const label = videoClassLabel(s);
+      return label ? `vidéo limitée (${label})` : "vidéo limitée";
+    }
+    case "longevite": {
+      const d = sec(c, today);
+      return d.state === "en_cours" && d.remainingLabel && d.dateLabel ? `correctifs de sécurité jusqu'à ${d.dateLabel} seulement (${d.remainingLabel})` : null;
+    }
+    case "fluidite":
+    case "jeux":
+      return typeof s.chip === "string" ? `puce modeste (${s.chip})` : "puce modeste";
+    default:
+      return null;
+  }
 }
 
 const PRIORITY_LABELS_SHORT: Record<Priority, string> = {
@@ -431,7 +474,8 @@ const FACTOR_LABEL: Record<FactorKey, string> = {
 
 /** Facteurs cités avec leur fait concret ; à défaut de fait précis, le nom du critère (jamais une gamme). */
 function factorList(list: { k: FactorKey }[], x: Choice, y: Choice, answers: Answers, today: Date, max: number): string[] {
-  return list.slice(0, max).map((f) => factorFact(f.k, x, y, answers, today) ?? `un avantage sur ${FACTOR_LABEL[f.k]}`);
+  // Deux critères peuvent produire le même fait (puissance mesurée pour les jeux et la fluidité) : dit une seule fois.
+  return [...new Set(list.slice(0, max).map((f) => factorFact(f.k, x, y, answers, today) ?? `un avantage sur ${FACTOR_LABEL[f.k]}`))];
 }
 
 /** Incertitude : un facteur décisif repose sur une estimation ou une donnée inconnue. */

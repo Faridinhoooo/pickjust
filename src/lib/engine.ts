@@ -9,7 +9,7 @@ import { securityDeadline, keepYearsVerdict, untilPhrase, type SupportRow, type 
 import { addEuros, withinCents } from "./money";
 import { datedWithinBudget, latestDated, type DatedPrice, type PriceObservation } from "./dated-prices";
 import { reviewSign, type PressReviews } from "./reviews";
-import { PREMIUM_AUTO_FROM, PRIORITY_RANK_WEIGHTS, PROFILE_WEIGHT, RANGE_MARKS, RANGE_MIN_DISTINCT, RANGE_MIN_STRONG, SCALES, SIZE_TOLERANCE_IN, UNKNOWN_PROFILE, UNKNOWN_VALUE, USAGES_WEIGHT } from "./weights";
+import { PREMIUM_AUTO_FROM, PRIORITY_FLOOR, PRIORITY_FLOOR_MIN, SECURITY_MIN_MONTHS, PRIORITY_RANK_WEIGHTS, PROFILE_WEIGHT, RANGE_MARKS, RANGE_MIN_DISTINCT, RANGE_MIN_STRONG, SCALES, SIZE_TOLERANCE_IN, UNKNOWN_PROFILE, UNKNOWN_VALUE, USAGES_WEIGHT } from "./weights";
 import { sizeClass, sizeDistance } from "./size";
 export { sizeClass, SIZE_BOUNDS, SIZE_HELP } from "./size";
 
@@ -402,7 +402,8 @@ export function rawMetric(p: Priority, e: TechnicalEntry, answers: Answers, toda
       if (zoom === null && ois === undefined && cams === null) return null;
       // Téléobjectif annoncé sans grossissement publié : compté comme un zoom 2x (minimum d'un téléobjectif).
       const teleOnly = zoom === null && cams !== null && /t[ée]l[ée]objectif/i.test(cams);
-      const zoomScore = teleOnly ? 0.5 : zoom === null ? 0 : zoom >= 5 ? 1 : zoom >= 3 ? 0.8 : zoom >= 2 ? 0.5 : 0;
+      // Au-delà de 3x, progression continue jusqu'à 5x (0,8 → 1) : un 4,3x n'est plus classé comme un 3x.
+      const zoomScore = teleOnly ? 0.5 : zoom === null ? 0 : zoom >= 5 ? 1 : zoom >= 3 ? 0.8 + 0.1 * (zoom - 3) : zoom >= 2 ? 0.5 : 0;
       // Équipement annoncé : zoom optique, stabilisation, ultra grand-angle, puis gamme de la puce
       // (traitement d'image). Jamais les mégapixels. Les mêmes éléments sont cités dans l'explication (explain.ts).
       const parts: Record<PhotoKey, number> = {
@@ -761,7 +762,7 @@ export function rank(answers: Answers, entries: Entry[], today: Date) {
   // Une seule ligne par modèle : sa meilleure offre (déjà en tête après le tri).
   const seen = new Set<string>();
   const distinct = scored.filter((x) => (seen.has(x.e.model.id) ? false : (seen.add(x.e.model.id), true)));
-  if (prios[0] === "prix" || rangeMode(answers) === "eco") return distinct;
+  if (prios[0] === "prix" || rangeMode(answers) === "eco") return demoteShortSupport(distinct, today);
 
   // Grouper par rapport au meilleur score restant, jamais par écarts successifs
   // (un comparateur à tolérance serait non transitif). Seul un total vérifié remonte.
@@ -773,7 +774,34 @@ export function rank(answers: Answers, entries: Entry[], today: Date) {
     ordered.push(...group.filter(x => kindRank(x) === 0), ...group.filter(x => kindRank(x) !== 0));
     i = end;
   }
-  return ordered;
+  // Plancher des priorités : une priorité ratée (note connue sous PRIORITY_FLOOR) n'est pas compensée par un point
+  // fort ailleurs, tant qu'assez de modèles sans telle faiblesse existent. L'ordre interne de chaque groupe est conservé.
+  const weak = new Set(ordered.filter(x => floorMisses(x.norms, prios).length).map(x => x.e.model.id));
+  if (weak.size && ordered.length - weak.size >= PRIORITY_FLOOR_MIN) {
+    return demoteShortSupport([...ordered.filter(x => !weak.has(x.e.model.id)), ...ordered.filter(x => weak.has(x.e.model.id))], today);
+  }
+  return demoteShortSupport(ordered, today);
+}
+
+/**
+ * Suivi logiciel court : un modèle dont les correctifs de sécurité s'arrêtent dans moins de SECURITY_MIN_MONTHS
+ * (échéance connue) passe derrière les autres, quel que soit le mode (y compris « prix »), tant qu'il reste au moins
+ * PRIORITY_FLOOR_MIN modèles mieux suivis. Ordre interne conservé ; une échéance inconnue ne pénalise jamais.
+ */
+function demoteShortSupport<T extends { e: Entry }>(list: T[], today: Date): T[] {
+  const short = (x: T) => {
+    const d = securityDeadline(x.e.model.support, today);
+    return d.state === "periode_terminee" || d.state === "support_termine" || ((d.state === "en_cours" || d.state === "dernier_jour") && d.monthsLeft !== null && d.monthsLeft < SECURITY_MIN_MONTHS);
+  };
+  const flags = list.map(short);
+  const n = flags.filter(Boolean).length;
+  if (!n || list.length - n < PRIORITY_FLOOR_MIN) return list;
+  return [...list.filter((_, i) => !flags[i]), ...list.filter((_, i) => flags[i])];
+}
+
+/** Priorités demandées (hors prix et prise en main) dont la note connue est sous le plancher. */
+export function floorMisses(norms: Partial<Record<Priority, number | null>>, prios: Priority[]): Priority[] {
+  return prios.filter(p => p !== "prix" && p !== "une_main" && typeof norms[p] === "number" && norms[p]! < PRIORITY_FLOOR);
 }
 
 // ───────────── Explications ─────────────

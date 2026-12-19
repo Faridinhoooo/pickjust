@@ -50,9 +50,9 @@ exports[`Instantané du classement — cas A à G > A-reel 1`] = `
   "classement": [
     "REDMI Note 17 Pro 5G · 359 € · 0.751",
     "Galaxy S26 FE · 799 € · 0.547",
-    "REDMI Note 17 · 248 € · 0.501",
-    "REDMI 15 5G · 229 € · 0.501",
     "Moto G77 · 274 € · 0.48",
+    "Galaxy A57 5G · 509 € · 0.471",
+    "Galaxy A37 5G · 539 € · 0.458",
   ],
   "entonnoir": {
     "a_verifier": 1,
@@ -138,7 +138,7 @@ exports[`Instantané du classement — cas A à G > B-eco 1`] = `
   "podium": [
     {
       "accroche": "Batterie de 7 000 mAh, jusqu'à 60 h annoncées sur l'étiquette européenne.",
-      "compromis": "plutôt lourd (215 g).",
+      "compromis": "point faible sur tes critères : équipement photo basique (sans téléobjectif ni stabilisation optique).",
       "derriere": null,
       "nom": "Fictif entree batterie",
       "prix": 300,
@@ -189,7 +189,7 @@ exports[`Instantané du classement — cas A à G > B-economie 1`] = `
   "podium": [
     {
       "accroche": "Batterie de 7 000 mAh, jusqu'à 60 h annoncées sur l'étiquette européenne.",
-      "compromis": "plutôt lourd (215 g).",
+      "compromis": "point faible hors de tes critères : équipement photo basique (sans téléobjectif ni stabilisation optique).",
       "derriere": null,
       "nom": "Fictif entree batterie",
       "prix": 300,
@@ -237,7 +237,7 @@ exports[`Instantané du classement — cas A à G > B-economie-1re 1`] = `
   "podium": [
     {
       "accroche": "C'est le prix le plus bas parmi les offres qui respectent tes critères.",
-      "compromis": "plutôt lourd (215 g).",
+      "compromis": "point faible hors de tes critères : équipement photo basique (sans téléobjectif ni stabilisation optique).",
       "derriere": null,
       "nom": "Fictif entree batterie",
       "prix": 300,
@@ -443,7 +443,7 @@ exports[`Instantané du classement — cas A à G > D-jeu 1`] = `
     },
     {
       "accroche": "Puce Snapdragon 6s Gen 3 et écran 144 Hz.",
-      "compromis": "plutôt lourd (224 g).",
+      "compromis": "point faible hors de tes critères : équipement photo basique (sans téléobjectif ni stabilisation optique).",
       "derriere": "Le REDMI Note 17 Pro 5G passe devant grâce à une autonomie mesurée de 72 h (celle du REDMI 15 5G est estimée d'après sa batterie) et à une puce environ 60 % plus puissante en graphisme.",
       "nom": "REDMI 15 5G",
       "prix": 229,
@@ -569,7 +569,7 @@ exports[`Instantané du classement — cas A à G > E-200 1`] = `
     },
     {
       "accroche": "Pour la photo, sa fiche n'annonce ni téléobjectif, ni stabilisation optique, ni ultra grand-angle.",
-      "compromis": "large en main (78,51 mm).",
+      "compromis": "point faible sur tes critères : équipement photo basique (sans téléobjectif ni stabilisation optique).",
       "derriere": "Le Galaxy A17 passe devant grâce à une stabilisation optique.",
       "nom": "OPPO A6k",
       "prix": 177.99,
@@ -580,7 +580,7 @@ exports[`Instantané du classement — cas A à G > E-200 1`] = `
     },
     {
       "accroche": "Pour la photo, sa fiche n'annonce ni téléobjectif, ni stabilisation optique, ni ultra grand-angle.",
-      "compromis": "large en main (81,07 mm).",
+      "compromis": "point faible sur tes critères : équipement photo basique (sans téléobjectif ni stabilisation optique).",
       "derriere": "Le Galaxy A17 passe devant grâce à une stabilisation optique.",
       "nom": "REDMI 15C",
       "prix": 126.99,
@@ -667,8 +667,8 @@ exports[`Instantané du classement — cas A à G > E-compact 1`] = `
     "REDMI Note 17 Pro 5G · 359 € · 0.507",
     "Galaxy A27 5G · 329 € · 0.451",
     "Galaxy A17 · 199 € · 0.437",
-    "Galaxy A17 5G · 279 € · 0.307",
     "Moto G77 · 274 € · 0.285",
+    "Galaxy A17 5G · 279 € · 0.307",
   ],
   "entonnoir": {
     "a_verifier": 1,
@@ -872,7 +872,7 @@ exports[`Instantané du classement — cas A à G > G-ancien-solde 1`] = `
   "podium": [
     {
       "accroche": "Batterie de 4 500 mAh, jusqu'à 44 h annoncées sur l'étiquette européenne.",
-      "compromis": null,
+      "compromis": "point faible sur tes critères : autonomie mesurée faible (44 h sur l'étiquette énergie UE).",
       "derriere": null,
       "nom": "Fictif ancien haut solde",
       "prix": 500,
@@ -900,7 +900,7 @@ exports[`Instantané du classement — cas A à G > G-couteux-faible 1`] = `
   "podium": [
     {
       "accroche": "Batterie de 4 500 mAh, jusqu'à 44 h annoncées sur l'étiquette européenne.",
-      "compromis": null,
+      "compromis": "point faible sur tes critères : autonomie mesurée faible (44 h sur l'étiquette énergie UE).",
       "derriere": null,
       "nom": "Fictif ancien haut solde",
       "prix": 500,
@@ -944,7 +944,7 @@ exports[`Instantané du classement — cas A à G > G-sans-premium 1`] = `
     },
     {
       "accroche": "Batterie de 5 000 mAh, jusqu'à 50 h annoncées sur l'étiquette européenne.",
-      "compromis": "moins bien placé que d'autres pour la fluidité.",
+      "compromis": "point faible sur tes critères : équipement photo basique (sans téléobjectif ni stabilisation optique).",
       "derriere": "Le Fictif milieu 2 passe devant grâce à une puce environ 60 % plus puissante et à une autonomie mesurée de 58 h contre 50 h (étiquette énergie UE).",
       "nom": "Fictif entree 1",
       "prix": 229,

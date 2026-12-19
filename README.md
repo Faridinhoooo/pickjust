@@ -42,6 +42,26 @@ npm run refresh:offers
 Un relevé en échec (réseau, page modifiée, zéro offre lue) ne modifie aucune offre : le dernier relevé réussi et sa date
 sont conservés, l'échec est journalisé et signalé sous les résultats.
 
+### Relevés manuels : contrôle tous les 20 jours
+
+Les prix sans flux automatique (registre `data/sources/releves-prix.json`, offres `offers-manual.json`) sont recontrôlés
+tous les 20 jours. Le workflow `controle-prix.yml` tourne chaque jour et, un jour sur 20, ouvre une *issue* GitHub listant
+les relevés de 20 jours ou plus (« à revérifier ») et ceux de plus de 30 jours (« hors délai », retirés de l'affichage daté).
+Il ne publie et ne modifie rien. Vérification humaine obligatoire : relire chaque fiche, préparer un lot CSV
+(`docs/modele-releves-prix.csv`), le prévisualiser (`npx tsx scripts/prix/import-csv.ts lot.csv`), l'intégrer
+(`--valider`), puis committer avec un nouveau numéro de version. En local :
+`npx tsx scripts/prix/controle-periodique.ts --sortie=controle-prix.md`.
+
+Statut des sources : `data/sources/sources-prix.json` (`reuse` : approuvee, en_attente, refusee). Seules les sources
+approuvées alimentent les prix ; la version publiée du registre ne contient que leurs relevés.
+
+| Source manuelle | Statut | Motif |
+|---|---|---|
+| Cdiscount (et vendeurs de sa place de marché, nommés) | approuvée | CGV sans clause d'extraction ou d'usage privé |
+| HONOR, Xiaomi (boutiques officielles), Electro Dépôt | approuvée | conditions sans clause restrictive |
+| Boulanger, Fnac, LDLC, Rue du Commerce, Motorola | refusée | usage privé ou reproduction interdite sans accord |
+| OPPO | en attente | mentions légales illisibles |
+
 ## Mise en ligne
 
 Voir **[DEPLOIEMENT.md](DEPLOIEMENT.md)** (Vercel : base construite à chaque déploiement, contrôle qualité, actualisation quotidienne).
