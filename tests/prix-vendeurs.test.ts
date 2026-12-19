@@ -13,6 +13,12 @@ describe("recherche d'une offre et référence historique", () => {
     expect(get(128, "reconditionne").direct).toBe(false);
     expect(get(0).direct).toBe(false);
   });
+  it("ouvre la fiche du vendeur tiers pour la seule variante référencée", () => {
+    const get = (gb: number, condition?: string) => buyingLink("samsung-galaxy-s25-plus", "Samsung", "Galaxy S25+", gb, condition);
+    expect(get(256).url).toBe("https://www.boulanger.com/ref/1217263");
+    expect(get(256, "reconditionne").direct).toBe(false);
+    expect(get(512).direct).toBe(false);
+  });
   it("garde le bon état et écarte les données datées de plus de 30 jours", () => {
     const data: History = { "test-128": { neuf: { points: [["2026-11-18", 399]], last: "2026-11-19" } } };
     expect(lastReference(data, "test-128", now)?.amount).toBe(399);

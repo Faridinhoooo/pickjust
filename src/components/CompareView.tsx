@@ -1,3 +1,4 @@
+import { directListing } from "@/lib/buying";
 import { BuyingLink } from "@/components/BuyingLink";
 import { IconBack } from "@/components/Icons";
 import { evidence } from "@/lib/duelEvidence";
@@ -56,7 +57,7 @@ export function CompareView({ sp, heading = "Comparer", intro }: { sp: Record<st
     const m = getModel(id);
     if (!m) return null;
     const configs = configsFor(id);
-    const sel = configs.find((c) => c.storage_gb === go) ?? configs.find((c) => c.offers.some((o) => isFresh(o, today))) ?? configs[0] ?? null;
+    const sel = configs.find((c) => c.storage_gb === go) ?? configs.find((c) => c.offers.some((o) => isFresh(o, today))) ?? configs.find((c) => directListing(m.id, c.storage_gb, cond)) ?? configs[0] ?? null;
     // Meilleure offre récente : une offre frais inclus passe devant une offre hors frais, puis la moins chère.
     const best = (c: string) => sel?.offers.filter((o) => o.condition === c && isFresh(o, today))
       .sort((a, b) => Number(offerTotal(a) === null) - Number(offerTotal(b) === null) || priceStatus(a).amount - priceStatus(b).amount)[0] ?? null;

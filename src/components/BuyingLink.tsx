@@ -6,13 +6,13 @@ type Props = { model: { id: string; name: string; brand_name: string }; config?:
 
 export function BuyingLink({ model, config, condition, today }: Props) {
   const link = buyingLink(model.id, model.brand_name, model.name, config?.storage_gb, condition);
-  const ref = config ? lastReference(loadHistory(), config.id, today, condition) : null;
+  const ref = config ? lastReference(loadHistory(), config.id, today, link.direct ? "neuf" : condition) : null;
   return (
     <div className="grid gap-2 text-sm">
       {ref && <p className="text-muted">
         Dernier prix observé le {dateFr(ref.day)} · {ref.kind === "neuf" ? "neuf" : "reconditionné"}
         <strong className="block text-xl tabular-nums">{euros(ref.amount)}</strong>
-        Repère historique, frais et disponibilité à vérifier.
+        Ce relevé historique peut provenir d’un autre vendeur. Vérifie le prix actuel et les frais.
       </p>}
       <a href={link.url} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-ghost min-h-[44px] text-sm !whitespace-normal text-center">
         {link.label}<span className="sr-only"> pour {model.name} (nouvel onglet)</span>

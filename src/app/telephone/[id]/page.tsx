@@ -1,3 +1,4 @@
+import { directListing } from "@/lib/buying";
 import { BuyingLink } from "@/components/BuyingLink";
 import { IconExternal, IconNext } from "@/components/Icons";
 import { VideoDetails } from "@/components/VideoDetails";
@@ -259,7 +260,7 @@ export default async function Page({ params, searchParams }: Params) {
   const limits = evidence.filter(a=>press[a]?.verdict==="faible" || press[a]?.verdict==="partage");
   const configs = configsFor(id);
   const media = mediaFor(id);
-  const sel = configs.find((c) => String(c.storage_gb) === go) ?? configs.find((c) => c.offers.some((o) => isFresh(o, today))) ?? configs[0];
+  const sel = configs.find((c) => String(c.storage_gb) === go) ?? configs.find((c) => c.offers.some((o) => isFresh(o, today))) ?? configs.find((c) => directListing(m.id, c.storage_gb)) ?? configs[0];
   const offers = sel?.offers ?? [];
   const market = sel ? marketFor(sel.id, today) : null;
   const sec = securityDeadline(support, today);
