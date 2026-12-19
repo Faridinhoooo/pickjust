@@ -3,15 +3,29 @@ import { DATED_RULES } from "./dated-prices";
 import type { History, HistCondition } from "./price-history";
 import { shopLinks } from "./shop-links";
 
+const shops = [
+  ["https://www.boulanger.com/ref/", "Boulanger"],
+  ["https://www.cdiscount.com/telephonie/telephone-mobile/", "Cdiscount"],
+  ["https://www.electrodepot.fr/mobile-", "Electro Dépôt"],
+  ["https://www.mi.com/fr/product/", "Xiaomi"],
+  ["https://www.motorola.com/fr/fr/p/", "Motorola"],
+  ["https://www.oppo.com/fr/product/", "OPPO"],
+  ["https://www.honor.com/fr/phones/", "Honor"],
+  ["https://www.ldlc.com/fiche/", "LDLC"],
+] as const;
+
 export function directListing(id: string, gb?: number | null, condition?: string | null) {
-  if (!gb || gb <= 0 || (condition && condition !== "neuf")) return null;
-  const url = (links as Record<string, string>)[id + "-" + gb];
+  if (!gb || gb <= 0 || (condition && condition !== "neuf" && condition !== "reconditionne")) return null;
+  const key = id + "-" + gb;
+  const catalog = links as Record<string, string>;
+  const refurbished = condition === "reconditionne" || (!condition && !catalog[key]);
+  const url = catalog[refurbished ? key + "-reconditionne" : key];
   if (!url) return null;
-  if (/^https:\/\/www\.boulanger\.com\/ref\/\d+$/.test(url))
-    return { url, label: "Voir la fiche sur Boulanger", direct: true };
-  if (url.startsWith("https://www.cdiscount.com/telephonie/telephone-mobile/"))
-    return { url, label: "Voir la fiche sur Cdiscount", direct: true };
-  return null;
+  const shop = shops.find(([prefix]) => url.startsWith(prefix));
+  if (!shop) return null;
+  const kind: HistCondition = refurbished ? "reconditionne" : "neuf";
+  const label = refurbished ? "Voir le reconditionné sur " : "Voir la fiche sur ";
+  return { url, label: label + shop[1], direct: true as const, kind };
 }
 
 /** Un lien éditorial seul ne constitue jamais une offre, un prix ou une preuve de stock. */
@@ -20,7 +34,7 @@ export function buyingLink(id: string, brand: string, name: string, gb?: number 
   if (direct) return direct;
   const options = shopLinks(brand, name, gb);
   const target = options.find(l => l.id === (condition === "reconditionne" ? "backmarket" : "google"))!;
-  return { url: target.url, label: target.label, direct: false };
+  return { url: target.url, label: target.label, direct: false as const };
 }
 
 /** Repère sans attribution marchand. Jamais un prix de classement, de suivi ou de balisage produit. */

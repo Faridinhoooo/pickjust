@@ -19,6 +19,12 @@ describe("recherche d'une offre et référence historique", () => {
     expect(get(256, "reconditionne").direct).toBe(false);
     expect(get(512).direct).toBe(false);
   });
+  it("ne présente jamais une fiche reconditionnée comme du neuf", () => {
+    const get = (condition?: string) => buyingLink("google-pixel-7", "Google", "Pixel 7", 128, condition);
+    expect(get("neuf").direct).toBe(false);
+    expect(get("reconditionne").direct).toBe(true);
+    expect(get().label).toBe("Voir le reconditionné sur Electro Dépôt");
+  });
   it("garde le bon état et écarte les données datées de plus de 30 jours", () => {
     const data: History = { "test-128": { neuf: { points: [["2026-11-18", 399]], last: "2026-11-19" } } };
     expect(lastReference(data, "test-128", now)?.amount).toBe(399);

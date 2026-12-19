@@ -6,7 +6,7 @@ type Props = { model: { id: string; name: string; brand_name: string }; config?:
 
 export function BuyingLink({ model, config, condition, today }: Props) {
   const link = buyingLink(model.id, model.brand_name, model.name, config?.storage_gb, condition);
-  const ref = config ? lastReference(loadHistory(), config.id, today, link.direct ? "neuf" : condition) : null;
+  const ref = config ? lastReference(loadHistory(), config.id, today, link.direct ? link.kind : condition) : null;
   return (
     <div className="grid gap-2 text-sm">
       {ref && <p className="text-muted">
