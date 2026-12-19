@@ -58,9 +58,11 @@ export function loadObservationsIntoDb(db: DatabaseSync, root: string, today = n
   // une rupture ou un nouveau prix plus frais retire l'offre tirée d'un relevé plus ancien (l'historique reste intact).
   const latestKey = new Map<string, string>();
   // Grade et URL dans la clé : deux reconditionnés de grades différents chez le même vendeur restent deux offres.
-  const keyOf = (o: PriceObservation) => [`${o.modelId}-${o.storageGb}`, o.condition, o.seller, o.grade ?? "", o.url].join("\u0001");
+  // Une fiche de place de marché peut changer de vendeur principal sans changer d’URL.
+  // Deux liens distincts, spécifiques à chaque vendeur, restent deux offres comparables.
+  const keyOf = (o: PriceObservation) => [`${o.modelId}-${o.storageGb}`, o.condition, o.platform ?? "", o.platform ? "" : o.seller, o.grade ?? "", o.url].join("\u0001");
   for (const o of list) if (approved.has(o.sourceId)) { const k = keyOf(o), cur = latestKey.get(k); if (!cur || o.observedAt > cur) latestKey.set(k, o.observedAt); }
-  const retire = db.prepare("UPDATE offers SET available=0 WHERE id LIKE 'releve:%' AND config_id=? AND condition=? AND seller=? AND IFNULL(grade,'')=? AND url=? AND checked_at < ? AND available=1");
+  const retire = db.prepare("UPDATE offers SET available=0 WHERE id LIKE 'releve:%' AND config_id=? AND condition=? AND IFNULL(platform,'')=? AND (platform IS NOT NULL AND platform<>'' OR seller=?) AND IFNULL(grade,'')=? AND url=? AND checked_at < ? AND available=1");
   let observations = 0, offers = 0, skipped = 0, superseded = 0;
   for (const raw of list) {
     if (!approved.has(raw.sourceId) || !hasModel.get(raw.modelId)) { skipped++; continue; }
@@ -82,8 +84,8 @@ export function loadObservationsIntoDb(db: DatabaseSync, root: string, today = n
     }
   }
   for (const [k, at] of latestKey) {
-    const [configId, condition, seller, grade, url] = k.split("\u0001");
-    superseded += Number(retire.run(configId, condition, seller, grade, url, at).changes);
+    const [configId, condition, platform, seller, grade, url] = k.split("\u0001");
+    superseded += Number(retire.run(configId, condition, platform, seller, grade, url, at).changes);
   }
   if (retired.size) {
     const hide = db.prepare("UPDATE offers SET available=0 WHERE url=? AND julianday(checked_at)<=julianday(?) AND available=1 AND source IN ('manuel','releve-manuel')");

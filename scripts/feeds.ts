@@ -35,6 +35,7 @@ export interface FeedRow {
   price: number | null;
   shipping: number | null;
   seller: string;
+  platform?: string | null;
   url: string;
   inStock: boolean | null;
   condition: "neuf" | "reconditionne" | "occasion" | null;
@@ -91,6 +92,9 @@ export function toFeedRow(r: Record<string, string>): FeedRow | null {
   const url = pick(r, ["aw_deep_link", "deeplink", "link", "url", "lien"]);
   const price = money(pick(r, ["search_price", "store_price", "price", "sale_price", "prix"]));
   if (!name || !url || price === null) return null;
+  const merchant = pick(r, ["merchant_name", "merchant"]);
+  const seller = pick(r, ["seller_name", "vendor_name", "vendeur", "seller"]);
+  const platform = pick(r, ["marketplace", "plateforme", "platform"]) ?? (seller && merchant && seller !== merchant ? merchant : null);
   const ship = pick(r, ["delivery_cost", "shipping_cost", "shipping", "frais_de_port"]);
   const stock = pick(r, ["in_stock", "stock_status", "availability", "disponibilite"]);
   // État absent du flux : inconnu (jamais « neuf » par défaut, un reconditionné garde souvent l'EAN du neuf).
@@ -103,7 +107,8 @@ export function toFeedRow(r: Record<string, string>): FeedRow | null {
     image: pick(r, ["merchant_image_url", "aw_image_url", "large_image", "image_link", "image_url"]),
     // Livraison : nombre explicite (0 compris) seulement ; une cellule vide reste « inconnue ».
     shipping: ship !== null && /\d/.test(ship) ? money(ship) : null,
-    seller: pick(r, ["merchant_name", "merchant", "vendeur", "seller"]) ?? "Vendeur du flux",
+    seller: seller ?? (platform ? null : merchant) ?? "Vendeur du flux",
+    ...(platform ? { platform } : {}),
     inStock: stock === null ? null : /^(1|yes|oui|true|in[ _]?stock|en stock|available)/i.test(stock),
     condition: /refurb|recondition/.test(cond) ? "reconditionne" : /used|occasion/.test(cond) ? "occasion" : /new|neuf/.test(cond) ? "neuf" : null,
     id: pick(r, ["aw_product_id", "merchant_product_id", "id", "sku"]) ?? url,
@@ -315,6 +320,9 @@ export function feedToOffers(db: DatabaseSync, source: string, rows: FeedRow[], 
   const seen = new Set<string>();
   for (const r of rows) {
     if (r.condition === "occasion") { occasion++; continue; }
+    if (r.platform && (r.seller === "Vendeur du flux" || r.inStock !== true || !r.condition)) {
+      aside(r, "place de marché : vendeur, stock explicite et état obligatoires"); continue;
+    }
     if (seen.has(r.id)) { aside(r, "identifiant produit en double dans le flux"); continue; }
     seen.add(r.id);
     const g = r.ean ? byGtin.get(r.ean) ?? byGtin.get(r.ean.padStart(13, "0")) : undefined;
@@ -336,7 +344,7 @@ export function feedToOffers(db: DatabaseSync, source: string, rows: FeedRow[], 
     }
     offers.push({
       id: `${source}:${r.id}`, modelId: hit.model_id, storageGb: hit.storage_gb, capacityStatus: "confirmee" as const, condition,
-      seller: r.seller, platform: `flux ${source}`, price: r.price!, shipping: r.shipping,
+      seller: r.seller, platform: r.platform ?? `flux ${source}`, price: r.price!, shipping: r.shipping,
       shippingStatus: (r.shipping === null ? "inconnue" : r.shipping === 0 ? "gratuite_annoncee" : "payante") as "inconnue" | "gratuite_annoncee" | "payante",
       shippingNote: r.shipping === null ? "Frais de livraison absents du flux" : `Frais de livraison indiqués dans le flux ${source}`,
       mandatoryFees: 0, stock: (r.inStock === null ? "inconnu" : r.inStock ? "en_stock" : "rupture") as "inconnu" | "en_stock" | "rupture",

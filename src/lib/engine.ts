@@ -332,7 +332,7 @@ const CONDITIONS_ALL: Condition[] = ["neuf", "reconditionne", "occasion"];
 /** Trace d'offre d'un prix daté : NON disponible, pour qu'aucun calcul d'offre actuelle ne la retienne. */
 function datedTrace(d: DatedPrice): OfferLite {
   return {
-    id: `date:${d.id}`, condition: d.condition, seller: d.seller, platform: null, price: d.price, mandatory_fees: d.mandatoryFees,
+    id: `date:${d.id}`, condition: d.condition, seller: d.seller, platform: d.platform ?? null, price: d.price, mandatory_fees: d.mandatoryFees,
     shipping: d.shipping, available: false, checked_at: d.observedAt, url: d.url, grade: null, battery_note: null, warranty: null,
     returns_policy: null, stock: "inconnu", capacity_status: "confirmee", variant_check: "ok", currency: "EUR", price_conditions: null,
   };
@@ -995,7 +995,7 @@ function toVerifyCards(answers: Answers, models: CandidateModel[], today: Date):
   // Une carte par offre ; les doublons de coloris (même modèle, capacité, état, vendeur) gardent le prix le plus bas.
   const best = new Map<string, Entry>();
   for (const e of verifyEntries(answers, models, today)) {
-    const k = `${e.model.id}|${e.config.id}|${e.offer.condition}|${e.offer.seller}`;
+    const k = `${e.model.id}|${e.config.id}|${e.offer.condition}|${e.offer.platform ?? ""}|${e.offer.seller}`;
     const prev = best.get(k);
     if (!prev || shownPrice(e.offer) < shownPrice(prev.offer)) best.set(k, e);
   }

@@ -1,3 +1,4 @@
+import { BuyingLink } from "@/components/BuyingLink";
 import { IconExternal, IconNext } from "@/components/Icons";
 import { VideoDetails } from "@/components/VideoDetails";
 import { evidence as phoneEvidence } from "@/lib/duelEvidence";
@@ -132,7 +133,7 @@ const OPTIONAL_KEYS = new Set(["gpu", "dual_sim", "ltpo", "ppi", "peak_nits", "h
 function bestBy(offers: OfferRow[], cond: string, today: Date) {
   const fresh = offers.filter((o) => o.condition === cond && isFresh(o, today));
   const withTotal = fresh.filter((o) => offerTotal(o) !== null).sort((a, b) => offerTotal(a)! - offerTotal(b)!);
-  return { best: withTotal[0] ?? null, unknownTotal: fresh.filter((o) => offerTotal(o) === null), stale: offers.filter((o) => o.condition === cond && !isFresh(o, today)) };
+  return { best: withTotal[0] ?? null, unknownTotal: fresh.filter((o) => offerTotal(o) === null).sort((a, b) => shownPrice(a) - shownPrice(b)), stale: offers.filter((o) => o.condition === cond && !isFresh(o, today)) };
 }
 
 /** Prix daté (> 3 j, ≤ 30 j) : date, montant et avertissement ensemble ; lien de vérification, jamais d'achat. */
@@ -141,7 +142,7 @@ function DatedLine({ d }: { d: DatedPrice }) {
     <div data-price-kind="date">
       <p className="font-semibold">{DATED_LABELS.lastSeen(dateFr(d.observedAt), euros(d.amount))}</p>
       <p className="text-warn font-semibold text-sm">{DATED_LABELS.verify}</p>
-      <p className="text-xs text-muted">Relevé chez {d.seller}. Non utilisé pour le suivi des prix ni pour les alertes de baisse.</p>
+      <p className="text-xs text-muted">Relevé chez {d.seller}{d.platform ? ` sur ${d.platform}` : ""}. Non utilisé pour le suivi des prix ni pour les alertes de baisse.</p>
       <a href={d.url} className="btn btn-ghost min-h-[44px] text-sm mt-2 self-start" target="_blank" rel={offerRel()}>{DATED_LABELS.button}<span className="sr-only"> chez {d.seller}, nouvel onglet</span></a>
     </div>
   );
@@ -149,7 +150,9 @@ function DatedLine({ d }: { d: DatedPrice }) {
 
 function OfferBlock({ title, offers, cond, today, dated = null }: { title: string; offers: OfferRow[]; cond: "neuf" | "reconditionne"; today: Date; dated?: DatedPrice | null }) {
   const { best, unknownTotal, stale } = bestBy(offers, cond, today);
-  const others = offers.filter((o) => o.condition === cond && isFresh(o, today) && o.id !== best?.id);
+  const selected = best ?? unknownTotal[0];
+  const others = offers.filter(o => o.condition === cond && isFresh(o, today) && o.id !== selected?.id)
+    .sort((a, b) => Number(offerTotal(a) === null) - Number(offerTotal(b) === null) || shownPrice(a) - shownPrice(b));
   return (
     <section className="bg-panel rounded-3xl p-5 cut-sm flex flex-col gap-2" aria-labelledby={`b-${cond}`}>
       <h3 id={`b-${cond}`} className="display text-xl">{title}</h3>
@@ -177,7 +180,6 @@ function OfferBlock({ title, offers, cond, today, dated = null }: { title: strin
           <a href={best.url} target="_blank" rel={offerRel()} className="btn btn-primary min-h-[44px] text-sm mt-2 self-start">
             Voir l&apos;offre<span className="sr-only"> chez {best.seller} (nouvel onglet)</span>
           </a>
-          {others.length > 0 && <p className="text-xs text-muted">{others.length} autre{others.length > 1 ? "s" : ""} offre{others.length > 1 ? "s" : ""} vérifiée{others.length > 1 ? "s" : ""} pour cette capacité.</p>}
           {cond === "reconditionne" && <p className="text-xs text-muted">Un même grade peut recouvrir des critères différents selon le vendeur. Vérifie les conditions avant d&apos;acheter. Les photos de cette page sont un visuel du modèle, pas de l&apos;exemplaire vendu.</p>}
         </>
       ) : unknownTotal.length ? (
@@ -213,6 +215,18 @@ function OfferBlock({ title, offers, cond, today, dated = null }: { title: strin
       ) : dated ? <DatedLine d={dated} /> : (
         <p className="text-muted">{DATED_LABELS.unknown} : aucune offre relevée pour cette capacité.</p>
       )
+      )}
+      {others.length > 0 && (
+        <details className="mt-2 border-t border-line text-sm">
+          <summary className="cursor-pointer py-3 font-semibold">Voir les autres offres ({others.length})</summary>
+          {others.map(o => (
+            <a key={o.id} href={o.url} rel={offerRel()} target="_blank" className="block border-t border-line py-3 hover:underline">
+              <strong>{euros(priceStatus(o).amount)} · {o.seller}</strong>{o.platform ? ` sur ${o.platform}` : ""}
+              <span className="block text-xs text-muted">{priceStatus(o).label} · {dateTimeFr(o.checked_at)}</span>
+              <span className="sr-only">Ouvrir la fiche du vendeur dans un nouvel onglet</span>
+            </a>
+          ))}
+        </details>
       )}
     </section>
   );
@@ -530,7 +544,8 @@ export default async function Page({ params, searchParams }: Params) {
             )}
           </div>
           <div className="mt-6 grid gap-3 max-w-lg">
-            <MoreSpecsButton target={currentBest === null && !heroDated ? "occasion-liens" : "offres"} className="btn btn-primary min-h-[48px] w-full">Voir les offres <IconNext /></MoreSpecsButton>
+            {currentBest === null && !heroDated && <BuyingLink model={m} config={sel} today={today} />}
+            <MoreSpecsButton target="offres" className="btn btn-primary min-h-[48px] w-full">{currentBest === null && !heroDated ? "Autres vendeurs et occasion" : "Voir les offres"} <IconNext /></MoreSpecsButton>
             <Favorite id={id} name={m.name}/>
             <CompareToggle id={id} name={m.name} className="text-base font-semibold px-4 py-2 min-h-[48px] border rounded-full w-full" />
           </div>

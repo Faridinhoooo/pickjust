@@ -200,3 +200,18 @@ describe("fiche redirigée vers un rayon", () => {
     } finally { db.close(); fs.rmSync(root, { recursive: true }); }
   });
 });
+
+describe("offres de place de marché", () => {
+  it("remplace le vendeur principal sur une même fiche, sans masquer les liens propres à chaque boutique", () => {
+    const first = obs({ at: "2026-12-19T10:00:00Z", price: 250, shipping: 0, seller: "Vendeur A", platform: "Place" });
+    const other = obs({ at: "2026-12-19T10:30:00Z", price: 260, shipping: 0, seller: "Vendeur A", platform: "Place", url: "https://example.test/other" });
+    const next = obs({ at: "2026-12-19T11:00:00Z", price: 270, shipping: null, seller: "Vendeur B", platform: "Place" });
+    const { db, root } = setup([other, next, first]);
+    try {
+      loadObservationsIntoDb(db, root, T);
+      expect(live(db).map(o => o.price)).toEqual([260, 270]);
+      expect(loadObservationsIntoDb(db, root, T).offers).toBe(0);
+      expect(db.prepare("SELECT seller,platform FROM offers WHERE price=270").get()?.seller).toBe("Vendeur B");
+    } finally { db.close(); fs.rmSync(root, { recursive: true }); }
+  });
+});

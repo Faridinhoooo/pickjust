@@ -1,3 +1,4 @@
+import { BuyingLink } from "@/components/BuyingLink";
 import { IconBack } from "@/components/Icons";
 import { evidence } from "@/lib/duelEvidence";
 import { Duel } from "./Duel";
@@ -209,9 +210,13 @@ export function CompareView({ sp, heading = "Comparer", intro }: { sp: Record<st
               </ul>
             )}
             <div className="grid gap-2 mt-auto">
+              {!i.ref && !i.dated && <BuyingLink model={i.m} config={i.sel} condition={i.cond} today={today} />}
+              {!i.ref && i.dated && <a href={i.dated.url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost min-h-[44px] text-sm">
+                Vérifier chez {i.dated.seller}{i.dated.platform ? ` sur ${i.dated.platform}` : ""}
+              </a>}
               {i.ref && (
                 <a href={i.ref.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary min-h-[44px] text-sm !whitespace-normal">
-                  Voir l&apos;offre chez {i.ref.seller}<span className="sr-only"> (nouvel onglet)</span>
+                  {offerTotal(i.ref) === null ? "Vérifier le total chez " : "Voir l’offre chez "}{i.ref.seller}{i.ref.platform ? ` sur ${i.ref.platform}` : ""}<span className="sr-only"> (nouvel onglet)</span>
                 </a>
               )}
               <Link href={ficheHref(i)} className="btn btn-ghost min-h-[44px] text-sm">Voir la fiche</Link>

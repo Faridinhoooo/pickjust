@@ -617,7 +617,7 @@ export function saveOffers(db: DatabaseSync, source: string, offers: OfferInput[
       warranty, returns_policy, url, available, checked_at, source, is_test, market, stock, shipping_status, shipping_note, capacity_status, first_seen_at, is_demo,
       currency, price_conditions, variant_label, ram_gb)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,'FR',?,?,?,?,?,0,?,?,?,?)
-      ON CONFLICT(id) DO UPDATE SET config_id=excluded.config_id, price=excluded.price, mandatory_fees=excluded.mandatory_fees, shipping=excluded.shipping,
+      ON CONFLICT(id) DO UPDATE SET config_id=excluded.config_id, seller=excluded.seller, platform=excluded.platform, condition=excluded.condition, price=excluded.price, mandatory_fees=excluded.mandatory_fees, shipping=excluded.shipping,
       color=excluded.color, grade=excluded.grade, battery_note=excluded.battery_note, warranty=excluded.warranty,
       returns_policy=excluded.returns_policy, url=excluded.url, available=excluded.available, checked_at=excluded.checked_at,
       stock=excluded.stock, shipping_status=excluded.shipping_status, shipping_note=excluded.shipping_note, capacity_status=excluded.capacity_status,

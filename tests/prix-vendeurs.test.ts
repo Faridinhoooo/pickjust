@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { buyingLink, lastReference } from "../src/lib/buying";
+import { toFeedRow } from "../scripts/feeds";
+import { latestDated, type PriceObservation } from "../src/lib/dated-prices";
+import type { History } from "../src/lib/price-history";
+
+const now = new Date("2026-12-19T10:00:00Z");
+describe("recherche d'une offre et référence historique", () => {
+  it("associe un lien direct uniquement à la bonne capacité et au bon état", () => {
+    const get = (gb: number, condition = "neuf") => buyingLink("nothing-phone-4b", "Nothing", "Nothing Phone (4b)", gb, condition);
+    expect(get(128).direct).toBe(true);
+    expect(get(256).direct).toBe(false);
+    expect(get(128, "reconditionne").direct).toBe(false);
+    expect(get(0).direct).toBe(false);
+  });
+  it("garde le bon état et écarte les données datées de plus de 30 jours", () => {
+    const data: History = { "test-128": { neuf: { points: [["2026-11-18", 399]], last: "2026-11-19" } } };
+    expect(lastReference(data, "test-128", now)?.amount).toBe(399);
+    expect(lastReference(data, "test-128", now, "reconditionne")).toBeNull();
+    expect(lastReference(data, "test-256", now)).toBeNull();
+    expect(lastReference(data, "test-128", new Date("2026-12-20"))).toBeNull();
+    expect(lastReference(data, "test-128", new Date("2026-11-17"))).toBeNull();
+  });
+  it("distingue le vendeur du marchand hébergeur et garde les frais inconnus", () => {
+    const row = toFeedRow({ title: "Test", price: "359.99", link: "https://example.test/item", merchant_name: "Plateforme", seller: "Boutique", availability: "in stock", condition: "new" });
+    expect(row?.seller).toBe("Boutique");
+    expect(row?.platform).toBe("Plateforme");
+    expect(row?.shipping).toBeNull();
+    expect(row?.inStock).toBe(true);
+  });
+  it("ne ressuscite pas le vendeur précédent après un changement de prix sur la même URL", () => {
+    const first: PriceObservation = { id: "a", modelId: "test", storageGb: 128, platform: "Place", seller: "A", condition: "neuf",
+      url: "https://example.test/produit", country: "FR", currency: "EUR", price: 199, stock: "en_stock", shipping: 0, mandatoryFees: 0,
+      offerType: "comptant", observedAt: "2026-12-10T00:00:00Z", importedAt: "2026-12-10T00:00:00Z", sourceId: "place", method: "manuel", proof: "test", variantCheck: "ok" };
+    const next: PriceObservation = { ...first, id: "b", seller: "B", price: 230, observedAt: "2026-12-12T00:00:00Z" };
+    const allowed = new Set(["place"]);
+    expect(latestDated([next, first], now, allowed)?.seller).toBe("B");
+    expect(latestDated([first, { ...next, stock: "rupture" }], now, allowed)).toBeNull();
+  });
+});

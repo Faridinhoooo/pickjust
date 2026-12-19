@@ -92,6 +92,7 @@ export interface DatedPrice {
   configId: string;
   condition: Condition;
   seller: string;
+  platform?: string | null;
   url: string;
   price: number;
   shipping: number;
@@ -165,7 +166,7 @@ export function latestDated(observations: PriceObservation[], today: Date, appro
   const bySeller = new Map<string, PriceObservation>();
   for (const o of observations) {
     if (ageDays(o.observedAt, today) < -1) continue; // date dans le futur : ignorée
-    const k = o.seller.trim().toLowerCase();
+    const k = o.platform ? JSON.stringify([o.platform, o.url]) : o.seller.trim().toLowerCase();
     const cur = bySeller.get(k);
     if (!cur || o.observedAt > cur.observedAt) bySeller.set(k, o);
   }
@@ -176,7 +177,7 @@ export function latestDated(observations: PriceObservation[], today: Date, appro
     const amount = observedTotal(o)!;
     if (!best || amount < best.amount || (amount === best.amount && o.observedAt > best.observedAt)) {
       best = {
-        id: o.id, configId: `${o.modelId}-${o.storageGb}`, condition: o.condition, seller: o.seller, url: o.url, price: o.price,
+        id: o.id, configId: `${o.modelId}-${o.storageGb}`, condition: o.condition, seller: o.seller, platform: o.platform ?? null, url: o.url, price: o.price,
         shipping: o.shipping!, mandatoryFees: o.mandatoryFees!, amount, observedAt: o.observedAt, sourceId: o.sourceId, method: o.method,
       };
     }

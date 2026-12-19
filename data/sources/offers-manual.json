@@ -105,14 +105,14 @@
       "shippingStatus": "gratuite_annoncee",
       "shippingNote": "Livraison à domicile annoncée offerte.",
       "stock": "en_stock",
-      "color": "Noir",
+      "color": null,
       "grade": null,
       "batteryNote": null,
       "warranty": null,
       "returnsPolicy": null,
       "url": "https://www.boulanger.com/ref/1226266",
-      "variantLabel": "Smartphone XIAOMI Redmi 15C Noir 256Go 4G",
-      "checkedAt": "2026-12-17T05:35:32.532Z",
+      "variantLabel": "Redmi 15C 256 Go 4G (couleur à confirmer)",
+      "checkedAt": "2026-12-19T22:16:00.000Z",
       "source": "manuel"
     },
     {
@@ -158,7 +158,7 @@
       "returnsPolicy": null,
       "url": "https://www.electrodepot.fr/mobile-samsung-a17-4g-128go-noir.html",
       "variantLabel": "Smartphone SAMSUNG Galaxy A17 4G 128Go Noir",
-      "checkedAt": "2026-12-17T05:36:40.823Z",
+      "checkedAt": "2026-12-19T22:15:00.000Z",
       "source": "manuel"
     },
     {
@@ -319,7 +319,7 @@
       "returnsPolicy": null,
       "url": "https://www.electrodepot.fr/mobile-xiaomi-redmi-note17-4g-128go-noir.html",
       "variantLabel": "Smartphone XIAOMI Redmi Note17 4G 128Go Noir",
-      "checkedAt": "2026-12-17T05:37:20.465Z",
+      "checkedAt": "2026-12-19T22:15:00.000Z",
       "source": "manuel"
     },
     {
@@ -342,7 +342,7 @@
       "returnsPolicy": null,
       "url": "https://www.boulanger.com/ref/1227532",
       "variantLabel": "Smartphone SAMSUNG Galaxy A17 4G 128 Go Noir",
-      "checkedAt": "2026-12-17T05:36:01.839Z",
+      "checkedAt": "2026-12-19T22:16:00.000Z",
       "source": "manuel"
     },
     {
@@ -388,7 +388,7 @@
       "returnsPolicy": null,
       "url": "https://www.electrodepot.fr/mobile-motorola-g77-5g-256go-noir.html",
       "variantLabel": "Smartphone MOTOROLA G77 5G 256Go Noir",
-      "checkedAt": "2026-12-17T05:38:31.163Z",
+      "checkedAt": "2026-12-19T22:15:00.000Z",
       "source": "manuel"
     },
     {
@@ -480,7 +480,7 @@
       "returnsPolicy": null,
       "url": "https://www.electrodepot.fr/mobile-xiaomi-redmi-note17-pro-5g-256go-noir.html",
       "variantLabel": "Smartphone XIAOMI Redmi Note 17 Pro 5G 256Go",
-      "checkedAt": "2026-12-17T05:37:21.966Z",
+      "checkedAt": "2026-12-19T22:14:00.000Z",
       "source": "manuel"
     },
     {

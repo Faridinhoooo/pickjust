@@ -352,7 +352,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
 
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
                   <a href={isDated && c.dated ? c.dated.url : c.offer.url} target="_blank" rel="noopener noreferrer" className={`btn ${first && !isDated ? "btn-primary" : "btn-ghost"} min-h-[44px] text-sm !whitespace-normal text-center`}>
-                    {isDated ? `${DATED_LABELS.button} chez ${c.offer.seller}` : c.total !== null ? `Voir l'offre chez ${c.offer.seller}` : `Vérifier chez ${c.offer.seller}`}<span className="sr-only"> ({storageLabel(c.config.storage_gb)}, nouvel onglet)</span>
+                    {isDated ? `${DATED_LABELS.button} chez ${c.offer.seller}` : c.total !== null ? `Voir l'offre chez ${c.offer.seller}` : `Vérifier chez ${c.offer.seller}`}{c.offer.platform ? ` sur ${c.offer.platform}` : ""}<span className="sr-only"> ({storageLabel(c.config.storage_gb)}, nouvel onglet)</span>
                   </a>
                   <Link href={href} className="btn btn-ghost min-h-[44px] text-sm">Voir la fiche</Link>
                 </div>
