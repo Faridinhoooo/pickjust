@@ -1,3 +1,4 @@
+import listings from "../data/sources/liens-boutiques.json";
 import { describe, expect, it } from "vitest";
 import { buyingLink, lastReference } from "../src/lib/buying";
 import { toFeedRow } from "../scripts/feeds";
@@ -6,6 +7,15 @@ import type { History } from "../src/lib/price-history";
 
 const now = new Date("2026-12-19T10:00:00Z");
 describe("recherche d'une offre et référence historique", () => {
+  it("résout chaque lien pour son état et sa capacité, sans redirection de recherche", () => {
+    for (const [key, url] of Object.entries(listings)) {
+      const match = /^(.+)-(\d+)(-reconditionne)?$/.exec(key)!;
+      const link = buyingLink(match[1], "", "", Number(match[2]), match[3] ? "reconditionne" : "neuf");
+      expect(link.direct).toBe(true);
+      expect(link.url).toBe(url);
+      expect(new URL(url).protocol).toBe("https:");
+    }
+  });
   it("associe un lien direct uniquement à la bonne capacité et au bon état", () => {
     const get = (gb: number, condition = "neuf") => buyingLink("nothing-phone-4b", "Nothing", "Nothing Phone (4b)", gb, condition);
     expect(get(128).direct).toBe(true);
@@ -16,7 +26,7 @@ describe("recherche d'une offre et référence historique", () => {
   it("ouvre la fiche du vendeur tiers pour la seule variante référencée", () => {
     const get = (gb: number, condition?: string) => buyingLink("samsung-galaxy-s25-plus", "Samsung", "Galaxy S25+", gb, condition);
     expect(get(256).url).toBe("https://www.boulanger.com/ref/1217263");
-    expect(get(256, "reconditionne").direct).toBe(false);
+    expect(get(256, "reconditionne").url).toBe("https://www.ldlc.com/fiche/PB00663107.html");
     expect(get(512).direct).toBe(false);
   });
   it("ne présente jamais une fiche reconditionnée comme du neuf", () => {

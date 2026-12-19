@@ -4,6 +4,8 @@ import type { History, HistCondition } from "./price-history";
 import { shopLinks } from "./shop-links";
 
 const shops = [
+  ["https://www.rueducommerce.fr/p/", "Rue du Commerce"],
+  ["https://www.fnac.com/a", "Fnac"],
   ["https://www.boulanger.com/ref/", "Boulanger"],
   ["https://www.cdiscount.com/telephonie/telephone-mobile/", "Cdiscount"],
   ["https://www.electrodepot.fr/mobile-", "Electro Dépôt"],
