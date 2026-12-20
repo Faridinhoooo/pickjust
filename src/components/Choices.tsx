@@ -1,4 +1,4 @@
-import { IconDown, IconExternal } from "@/components/Icons";
+import { IconCheck, IconCross, IconDown, IconExternal } from "@/components/Icons";
 import { Podium, PodiumCard } from "@/components/Podium";
 import { galaxyRange } from "@/lib/galaxy";
 import Link from "next/link";
@@ -15,7 +15,8 @@ import { cardVisual } from "@/lib/visual";
 import { ShopLinks } from "@/components/ShopLinks";
 import { usedLinks } from "@/lib/shop-links";
 import type { MediaRow, UsedMarketOption } from "@/lib/queries";
-import { concessions, explainChoices } from "@/lib/explain";
+import { concessions, explainChoices, le } from "@/lib/explain";
+import { reviewChoices } from "@/lib/review";
 import { toParams, withPatch } from "@/lib/answers";
 import { PriceTag } from "@/components/PriceTag";
 import { DATED_LABELS } from "@/lib/dated-prices";
@@ -187,18 +188,6 @@ function UsedLinks({ brand, name, storage, budget }: { brand: string; name: stri
   );
 }
 
-/** Repères chiffrés courts, sans jugement : ce que la fiche publie. */
-function highlights(c: Choice, answers: Answers): string[] {
-  const sp = c.model.specs;
-  const score = num(sp.chip_score), hz = num(sp.refresh_hz), mah = num(sp.battery_mah), g = num(sp.weight_g), inch = num(sp.screen_in);
-  return [
-    !answers.priorities.includes("jeux") && score !== null ? `Puissance ${score}/100` : null,
-    inch !== null ? `${dec(inch)}″${hz ? ` · ${hz} Hz` : ""}` : null,
-    mah !== null ? `${mah.toLocaleString("fr-FR")} mAh` : null,
-    g !== null ? `${g} g` : null,
-  ].filter((x): x is string => !!x);
-}
-
 /** Intention de gamme : ce qui a été appliqué, et comment le désactiver (au-dessus des cartes). */
 export function RangeNote({ answers, choices, today }: { answers: Answers; choices: Choice[]; today: Date }) {
   const mode = rangeMode(answers);
@@ -247,7 +236,7 @@ export function SavingsList({ savings, reference, answers }: { savings: Choice[]
           return (
             <li key={c.model.id} className="rounded-2xl bg-panel-2 p-4 text-sm grid gap-1">
               <Link href={ficheHref(c)} className="font-bold text-base hover:underline">{c.model.name}</Link>
-              <span>{euros(price)}{c.total === null ? " (frais à vérifier)" : ""} · {euros(Math.round((ref - price) * 100) / 100)} de moins que le {reference.model.name}</span>
+              <span>{euros(price)}{c.total === null ? " (frais à vérifier)" : ""} · {euros(Math.round((ref - price) * 100) / 100)} de moins que {le(reference.model.name)}</span>
               <span className="text-muted">{lost.length ? `Concession : moins bon sur ${lost.map((p) => PRIO_PROFILE[p]).join(", ")}.` : "Pas de recul net sur tes priorités d'après les données disponibles ; la gamme reste inférieure."}</span>
             </li>
           );
@@ -261,6 +250,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
   const lowest=Math.min(...choices.map(c=>c.kind==="date"?Infinity:c.total??Infinity));
   const leads = choices.length > 0 && choices.every((c) => c.datedLead);
   const ex = explainChoices(choices, answers, today);
+  const reviews = reviewChoices(choices, answers, today);
   const best = bestNorms(choices);
   return (
     <section aria-labelledby="choix" className="grid gap-5">
@@ -310,7 +300,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
           // Titre, « Voir la fiche » et lien vendeur mènent à la même configuration (capacité et état).
           const href = ficheHref(c);
           const item = ex.items[i];
-          const chips = highlights(c, answers);
+          const rv = reviews[i];
           return (
             <PodiumCard key={c.model.id} count={choices.length} index={i} model={c.model} unranked={leads}>
                 <Link href={href} tabIndex={-1} aria-hidden className={`pj-product block mx-auto overflow-hidden rounded-2xl ${first ? "w-[166px] sm:w-[178px]" : "w-[144px]"} aspect-[4/5]`}>
@@ -325,29 +315,35 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                   {margin!==null && margin>0 && <p className="pj-margin">{euros(margin)} sous ton budget</p>}
                 </div>
 
-                {chips.length > 0 && (
-                  <ul className="pj-specs" aria-label="Repères">
-                    {chips.map((x) => <li key={x}>{x}</li>)}
-                  </ul>
-                )}
-
-                <div className="grid gap-2 min-w-0" aria-label="Pourquoi ce choix">
+                <div className="pj-review" aria-label="Notre avis">
                   {c.diversity && (
                     <p className="text-xs text-muted">
                       Tu hésites entre iPhone et Android : voici le meilleur {c.diversity === "ios" ? "iPhone" : "Android"} dans ton budget
                       {c.otherCondition ? `, en ${c.offer.condition === "occasion" ? "occasion" : "reconditionné"} (un état que tu n'avais pas coché)` : ""}.
                     </p>
                   )}
-                  <p className={`font-semibold leading-snug ${first ? "text-[1.05rem]" : ""}`}>{item.lead}</p>
-                  <Tradeoffs a={answers} model={c.model} norms={c.norms} today={today} best={best} />
-                  {item.tradeoff && !item.tradeoff.startsWith("moins bien placé") && !item.tradeoff.startsWith("le critère") && <p className="pj-limit"><strong>Compromis</strong> · {item.tradeoff}</p>}
-                  {(item.versus||item.behind||item.press||item.limit||item.others)&&<div className="pj-why grid gap-2 text-sm leading-snug" aria-label="Pourquoi ce classement">
-                    {item.versus && <p className="pj-why-up"><span className="font-semibold text-text">{first ? "Pourquoi il est N°1" : "Pourquoi le choisir"}</span> {item.versus}</p>}
-                    {item.behind && !leads && <p className="pj-why-down"><span className="font-semibold text-text">Pourquoi il est N°{i + 1}</span> {item.behind}</p>}
-                    {item.press && <p className="text-muted"><span className="font-semibold text-text/80">Ce qu&apos;en dit la presse · </span>{item.press.replace(/^Avis des tests \(\d+\)\s*:\s*/, "")}</p>}
-                    {item.limit && <p className="text-xs text-muted">{item.limit}</p>}
-                    {item.others && <p className="text-xs text-muted">{item.others}</p>}
-                  </div>}
+                  {rv.verdict && <p className={`pj-verdict ${first ? "text-[1.15rem]" : ""}`}>{rv.verdict}</p>}
+                  {rv.pros.length > 0 && (
+                    <div>
+                      <p className="pj-review-label">Ce qu&apos;on aime</p>
+                      <ul className="pj-points">{rv.pros.map((t) => <li key={t}><span className="pj-point-ico pj-point-pro" aria-hidden><IconCheck /></span>{t}</li>)}</ul>
+                    </div>
+                  )}
+                  <div>
+                    <p className="pj-review-label">Ce qui peut gêner</p>
+                    {rv.cons.length > 0
+                      ? <ul className="pj-points">{rv.cons.map((t) => <li key={t}><span className="pj-point-ico pj-point-con" aria-hidden><IconCross /></span>{t}</li>)}</ul>
+                      : <p className="text-sm text-muted">Pas de vrai défaut relevé dans nos données.</p>}
+                  </div>
+                  <dl className="pj-notes" aria-label="Notes sur 10">
+                    {rv.notes.map((nt) => (
+                      <div key={nt.key} className="pj-note">
+                        <dt>{nt.label}</dt>
+                        <dd className="pj-note-bar" aria-hidden><span style={{ width: `${(nt.value ?? 0) * 10}%` }} /></dd>
+                        <dd className="pj-note-val">{nt.value === null ? <span className="text-muted">{nt.estimate ? "non mesurée" : "non évalué"}</span> : <>{nt.value}<span className="text-muted">/10</span></>}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
 
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
@@ -360,6 +356,15 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                 <summary className="cursor-pointer list-none min-h-[44px] flex items-center justify-between text-sm font-semibold text-muted hover:text-text">
                   Voir les détails <span aria-hidden className="pj-chev group-open:rotate-180"><IconDown /></span>
                 </summary>
+                <div className="mt-2 grid gap-2 min-w-0 text-sm leading-snug" aria-label="Pourquoi ce classement">
+                  {item.lead && <p className="font-semibold">{item.lead}</p>}
+                  {item.versus && <p className="pj-why-up"><span className="font-semibold text-text">{first ? "Pourquoi il est N°1" : "Ce qu'il fait mieux que le N°1"}</span> {item.versus}</p>}
+                  {item.behind && !leads && <p className="pj-why-down"><span className="font-semibold text-text">Pourquoi il est N°{i + 1}</span> {item.behind}</p>}
+                  {item.press && <p className="text-muted"><span className="font-semibold text-text/80">Ce qu&apos;en dit la presse · </span>{item.press.replace(/^Avis des tests \(\d+\)\s*:\s*/, "")}</p>}
+                  <Tradeoffs a={answers} model={c.model} norms={c.norms} today={today} best={best} />
+                  {item.limit && <p className="text-xs text-muted">{item.limit}</p>}
+                  {item.others && <p className="text-xs text-muted">{item.others}</p>}
+                </div>
                 {(() => {
                   const notes = profileNotes(c, answers, scales);
                   return notes.length ? (

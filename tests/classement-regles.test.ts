@@ -166,6 +166,7 @@ describe("Constats du diagnostic 4.20.22 (it = corrigé à l'étape 2, it.fails 
 
   it("étape 2 · exigence « haut de gamme » : seuls les haut de gamme prouvés, sans l'entrée de gamme à 300 € (B-haut-de-gamme)", () => {
     const c = CAS.find((x) => x.id === "B-haut-de-gamme")!;
-    expect(names(c.answers, poolOf(c) as ReturnType<typeof catalogueFige>)).toEqual(["fictif-haut-equilibre-1", "fictif-haut-equilibre-2", "fictif-haut-equilibre-3"]);
+    // L'ordre entre ces trois dépend du réglage photo ; la règle vérifiée ici est leur seule présence.
+    expect([...names(c.answers, poolOf(c) as ReturnType<typeof catalogueFige>)].sort()).toEqual(["fictif-haut-equilibre-1", "fictif-haut-equilibre-2", "fictif-haut-equilibre-3"]);
   });
 });

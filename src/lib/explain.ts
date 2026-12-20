@@ -6,7 +6,7 @@
 //  - jamais de qualité photo déduite des mégapixels, jamais d'autonomie déduite des seuls mAh ;
 //  - quand les données ne permettent pas de trancher, on le dit en une phrase.
 
-import { SCORE_TIE, formatMatches, photoKnown, quality, videoClass, type Answers, type Choice, type PhotoKey, type Priority } from "./engine";
+import { SCORE_TIE, dxomarkPhoto, dxomarkVideo, formatMatches, photoKnown, quality, videoClass, type Answers, type Choice, type PhotoKey, type Priority } from "./engine";
 import { keepYearsVerdict, securityDeadline, untilPhrase, type Deadline } from "./support";
 import { aspectPhrase, reviewSign, type Aspect } from "./reviews";
 import { summary, type DuelPhone } from "./duelSummary";
@@ -263,6 +263,8 @@ function weakPoint(p: Priority, c: Choice, answers: Answers, today: Date): strin
   const s = c.model.specs;
   switch (p) {
     case "photo": {
+      const d = dxomarkPhoto(c.model);
+      if (d && !answers.preferZoom) return `photo en retrait dans les mesures DXOMARK (${d.score} points)`;
       const missing = [num(s.optical_zoom) !== null && num(s.optical_zoom)! >= 2 ? null : "téléobjectif", s.ois === true ? null : "stabilisation optique"].filter(Boolean);
       return missing.length ? `équipement photo basique (sans ${missing.join(" ni ")})` : "équipement photo basique";
     }
@@ -271,8 +273,11 @@ function weakPoint(p: Priority, c: Choice, answers: Answers, today: Date): strin
       return h === null ? null : `autonomie mesurée faible (${dec(h)} h sur l'étiquette énergie UE)`;
     }
     case "video": {
+      // Sans mesure DXOMARK, la note est une projection de l'équipement : on ne parle de faiblesse que pour le 1080p.
+      const d = dxomarkVideo(c.model);
+      if (d) return `vidéo en retrait dans les mesures DXOMARK (${d.score} points)`;
       const label = videoClassLabel(s);
-      return label ? `vidéo limitée (${label})` : "vidéo limitée";
+      return videoClass(s) === "1080p" || videoClass(s) === "1080p60" ? `vidéo limitée (${label?.replace(/^vidéo /, "")})` : null;
     }
     case "longevite": {
       const d = sec(c, today);
@@ -423,6 +428,8 @@ export function factorFact(k: FactorKey, x: Choice, y: Choice, answers: Answers,
       return mx !== null && my === null ? `une fin de suivi publiée (${mx} mois restants), inconnue pour le ${y.model.name}` : null;
     }
     case "photo": {
+      const px = dxomarkPhoto(x.model), py = dxomarkPhoto(y.model);
+      if (!answers.preferZoom && px && py && px.score - py.score >= 3) return `des photos mieux notées par DXOMARK (${px.score} contre ${py.score} points${px.twin || py.twin ? ", modèle jumeau testé pour l'un des deux" : ""})`;
       const { fa, fb } = comparablePhoto(x, y);
       const extra = minus(fa, fb);
       if (extra.length) return extra.map((f) => f.label).join(", ");
@@ -433,6 +440,9 @@ export function factorFact(k: FactorKey, x: Choice, y: Choice, answers: Answers,
       return null;
     }
     case "video": {
+      // Mesure de laboratoire commune aux deux : c'est elle qui a départagé, on la cite.
+      const dx = dxomarkVideo(x.model), dy = dxomarkVideo(y.model);
+      if (dx && dy && dx.score - dy.score >= 3) return `une vidéo mieux notée par DXOMARK (${dx.score} contre ${dy.score} points${dx.twin || dy.twin ? ", modèle jumeau testé pour l'un des deux" : ""})`;
       const cx = videoClass(sx), cy = videoClass(sy);
       const order = ["1080p", "1080p60", "4k30", "4k60"];
       if (cx && cy && order.indexOf(cx) > order.indexOf(cy)) return `la ${videoClassLabel(sx)!.replace(/^vidéo /, "vidéo ")} (contre ${videoClassLabel(sy)!.replace(/^vidéo /, "")})`;
@@ -615,6 +625,8 @@ export function explainChoices(choices: Choice[], answers: Answers, today: Date)
           : "";
     }
     if (p0 === "longevite" && shared) lead = "";
+    // Vidéo à égalité avec le N°2 : l'équipement commun n'explique pas la première place, la comparaison le fait.
+    if (p0 === "video" && i === 0 && n >= 2 && tiedOnPriority("video", c, choices[1], today)) lead = "";
 
     if (p0 === "prix" && i > 0) lead = "";
     let versus: string | null = null;

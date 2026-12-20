@@ -30582,6 +30582,26 @@
       "source_url": "https://icecat.biz/fr/p/samsung/sm-s908bzkdeub/96571542.html",
       "relu_le": "2026-12-13",
       "niveau": "editorial"
+    },
+    {
+      "model_id": "apple-iphone-18-pro",
+      "key": "video",
+      "ancienne_valeur": "4K jusqu'à 120 i/s",
+      "nouvelle_valeur": "4K Dolby Vision jusqu'à 120 i/s, ProRes RAW, Log",
+      "citation": "Enregistrement vidéo 4K Dolby Vision à 24 ips, 25 ips, 30 ips, 60 ips, 100 ips ou 120 ips · Enregistrement vidéo ProRes jusqu'à 4K à 120 ips avec enregistrement externe ProRes RAW · Apple Log 2",
+      "source_url": "https://www.apple.com/fr/iphone-18-pro/specs/",
+      "relu_le": "2026-12-20",
+      "motif": "La fiche ne mentionnait que la définition et la cadence ; la page officielle annonce aussi Dolby Vision, ProRes RAW et Apple Log 2 (modes pro de montage)."
+    },
+    {
+      "model_id": "apple-iphone-18-pro-max",
+      "key": "video",
+      "ancienne_valeur": "4K jusqu'à 120 i/s",
+      "nouvelle_valeur": "4K Dolby Vision jusqu'à 120 i/s, ProRes RAW, Log",
+      "citation": "Enregistrement vidéo 4K Dolby Vision à 24 ips, 25 ips, 30 ips, 60 ips, 100 ips ou 120 ips · Enregistrement vidéo ProRes jusqu'à 4K à 120 ips avec enregistrement externe ProRes RAW · Apple Log 2",
+      "source_url": "https://www.apple.com/fr/iphone-18-pro/specs/",
+      "relu_le": "2026-12-20",
+      "motif": "La fiche ne mentionnait que la définition et la cadence ; la page officielle annonce aussi Dolby Vision, ProRes RAW et Apple Log 2 (modes pro de montage)."
     }
   ]
 }

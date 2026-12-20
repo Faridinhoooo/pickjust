@@ -446,6 +446,42 @@ function importSpecs(db: DatabaseSync) {
   run.finish();
 }
 
+/** Sous-scores Photo et Vidéo publiés par DXOMARK (data/sources/dxomark.json), enregistrés comme mesures (kind « mesure »). */
+function importDxomarkVideo(db: DatabaseSync) {
+  const run = startRun(db, "photo et vidéo DXOMARK");
+  const d = readJson("dxomark.json") as { releve_le: string; mesures: { model_id: string; photo: number; video: number; url: string }[] };
+  const upsert = db.prepare(`INSERT INTO specs (model_id, key, value, kind, source_name, source_url, checked_at) VALUES (?,?,?,'mesure',?,?,?)
+    ON CONFLICT(model_id, key, kind) DO UPDATE SET value=excluded.value, source_name=excluded.source_name, source_url=excluded.source_url, checked_at=excluded.checked_at`);
+  for (const m of d.mesures) {
+    if (!db.prepare("SELECT 1 FROM models WHERE id=?").get(m.model_id)) { run.stats.notes.push(`fiche absente pour ${m.model_id}`); continue; }
+    upsert.run(m.model_id, "video_dxomark", JSON.stringify(m.video), "DXOMARK — sous-score Vidéo", m.url, d.releve_le);
+    upsert.run(m.model_id, "photo_dxomark", JSON.stringify(m.photo), "DXOMARK — sous-score Photo", m.url, d.releve_le);
+    run.stats.updated++;
+  }
+  // Jumeau non testé : même marque, même puce, mêmes caméras, même vidéo, même zoom et même stabilisation annoncés que
+  // le modèle testé (ex. iPhone 17 Pro Max et 17 Pro). Enregistré comme fiche, jamais comme mesure de ce modèle.
+  const KEYS = ["chip", "cameras", "video", "optical_zoom", "ois"];
+  const spec = (id: string, k: string) => (db.prepare("SELECT value FROM specs WHERE model_id=? AND key=? AND kind='annonce'").get(id, k) as { value: string } | undefined)?.value ?? null;
+  const brandOf = (id: string) => (db.prepare("SELECT brand_id FROM models WHERE id=?").get(id) as { brand_id: string } | undefined)?.brand_id;
+  const tested = new Map(d.mesures.map((m) => [m.model_id, m]));
+  const twinUpsert = db.prepare(`INSERT INTO specs (model_id, key, value, kind, source_name, source_url, checked_at) VALUES (?,?,?,'annonce',?,?,?)
+    ON CONFLICT(model_id, key, kind) DO UPDATE SET value=excluded.value, source_name=excluded.source_name, source_url=excluded.source_url, checked_at=excluded.checked_at`);
+  db.prepare("DELETE FROM specs WHERE key IN ('video_dxomark_jumeau','photo_dxomark_jumeau')").run();
+  for (const { id } of db.prepare("SELECT id FROM models").all() as { id: string }[]) {
+    if (tested.has(id)) continue;
+    const sig = KEYS.map((k) => spec(id, k));
+    if (sig.some((v) => v === null)) continue;
+    const match = d.mesures.filter((m) => brandOf(m.model_id) === brandOf(id) && KEYS.every((k, i) => spec(m.model_id, k) === sig[i]));
+    if (match.length !== 1) continue;
+    const m = match[0];
+    const name = (db.prepare("SELECT name FROM models WHERE id=?").get(m.model_id) as { name: string }).name;
+    twinUpsert.run(id, "video_dxomark_jumeau", JSON.stringify(m.video), `DXOMARK — sous-score Vidéo mesuré sur : ${name} (même caméra, même puce)`, m.url, d.releve_le);
+    twinUpsert.run(id, "photo_dxomark_jumeau", JSON.stringify(m.photo), `DXOMARK — sous-score Photo mesuré sur : ${name} (même caméra, même puce)`, m.url, d.releve_le);
+    run.stats.notes.push(`${id} : jumeau de ${m.model_id}`);
+  }
+  run.finish();
+}
+
 // ───────────────────────── Médias (Wikimedia Commons) ─────────────────────────
 const BAD_WORDS = /dummy|maquette|mock-?up|leak|concept|render|prototype|logo|box|boite|boîte|boot|screen|unboxing|about|settings|packag|receipt|store|keynote|event|\band\b|\bvs\b|comparison|case|coque|charger|cable|wallpaper|camera sample|sample|photo taken|shot on|taken with|chart|diagram|icon/i;
 const OK_LICENSE = /^(CC0|Public domain|CC BY(-SA)? [\d.]+|CC BY(-SA)?)/i;
@@ -1499,6 +1535,9 @@ async function main() {
     run.finish();
     console.log(`[Configurations vérifiées] ${run.stats.notes.join(" ; ")}`);
   }
+  // Sous-score vidéo DXOMARK (mesure de laboratoire) : après les inventaires officiels, pour que toutes les fiches existent.
+  if (want("specs")) importDxomarkVideo(db);
+
   // Second passage des offres manuelles et du registre : sur une base neuve (build Vercel), les fiches créées par les
   // inventaires officiels (HONOR, OPPO, realme…) et les capacités vérifiées n'existaient pas encore au premier passage,
   // et leurs relevés étaient ignorés. Les deux chargements sont idempotents (aucune offre recréée ni réactivée).

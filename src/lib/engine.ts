@@ -9,7 +9,7 @@ import { securityDeadline, keepYearsVerdict, untilPhrase, type SupportRow, type 
 import { addEuros, withinCents } from "./money";
 import { datedWithinBudget, latestDated, type DatedPrice, type PriceObservation } from "./dated-prices";
 import { reviewSign, type PressReviews } from "./reviews";
-import { PREMIUM_AUTO_FROM, PRIORITY_FLOOR, PRIORITY_FLOOR_MIN, SECURITY_MIN_MONTHS, PRIORITY_RANK_WEIGHTS, PROFILE_WEIGHT, RANGE_MARKS, RANGE_MIN_DISTINCT, RANGE_MIN_STRONG, SCALES, SIZE_TOLERANCE_IN, UNKNOWN_PROFILE, UNKNOWN_VALUE, USAGES_WEIGHT } from "./weights";
+import { PREMIUM_AUTO_FROM, PRIORITY_FLOOR, PRIORITY_FLOOR_MIN, SECURITY_MIN_MONTHS, PRIORITY_RANK_WEIGHTS, PROFILE_WEIGHT, RANGE_MARKS, RANGE_MIN_DISTINCT, RANGE_MIN_STRONG, SCALES, SIZE_TOLERANCE_IN, UNKNOWN_PROFILE, UNKNOWN_VALUE, USAGES_WEIGHT, PHOTO_UNTESTED, untestedVideo } from "./weights";
 import { sizeClass, sizeDistance } from "./size";
 export { sizeClass, SIZE_BOUNDS, SIZE_HELP } from "./size";
 
@@ -511,8 +511,36 @@ export function normalizeAll(values: (number | null)[]): (number | null)[] {
 export type Coverage = "mesure" | "fiche" | "estimation" | "partielle" | "inconnu";
 export interface Quality { value: number | null; coverage: Coverage }
 
+/** Sous-score Vidéo DXOMARK du modèle : mesuré sur ce modèle, ou sur son jumeau testé (même caméra, même puce). */
+export function dxomarkVideo(model: Pick<CandidateModel, "specs" | "measured">): { score: number; twin: boolean } | null {
+  const own = num(model.measured.video_dxomark);
+  if (own !== null) return { score: own, twin: false };
+  const twin = num(model.specs.video_dxomark_jumeau);
+  return twin !== null ? { score: twin, twin: true } : null;
+}
+
+/** Sous-score Photo DXOMARK du modèle : mesuré sur ce modèle, ou sur son jumeau testé (même caméra, même puce). */
+export function dxomarkPhoto(model: Pick<CandidateModel, "specs" | "measured">): { score: number; twin: boolean } | null {
+  const own = num(model.measured.photo_dxomark);
+  if (own !== null) return { score: own, twin: false };
+  const twin = num(model.specs.photo_dxomark_jumeau);
+  return twin !== null ? { score: twin, twin: true } : null;
+}
+
 export function quality(p: Priority, e: TechnicalEntry, answers: Answers, today: Date): Quality {
   const s = e.model.specs;
+  if (p === "photo" && !answers.preferZoom) {
+    // Rendu mesuré (jour, nuit, portrait, couleurs) : ce que l'équipement annoncé ne dit pas. Préférence « zoom » :
+    // l'équipement (téléobjectif) reste la référence pour tous, la mesure globale ne dit pas assez sur le zoom.
+    const d = dxomarkPhoto(e.model);
+    if (d) return { value: clamp01((d.score - SCALES.photo.min) / (SCALES.photo.max - SCALES.photo.min)), coverage: d.twin ? "fiche" : "mesure" };
+  }
+  if (p === "video") {
+    // Mesure de laboratoire d'abord : elle départage ce que l'équipement annoncé ne peut pas voir (rendu, stabilisation,
+    // exposition). Le jumeau testé compte comme fiche : même matériel publié, pas une mesure de ce modèle.
+    const d = dxomarkVideo(e.model);
+    if (d) return { value: clamp01((d.score - SCALES.video.min) / (SCALES.video.max - SCALES.video.min)), coverage: d.twin ? "fiche" : "mesure" };
+  }
   const raw = rawMetric(p, e, answers, today);
   if (raw === null) return { value: null, coverage: "inconnu" };
   switch (p) {
@@ -533,8 +561,11 @@ export function quality(p: Priority, e: TechnicalEntry, answers: Answers, today:
       return { value: e.total === null ? null : clamp01(1 - e.total / answers.budget), coverage: "mesure" };
     case "photo": {
       const k = photoKnown(s);
-      return { value: clamp01(raw), coverage: k.size >= 3 ? "fiche" : "partielle" };
+      const v = answers.preferZoom ? clamp01(raw) : clamp01(PHOTO_UNTESTED.slope * raw + PHOTO_UNTESTED.intercept);
+      return { value: v, coverage: k.size >= 3 ? "fiche" : "partielle" };
     }
+    case "video":
+      return { value: untestedVideo(raw), coverage: "fiche" };
     case "fluidite":
       return { value: clamp01(raw), coverage: num(s.chip_score) !== null ? "mesure" : "estimation" };
     case "jeux":

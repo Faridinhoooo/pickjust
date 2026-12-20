@@ -31,7 +31,44 @@ export const PROFILE_WEIGHT = 0.35;
 export const SCALES = {
   autonomie: { min: 35, max: 85, unit: "h (EPREL)" },
   longevite: { max: 84, unit: "mois de sécurité restants" },
+  /** Sous-score Vidéo DXOMARK (data/sources/dxomark.json) : 90 = bas du catalogue testé, 180 = au-dessus du meilleur relevé (176). */
+  video: { min: 90, max: 180, unit: "points DXOMARK Vidéo" },
+  /** Sous-score Photo DXOMARK, même échelle (meilleur relevé : 175). */
+  photo: { min: 90, max: 180, unit: "points DXOMARK Photo" },
 } as const;
+
+/**
+ * Vidéo sans mesure DXOMARK : la note d'équipement et d'avis (0..1) est ramenée sur l'échelle DXOMARK par une droite
+ * ajustée le 20-12-2026 sur les 70 modèles qui ont les deux (pente 1,024, ordonnée −0,303, corrélation 0,60).
+ * Effet : un modèle non testé au meilleur équipement annoncé vaut environ 155 points, le niveau d'un bon haut de gamme
+ * mesuré, jamais celui des meilleurs mesurés. Sans cette mise à l'échelle, l'équipement annoncé plafonnait à 1
+ * et un milieu de gamme non testé égalait les meilleurs téléphones mesurés. Sous `knee` (0,5), la droite donnerait 0 aux
+ * modèles modestes et effacerait leurs écarts : on y passe en proportionnel (même valeur au point de raccord), pour
+ * garder l'ordre entre eux.
+ */
+/** Meilleur sous-score Vidéo relevé chez DXOMARK le 20-12-2026 (iPhone 18 Pro) : à mettre à jour avec dxomark.json. */
+export const VIDEO_BEST_MEASURED = 176;
+
+/** Meilleur sous-score Photo relevé chez DXOMARK le 20-12-2026 (OPPO Find X9 Ultra). */
+export const PHOTO_BEST_MEASURED = 175;
+
+/**
+ * Photo sans mesure DXOMARK : même principe que la vidéo, droite ajustée le 20-12-2026 sur les 70 modèles qui ont les
+ * deux (pente 0,591, ordonnée 0,185, corrélation 0,64), puis abaissée de 0,19 (10e centile des écarts) : l'équipement
+ * annoncé surestime le rendu des milieux de gamme (REDMI Note 14 Pro, Galaxy A54/A55 : 0,2 à 0,34 sous la droite).
+ * Un modèle non testé est donc présumé dans le bas des modèles mesurés au même équipement : le meilleur équipement
+ * annoncé vaut environ 143 points, un milieu de gamme avec stabilisation environ 116.
+ */
+export const PHOTO_UNTESTED = { slope: 0.591, intercept: 0.185 - 0.09 } as const;
+
+export const VIDEO_UNTESTED = { slope: 1.024, intercept: -0.303, knee: 0.5 } as const;
+
+/** Note vidéo d'un modèle sans mesure DXOMARK, sur l'échelle DXOMARK (voir VIDEO_UNTESTED). */
+export function untestedVideo(raw: number): number {
+  const { slope, intercept, knee } = VIDEO_UNTESTED;
+  const at = (x: number) => slope * x + intercept;
+  return Math.max(0, Math.min(1, raw >= knee ? at(raw) : raw * (at(knee) / knee)));
+}
 
 /**
  * Taille hors du format souhaité (préférence, non exigée) : la note décroît de 1 à 0 sur cet écart, en pouces, au-delà

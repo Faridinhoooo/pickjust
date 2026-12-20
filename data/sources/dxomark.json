@@ -1,0 +1,766 @@
+{
+ "_about": "Sous-scores Photo et Vidéo (caméra arrière) publiés par DXOMARK, relevés sur le classement public https://www.dxomark.com/smartphones/ (colonnes Photo et Video des cas d'usage). Mesure de laboratoire comparable entre modèles (protocole caméra version 6, anciens tests recalculés par DXOMARK). Seul le chiffre est repris, aucun texte. Uniquement le modèle exact testé : jamais attribué à une variante (Pro Max, Plus) non testée ; pour les Galaxy vendus en France avec une puce Exynos (S21, S22, S24, S24+), la variante Exynos testée.",
+ "releve_le": "2026-12-20",
+ "meilleur_releve": {
+  "video": 176,
+  "photo": 175
+ },
+ "mesures": [
+  {
+   "model_id": "apple-iphone-18-pro",
+   "photo": 171,
+   "video": 176,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-18-Pro"
+  },
+  {
+   "model_id": "motorola-signature-27",
+   "photo": 173,
+   "video": 173,
+   "url": "https://www.dxomark.com/smartphones/Motorola/Signature-27"
+  },
+  {
+   "model_id": "apple-iphone-17-pro",
+   "photo": 166,
+   "video": 172,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-17-Pro"
+  },
+  {
+   "model_id": "vivo-x300-pro",
+   "photo": 171,
+   "video": 169,
+   "url": "https://www.dxomark.com/smartphones/Vivo/X300-Pro"
+  },
+  {
+   "model_id": "apple-iphone-16-pro-max",
+   "photo": 158,
+   "video": 167,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-16-Pro-Max"
+  },
+  {
+   "model_id": "apple-iphone-17",
+   "photo": 155,
+   "video": 162,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-17"
+  },
+  {
+   "model_id": "vivo-x300-ultra",
+   "photo": 174,
+   "video": 162,
+   "url": "https://www.dxomark.com/smartphones/Vivo/X300-Ultra"
+  },
+  {
+   "model_id": "google-pixel-11-pro-xl",
+   "photo": 171,
+   "video": 162,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-11-Pro-XL"
+  },
+  {
+   "model_id": "oppo-find-x9-ultra",
+   "photo": 175,
+   "video": 161,
+   "url": "https://www.dxomark.com/smartphones/Oppo/Find-X9-Ultra"
+  },
+  {
+   "model_id": "google-pixel-10-pro-xl",
+   "photo": 165,
+   "video": 160,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-10-Pro-XL"
+  },
+  {
+   "model_id": "apple-iphone-16-pro",
+   "photo": 157,
+   "video": 159,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-16-Pro"
+  },
+  {
+   "model_id": "oppo-find-x9-pro",
+   "photo": 169,
+   "video": 159,
+   "url": "https://www.dxomark.com/smartphones/Oppo/Find-X9-Pro"
+  },
+  {
+   "model_id": "apple-iphone-15-pro-max",
+   "photo": 153,
+   "video": 158,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-15-Pro-Max"
+  },
+  {
+   "model_id": "apple-iphone-15-pro",
+   "photo": 153,
+   "video": 158,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-15-Pro"
+  },
+  {
+   "model_id": "xiaomi-17-ultra",
+   "photo": 170,
+   "video": 157,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/17-Ultra"
+  },
+  {
+   "model_id": "apple-iphone-17-air",
+   "photo": 134,
+   "video": 155,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-Air"
+  },
+  {
+   "model_id": "google-pixel-9-pro-xl",
+   "photo": 163,
+   "video": 155,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-9-Pro-XL"
+  },
+  {
+   "model_id": "apple-iphone-16",
+   "photo": 149,
+   "video": 154,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-16"
+  },
+  {
+   "model_id": "honor-magic8-pro",
+   "photo": 170,
+   "video": 154,
+   "url": "https://www.dxomark.com/smartphones/Honor/Magic8-Pro"
+  },
+  {
+   "model_id": "motorola-razr-fold",
+   "photo": 169,
+   "video": 154,
+   "url": "https://www.dxomark.com/smartphones/Motorola/Razr-Fold"
+  },
+  {
+   "model_id": "motorola-signature",
+   "photo": 170,
+   "video": 154,
+   "url": "https://www.dxomark.com/smartphones/Motorola/Signature"
+  },
+  {
+   "model_id": "apple-iphone-15",
+   "photo": 147,
+   "video": 153,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-15"
+  },
+  {
+   "model_id": "apple-iphone-15-plus",
+   "photo": 147,
+   "video": 153,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-15-Plus"
+  },
+  {
+   "model_id": "samsung-galaxy-s26-ultra",
+   "photo": 160,
+   "video": 153,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S26-Ultra"
+  },
+  {
+   "model_id": "oppo-find-x8-pro",
+   "photo": 160,
+   "video": 151,
+   "url": "https://www.dxomark.com/smartphones/Oppo/Find-X8-Pro"
+  },
+  {
+   "model_id": "samsung-galaxy-s26",
+   "photo": 144,
+   "video": 151,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S26"
+  },
+  {
+   "model_id": "honor-magic6-pro",
+   "photo": 160,
+   "video": 150,
+   "url": "https://www.dxomark.com/smartphones/Honor/Magic6-Pro"
+  },
+  {
+   "model_id": "samsung-galaxy-s25-ultra",
+   "photo": 152,
+   "video": 150,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S25-Ultra"
+  },
+  {
+   "model_id": "xiaomi-14-ultra",
+   "photo": 144,
+   "video": 150,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/14-Ultra"
+  },
+  {
+   "model_id": "apple-iphone-14-pro",
+   "photo": 143,
+   "video": 149,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-14-Pro"
+  },
+  {
+   "model_id": "apple-iphone-14-pro-max",
+   "photo": 143,
+   "video": 149,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-14-Pro-Max"
+  },
+  {
+   "model_id": "google-pixel-8-pro",
+   "photo": 155,
+   "video": 149,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-8-Pro"
+  },
+  {
+   "model_id": "honor-magic7-pro",
+   "photo": 148,
+   "video": 149,
+   "url": "https://www.dxomark.com/smartphones/Honor/Magic7-Pro"
+  },
+  {
+   "model_id": "google-pixel-8",
+   "photo": 152,
+   "video": 148,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-8"
+  },
+  {
+   "model_id": "apple-iphone-13-pro",
+   "photo": 140,
+   "video": 146,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-13-Pro"
+  },
+  {
+   "model_id": "apple-iphone-13-pro-max",
+   "photo": 140,
+   "video": 146,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-13-Pro-Max"
+  },
+  {
+   "model_id": "apple-iphone-14",
+   "photo": 135,
+   "video": 146,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-14"
+  },
+  {
+   "model_id": "apple-iphone-14-plus",
+   "photo": 135,
+   "video": 146,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-14-Plus"
+  },
+  {
+   "model_id": "xiaomi-17-pro-max",
+   "photo": 165,
+   "video": 146,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/17-Pro-Max"
+  },
+  {
+   "model_id": "vivo-x100-pro",
+   "photo": 149,
+   "video": 145,
+   "url": "https://www.dxomark.com/smartphones/Vivo/X100-Pro"
+  },
+  {
+   "model_id": "apple-iphone-13",
+   "photo": 133,
+   "video": 144,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-13"
+  },
+  {
+   "model_id": "apple-iphone-13-mini",
+   "photo": 133,
+   "video": 144,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-13-mini"
+  },
+  {
+   "model_id": "honor-magic5-pro",
+   "photo": 154,
+   "video": 144,
+   "url": "https://www.dxomark.com/smartphones/Honor/Magic5-Pro"
+  },
+  {
+   "model_id": "xiaomi-15t-pro",
+   "photo": 152,
+   "video": 144,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/15T-Pro"
+  },
+  {
+   "model_id": "xiaomi-15-ultra",
+   "photo": 167,
+   "video": 143,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/15-Ultra"
+  },
+  {
+   "model_id": "google-pixel-7-pro",
+   "photo": 148,
+   "video": 143,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-7-Pro"
+  },
+  {
+   "model_id": "google-pixel-7",
+   "photo": 145,
+   "video": 143,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-7"
+  },
+  {
+   "model_id": "google-pixel-11",
+   "photo": 161,
+   "video": 142,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-11"
+  },
+  {
+   "model_id": "samsung-galaxy-z-fold7",
+   "photo": 147,
+   "video": 141,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-Z-Fold7"
+  },
+  {
+   "model_id": "xiaomi-14",
+   "photo": 137,
+   "video": 138,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/14"
+  },
+  {
+   "model_id": "xiaomi-14t-pro",
+   "photo": 129,
+   "video": 138,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/14T-Pro"
+  },
+  {
+   "model_id": "samsung-galaxy-s24-ultra",
+   "photo": 144,
+   "video": 137,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S24-Ultra"
+  },
+  {
+   "model_id": "samsung-galaxy-s23-ultra",
+   "photo": 139,
+   "video": 137,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S23-Ultra"
+  },
+  {
+   "model_id": "xiaomi-13-ultra",
+   "photo": 138,
+   "video": 137,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/13-Ultra"
+  },
+  {
+   "model_id": "samsung-galaxy-s23-plus",
+   "photo": 129,
+   "video": 137,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S23+"
+  },
+  {
+   "model_id": "samsung-galaxy-s23",
+   "photo": 129,
+   "video": 137,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S23"
+  },
+  {
+   "model_id": "honor-magic-v3",
+   "photo": 137,
+   "video": 135,
+   "url": "https://www.dxomark.com/smartphones/Honor/Magic-V3"
+  },
+  {
+   "model_id": "motorola-edge-40-pro",
+   "photo": 133,
+   "video": 135,
+   "url": "https://www.dxomark.com/smartphones/Motorola/Edge-40-Pro"
+  },
+  {
+   "model_id": "motorola-edge-50-ultra",
+   "photo": 150,
+   "video": 134,
+   "url": "https://www.dxomark.com/smartphones/Motorola/Edge-50-Ultra"
+  },
+  {
+   "model_id": "honor-200-pro",
+   "photo": 138,
+   "video": 134,
+   "url": "https://www.dxomark.com/smartphones/Honor/200-Pro"
+  },
+  {
+   "model_id": "xiaomi-13t-pro",
+   "photo": 135,
+   "video": 134,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/13T-Pro"
+  },
+  {
+   "model_id": "xiaomi-15",
+   "photo": 150,
+   "video": 133,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/15"
+  },
+  {
+   "model_id": "vivo-x90-pro",
+   "photo": 133,
+   "video": 133,
+   "url": "https://www.dxomark.com/smartphones/Vivo/X90-Pro"
+  },
+  {
+   "model_id": "google-pixel-6-pro",
+   "photo": 138,
+   "video": 133,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-6-Pro"
+  },
+  {
+   "model_id": "xiaomi-14t",
+   "photo": 130,
+   "video": 133,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/14T"
+  },
+  {
+   "model_id": "google-pixel-7a",
+   "photo": 138,
+   "video": 133,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-7a"
+  },
+  {
+   "model_id": "google-pixel-6",
+   "photo": 136,
+   "video": 133,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-6"
+  },
+  {
+   "model_id": "xiaomi-13t",
+   "photo": 121,
+   "video": 132,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/13T"
+  },
+  {
+   "model_id": "samsung-galaxy-s25-edge",
+   "photo": 144,
+   "video": 131,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S25-Edge"
+  },
+  {
+   "model_id": "samsung-galaxy-s22-ultra",
+   "photo": 127,
+   "video": 131,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S22-Ultra-(Exynos)"
+  },
+  {
+   "model_id": "google-pixel-fold",
+   "photo": 137,
+   "video": 131,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-Fold"
+  },
+  {
+   "model_id": "samsung-galaxy-s23-fe",
+   "photo": 124,
+   "video": 131,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S23-FE"
+  },
+  {
+   "model_id": "apple-iphone-12-pro-max",
+   "photo": 131,
+   "video": 130,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-12-Pro-Max"
+  },
+  {
+   "model_id": "apple-iphone-12-pro",
+   "photo": 126,
+   "video": 130,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-12-Pro"
+  },
+  {
+   "model_id": "apple-iphone-12",
+   "photo": 127,
+   "video": 130,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-12"
+  },
+  {
+   "model_id": "apple-iphone-12-mini",
+   "photo": 128,
+   "video": 129,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-12-mini"
+  },
+  {
+   "model_id": "xiaomi-13-pro",
+   "photo": 136,
+   "video": 129,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/13-Pro"
+  },
+  {
+   "model_id": "samsung-galaxy-z-flip7",
+   "photo": 142,
+   "video": 128,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-Z-Flip7"
+  },
+  {
+   "model_id": "google-pixel-8a",
+   "photo": 141,
+   "video": 128,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-8a"
+  },
+  {
+   "model_id": "samsung-galaxy-z-flip5",
+   "photo": 132,
+   "video": 128,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-Z-Flip5"
+  },
+  {
+   "model_id": "google-pixel-9",
+   "photo": 152,
+   "video": 126,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-9"
+  },
+  {
+   "model_id": "google-pixel-6a",
+   "photo": 133,
+   "video": 126,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-6a"
+  },
+  {
+   "model_id": "honor-90",
+   "photo": 128,
+   "video": 126,
+   "url": "https://www.dxomark.com/smartphones/Honor/90"
+  },
+  {
+   "model_id": "motorola-moto-g75-5g",
+   "photo": 86,
+   "video": 126,
+   "url": "https://www.dxomark.com/smartphones/Motorola/Moto-g75-5G"
+  },
+  {
+   "model_id": "samsung-galaxy-s24-fe",
+   "photo": 136,
+   "video": 125,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S24-FE"
+  },
+  {
+   "model_id": "samsung-galaxy-s24",
+   "photo": 134,
+   "video": 125,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S24-(Exynos)"
+  },
+  {
+   "model_id": "samsung-galaxy-s24-plus",
+   "photo": 134,
+   "video": 125,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S24+-(Exynos)"
+  },
+  {
+   "model_id": "honor-magic-v5",
+   "photo": 164,
+   "video": 124,
+   "url": "https://www.dxomark.com/smartphones/Honor/Magic-V5"
+  },
+  {
+   "model_id": "samsung-galaxy-s22-plus",
+   "photo": 122,
+   "video": 124,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S22+-(Exynos)"
+  },
+  {
+   "model_id": "samsung-galaxy-z-fold5",
+   "photo": 127,
+   "video": 123,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-Z-Fold5"
+  },
+  {
+   "model_id": "samsung-galaxy-z-fold4",
+   "photo": 131,
+   "video": 122,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-Z-Fold4"
+  },
+  {
+   "model_id": "honor-200",
+   "photo": 133,
+   "video": 121,
+   "url": "https://www.dxomark.com/smartphones/Honor/200"
+  },
+  {
+   "model_id": "xiaomi-13",
+   "photo": 131,
+   "video": 121,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/13"
+  },
+  {
+   "model_id": "oneplus-11",
+   "photo": 134,
+   "video": 121,
+   "url": "https://www.dxomark.com/smartphones/OnePlus/11"
+  },
+  {
+   "model_id": "honor-magic-v2",
+   "photo": 109,
+   "video": 120,
+   "url": "https://www.dxomark.com/smartphones/Honor/Magic-V2"
+  },
+  {
+   "model_id": "oppo-find-n2-flip",
+   "photo": 121,
+   "video": 119,
+   "url": "https://www.dxomark.com/smartphones/Oppo/Find-N2-Flip"
+  },
+  {
+   "model_id": "redmi-note-13-pro-5g",
+   "photo": 121,
+   "video": 118,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/Redmi-Note-13-Pro-5G"
+  },
+  {
+   "model_id": "sony-xperia-5-v",
+   "photo": 124,
+   "video": 118,
+   "url": "https://www.dxomark.com/smartphones/Sony/Xperia-5-V"
+  },
+  {
+   "model_id": "samsung-galaxy-z-flip6",
+   "photo": 135,
+   "video": 117,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-Z-Flip6"
+  },
+  {
+   "model_id": "redmi-note-13-pro-plus-5g",
+   "photo": 123,
+   "video": 117,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/Redmi-Note-13-Pro-Plus-5G"
+  },
+  {
+   "model_id": "samsung-galaxy-a55-5g",
+   "photo": 110,
+   "video": 117,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-A55-5G"
+  },
+  {
+   "model_id": "redmi-note-14-pro-5g",
+   "photo": 103,
+   "video": 117,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/Redmi-Note-14-Pro-5G"
+  },
+  {
+   "model_id": "redmi-note-12-pro-plus-5g",
+   "photo": 117,
+   "video": 117,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/Redmi-Note-12-Pro+-5G"
+  },
+  {
+   "model_id": "samsung-galaxy-s22",
+   "photo": 119,
+   "video": 116,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S22-(Exynos)"
+  },
+  {
+   "model_id": "motorola-edge-40-neo",
+   "photo": 102,
+   "video": 116,
+   "url": "https://www.dxomark.com/smartphones/Motorola/Edge-40-Neo"
+  },
+  {
+   "model_id": "samsung-galaxy-z-fold6",
+   "photo": 138,
+   "video": 115,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-Z-Fold6"
+  },
+  {
+   "model_id": "asus-zenfone-11-ultra",
+   "photo": 131,
+   "video": 115,
+   "url": "https://www.dxomark.com/smartphones/Asus/Zenfone-11-Ultra"
+  },
+  {
+   "model_id": "samsung-galaxy-a54-5g",
+   "photo": 106,
+   "video": 115,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-A54-5G"
+  },
+  {
+   "model_id": "samsung-galaxy-z-flip4",
+   "photo": 125,
+   "video": 113,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-Z-Flip4"
+  },
+  {
+   "model_id": "samsung-galaxy-z-flip3-5g",
+   "photo": 118,
+   "video": 110,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-Z-Flip3-5G"
+  },
+  {
+   "model_id": "samsung-galaxy-a35-5g",
+   "photo": 107,
+   "video": 110,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-A35-5G"
+  },
+  {
+   "model_id": "google-pixel-10a",
+   "photo": 149,
+   "video": 109,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-10a"
+  },
+  {
+   "model_id": "samsung-galaxy-a56-5g",
+   "photo": 117,
+   "video": 108,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-A56"
+  },
+  {
+   "model_id": "motorola-edge-50-neo",
+   "photo": 118,
+   "video": 107,
+   "url": "https://www.dxomark.com/smartphones/Motorola/Edge-50-Neo"
+  },
+  {
+   "model_id": "apple-iphone-se-2022",
+   "photo": 126,
+   "video": 106,
+   "url": "https://www.dxomark.com/smartphones/Apple/iPhone-SE-(2022)"
+  },
+  {
+   "model_id": "asus-rog-phone-7",
+   "photo": 126,
+   "video": 106,
+   "url": "https://www.dxomark.com/smartphones/Asus/ROG-Phone-7"
+  },
+  {
+   "model_id": "samsung-galaxy-z-fold3-5g",
+   "photo": 129,
+   "video": 105,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-Z-Fold3-5G"
+  },
+  {
+   "model_id": "google-pixel-9a",
+   "photo": 144,
+   "video": 100,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-9a"
+  },
+  {
+   "model_id": "samsung-galaxy-s21-ultra-5g",
+   "photo": 121,
+   "video": 100,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S21-Ultra-5G-(Exynos)"
+  },
+  {
+   "model_id": "redmi-note-14-5g",
+   "photo": 105,
+   "video": 99,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/Redmi-Note-14-5G"
+  },
+  {
+   "model_id": "google-pixel-9-pro-fold",
+   "photo": 148,
+   "video": 98,
+   "url": "https://www.dxomark.com/smartphones/Google/Pixel-9-Pro-Fold"
+  },
+  {
+   "model_id": "samsung-galaxy-s25-fe",
+   "photo": 130,
+   "video": 98,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S25-FE"
+  },
+  {
+   "model_id": "redmi-note-12-pro-5g",
+   "photo": 108,
+   "video": 98,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/Redmi-Note-12-Pro-5G"
+  },
+  {
+   "model_id": "samsung-galaxy-s21-5g",
+   "photo": 118,
+   "video": 90,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S21-5G-(Exynos)"
+  },
+  {
+   "model_id": "redmi-note-14-pro-plus-5g",
+   "photo": 111,
+   "video": 90,
+   "url": "https://www.dxomark.com/smartphones/Xiaomi/Redmi-Note-14-Pro+-5G"
+  },
+  {
+   "model_id": "samsung-galaxy-s21-plus-5g",
+   "photo": 118,
+   "video": 89,
+   "url": "https://www.dxomark.com/smartphones/Samsung/Galaxy-S21+-5G-(Exynos)"
+  }
+ ]
+}
