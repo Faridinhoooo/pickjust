@@ -1414,3 +1414,17 @@ body { letter-spacing: -0.011em; }
 .pj-res-recap a:hover {color:var(--text)}
 @media (min-width:640px){.pj-res-recap {justify-content:flex-start}}
 .pj-brief-title {font-size:15px;font-weight:650;letter-spacing:-.015em}
+
+/*
+ * Mode nuit : fond ardoise neutre plutôt que noir, pour que les cartes se détachent et que les photos restent
+ * fidèles (pas de teinte sur le fond), avec un voile bleu-violet très doux en haut de page.
+ */
+:root[data-theme=dark]:has(.premium) {--page:#15171c;--panel:#1e2128;--panel-2:#282c35;--panel-hover:#2f343e;--line:#ffffff17;--band:#1a1d23;--header-bg:rgba(21,23,28,.82);--night-glow:rgba(90,130,255,.10);--night-glow-2:rgba(150,110,255,.06)}
+:root[data-theme=dark] .home {--band-alt:#1a1d23;--card-on-band:#15171c}
+:root[data-theme=dark] body.premium {
+  background:
+    radial-gradient(120% 60% at 50% -10%, var(--night-glow), transparent 60%),
+    radial-gradient(80% 50% at 100% 0%, var(--night-glow-2), transparent 70%),
+    var(--page);
+  background-attachment: fixed;
+}

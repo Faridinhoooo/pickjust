@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   description: "Entre ton budget, précise tes besoins et découvre quel smartphone acheter, dans quel état et pourquoi.",
 };
 
-export const viewport: Viewport = { themeColor: "#060810", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#15171c", width: "device-width", initialScale: 1 };
 
 
 

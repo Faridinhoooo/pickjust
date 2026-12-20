@@ -27,7 +27,7 @@ export function ThemeToggle() {
     const root = document.documentElement;
     root.classList.add("theme-switching");
     root.dataset.theme = next;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",next === "light" ? "#fafafa" : "#060810");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",next === "light" ? "#fafafa" : "#15171c");
     try {
       localStorage.setItem(KEY, next);
     } catch {
