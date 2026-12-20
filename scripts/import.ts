@@ -1499,6 +1499,13 @@ async function main() {
     run.finish();
     console.log(`[Configurations vérifiées] ${run.stats.notes.join(" ; ")}`);
   }
+  // Second passage des offres manuelles et du registre : sur une base neuve (build Vercel), les fiches créées par les
+  // inventaires officiels (HONOR, OPPO, realme…) et les capacités vérifiées n'existaient pas encore au premier passage,
+  // et leurs relevés étaient ignorés. Les deux chargements sont idempotents (aucune offre recréée ni réactivée).
+  if (want("offers")) {
+    importManualOffers(db);
+    importPriceObservations(db);
+  }
   // Compléments de support logiciel (data/sources/support-complements.json) : champs vides seulement, provenance conservée.
   {
     const run = startRun(db, "Compléments de support (data/sources/support-complements.json)");
