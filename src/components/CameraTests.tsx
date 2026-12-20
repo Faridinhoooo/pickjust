@@ -7,6 +7,7 @@ export function CameraTests({phone,aspect}:{phone:DuelPhone;aspect:"photo"|"vide
   const colors=aspect==="colors";
   const review=aspect==="colors"?undefined:phone.reviews[aspect];
   const scores=data?.scores;
+  const dx=data?.rendu;
   const notes=colors?data?.colors:[...(data?.notes.filter(n=>n.aspect===aspect)??[]),...(aspect==="photo"?data?.observations??[]:[])];
   const limits=data?.limits?.filter(f=>f.aspect===aspect)??[];
   const individual=data?.individual.find(n=>n.aspect===aspect);
@@ -14,6 +15,13 @@ export function CameraTests({phone,aspect}:{phone:DuelPhone;aspect:"photo"|"vide
     <h3 className="font-bold text-base">{phone.name}</h3>
     {review && <p>{verdictLabel(review.verdict)} · {review.count} tests<br/>
       {review.sources.map(s=><a key={s.url} className="underline mr-2" href={s.url}>{s.source}</a>)}</p>}
+    {aspect!=="colors" && dx?.scores[aspect] && <p>
+      <a href={dx.url} className="underline">Test DXOMARK{dx.date ? " · "+dx.date.split("-").reverse().join("/") : ""}</a>
+      <br/>{(aspect==="photo"
+        ? [["Photo",dx.scores.photo],["Objectif principal",dx.scores.photo_main],["Portrait",dx.scores.bokeh],["Ultra grand-angle",dx.scores.ultra_wide],["Zoom",dx.scores.tele]]
+        : [["Vidéo",dx.scores.video],["Caméra principale",dx.scores.video_main],["Ultra grand-angle",dx.scores.video_uw],["Zoom",dx.scores.video_tele]]
+      ).filter(([,v])=>v!==undefined).map(([l,v])=>`${l} ${Number(v)<=20?"absent":v}`).join(" · ")}
+    </p>}
     {!review && individual && !notes?.some(n=>n.url===individual.url) && <a className="block underline" href={individual.url}>{individual.text}</a>}
     {aspect==="photo" && (data?.mainPhoto || scores) && <p>
       <a href={data?.benchmarks?.url??"https://www.phonearena.com/phones/benchmarks/camera"} className="underline">Indices photo PhoneArena · 17/12/2026</a>

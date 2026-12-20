@@ -15,6 +15,11 @@ import lenses from "../../data/sources/duel-lenses.json";
 import video from "../../data/sources/duel-video.json";
 import photo from "../../data/sources/duel-photo.json";
 import battery from "../../data/sources/duel-battery.json";
+import renduData from "../../data/sources/duel-rendu.json";
+
+/** Rendu photo et vidéo d'après DXOMARK (data/sources/duel-rendu.json) : notes et constats reformulés, avec le lien du test. */
+export type Rendu = {url:string; date:string|null; scores:Partial<Record<"photo"|"video"|"photo_main"|"bokeh"|"ultra_wide"|"tele"|"video_main"|"video_uw"|"video_tele",number>>;
+  photo?:Partial<Record<"couleurs"|"details"|"contraste"|"nuit"|"portrait"|"zoom",string>>; video?:Partial<Record<"stabilisation"|"couleurs"|"dynamique"|"autofocus",string>>};
 
 type Note = {axes?:string; aspect:string; text:string; source:string; url:string; date:string};
 type Battery = (typeof battery)[keyof typeof battery];
@@ -58,5 +63,5 @@ export function evidence(id:string, capacity:unknown) {
   const playback=local && local.capacity===capacity ? local : undefined;
   const mainPhoto=(primary as Record<string,number>)[id] ?? phoneTests[id]?.mainPhoto;
   const limits=testFlaws(id).filter(f=>f.aspect);
-  return {limits,mainPhoto,benchmarks:phoneTests[id],colors, playback, notes, individual, observations, endurance, scores:scores[id]};
+  return {limits,mainPhoto,benchmarks:phoneTests[id],colors, playback, notes, individual, observations, endurance, scores:scores[id], rendu:(renduData.models as Record<string,Rendu>)[id]};
 }

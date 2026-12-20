@@ -38,3 +38,22 @@ it("compare la caméra principale sans remplacer la note de l’ensemble des obj
   expect(rows.some(r=>r.title==="Photo")).toBe(true);
   expect(summary(mid,high,"general",true).rows.filter(r=>r.title.includes("1×"))).toHaveLength(0);
 });
+
+it("détaille la photo et la vidéo d’après DXOMARK et nuance l’avis",()=>{
+  const s26=phone("samsung-galaxy-s26-ultra",5), ip=phone("apple-iphone-18-pro",4);
+  const photo=summary(s26,ip,"photo",false);
+  const titles=photo.rows.map(r=>r.title);
+  expect(titles.slice(0,3)).toEqual(["Photo","Objectif principal · 1×","Couleurs et contraste"]);
+  expect(photo.rows[0].win).toBe(ip.id);
+  expect(photo.rows.find(r=>r.title==="Couleurs et contraste")!.body).toContain(s26.id+" — ");
+  expect(photo.advice).toMatch(/171 contre 160 chez DXOMARK/);
+  expect(photo.advice).toMatch(/affaire de goût/);
+  const video=summary(s26,ip,"video",false);
+  expect(video.rows.map(r=>r.title)).toContain("Mise au point");
+  expect(video.advice).toMatch(/net avantage/);
+  // Vues ciblées : la note DXOMARK de l’objectif concerné, chiffre le plus haut en premier.
+  expect(summary(s26,ip,"filmMain",false).rows[0].body).toContain("189 contre 160");
+  const general=summary(s26,ip,"general",false).rows;
+  expect(general.some(r=>r.title==="Notre lecture photo et vidéo" && r.lead)).toBe(true);
+  expect(general.some(r=>r.title.includes("1×"))).toBe(false);
+});

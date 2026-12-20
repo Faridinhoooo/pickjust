@@ -22,6 +22,24 @@ export type DuelPhone = {
 
 type Side = "a" | "b" | null;
 type Criterion = { key: string; title: string; side: Side; body: string; benefit: string };
+type DxScore = "photo"|"video"|"photo_main"|"bokeh"|"ultra_wide"|"tele"|"video_main"|"video_uw"|"video_tele";
+/** Lignes détaillées tirées des tests DXOMARK : constats reformulés (fields) et, quand elle existe, la note de l'objectif concerné. */
+const DX_ROWS: { key: string; aspect: "photo"|"video"; title: string; benefit: string; fields: string[]; score?: DxScore }[] = [
+  { key:"dx_main", aspect:"photo", title:"Objectif principal · 1×", benefit:"les photos à 1×", fields:[], score:"photo_main" },
+  { key:"dx_couleurs", aspect:"photo", title:"Couleurs et contraste", benefit:"les couleurs", fields:["couleurs","contraste"] },
+  { key:"dx_details", aspect:"photo", title:"Détails", benefit:"les détails", fields:["details"] },
+  { key:"dx_nuit", aspect:"photo", title:"De nuit", benefit:"les photos de nuit", fields:["nuit"] },
+  { key:"dx_portrait", aspect:"photo", title:"Portrait", benefit:"les portraits", fields:["portrait"], score:"bokeh" },
+  { key:"dx_zoom", aspect:"photo", title:"Zoom", benefit:"les photos zoomées", fields:["zoom"], score:"tele" },
+  { key:"dx_wide", aspect:"photo", title:"Ultra grand-angle", benefit:"les photos de groupe", fields:[], score:"ultra_wide" },
+  { key:"dx_vmain", aspect:"video", title:"Vidéo au quotidien", benefit:"la vidéo avec la caméra principale", fields:[], score:"video_main" },
+  { key:"dx_stab", aspect:"video", title:"Stabilisation", benefit:"la stabilisation", fields:["stabilisation"] },
+  { key:"dx_vcolor", aspect:"video", title:"Couleurs et plage dynamique", benefit:"les couleurs en vidéo", fields:["couleurs","dynamique"] },
+  { key:"dx_af", aspect:"video", title:"Mise au point", benefit:"la mise au point", fields:["autofocus"] },
+  { key:"dx_vzoom", aspect:"video", title:"Filmer de loin", benefit:"le zoom en vidéo", fields:[], score:"video_tele" },
+  { key:"dx_vwide", aspect:"video", title:"Filmer un groupe", benefit:"la vidéo en ultra grand-angle", fields:[], score:"video_uw" },
+];
+const listOf=(items:string[])=>items.length<2?items[0]??"":items.slice(0,-1).join(", ")+" et "+items.at(-1);
 const num = (v: unknown) => typeof v === "number" && Number.isFinite(v) ? v : null;
 const str = (v: unknown) => typeof v === "string" && v.trim() ? v.trim() : null;
 const ahead = (a: number | null, b: number | null, threshold = 0): Side =>
@@ -200,6 +218,18 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
   if ([a.id,b.id].includes("apple-iphone-18-pro") && [a.id,b.id].includes("samsung-galaxy-s26-ultra")) {
     rows[1].body="Dans le même plan filmé en 4K HDR à 30 images par seconde, Tom’s Guide trouve le zoom de l’iPhone plus fluide. Le Galaxy hésite un instant avant de refaire le point, mais montre plus de détails en très gros plan.";
     rows.push({key:"transition",title:"Fluidité du zoom en vidéo",side:a.id==="apple-iphone-18-pro"?"a":"b",body:"Si tu passes d’un plan large à un sujet rapproché sans couper, ce changement de cadrage est plus doux sur l’iPhone dans cet essai.",benefit:"la fluidité du zoom pendant que tu filmes"});
+  }
+  // DXOMARK : même protocole pour tous les téléphones ; ses notes photo et vidéo passent avant les autres bancs.
+  const dxA=a.evidence?.rendu, dxB=b.evidence?.rendu;
+  const dxBoth=!!(dxA?.scores.photo && dxB?.scores.photo && dxA?.scores.video && dxB?.scores.video);
+  if(dxBoth){
+    for(const [index,k,field] of [[0,"photo","photo"],[1,"video","vidéo"]] as const){
+      const x=dxA!.scores[k]!, y=dxB!.scores[k]!, side=ahead(x,y,4);
+      const extra=index===1 && rows[1].body.includes("Tom’s Guide") ? " "+rows[1].body : "";
+      rows[index].side=side;
+      rows[index].benefit=index===0?"la qualité photo globale":"la qualité vidéo";
+      rows[index].body=(side?"DXOMARK donne l’avantage au "+better(side)+" en "+field:"En "+field+", DXOMARK place les deux au même niveau")+" : "+x+" points pour le "+a.name+", "+y+" pour le "+b.name+"."+extra;
+    }
   }
   for(const [index,aspect] of [[0,"photo"],[1,"video"],[4,"autonomie"]] as const){
     if(rows[index].side || (index!==4 && labA && labB) || (index===4 && measured)) continue;
@@ -610,8 +640,57 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
       advice=[intro,(change && high==="a"?"Ton ":"Le ")+upper+" prend l’avantage pour "+benefits+".",speed,tail].filter(Boolean).join(" ");
     } else if(change && intro) advice=intro+" "+advice;
   }
+  // Vue Photo ou Vidéo : la note globale, puis ce que les tests DXOMARK disent de chaque point, téléphone par téléphone.
+  // Vues ciblées (zoom, ultra grand-angle, vidéo au quotidien…) : la ligne DXOMARK correspondante remplace les autres bancs.
+  const DX_FOCUS:Record<string,string>={zoom:"dx_zoom",lenses:"dx_wide",filmMain:"dx_vmain",filmZoom:"dx_vzoom",filmWide:"dx_vwide"};
+  function dxTopic(kind:string,topic:Criterion[]){
+    if(DX_FOCUS[kind]){
+      const only=dxRows(d=>d.key===DX_FOCUS[kind]);
+      if(only.length) topic.splice(0,topic.length,...only);
+      return;
+    }
+    const keep=topic.filter(r=>["photo","video","colors","transition"].includes(r.key));
+    const main=keep.filter(r=>r.key===kind), rest=keep.filter(r=>r.key!==kind);
+    topic.splice(0,topic.length,...main,...dxRows(d=>d.aspect===kind && d.key!=="dx_vwide"),...rest);
+  }
+  function dxRows(pick:(d:typeof DX_ROWS[number])=>boolean):Criterion[]{
+    return DX_ROWS.filter(pick).flatMap(d=>{
+      const kind=d.aspect;
+      const voices=[a,b].flatMap(p=>{
+        const texts=(p.evidence?.rendu?.[kind] as Record<string,string>|undefined)??{};
+        const t=d.fields.map(f=>texts[f]).filter(Boolean).join(" ");
+        return t?[p.name+" — "+t]:[];
+      });
+      let side:Side=null, intro="";
+      if(d.score){
+        const x=dxA!.scores[d.score], y=dxB!.scores[d.score];
+        const has=(v:number|undefined)=>!!v && v>20;
+        if(has(x) && has(y)){ side=ahead(x!,y!,5); intro=side?"Le "+better(side)+" fait mieux chez DXOMARK ("+Math.max(x!,y!)+" contre "+Math.min(x!,y!)+").":"Résultats proches chez DXOMARK ("+x+" et "+y+")."; }
+        else if(has(x)!==has(y) && (d.key==="dx_wide" || d.key==="dx_vwide")) intro="Seul le "+(has(x)?a.name:b.name)+" a un ultra grand-angle.";
+      }
+      return intro || voices.length ? [{key:d.key,title:d.title,side,benefit:d.benefit,body:[intro,...voices].filter(Boolean).join("\n")}] : [];
+    });
+  }
+  // L'avis PickJust en photo ou en vidéo : la note DXOMARK tranche, les notes par objectif disent où se joue l'écart.
+  function lecture(kind:"photo"|"video"):string{
+    const x=dxA!.scores[kind]!, y=dxB!.scores[kind]!, side=ahead(x,y,4), gap=Math.abs(x-y);
+    const field=kind==="photo"?"photo":"vidéo";
+    const cats:[DxScore,string][]=kind==="photo"
+      ?[["photo_main","avec l’objectif principal"],["bokeh","en portrait"],["ultra_wide","en ultra grand-angle"],["tele","au zoom"]]
+      :[["video_main","avec la caméra principale"],["video_uw","en ultra grand-angle"],["video_tele","pour filmer de loin"]];
+    const leads=(s:"a"|"b")=>cats.filter(([c])=>{const p=dxA!.scores[c],q=dxB!.scores[c]; return !!p && !!q && p>20 && q>20 && (s==="a"?p-q:q-p)>=5;}).map(([,l])=>l);
+    if(!side){
+      const ea=leads("a"),eb=leads("b");
+      return "En "+field+", DXOMARK place les deux au même niveau ("+x+" et "+y+")."+(ea.length?" Le "+a.name+" fait mieux "+listOf(ea)+".":"")+(eb.length?" Le "+b.name+" fait mieux "+listOf(eb)+".":"")+" Le choix tient surtout au rendu que tu préfères.";
+    }
+    const lose=side==="a"?"b":"a", why=leads(side), back=leads(lose);
+    return "En "+field+", on donne "+(gap>=20?"un net avantage":gap>=10?"l’avantage":"un léger avantage")+" au "+better(side)+" ("+(side==="a"?x:y)+" contre "+(side==="a"?y:x)+" chez DXOMARK)"+(why.length?", surtout "+listOf(why.slice(0,2)):"")+"."+(back.length?" Le "+better(lose)+" reprend l’avantage "+listOf(back)+".":"");
+  }
   function labelFor(key:string,side:Side){
     const win=!!side;
+    if(dxBoth && (key==="photo" || key==="video")) return advantage(win,Math.abs(dxA!.scores[key]!-dxB!.scores[key]!),4,10,20);
+    const dxKey=dxBoth?DX_ROWS.find(r=>r.key===key)?.score:undefined;
+    if(dxKey) return advantage(win,Math.abs((dxA!.scores[dxKey]??0)-(dxB!.scores[dxKey]??0)),5,12,25);
     if(range && presumed.has(key)) return advantage(win,range.gap,0,1.5,2.5);
     if(progressed.has(key)) return leaped?"Avantage":"Légère avance";
     if(key==="mainPhoto" && mainA && mainB) return advantage(win,Math.abs(mainA-mainB),4,10,20);
@@ -642,7 +721,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     body:"Aucun essai retenu ne permet de dire si les couleurs restent aussi fidèles sur les deux téléphones quand tu changes d’objectif."
   });
   const mainA=a.evidence?.mainPhoto,mainB=b.evidence?.mainPhoto;
-  const closePhoto=labA && labB && Math.abs(labA[0]-labB[0])<=4;
+  const closePhoto=!dxBoth && labA && labB && Math.abs(labA[0]-labB[0])<=4;
   if(closePhoto && (wideSide || zoomSide)){
     const row=rows.find(r=>r.key==="photo")!;
     row.title="Photo";
@@ -659,12 +738,13 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
       row.side=ahead(mainA,mainB,4);
     }
   }
-  if(focusKey==="photo" && mainA && mainB && !topic.some(r=>r.title.includes("1×") || r.title.includes("objectif principal"))){
+  if(dxBoth && (focusKey==="photo" || focusKey==="video" || DX_FOCUS[focusKey])) dxTopic(focusKey,topic);
+  if(focusKey==="photo" && !dxBoth && mainA && mainB && !topic.some(r=>r.title.includes("1×") || r.title.includes("objectif principal"))){
     const side=ahead(mainA,mainB,4);
     topic.splice(1,0,{key:"mainPhoto",title:"Objectif principal · 1×",side,benefit:"les photos à 1×",
       body:(side?"À 1×, le "+better(side)+" obtient le meilleur résultat chez PhoneArena.":"À 1×, les résultats sont proches chez PhoneArena.")+" "+pair(mainA+" points",mainB+" points")});
   }
-  if((focusKey==="photo" || focusKey==="lenses") && !topic.some(r=>r.key==="lenses") && labA && labB)
+  if((focusKey==="photo" || focusKey==="lenses") && !dxBoth && !topic.some(r=>r.key==="lenses") && labA && labB)
     topic.push({key:"lenses",title:"Ultra grand-angle",side:null,benefit:"les photos de groupe",body:"Les résultats sont proches sur cet objectif dans les tests de PhoneArena."});
   if(focusKey==="lenses" && !topic.length) topic.push({key:"lenses",title:"Ultra grand-angle",side:null,benefit:"les photos de groupe",body:"Il manque des essais comparables pour cet objectif."});
   if(focusKey==="video" && va && vb && focus?.title==="Vidéo" && (labA && labB || focus.body.includes(" — "))){
@@ -687,7 +767,13 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     else if(!focus?.side && !web?.side && !film?.side)advice="La capacité en mAh ne suffit pas pour départager ces téléphones en autonomie.";
     else advice="Pour "+(web?.side?web:film?.side?film:focus)!.benefit+", le "+better((web?.side?web:film?.side?film:focus)!.side)+" a l’avantage.";
   }
+  if(dxBoth && (focusKey==="photo" || focusKey==="video")) advice=lecture(focusKey)+" Pour le reste, le rendu est en partie une affaire de goût : les constats des tests t’aident à choisir le tien.";
   const shown=(focusKey!=="general" && topic.length?topic:ordered.filter(row=>(row.key!=="une_main" || row===focus || !!(wa && wb && Math.abs(wa-wb)>=20)) && (row===focus || row.key==="colors" || row.key==="lenses" || (row.key==="zoom" && za!==1) || row.side || row.key.startsWith("battery_") || row.body.includes(" — ") || (row.key==="autonomie" && baTest && bbTest) || (labA && labB && ["photo","video"].includes(row.key)) || (row.key==="video" && (va || vb)) || (row.key==="autonomie" && (ba || bb || measured)) || (row.key==="photo" && photo.side) || (row.key==="une_main" && wa && wb && Math.abs(wa-wb)>=20))));
+  if(dxBoth && focusKey==="general"){
+    for(let i=shown.length-1;i>=0;i--) if(["filmMain","filmZoom","filmWide","zoom_quality","mainPhoto"].includes(shown[i].key)) shown.splice(i,1);
+    const at=shown[0]?.key==="generation"?1:0;
+    shown.splice(at,0,{key:"lecture",title:"Notre lecture photo et vidéo",side:null,benefit:"",body:lecture("photo")+" "+lecture("video")+" Les différences de rendu restent en partie une affaire de goût."});
+  }
   // Gains concrets de chaque côté, réutilisés par la page de résultats.
   const gainOut:{a:string[];b:string[]}={a:[],b:[]};
   // L’avis PickJust de la vue d’ensemble : les gains concrets de chaque côté, du plus parlant au moins parlant.
@@ -901,7 +987,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
   return {
     gains: gainOut,
     filtered: focusKey!=="general" && topic.length>0,
-    rows: shown.map(({ title, side, body, key }) => ({ lead: key==="generation", label: (key==="mainPhoto" && mainA===mainB && (wideSide || zoomSide)) || key==="photo" && closePhoto && (wideSide || zoomSide) && !side ? "" : labelFor(key,side), title, win: side === "a" ? a.name : side === "b" ? b.name : "", body: elide(body) })),
+    rows: shown.map(({ title, side, body, key }) => ({ lead: key==="generation" || key==="lecture", label: (key==="mainPhoto" && mainA===mainB && (wideSide || zoomSide)) || key==="photo" && closePhoto && (wideSide || zoomSide) && !side ? "" : labelFor(key,side), title, win: side === "a" ? a.name : side === "b" ? b.name : "", body: elide(body) })),
     advice: elide(advice.trim()),
   };
 }
