@@ -56,7 +56,8 @@ export function applyCorrections(db: DatabaseSync, list: VerifiedCorrection[]) {
       } else skipped.push(`${label} (valeur ${row.level} ${row.value} de « ${row.source_name} » sur un champ vérifié inconnu : à examiner)`);
       continue;
     }
-    if (JSON.stringify(current) === JSON.stringify(c.nouvelle_valeur)) continue; // déjà à jour
+    // Déjà à jour, sauf si la valeur ne repose que sur une source moins sûre : la page officielle la remplace alors.
+    if (JSON.stringify(current) === JSON.stringify(c.nouvelle_valeur) && (TRUSTED.has(row?.level ?? "") || (c.niveau ?? "officiel") !== "officiel" || kind !== "annonce")) continue;
     if (JSON.stringify(current) !== JSON.stringify(c.ancienne_valeur)) { skipped.push(`${label} (valeur en base ${JSON.stringify(current)} ≠ ancienne valeur relevée)`); continue; }
     set.run(c.model_id, c.key, JSON.stringify(c.nouvelle_valeur), kind, kind === "mesure" ? `Essai indépendant (relu le ${c.relu_le})` : c.niveau === "editorial" ? `Relevé vérifié, source éditoriale (relu le ${c.relu_le})` : `Correction vérifiée sur page officielle (relue le ${c.relu_le})`, c.source_url, c.relu_le, c.niveau ?? "officiel");
     applied.push(label);

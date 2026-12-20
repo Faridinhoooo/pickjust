@@ -30602,6 +30602,149 @@
       "source_url": "https://www.apple.com/fr/iphone-18-pro/specs/",
       "relu_le": "2026-12-20",
       "motif": "La fiche ne mentionnait que la définition et la cadence ; la page officielle annonce aussi Dolby Vision, ProRes RAW et Apple Log 2 (modes pro de montage)."
+    },
+    {
+      "model_id": "apple-iphone-15",
+      "key": "esim",
+      "ancienne_valeur": true,
+      "nouvelle_valeur": true,
+      "citation": "iPhone 15 · Carte SIM : « Double SIM (nano-SIM et eSIM) ». Fiche technique Apple (FR).",
+      "source_url": "https://support.apple.com/fr-fr/111831",
+      "relu_le": "2026-12-20",
+      "niveau": "officiel",
+      "motif": "eSIM déjà indiquée d'après une source éditoriale ; confirmée sur la fiche technique officielle Apple."
+    },
+    {
+      "model_id": "apple-iphone-15-plus",
+      "key": "esim",
+      "ancienne_valeur": true,
+      "nouvelle_valeur": true,
+      "citation": "iPhone 15 Plus · Carte SIM : « Double SIM (nano-SIM et eSIM) ». Fiche technique Apple (FR).",
+      "source_url": "https://support.apple.com/fr-fr/111830",
+      "relu_le": "2026-12-20",
+      "niveau": "officiel",
+      "motif": "eSIM déjà indiquée d'après une source éditoriale ; confirmée sur la fiche technique officielle Apple."
+    },
+    {
+      "model_id": "apple-iphone-15-pro",
+      "key": "esim",
+      "ancienne_valeur": true,
+      "nouvelle_valeur": true,
+      "citation": "iPhone 15 Pro · Carte SIM : « Double SIM (nano-SIM et eSIM) ». Fiche technique Apple (FR).",
+      "source_url": "https://support.apple.com/fr-fr/111829",
+      "relu_le": "2026-12-20",
+      "niveau": "officiel",
+      "motif": "eSIM déjà indiquée d'après une source éditoriale ; confirmée sur la fiche technique officielle Apple."
+    },
+    {
+      "model_id": "apple-iphone-15-pro-max",
+      "key": "esim",
+      "ancienne_valeur": true,
+      "nouvelle_valeur": true,
+      "citation": "iPhone 15 Pro Max · Carte SIM : « Double SIM (nano-SIM et eSIM) ». Fiche technique Apple (FR).",
+      "source_url": "https://support.apple.com/fr-fr/111828",
+      "relu_le": "2026-12-20",
+      "niveau": "officiel",
+      "motif": "eSIM déjà indiquée d'après une source éditoriale ; confirmée sur la fiche technique officielle Apple."
+    },
+    {
+      "model_id": "apple-iphone-16",
+      "key": "esim",
+      "ancienne_valeur": true,
+      "nouvelle_valeur": true,
+      "citation": "iPhone 16 · Carte SIM : « Double SIM (nano-SIM et eSIM) ». Fiche technique Apple (FR).",
+      "source_url": "https://support.apple.com/fr-fr/121029",
+      "relu_le": "2026-12-20",
+      "niveau": "officiel",
+      "motif": "eSIM déjà indiquée d'après une source éditoriale ; confirmée sur la fiche technique officielle Apple."
+    },
+    {
+      "model_id": "apple-iphone-16-plus",
+      "key": "esim",
+      "ancienne_valeur": true,
+      "nouvelle_valeur": true,
+      "citation": "iPhone 16 Plus · Carte SIM : « Double SIM (nano-SIM et eSIM) ». Fiche technique Apple (FR).",
+      "source_url": "https://support.apple.com/fr-fr/121030",
+      "relu_le": "2026-12-20",
+      "niveau": "officiel",
+      "motif": "eSIM déjà indiquée d'après une source éditoriale ; confirmée sur la fiche technique officielle Apple."
+    },
+    {
+      "model_id": "apple-iphone-16-pro",
+      "key": "esim",
+      "ancienne_valeur": true,
+      "nouvelle_valeur": true,
+      "citation": "iPhone 16 Pro · Carte SIM : « Double SIM (nano-SIM et eSIM) ». Fiche technique Apple (FR).",
+      "source_url": "https://support.apple.com/fr-fr/121031",
+      "relu_le": "2026-12-20",
+      "niveau": "officiel",
+      "motif": "eSIM déjà indiquée d'après une source éditoriale ; confirmée sur la fiche technique officielle Apple."
+    },
+    {
+      "model_id": "apple-iphone-16-pro-max",
+      "key": "esim",
+      "ancienne_valeur": true,
+      "nouvelle_valeur": true,
+      "citation": "iPhone 16 Pro Max · Carte SIM : « Double SIM (nano-SIM et eSIM) ». Fiche technique Apple (FR).",
+      "source_url": "https://support.apple.com/fr-fr/121032",
+      "relu_le": "2026-12-20",
+      "niveau": "officiel",
+      "motif": "eSIM déjà indiquée d'après une source éditoriale ; confirmée sur la fiche technique officielle Apple."
+    },
+    {
+      "model_id": "apple-iphone-16e",
+      "key": "esim",
+      "ancienne_valeur": true,
+      "nouvelle_valeur": true,
+      "citation": "iPhone 16e · Carte SIM : « Double SIM (nano-SIM et eSIM) ». Fiche technique Apple (FR).",
+      "source_url": "https://support.apple.com/fr-fr/122208",
+      "relu_le": "2026-12-20",
+      "niveau": "officiel",
+      "motif": "eSIM déjà indiquée d'après une source éditoriale ; confirmée sur la fiche technique officielle Apple."
+    },
+    {
+      "model_id": "apple-iphone-17",
+      "key": "esim",
+      "ancienne_valeur": true,
+      "nouvelle_valeur": true,
+      "citation": "iPhone 17 · Carte SIM : « Double SIM (nano-SIM et eSIM) ». Fiche technique Apple (FR).",
+      "source_url": "https://www.apple.com/fr/iphone-17/specs/",
+      "relu_le": "2026-12-20",
+      "niveau": "officiel",
+      "motif": "eSIM déjà indiquée d'après une source éditoriale ; confirmée sur la fiche technique officielle Apple."
+    },
+    {
+      "model_id": "apple-iphone-17-air",
+      "key": "esim",
+      "ancienne_valeur": true,
+      "nouvelle_valeur": true,
+      "citation": "iPhone Air · Carte SIM : « Double eSIM ». Fiche technique Apple (FR).",
+      "source_url": "https://www.apple.com/fr/iphone-air/specs/",
+      "relu_le": "2026-12-20",
+      "niveau": "officiel",
+      "motif": "eSIM déjà indiquée d'après une source éditoriale ; confirmée sur la fiche technique officielle Apple."
+    },
+    {
+      "model_id": "apple-iphone-17-pro",
+      "key": "esim",
+      "ancienne_valeur": true,
+      "nouvelle_valeur": true,
+      "citation": "iPhone 17 Pro · Carte SIM : « Double SIM (nano-SIM et eSIM) ». Fiche technique Apple (FR).",
+      "source_url": "https://support.apple.com/fr-fr/125090",
+      "relu_le": "2026-12-20",
+      "niveau": "officiel",
+      "motif": "eSIM déjà indiquée d'après une source éditoriale ; confirmée sur la fiche technique officielle Apple."
+    },
+    {
+      "model_id": "apple-iphone-17-pro-max",
+      "key": "esim",
+      "ancienne_valeur": true,
+      "nouvelle_valeur": true,
+      "citation": "iPhone 17 Pro Max · Carte SIM : « Double SIM (nano-SIM et eSIM) ». Fiche technique Apple (FR).",
+      "source_url": "https://support.apple.com/fr-fr/125091",
+      "relu_le": "2026-12-20",
+      "niveau": "officiel",
+      "motif": "eSIM déjà indiquée d'après une source éditoriale ; confirmée sur la fiche technique officielle Apple."
     }
   ]
 }

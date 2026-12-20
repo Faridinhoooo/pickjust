@@ -30,6 +30,14 @@ describe("Corrections vérifiées", () => {
     expect(r.skipped[0]).toMatch(/t-1 cameras/);
     expect(value(d, "cameras")?.value).toBe('"50 Mpx + 50 Mpx + 50 Mpx"');
   });
+  it("même valeur tirée d'une source éditoriale : la page officielle remplace la source, une seule fois", () => {
+    const d = db();
+    d.exec(`INSERT INTO specs (model_id, key, value, kind, source_name, source_url, checked_at, level) VALUES ('t-1','esim','true','annonce','Presse','https://presse.test/',NULL,'editorial');`);
+    const c: VerifiedCorrection = { ...base, model_id: "t-1", key: "esim", ancienne_valeur: true, nouvelle_valeur: true, niveau: "officiel" };
+    expect(applyCorrections(d, [c]).applied).toEqual(["t-1 esim"]);
+    expect(value(d, "esim")).toMatchObject({ value: "true", level: "officiel" });
+    expect(applyCorrections(d, [c]).applied).toEqual([]);
+  });
   it("ancienne valeur null : seulement un champ vide", () => {
     const d = db();
     expect(applyCorrections(d, [{ ...base, model_id: "t-1", key: "ip", ancienne_valeur: null, nouvelle_valeur: "IP64" }]).applied).toEqual(["t-1 ip"]);
