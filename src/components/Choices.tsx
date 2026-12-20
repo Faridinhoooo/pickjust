@@ -280,6 +280,11 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
   return (
     <section aria-labelledby="choix" className="grid gap-5">
       <div>
+        <p className="pj-budget-line">
+          <span>Ton budget maximum</span>
+          <strong className="tabular-nums">{euros(answers.budget)}</strong>
+          <a href="#reponses">Modifier</a>
+        </p>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="choix" className="display text-2xl sm:text-4xl">
             {leads ? <>Pistes à vérifier</> : choices.length > 1 ? <>Nos <span className="text-red">{choices.length} choix</span> pour toi</> : <>Notre choix pour toi</>}

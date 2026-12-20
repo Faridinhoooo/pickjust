@@ -1367,3 +1367,10 @@ body { letter-spacing: -0.011em; }
 .pj-forwho-text {margin-top:4px;font-size:14px;line-height:1.55;color:var(--muted)}
 .pj-forwho-list {display:grid;gap:4px;margin-top:10px;font-size:14px;line-height:1.5}
 @media (max-width:640px){.pj-forwho{padding:14px 15px;border-radius:16px}}
+
+/* Résultats : le budget saisi, rappelé juste au-dessus du podium. */
+.pj-budget-line {display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-bottom:10px;padding:7px 14px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:14px;line-height:1.3}
+.pj-budget-line span {color:var(--muted)}
+.pj-budget-line strong {font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.pj-budget-line a {font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.pj-budget-line a:hover {color:var(--text)}
