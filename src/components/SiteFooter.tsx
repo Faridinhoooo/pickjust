@@ -17,7 +17,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-5 sm:px-8 py-12 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="col-span-2 md:col-span-1">
           <Link href="/" aria-label="PickJust, accueil" className="inline-flex"><Wordmark id="footer" className="h-16" /></Link>
-          <p className="text-sm text-muted mt-4 max-w-xs leading-relaxed">Comparateur indépendant de smartphones pour le marché français.</p>
+          <p className="text-sm text-muted mt-4 leading-relaxed text-balance"><span className="block">Comparateur de smartphones</span> <span className="block">indépendant et français.</span></p>
           <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block mt-3 text-sm font-medium underline underline-offset-4 decoration-line hover:decoration-text">{CONTACT_EMAIL}</a>
         </div>
         {COLUMNS.map(([title, links]) => (

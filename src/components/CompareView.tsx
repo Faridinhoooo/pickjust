@@ -141,6 +141,30 @@ export function CompareView({ sp, heading = "Comparer", intro }: { sp: Record<st
     const ax = r.key;
     if (ax && ax in directed) r.win = winners(items.map((i) => valueOf(i, ax)), directed[ax]);
   }
+  // Lignes sans valeur chiffrée affichée. Processeur : indice de puissance, seulement pour un écart net (plus de 9 points,
+  // même seuil que le duel). Écran : OLED devant LCD (noirs plus profonds), rien entre deux dalles de même famille.
+  // Équipements oui/non : « Oui » devant « Non ». La capacité de batterie reste neutre : elle ne dit pas l'autonomie.
+  const panel = (t: unknown) => typeof t !== "string" ? null : /oled/i.test(t) ? 1 : /lcd|ips|pls/i.test(t) ? 0 : null;
+  const scores = items.map((i) => valueOf(i, "chip_score"));
+  const knownScores = scores.filter((v): v is number => v !== null);
+  const clearChip = knownScores.length >= 2 && Math.max(...knownScores) - Math.min(...knownScores) > 9;
+  for (const r of specRows) {
+    if (r.key === "chip" && clearChip) r.win = winners(scores, true);
+    if (r.key === "screen_in") r.win = winners(items.map((i) => panel(i.specs.screen_tech)), true);
+    if (r.key && ["ois", "five_g", "esim", "nfc", "wireless", "expandable"].includes(r.key))
+      r.win = winners(r.values.map((v) => v === "Oui" ? 1 : v === "Non" ? 0 : null), true);
+    // Densité de pixels et zoom optique : plus haut vaut mieux (1 = pas de téléobjectif).
+    if (r.key === "ppi" || r.key === "optical_zoom") r.win = winners(items.map((i) => toNum(i.specs[r.key!])), true);
+  }
+  // Correctifs de sécurité : la date de fin la plus lointaine, seulement entre dates connues. Un suivi terminé compte
+  // pour zéro : il perd face à un suivi en cours, et deux suivis terminés ne désignent pas de gagnant.
+  const securityEnds = items.map((i) => {
+    const d = securityDeadline(i.support, today);
+    if (!d.end) return null;
+    return d.state === "en_cours" || d.state === "dernier_jour" ? Date.parse(d.end) : 0;
+  });
+  const securityRow = followRows.find((r) => r.label === "Correctifs de sécurité");
+  if (securityRow) securityRow.win = winners(securityEnds, true);
   for (const r of priceRows) {
     // Mise en avant du prix le plus bas seulement si tous les totaux sont confirmés (aucune livraison inconnue).
     const comparable = (offers: (typeof items)[number]["neuf"][]) => { const t = offers.map((o) => (o ? offerTotal(o) : null)); return t.every((x) => x !== null) ? t : t.map(() => null); };
