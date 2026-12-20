@@ -7,8 +7,7 @@ import { writeFileSync } from "node:fs";
 import { mkdirSync } from "node:fs";
 import sharp from "sharp";
 
-const folder = process.env.STUDIO_OUT ?? "public/illustrations/studio";
-const only = process.env.STUDIO_ONLY?.split(",");
+const folder = "public/illustrations/studio";
 mkdirSync(folder, {recursive:true});
 const rect = (x:number,y:number,w:number,h:number,r:number,fill:string) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
@@ -24,7 +23,6 @@ async function render() {
   const ids:string[]=[];
   for (const row of models) {
     const id=String(row.id), form=String(row.form_factor);
-    if (only && !only.includes(id)) continue;
     if (!/^[a-z0-9-]+$/.test(id)) throw Error(id);
     const specs=Object.fromEntries(specsFor.all(id).map(v=>[String(v.key),JSON.parse(String(v.value))]));
     const shape=phoneShape(id,cameraLayout(id));
@@ -39,13 +37,8 @@ async function render() {
       : shape.apple || shape.camera.front==="pill" ? rect(35,5,30,8,4,"#080809")+dot(59,9,2,"#182031")
       : shape.camera.front==="drop" ? dot(50,3,5,"#080809")
       : dot(50,9,2.45,"#07070b")+dot(50,9,1,"#172032");
-    // Dos et face côte à côte, alignés en haut et en bas, toujours le même écart.
-    // Pliable en livre : face = écran intérieur ouvert (largeur réelle dépliée), avec le pli au milieu.
-    const openW = form==="pliable" && dims.widthMm>100 ? Math.round(h*dims.widthMm/dims.heightMm) : 100;
-    // Pliable en livre : le dos fermé passe à moitié derrière l'écran ouvert (un seul appareil, pas deux).
-    const GAP = openW>100 ? -48 : 10, total = 100+GAP+openW;
-    const scale=Math.min(.96,226/h,182/total);
-    const x0 = 95-total/2, y0 = 120-h/2;
+    const scale=Math.min(.96,226/h);
+    const wide=(plate && plate[0]+plate[2]>77) || fx>76 || id==="nothing-phone-3";
     const variant=[...id].reduce((v,c)=>v+c.charCodeAt(0),0)%5;
     const paper=[
       '<path d="M-25 164 C104 175 155 18 62 27 C-32 37 -9 153 126 116 L122 248 H-26Z" fill="url(#arc)"/>',
@@ -60,8 +53,7 @@ async function render() {
         parts.slice(i+1).some(([u,v,b])=>Math.hypot(u-x,v-y)<a+b)) throw Error("Chevauchement : "+id);
     }
     ids.push(id);
-    const frameW = (w:number) => rect(0,0,w,h,r,"url(#edge)")+rect(.7,.7,w-1.4,h-1.4,r-.7,"#17171b");
-    const frame = frameW(100);
+    const frame = rect(0,0,100,h,r,"url(#edge)")+rect(.7,.7,98.6,h-1.4,r-.7,"#17171b");
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="606" viewBox="0 0 190 240">
     <defs>
     ${gradient("edge","#34363c","#fafaff","#62646b","#18191c","#c5c6cd","#36383d")}
@@ -69,9 +61,9 @@ async function render() {
     ${gradient("arc",d.accent,"#ffffff",d.accent,"#282738")}
     <linearGradient id="gloss" x2="1" y2=".6"><stop stop-color="white" stop-opacity=".42"/><stop offset=".42" stop-color="white" stop-opacity="0"/><stop offset="1" stop-opacity=".18"/></linearGradient>
     <radialGradient id="glass">${["#020409","#192f47","#060915","#101522","#030406","#282933","#070709"].map((c,i)=>`<stop offset="${i/6}" stop-color="${c}"/>`).join("")}</radialGradient>
-    <clipPath id="display">${rect(2.7,2.7,openW-5.4,h-5.4,r-2,"white")}</clipPath>
+    <clipPath id="display">${rect(2.7,2.7,94.6,h-5.4,r-2,"white")}</clipPath>
     </defs>
-    <g transform="translate(95 120) scale(${scale}) translate(-95 -120)"><g transform="translate(${x0} ${y0})">${rect(1.5,1.5,100,h,r,"#00000026")}${frame}
+    <g transform="translate(95 120) scale(${scale}) translate(-95 -120)"><g transform="translate(${wide?-3:6} ${(234-h)/2})">${frame}
     ${rect(1,1,98,h-2,r-1,d.finish)}${rect(1,1,98,h-2,r-1,"url(#gloss)")}
     ${d.flip ? rect(1,1,98,h/2-2,r,"#101018")+rect(3,3,94,h/2-6,r-2,"url(#gloss)")+rect(0,h/2-1,100,2,0,"url(#edge)") : ""}
     ${id.startsWith("nothing-") ? rect(5,5,90,h-10,10,"#acadb1")+rect(6,6,88,h-12,9,"#d4d5d7")+'<circle cx="50" cy="111" r="36" fill="none" stroke="#fafafa" stroke-width="4" stroke-dasharray="71 7"/><path d="M50 156V192" stroke="white" stroke-width="4"/>' : ""}
@@ -88,12 +80,11 @@ async function render() {
     ${d.halo?dot(fx,fy,fr,"url(#edge)")+dot(fx,fy,fr*.91,"#18191d"):""}
     ${dot(fx,fy,d.halo?3.7:fr,"url(#edge)")+dot(fx,fy,d.halo?3:fr*.84,"#fff9e7")+dot(fx,fy,d.halo?2:fr*.52,"#ffdfaa")}
     </g>
-    <g transform="translate(${x0+100+GAP} ${y0})">
-    ${rect(openW>100?-3:1.5,1.5,openW,h,r,openW>100?"#00000055":"#00000026")}${frameW(openW)}
-    <g clip-path="url(#display)"><g transform="scale(${openW/100} 1)">${rect(0,0,100,h,0,"url(#screen)")}
-    ${paper}</g>
-    ${openW>100 ? rect(openW/2-.4,2.7,.8,h-5.4,0,"#ffffff22")+dot(openW*.75,9,2.45,"#07070b")+dot(openW*.75,9,1,"#172032") : cutout}
-    ${form==="clapet" ? rect(2.7,h/2-.4,94.6,.8,0,"#ffffff1f") : ""}</g></g></g></svg>`;
+    <g transform="translate(${wide?93:84} ${(246-h)/2})">
+    ${rect(-2,0,100,h,r,"#00000033")}${frame}
+    <g clip-path="url(#display)">${rect(0,0,100,h,0,"url(#screen)")}
+    ${paper}
+    ${cutout}</g></g></g></svg>`;
     await sharp(Buffer.from(svg)).webp({quality:94}).toFile(`${folder}/${id}.webp`);
   }
   db.close();
