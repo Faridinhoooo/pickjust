@@ -1428,3 +1428,9 @@ body { letter-spacing: -0.011em; }
     var(--page);
   background-attachment: fixed;
 }
+
+/* Catalogue, rubrique Pliables : un titre par format (livre, puis à clapet) au-dessus de ses gammes. */
+.pj-fold-head {padding:18px 4px 10px}
+.pj-fold-head:not(:first-child) {margin-top:12px}
+.pj-fold-head h2 {font-size:20px;font-weight:650;letter-spacing:-.02em}
+.pj-fold-head p {margin-top:4px;font-size:14px;line-height:1.5;color:var(--muted);max-width:60ch}

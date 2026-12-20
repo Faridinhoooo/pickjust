@@ -3,6 +3,7 @@ import {Favorites,Favorite} from "@/components/StudioControls";
 import { OFFER_MAX_AGE_DAYS } from "@/lib/engine";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Fragment } from "react";
 import { brandAliases, brands, catalogSummaries, type ModelSummary } from "@/lib/queries";
 import { searchModels } from "@/lib/search";
 import { dateFr, euros } from "@/lib/format";
@@ -29,7 +30,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   // Recherche et filtres d'abord, marque ensuite : tous les compteurs (marques, gammes, total) portent sur les mêmes fiches.
   let list = searchModels(all, q, brandAliases());
   if (sp.os === "ios" || sp.os === "android") list = list.filter((m) => m.os === sp.os);
-  if (sp.forme) list = list.filter((m) => m.form_factor === sp.forme);
   if (sp.segment === "entree" || sp.segment === "milieu" || sp.segment === "haut") list = list.filter((m) => segmentOf(m.specs) === sp.segment);
   // Réseau : « 5g » = compatibilité 5G prouvée ; « 4g » = 4G uniquement prouvée. Une donnée inconnue ne passe dans aucun des deux.
   if (sp.reseau === "5g") list = list.filter((m) => m.net5g === "oui");
@@ -44,6 +44,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   if (min || max || ["1", "neuf", "reconditionne"].includes(sp.offre ?? "")) {
     list = list.filter(m => inPriceBand(price(m), min, max || Infinity));
   }
+  // Rubrique « Pliables » : format livre et format à clapet ensemble. Son compteur ignore le filtre de format choisi.
+  const folds = sp.forme === "pliables";
+  const foldTotal = list.filter((m) => isFoldable(m)).length;
+  const everyFormat = list.length;
+  if (folds) list = list.filter((m) => isFoldable(m));
+  else if (sp.forme) list = list.filter((m) => m.form_factor === sp.forme);
   // Compteur d'une marque = ce qu'affiche sa sélection : la marque et ses sous-marques (Xiaomi = Xiaomi + REDMI + POCO).
   const parentId = (id: string) => allBrands.find((b) => b.id === id)?.parent_id ?? null;
   const brandCount = new Map<string, number>();
@@ -81,28 +87,32 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const byRange = !sp.tri;
   // Tri par défaut : marque → gamme (ordre de présentation) → génération récente → variante. Appliqué avant la pagination.
   if (byRange) list = [...list].sort(compareByRange(brandOrder));
+  if (folds) list = [...list].sort((a, b) => Number(a.form_factor === "clapet") - Number(b.form_factor === "clapet"));
   const page = Math.max(1, Number(sp.page) || 1);
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
   const shown = list.slice((page - 1) * PAGE, page * PAGE);
   const href = (patch: SP) => {
     const p = new URLSearchParams(Object.entries({ ...sp, ...patch }).filter(([, v]) => v) as [string, string][]);
     if (!("page" in patch)) p.delete("page");
-    return `/catalogue?${p}`;
+    const path = p.get("forme") === "pliables" ? (p.delete("forme"), "/catalogue/pliables") : "/catalogue";
+    const qs = p.toString();
+    return qs ? `${path}?${qs}` : path;
   };
-  const active = ["os", "forme", "segment", "reseau", "annee", "offre", "min", "max", "tri", "q", "marque", "gamme"].filter((k) => sp[k]).length;
+  // La rubrique Pliables n'est pas un filtre à effacer : elle a sa propre adresse.
+  const active = ["os", "forme", "segment", "reseau", "annee", "offre", "min", "max", "tri", "q", "marque", "gamme"].filter((k) => sp[k] && !(k === "forme" && folds)).length;
   const select = "bg-page border border-line rounded-lg px-2.5 py-2 text-sm min-h-[40px]";
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 pb-28">
-      <Crumbs items={[{ href: "/catalogue", label: "Catalogue" }, ...(brand ? [{ href: href({ gamme: undefined }), label: brand.name }] : []), ...(serie ? [{ label: serie.label }] : [])]} />
+      <Crumbs items={[{ href: "/catalogue", label: "Catalogue" }, ...(folds ? [{ href: href({ marque: undefined, gamme: undefined }), label: "Pliables" }] : []), ...(brand ? [{ href: href({ gamme: undefined }), label: brand.name }] : []), ...(serie ? [{ label: serie.label }] : [])]} />
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-        <h1 className="display text-3xl sm:text-5xl">{brand ? brand.name : "Catalogue"}{serie ? <span className="text-muted"> · {serie.label}</span> : null}</h1>
+        <h1 className="display text-3xl sm:text-5xl">{folds && !brand ? "Pliables" : brand ? brand.name : "Catalogue"}{folds && brand && !serie ? <span className="text-muted"> · pliables</span> : null}{serie ? <span className="text-muted"> · {serie.label}</span> : null}</h1>
         <p className="text-sm text-muted" aria-live="polite">{list.length} modèle{list.length > 1 ? "s" : ""}{q && <> pour « {q} »</>}</p>
       </div>
-      <Favorites /><p className="hidden sm:block text-sm text-muted mt-1 max-w-3xl">Ces modèles vendus en France bénéficient encore d’au moins deux ans de mises à jour de sécurité. Les prix affichés correspondent à des offres en stock vérifiées il y a moins de {OFFER_MAX_AGE_DAYS} jours pour la capacité indiquée.</p>
+      <Favorites />{folds && <p className="text-sm text-muted mt-1 max-w-3xl">Tous les smartphones pliables du catalogue : les modèles « livre », qui s&apos;ouvrent en petite tablette, puis les modèles à clapet, qui se replient en carré compact.</p>}<p className={`${folds ? "hidden" : "hidden sm:block"} text-sm text-muted mt-1 max-w-3xl`}>Ces modèles vendus en France bénéficient encore d’au moins deux ans de mises à jour de sécurité. Les prix affichés correspondent à des offres en stock vérifiées il y a moins de {OFFER_MAX_AGE_DAYS} jours pour la capacité indiquée.</p>
 
       {/* Recherche rapide et filtres : une seule ligne défilante sur mobile. */}
-      <form key={JSON.stringify(sp)} action="/catalogue" method="get" role="search" className="mt-4 bg-panel rounded-2xl p-2.5 grid gap-2">
+      <form key={JSON.stringify(sp)} action={folds ? "/catalogue/pliables" : "/catalogue"} method="get" role="search" className="mt-4 bg-panel rounded-2xl p-2.5 grid gap-2">
         {sp.marque && <input type="hidden" name="marque" value={sp.marque} />}
         {sp.gamme && <input type="hidden" name="gamme" value={sp.gamme} />}
         <div className="flex gap-2">
@@ -122,8 +132,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <select name="segment" defaultValue={sp.segment ?? ""} aria-label="Gamme de prix" className={select}>
             <option value="">Gamme</option><option value="entree">{SEGMENT_LABELS.entree}</option><option value="milieu">{SEGMENT_LABELS.milieu}</option><option value="haut">{SEGMENT_LABELS.haut}</option>
           </select>
-          <select name="forme" defaultValue={sp.forme ?? ""} aria-label="Format" className={select}>
-            <option value="">Format</option><option value="classique">Classique</option><option value="pliable">Pliable</option><option value="clapet">À clapet</option><option value="durci">Durci</option>
+          <select name="forme" defaultValue={folds ? "pliables" : sp.forme ?? ""} aria-label="Format" className={select}>
+            <option value="">Format</option><option value="classique">Classique</option><option value="pliables">Pliables (tous)</option><option value="pliable">Pliable livre</option><option value="clapet">À clapet</option><option value="durci">Durci</option>
           </select>
           <select name="offre" defaultValue={sp.offre ?? ""} aria-label="Prix vérifié" className={select}>
             <option value="">Prix : tous</option><option value="1">Avec un prix vérifié</option><option value="neuf">Prix neuf vérifié</option><option value="reconditionne">Prix reconditionné vérifié</option>
@@ -149,7 +159,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       </div>}
       {/* Marques sur mobile et tablette : rangée défilante. */}
       <nav aria-label="Marques" className="lg:hidden mt-3 -mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar">
-        <Link scroll={false} href={href({ marque: undefined, gamme: undefined })} className={chip(!sp.marque)}>Toutes {filteredTotal || ""}</Link>
+        <Link scroll={false} href={href({ marque: undefined, gamme: undefined, forme: undefined })} className={chip(!sp.marque && !folds)}>Toutes {(folds ? everyFormat : filteredTotal) || ""}</Link>
+        {foldTotal > 0 && <Link scroll={false} href={href({ marque: undefined, gamme: undefined, forme: folds ? undefined : "pliables" })} aria-current={folds && !sp.marque ? "true" : undefined} className={chip(folds && !sp.marque)}>Pliables <span className="text-muted font-normal">{foldTotal}</span></Link>}
         {navBrands.map((b) => (
           <Link scroll={false} key={b.id} href={href({ marque: b.id, gamme: undefined })} aria-current={sp.marque === b.id ? "true" : undefined} className={chip(sp.marque === b.id)}>
             {b.name} <span className="text-muted font-normal">{brandCount.get(b.id) ?? 0}</span>
@@ -173,9 +184,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <nav aria-label="Marques" className="bg-panel/70 border border-line rounded-2xl p-2">
             <h2 className="px-2.5 pt-1.5 pb-2 text-sm font-semibold text-muted">Marques</h2>
             <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
-              <li><Link scroll={false} href={href({ marque: undefined, gamme: undefined })} aria-current={!sp.marque ? "true" : undefined} className={side(!sp.marque)}>
-                <Mono label="★" on={!sp.marque} /><span className="flex-1 min-w-0 truncate">Toutes</span>{filteredTotal>0 && <Count n={filteredTotal} on={!sp.marque} />}<Chevron />
+              <li><Link scroll={false} href={href({ marque: undefined, gamme: undefined, forme: undefined })} aria-current={!sp.marque && !folds ? "true" : undefined} className={side(!sp.marque && !folds)}>
+                <Mono label="★" on={!sp.marque && !folds} /><span className="flex-1 min-w-0 truncate">Toutes</span>{(folds ? everyFormat : filteredTotal) > 0 && <Count n={folds ? everyFormat : filteredTotal} on={!sp.marque && !folds} />}<Chevron />
               </Link></li>
+              {foldTotal > 0 && <li><Link scroll={false} href={href({ marque: undefined, gamme: undefined, forme: folds ? undefined : "pliables" })} aria-current={folds && !sp.marque ? "true" : undefined} className={side(folds && !sp.marque)}>
+                <FoldIcon on={folds && !sp.marque} /><span className="flex-1 min-w-0 truncate">Pliables</span><Count n={foldTotal} on={folds && !sp.marque} /><Chevron />
+              </Link></li>}
               {navBrands.map((b) => {
                 const on = sp.marque === b.id;
                 const sub = !!parentOf(b.id);
@@ -212,7 +226,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         </aside>
 
         <section id="resultats" aria-label="Résultats" className="lg:min-h-[calc(100vh-6rem)]">
-          <ScrollToResults selection={`${sp.marque ?? ""}|${sp.gamme ?? ""}`} />
+          <ScrollToResults selection={`${sp.marque ?? ""}|${sp.gamme ?? ""}|${sp.forme ?? ""}`} />
           {(() => {
             // Une section repliable par gamme (et par marque si aucune marque n'est choisie) ; générations dans l'ordre, en grille continue.
             type Group = { key: string; brand: string; family: string; famId: string | null; count: number; gens: { label: string | null; items: ModelSummary[] }[] };
@@ -237,8 +251,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
               </ul>
             );
             if (!byRange) return grid(groups.flatMap((g) => g.gens.flatMap((x) => x.items)));
+            const formatOf = (g: Group) => g.gens[0]?.items[0]?.form_factor === "clapet" ? "clapet" : "livre";
             return groups.map((g, gi) => (
-              <details key={g.key} open className="group/sec mb-5 border-t border-line" id={g.famId ? `gamme-${g.famId}` : undefined}>
+              <Fragment key={g.key}>
+              {folds && (gi === 0 || formatOf(groups[gi - 1]) !== formatOf(g)) && (
+                <div className="pj-fold-head">
+                  <h2>{formatOf(g) === "clapet" ? "À clapet" : "Pliables livre"}</h2>
+                  <p>{formatOf(g) === "clapet" ? "Se replient en carré : très compacts en poche, un petit écran extérieur pour les notifications." : "S'ouvrent en petite tablette : grand écran intérieur pour lire, travailler ou regarder des vidéos."}</p>
+                </div>
+              )}
+              <details open className="group/sec mb-5 border-t border-line" id={g.famId ? `gamme-${g.famId}` : undefined}>
                 <summary className="list-none cursor-pointer select-none flex items-center justify-between gap-3 px-3 py-2.5 min-h-[44px] [&::-webkit-details-marker]:hidden">
                   <h2 id={`g-${gi}`} className="font-extrabold text-base sm:text-lg tracking-tight">
                     {(!sp.marque || g.brand !== brand?.name) && !startsWithBrand(g.family, g.brand) ? <span className="text-muted font-semibold">{g.brand} · </span> : null}{g.family}
@@ -251,6 +273,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
                 {/* Grille continue : les générations se suivent dans l'ordre (récente d'abord) sans retour à la ligne forcé. */}
                 <div className="px-2 pb-2">{grid(g.gens.flatMap((x) => x.items), true)}</div>
               </details>
+              </Fragment>
             ));
           })()}
           {pages > 1 && (
@@ -267,6 +290,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   );
 }
 
+/** Pliable au sens large : format livre ou à clapet. */
+const isFoldable = (m: { form_factor: string | null }) => m.form_factor === "pliable" || m.form_factor === "clapet";
+function FoldIcon({ on }: { on: boolean }) {
+  return <span aria-hidden className={`shrink-0 grid place-items-center size-6 rounded-lg ${on ? "bg-red text-white" : "bg-page border border-line text-muted group-hover/it:text-text"}`}>
+    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d="M8 3.5 3 2v12l5 1.5M8 3.5 13 2v12l-5 1.5M8 3.5v12" /></svg>
+  </span>;
+}
 const chip = (on: boolean, small = false) =>
   `shrink-0 inline-flex items-center gap-1.5 px-3 ${small ? "py-1.5 min-h-[36px] text-xs" : "py-2 min-h-[40px] text-sm"} rounded-full border font-semibold whitespace-nowrap ${on ? "border-red bg-red-soft" : "border-line hover:border-text/40"}`;
 const side = (on: boolean, small = false) =>

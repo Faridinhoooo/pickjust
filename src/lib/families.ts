@@ -94,6 +94,14 @@ export const FAMILIES: Family[] = [
   { id: "vivo-x", brand: "vivo", label: "vivo X", match: /vivo X\d/i, gen: num(/vivo X(\d+)/i), genLabel: (g) => `vivo X${g}` },
   { id: "vivo-v", brand: "vivo", label: "vivo V", match: /vivo V\d/i, gen: num(/vivo V(\d+)/i), genLabel: (g) => `vivo V${g}` },
   { id: "vivo-y", brand: "vivo", label: "vivo Y", match: /vivo Y\d/i, gen: num(/vivo Y(\d+)/i), genLabel: (g) => `vivo Y${g}` },
+  // ───── Motorola : pliables (razr Fold, razr) → edge → Signature → moto g → moto e → ThinkPhone
+  { id: "motorola-razr-fold", brand: "motorola", label: "razr Fold", match: /razr Fold/i },
+  { id: "motorola-razr", brand: "motorola", label: "razr", match: /\brazr\b/i, gen: num(/razr (\d+)/i), genLabel: (g) => `razr ${g}` },
+  { id: "motorola-edge", brand: "motorola", label: "edge", match: /\bedge\b/i, gen: num(/edge (\d+)/i), genLabel: (g) => `edge ${g}` },
+  { id: "motorola-signature", brand: "motorola", label: "Signature", match: /Signature/i },
+  { id: "motorola-g", brand: "motorola", label: "moto g", match: /\bMoto G\d/i },
+  { id: "motorola-e", brand: "motorola", label: "moto e", match: /\bMoto E\d/i },
+  { id: "motorola-thinkphone", brand: "motorola", label: "ThinkPhone", match: /ThinkPhone/i },
 ];
 
 /** Ordre des variantes dans une génération (plus petit = plus haut). Modèle de base = 50. */
