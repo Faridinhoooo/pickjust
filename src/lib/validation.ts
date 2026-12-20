@@ -109,9 +109,17 @@ const REJECTED_DECISIONS = new Set(["4G uniquement", "doublon", "hors périmètr
 
 /** Date d'application de l'écoconception des smartphones (règlement (UE) 2023/1670). */
 export const ECODESIGN_START = "2025-06-20";
-/** Borne basse de fin des correctifs pour un modèle déclaré dans EPREL avec N ans de mises à jour. */
-export function eprelSecurityLowerBound(years: number): string {
-  return `${Number(ECODESIGN_START.slice(0, 4)) + Math.floor(years)}${ECODESIGN_START.slice(4)}`;
+/**
+ * Borne basse de fin des correctifs pour un modèle déclaré dans EPREL avec N ans de mises à jour. Le règlement impose
+ * N ans après la fin de mise sur le marché, qui suit forcément la première mise en vente et le 20 juin 2025 : la borne
+ * part donc de la plus tardive des deux. onMarketSince : date de sortie vérifiée (AAAA, AAAA-MM ou AAAA-MM-JJ), ramenée
+ * au premier jour de sa période pour rester une borne basse.
+ */
+export function eprelSecurityLowerBound(years: number, onMarketSince?: string | null): string {
+  const m = onMarketSince?.match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/);
+  const since = m ? `${m[1]}-${m[2] ?? "01"}-${m[3] ?? "01"}` : ECODESIGN_START;
+  const start = since > ECODESIGN_START ? since : ECODESIGN_START;
+  return `${Number(start.slice(0, 4)) + Math.floor(years)}${start.slice(4)}`;
 }
 
 function monthsBetween(from: string, to: string): number {
@@ -224,10 +232,11 @@ export function evaluate(m: ModelFacts, manual: ManualEntry | undefined, today: 
   } else if (verified(eu) && typeof eu!.value === "number" && eu!.value > 0) {
     // Règlement (UE) 2023/1670 : mises à jour (dont sécurité) pendant au moins N ans après la fin de mise sur le marché,
     // obligation applicable depuis le 20 juin 2025. Un modèle déclaré dans EPREL n'a pas cessé d'être mis sur le marché
-    // avant cette date : les correctifs sont dus au moins jusqu'au 20 juin 2025 + N ans (borne basse, jamais une échéance).
-    const bound = eprelSecurityLowerBound(eu!.value as number);
+    // avant cette date : les correctifs sont dus au moins N ans après la plus tardive des deux dates, 20 juin 2025 ou
+    // sortie vérifiée (borne basse, jamais une échéance).
+    const bound = eprelSecurityLowerBound(eu!.value as number, m.release_date && DATE_LEVELS.has(m.release_level) ? m.release_date : null);
     monthsLeft = monthsBetween(today, bound);
-    securityPolicy = `Au moins jusqu'au ${bound} (borne légale : ${eu!.value} ans déclarés dans EPREL après la fin de mise sur le marché, postérieure au 20 juin 2025)`;
+    securityPolicy = `Au moins jusqu'au ${bound} (borne légale : ${eu!.value} ans déclarés dans EPREL après la fin de mise sur le marché, postérieure au 20 juin 2025 et à la sortie)`;
     check(true);
     if (!check(monthsLeft >= 24))
       add("support24", "support24", "non_conforme", `Seulement ${monthsLeft} mois de correctifs garantis par la borne légale (${bound})`, "Non publiable selon la règle des 24 mois");

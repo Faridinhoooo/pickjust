@@ -12,6 +12,8 @@ export type DuelPhone = {
   name: string;
   specs: Record<string, unknown>;
   months: number | null;
+  /** Échéance de sécurité qui n'est qu'une borne basse légale (EPREL) : le suivi réel peut durer plus longtemps. */
+  monthsAtLeast?: boolean;
   reviews: PressReviews;
   price: number | null;
   storage: number | null;
@@ -154,6 +156,8 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     const duration=gap>=24 ? "environ "+Math.round(gap/12)+" ans" : gap+" mois";
     rows[3].body=change ? "En passant au "+b.name+", tu "+(b.months>a.months?"gagnes ":"perds ")+"environ "+duration.replace(/^environ /,"")+" de mises à jour de sécurité. Ça compte si tu gardes ton téléphone plusieurs années."
       : "Le "+better(rows[3].side)+" devrait recevoir des correctifs de sécurité pendant "+duration+" de plus.";
+    const behind=rows[3].side==="a" ? b : a;
+    if(behind.monthsAtLeast) rows[3].body+=" Pour le "+behind.name+", la date retenue n’est qu’un minimum légal : son suivi réel peut durer plus longtemps.";
   }
   if(!measured && ba && bb && ba!==bb) {
     rows[4].body=`Le ${a.name} embarque ${ba.toLocaleString("fr-FR")} mAh et le ${b.name} ${bb.toLocaleString("fr-FR")} mAh.`+

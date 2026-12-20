@@ -104,14 +104,14 @@ describe("statut éditorial", () => {
 });
 
 describe("déclaration EPREL", () => {
-  it("une durée EPREL donne une borne légale datée (20 juin 2025 + N ans) qui compte pour les 24 mois", () => {
+  it("une durée EPREL donne une borne légale datée (sortie vérifiée ou 20 juin 2025, + N ans) qui compte pour les 24 mois", () => {
     const m = complete();
     m.support = { ...m.support!, level: "absence_verifiee", security_end: null, upgrade_count: null, upgrade_commitment: null };
     m.specs.eu_update_years = off(5);
     const e = evaluate(m, { validated_at: "x" }, TODAY);
     expect(e.issues.some((i) => i.category === "securite" || i.category === "support24")).toBe(false);
     expect(e.issues.some((i) => i.category === "maj_os")).toBe(false);
-    expect(e.securityPolicy).toMatch(/Au moins jusqu'au 2030-06-20/);
+    expect(e.securityPolicy).toMatch(/Au moins jusqu'au 2031-03-01/);
     expect(e.monthsLeft).toBeGreaterThanOrEqual(24);
   });
   it("une échéance officielle datée reste prioritaire sur la borne EPREL", () => {
@@ -123,6 +123,11 @@ describe("déclaration EPREL", () => {
   it("calcule la borne à partir du 20 juin 2025", () => {
     expect(eprelSecurityLowerBound(5)).toBe("2030-06-20");
     expect(eprelSecurityLowerBound(7)).toBe("2032-06-20");
+    // La borne part de la sortie quand elle est postérieure au 20 juin 2025, ramenée au début de sa période.
+    expect(eprelSecurityLowerBound(5, "2026-09")).toBe("2031-09-01");
+    expect(eprelSecurityLowerBound(5, "2025-09-19")).toBe("2030-09-19");
+    expect(eprelSecurityLowerBound(5, "2026")).toBe("2031-01-01");
+    expect(eprelSecurityLowerBound(5, "2024-09-20")).toBe("2030-06-20");
   });
 });
 

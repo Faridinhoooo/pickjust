@@ -23,7 +23,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { classifyFrance, readProofs } from "./audit";
-import { eprelSecurityLowerBound } from "../src/lib/validation";
+import { DATE_LEVELS, eprelSecurityLowerBound } from "../src/lib/validation";
 import { patchValidUntil, readOngoingPatches, type OngoingPatch } from "../src/lib/ongoing-patches";
 
 /** Lecture des listes officielles « correctifs en cours » (réexportée pour l'import eBay). */
@@ -153,8 +153,8 @@ export function evaluateEligibility(db: DatabaseSync, today = new Date().toISOSt
   const proofs = readProofs().models;
   const byId = new Map<string, SupportReleve[]>();
   for (const r of releves) byId.set(r.id, [...(byId.get(r.id) ?? []), r]);
-  const models = db.prepare(`SELECT m.id, m.brand_id, m.fr_status, COALESCE(m.fr_source,'') fr_source, a.net5g, a.fr_kind, a.fr_url, a.fr_date FROM models m
-    LEFT JOIN catalog_audit a ON a.model_id=m.id WHERE m.is_test=0`).all() as { id: string; brand_id: string; fr_status: string; fr_source: string; net5g: string | null; fr_kind: string | null; fr_url: string | null; fr_date: string | null }[];
+  const models = db.prepare(`SELECT m.id, m.brand_id, m.fr_status, COALESCE(m.fr_source,'') fr_source, m.release_date, m.release_level, a.net5g, a.fr_kind, a.fr_url, a.fr_date FROM models m
+    LEFT JOIN catalog_audit a ON a.model_id=m.id WHERE m.is_test=0`).all() as { id: string; brand_id: string; fr_status: string; fr_source: string; release_date: string | null; release_level: string | null; net5g: string | null; fr_kind: string | null; fr_url: string | null; fr_date: string | null }[];
   const sup = db.prepare("SELECT level, security_end, security_end_confirmed, source_name, source_url FROM support WHERE model_id=?");
   const eu = db.prepare("SELECT value, level FROM specs WHERE model_id=? AND key='eu_update_years' AND kind='annonce'");
   const anyOffer = db.prepare(`SELECT o.source, o.url, COALESCE(o.first_seen_at,o.checked_at) d FROM offers o JOIN configs c ON c.id=o.config_id
@@ -188,7 +188,7 @@ export function evaluateEligibility(db: DatabaseSync, today = new Date().toISOSt
     const input: EligibilityInput = {
       net5g: (m.net5g as EligibilityInput["net5g"]) ?? null, manualDecision: manual.decision, france, support,
       minimumB: b ? { end: b.fin!, source: b.type, url: b.url } : null,
-      eprelBound: years > 0 ? eprelSecurityLowerBound(years) : null,
+      eprelBound: years > 0 ? eprelSecurityLowerBound(years, m.release_date && DATE_LEVELS.has(m.release_level ?? "") ? m.release_date : null) : null,
       patch: patches.get(m.id) ?? null,
       shortOfficialOk: m.brand_id === "google" && !!s && s.level === "officiel",
     };

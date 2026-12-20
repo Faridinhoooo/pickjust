@@ -303,7 +303,7 @@ function asDuel(c: Choice, today: Date): DuelPhone {
   return {
     id: m.id, name: m.name, release: m.release_date ?? null,
     specs: { ...m.specs, autonomy_h: m.measured.autonomy_h, charge_measured: m.measured.charge_measured ?? m.specs.charge_measured },
-    months: sec(c, today).monthsLeft, reviews: m.reviews ?? {}, price: amount(c),
+    months: sec(c, today).monthsLeft, monthsAtLeast: !!sec(c, today).atLeast, reviews: m.reviews ?? {}, price: amount(c),
     storage: c.config.storage_gb || null, condition: c.offer.condition, evidence: evidence(m.id, m.specs.battery_mah),
   };
 }

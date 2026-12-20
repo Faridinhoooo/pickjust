@@ -191,7 +191,7 @@ export function CompareView({ sp, heading = "Comparer", intro }: { sp: Record<st
         phones={items.map(i=>({
           id:i.m.id, name:i.m.name, release:i.m.release_date, evidence:evidence(i.m.id,i.specs.battery_mah), visual:cardVisual(i.thumb,i.m.form_factor,i.m.brand_id,i.m.id),
           specs:{...i.specs, autonomy_h:i.measured.autonomy_h, charge_measured:i.measured.charge_measured ?? i.specs.charge_measured}, reviews:pressReviewsFor(i.m.id),
-          months:securityDeadline(i.support,today).monthsLeft, storage:i.sel?.storage_gb ?? null,
+          months:securityDeadline(i.support,today).monthsLeft, monthsAtLeast:!!securityDeadline(i.support,today).atLeast, storage:i.sel?.storage_gb ?? null,
           price:i.ref ? offerTotal(i.ref) : null, condition:i.ref?.condition ?? null,
           href:ficheHref(i)
         }))}/>
