@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import sharp from "sharp";
-import { clearPhotoEdges } from "../src/lib/range-photo";
+import { clearPhotoEdges, softenPhotoEdges } from "../src/lib/range-photo";
 import { localPhoto, PHOTO_MAX, type PhotoSize } from "../src/lib/photo-path";
 import { assertAllowed, botUserAgent } from "../src/lib/user-agent";
 
@@ -15,6 +15,7 @@ export async function studioWebp(input: Buffer, size: PhotoSize) {
   const removed = clearPhotoEdges({ data: pixels, width, height });
   // Un appareil très clair ou vu de profil peut occuper très peu de place.
   // En cas de détourage excessif, conserver l'image d'origine.
+  if (removed && removed < width * height * .99) softenPhotoEdges({ data: pixels, width, height });
   const source = removed >= width * height * .99
     ? sharp(input).rotate().resize({ width, height, fit: "inside" })
     : sharp(data, { raw: { width, height, channels: 4 } });

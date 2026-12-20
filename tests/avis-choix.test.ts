@@ -48,4 +48,11 @@ describe("avis sous chaque choix", () => {
       if (!measured) expect(r.pros.join(" ")).not.toMatch(/autonomie : \d/);
     });
   });
+
+  it("ne reproche pas à un pliable d'être large ou lourd à une main", () => {
+    const a = answers("budget=2500&taille=pliable&prio=photo,autonomie");
+    const podium = topChoices(a, catalogueFige(), FIGE);
+    expect(podium.length).toBeGreaterThan(0);
+    for (const r of reviewChoices(podium, a, FIGE)) expect(r.cons.join(" ")).not.toMatch(/main|Lourd|Large|Grand format/);
+  });
 });

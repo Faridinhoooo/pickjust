@@ -7,6 +7,7 @@
 //  - les notes sur 10 reprennent la qualité du moteur sur son échelle fixe (engine.quality), identique pour tous.
 
 import { dxomarkPhoto, dxomarkVideo, quality, videoClass, type Answers, type Choice, type Priority } from "./engine";
+import { sizeClass } from "./size";
 import { securityDeadline } from "./support";
 import { PHOTO_BEST_MEASURED, PRIORITY_FLOOR, VIDEO_BEST_MEASURED } from "./weights";
 
@@ -246,7 +247,8 @@ export function reviewChoices(choices: Choice[], answers: Answers, today: Date):
   const v = verdicts(choices, answers, today);
   return choices.map((c, i) => {
     const p = pros(c, answers, today);
-    const k = cons(c, choices, answers, today);
+    // Un pliable est large et lourd par nature : ce n'est pas une réserve à lui opposer.
+    const k = cons(c, choices, answers, today).filter((x) => !(x.key === "une_main" && sizeClass(c.model) === "pliable"));
     // Un même critère n'apparaît pas des deux côtés : la réserve prime.
     const blocked = new Set(k.map((x) => x.key));
     return {

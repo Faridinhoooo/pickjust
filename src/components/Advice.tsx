@@ -90,10 +90,12 @@ export function bestNorms(list: { norms?: Partial<Record<Priority, number | null
   return out;
 }
 
-export function Tradeoffs({ a, model, norms, today, unpriced = false, best }: {
+export function Tradeoffs({ a, model, norms, today, unpriced = false, best, card = false }: {
   a: Answers; model: TechnicalEntry["model"] & { id: string }; norms?: Partial<Record<Priority, number | null>>; today: Date; unpriced?: boolean;
   /** Meilleures valeurs de la sélection affichée : « En retrait » = nettement derrière le meilleur (MEANINGFUL_GAP). */
   best?: Partial<Record<Priority, number>>;
+  /** Dans « Voir les détails » d'une carte : liste à puces du bloc « À savoir ». */
+  card?: boolean;
 }) {
   const priorities = a.priorities.filter(p => p !== "prix" && !(p === "longevite" && a.keepYears));
   const unknown = priorities.filter(p => p !== "jeux" && norms?.[p] == null);
@@ -118,7 +120,7 @@ export function Tradeoffs({ a, model, norms, today, unpriced = false, best }: {
         {note.text} <a className="underline" href={note.url} target="_blank" rel="noopener noreferrer">{note.source} <IconExternal /></a>
       </p>)}
     </details>}
-    {points.length > 0 && <ul className="grid gap-1.5 text-sm leading-relaxed text-muted border-l-2 border-current pl-3">
+    {points.length > 0 && <ul className={card ? "pj-detail-list" : "grid gap-1.5 text-sm leading-relaxed text-muted border-l-2 border-current pl-3"}>
     {points.map(point => <li key={point}>{point}</li>)}
     </ul>}
   </>;

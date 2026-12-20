@@ -9,7 +9,8 @@ import { SIZE_LABELS } from "@/lib/size";
 import { dateFr, euros, storageLabel } from "@/lib/format";
 import { CHIP_LEVELS, percentileBelow, position, type Scales } from "@/lib/scales";
 import { normalizeChip } from "@/lib/chips";
-import { bestNorms, GamingAdvice, Priorities, Tradeoffs } from "@/components/Advice";
+import { bestNorms, GamingAdvice, Tradeoffs } from "@/components/Advice";
+import { ShareButton } from "@/components/ShareButton";
 import { PhoneVisual } from "@/components/PhoneVisual";
 import { cardVisual } from "@/lib/visual";
 import { ShopLinks } from "@/components/ShopLinks";
@@ -61,23 +62,47 @@ const PRIO_PROFILE: Record<string, string> = {
   photo: "la photo", autonomie: "l'autonomie", jeux: "les jeux", une_main: "un format maniable", longevite: "la durée de vie", prix: "le prix le plus bas",
 };
 
-/** Résumé du profil en une ligne, et ce qu'on en déduit. */
-export function ProfileSummary({ answers }: { answers: Answers }) {
+/** En-tête des résultats : budget, profil et priorités dans un seul encadré, pour voir le premier téléphone dès l'arrivée. */
+function Brief({ answers: a }: { answers: Answers }) {
+  const order = a.priorities.map((p) => PRIO_PROFILE[p].replace(/^(la |le |l'|les |un )/, ""));
   const bits = [
-    `orienté ${answers.priorities.map((p) => PRIO_PROFILE[p]).join(" puis ")}`,
-    answers.usage ? `usage ${answers.usage === "leger" ? "léger" : answers.usage === "moyen" ? "régulier" : "intensif"}` : null,
-    answers.size ? (answers.size === "compact" ? "écran compact" : answers.size === "grand" ? "grand écran" : answers.size === "pliable" ? "format pliable" : "écran standard") : null,
-    answers.forWho ? (answers.forWho === "enfant" ? "pour un enfant ou un ado" : "pour un proche âgé") : null,
-    answers.minStorage ? `${storageLabel(answers.minStorage)} minimum` : null,
-    answers.keepYears ? `à garder ${answers.keepYears} an${answers.keepYears > 1 ? "s" : ""}` : null,
-    answers.os === "ios" ? "iPhone" : answers.os === "android" ? "Android" : null,
-  ].filter(Boolean);
+    order.join(", puis "),
+    a.usage ? `usage ${a.usage === "leger" ? "léger" : a.usage === "moyen" ? "régulier" : "intensif"}` : null,
+    a.size ? (a.size === "compact" ? "écran compact" : a.size === "grand" ? "grand écran" : a.size === "pliable" ? "format pliable" : "écran standard") : null,
+    a.forWho ? (a.forWho === "enfant" ? "pour un enfant ou un ado" : "pour un proche âgé") : null,
+    a.minStorage ? `${storageLabel(a.minStorage)} minimum` : null,
+    a.keepYears ? `à garder ${a.keepYears} an${a.keepYears > 1 ? "s" : ""}` : null,
+    a.os === "ios" ? "iPhone" : a.os === "android" ? "Android" : null,
+  ].filter(Boolean).join(" · ");
+  const extras = [a.preferZoom && a.priorities.includes("photo") ? "Zoom optique" : null, a.preferOis && a.priorities.includes("video") ? "Stabilisation optique" : null].filter(Boolean);
+  const others = a.priorities.slice(1);
   return (
-    <p className="text-sm">
-      <span className="text-muted">Ton profil :</span> <span className="font-semibold">{bits.join(" · ")}</span>
-    </p>
+    <div className="pj-brief">
+      <p className="pj-brief-title">Ton profil</p>
+      <p className="pj-brief-budget">
+        <span>Budget max</span> <strong className="tabular-nums">{euros(a.budget)}</strong>
+        <a href="#reponses">Modifier mes réponses</a>
+      </p>
+      <p className="pj-brief-profile"><span className="sr-only">Ton profil : </span>{bits.charAt(0).toUpperCase() + bits.slice(1)}{extras.length > 0 && <> · {extras.join(" et ")} privilégiés</>}</p>
+      {others.length > 0 && (
+        <div className="pj-brief-switch">
+          <span>Mettre en premier</span>
+          {others.map((p, i) => (
+            <Link key={p} prefetch={false} scroll={false}
+              href={`/resultats?${withPatch(a, { priorities: [p, ...a.priorities.filter((x) => x !== p)] })}&rangInitial=${i + 2}`}>
+              {PRIO_SHORT[p]}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
+
+const PRIO_SHORT: Record<string, string> = {
+  video: "Vidéo", fluidite: "Fluidité", ecran: "Écran", resistance: "Résistance", photo: "Photo",
+  autonomie: "Autonomie", jeux: "Jeux", une_main: "Format maniable", longevite: "Durée de vie", prix: "Prix bas",
+};
 
 function Gauge({ value, label, detail, from, to }: { value: number; label: string; detail: string; from: string; to: string }) {
   const pct = Math.round(value * 100);
@@ -87,8 +112,8 @@ function Gauge({ value, label, detail, from, to }: { value: number; label: strin
         <div className="absolute inset-y-0 left-0 bg-[linear-gradient(90deg,#ff3434,#ffb347_55%,#4ade80)]" style={{ width: "100%", clipPath: `inset(0 ${100 - pct}% 0 0)` }} />
         {[25, 50, 75].map((t) => <span key={t} aria-hidden className="absolute inset-y-0 w-px bg-page/80" style={{ left: `${t}%` }} />)}
       </div>
-      <p className="flex justify-between text-[10px] text-muted mt-1 tabular-nums"><span>{from}</span><span>{to}</span></p>
-      <p className="text-xs mt-0.5">{detail}</p>
+      <p className="pj-gauge-scale"><span>{from}</span><span>{to}</span></p>
+      <p className="pj-gauge-detail">{detail}</p>
     </div>
   );
 }
@@ -280,27 +305,16 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
   return (
     <section aria-labelledby="choix" className="grid gap-5">
       <div>
-        <p className="pj-budget-line">
-          <span>Ton budget maximum</span>
-          <strong className="tabular-nums">{euros(answers.budget)}</strong>
+        <h1 id="choix" className="display text-[1.6rem] leading-tight sm:text-4xl">
+          {leads ? <>Pistes à vérifier</> : choices.length > 1 ? <>Nos <span className="text-red">{choices.length} choix</span> pour toi</> : <>Notre choix pour toi</>}
+        </h1>
+        {/* Une seule ligne avant les téléphones : le N°1 doit être visible dès l'arrivée, le reste est sous les cartes. */}
+        <p className="pj-res-recap">
+          <span><strong className="tabular-nums">{euros(answers.budget)}</strong> max · {answers.priorities.map((p) => PRIO_SHORT[p]).join(", ")}</span>
           <a href="#reponses">Modifier</a>
         </p>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="choix" className="display text-2xl sm:text-4xl">
-            {leads ? <>Pistes à vérifier</> : choices.length > 1 ? <>Nos <span className="text-red">{choices.length} choix</span> pour toi</> : <>Notre choix pour toi</>}
-          </h2>
-          {choices.length > 1 ? (
-            <Link href={compareHref(choices, answers)} className="btn btn-ghost min-h-[44px] text-sm">Comparer mes {choices.length} choix</Link>
-          ) : choices.length === 1 ? (
-            <Link href={ficheHref(choices[0])} className="btn btn-ghost min-h-[44px] text-sm">Voir sa fiche</Link>
-          ) : null}
-        </div>
-        <div className="mt-2 text-muted"><ProfileSummary answers={answers} /></div>
-        <ForWhoNote choices={choices} answers={answers} />
-        <div className="mt-3"><Priorities a={answers} notice={notice} /></div>
-        <GamingAdvice a={answers} models={choices.map(c => c.model)} />
+        {notice && <p role="status" className="pj-brief-notice mt-2"><strong>Même classement.</strong> {notice}</p>}
         <RangeNote answers={answers} choices={choices} today={today} />
-        <PriceKinds choices={choices} />
         {(() => {
           // Préférence de format (non exigée) que tout ou partie du podium ne respecte pas : le dire avant les cartes.
           if (!answers.size || answers.sizeStrict) return null;
@@ -314,7 +328,6 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
             </p>
           );
         })()}
-        {ex.shared && <p className="mt-2 text-sm text-muted"><span className="font-semibold text-text">Point commun :</span> {ex.shared}</p>}
       </div>
       <Podium count={choices.length} unranked={leads}>
         {choices.map((c, i) => {
@@ -387,62 +400,79 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                 <summary className="cursor-pointer list-none min-h-[44px] flex items-center justify-between text-sm font-semibold text-muted hover:text-text">
                   Voir les détails <span aria-hidden className="pj-chev group-open:rotate-180"><IconDown /></span>
                 </summary>
-                <div className="mt-2 grid gap-2 min-w-0 text-sm leading-snug" aria-label="Pourquoi ce classement">
-                  {item.lead && <p className="font-semibold">{item.lead}</p>}
-                  {item.versus && <p className="pj-why-up"><span className="font-semibold text-text">{first ? "Pourquoi il est N°1" : "Ce qu'il fait mieux que le N°1"}</span> {item.versus}</p>}
-                  {item.behind && !leads && <p className="pj-why-down"><span className="font-semibold text-text">Pourquoi il est N°{i + 1}</span> {item.behind}</p>}
-                  {item.press && <p className="text-muted"><span className="font-semibold text-text/80">Ce qu&apos;en dit la presse · </span>{item.press.replace(/^Avis des tests \(\d+\)\s*:\s*/, "")}</p>}
-                  <Tradeoffs a={answers} model={c.model} norms={c.norms} today={today} best={best} />
-                  {item.limit && <p className="text-xs text-muted">{item.limit}</p>}
-                  {item.others && <p className="text-xs text-muted">{item.others}</p>}
+                <div className="pj-detail">
+                  <section className="pj-detail-block" aria-label="Pourquoi ce classement">
+                    <h4>{first ? "Pourquoi il est N°1" : item.versus ? "Ce qu'il fait mieux que le N°1" : `Pourquoi il est N°${i + 1}`}</h4>
+                    {item.lead && <p className="pj-detail-lead">{item.lead}</p>}
+                    {item.versus && <p>{item.versus}</p>}
+                    {item.behind && !leads && (item.versus
+                      ? <><h4 className="pj-detail-sub">Pourquoi il est N°{i + 1}</h4><p>{item.behind}</p></>
+                      : <p>{item.behind}</p>)}
+                  </section>
+                  {item.press && (
+                    <p className="pj-detail-press"><b>Ce qu&apos;en dit la presse</b>{item.press.replace(/^Avis des tests \(\d+\)\s*:\s*/, "")}</p>
+                  )}
+                  {(() => {
+                    const notes = profileNotes(c, answers, scales);
+                    return (
+                      <section className="pj-detail-block">
+                        <h4>À savoir</h4>
+                        <Tradeoffs a={answers} model={c.model} norms={c.norms} today={today} best={best} card />
+                        {notes.length > 0 && <ul className="pj-detail-list">{notes.map((r) => <li key={r}>{r}</li>)}</ul>}
+                        {item.limit && <p className="pj-detail-small">{item.limit}</p>}
+                        {item.others && <p className="pj-detail-small">{item.others}</p>}
+                      </section>
+                    );
+                  })()}
+                  <section className="pj-detail-block">
+                    <h4>En chiffres</h4>
+                    <dl className="pj-detail-specs">
+                      <div>
+                        <dt>Processeur</dt>
+                        <dd className="font-semibold">{chip ?? "Non publié"}</dd>
+                        {score !== null && (
+                          <Gauge value={position(score, scales.chip)} label="Puissance du processeur"
+                            detail={`Indice ${score}/100${tier ? ` (${CHIP_LEVELS[tier]})` : ""} : plus puissant que ${percentileBelow(score, scales.chip.values)} % des smartphones du catalogue.`}
+                            from="Moins puissant" to="Plus puissant" />
+                        )}
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div><dt>Mémoire vive</dt><dd className="font-semibold">{ram ? `${ram} Go` : "Non publiée"}</dd></div>
+                        <div><dt>Stockage</dt><dd className="font-semibold">{c.config.storage_gb ? storageLabel(c.config.storage_gb) : "Selon l'offre"}</dd></div>
+                      </div>
+                      <div>
+                        <dt>Batterie (capacité annoncée)</dt>
+                        <dd className="font-semibold">{mah ? `${mah.toLocaleString("fr-FR")} mAh` : "Non publiée"}</dd>
+                        {mah !== null && (
+                          <Gauge value={position(mah, scales.battery)} label="Capacité de la batterie"
+                            detail={`Plus grande que ${percentileBelow(mah, scales.battery.values)} % des smartphones du catalogue.`}
+                            from={`${scales.battery.min.toLocaleString("fr-FR")} mAh`} to={`${scales.battery.max.toLocaleString("fr-FR")} mAh`} />
+                        )}
+                      </div>
+                    </dl>
+                  </section>
                 </div>
-                {(() => {
-                  const notes = profileNotes(c, answers, scales);
-                  return notes.length ? (
-                    <div className="mt-2 border-l-2 border-line pl-3">
-                      <p className="text-xs font-extrabold uppercase tracking-wider text-muted">Pour ton profil</p>
-                      <ul className="mt-1.5 grid gap-1 text-sm">
-                        {notes.map((r) => <li key={r}>• {r}</li>)}
-                      </ul>
-                    </div>
-                  ) : null;
-                })()}
-                <dl className="mt-3 grid gap-3 text-sm">
-                  <div>
-                    <dt className="text-[11px] uppercase tracking-wider text-muted font-bold">Processeur</dt>
-                    <dd className="font-semibold">{chip ?? "Non publié"}</dd>
-                    {score !== null && (
-                      <Gauge value={position(score, scales.chip)} label="Puissance du processeur"
-                        detail={`Indice ${score}/100${tier ? ` (${CHIP_LEVELS[tier]})` : ""} : plus puissant que ${percentileBelow(score, scales.chip.values)} % des smartphones du catalogue.`}
-                        from="Moins puissant" to="Plus puissant" />
-                    )}
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 content-start">
-                    <div>
-                      <dt className="text-[11px] uppercase tracking-wider text-muted font-bold">Mémoire vive</dt>
-                      <dd className="font-semibold">{ram ? `${ram} Go` : "Non publiée"}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-[11px] uppercase tracking-wider text-muted font-bold">Stockage</dt>
-                      <dd className="font-semibold">{c.config.storage_gb ? storageLabel(c.config.storage_gb) : "Selon l'offre"}</dd>
-                    </div>
-                  </div>
-                  <div>
-                    <dt className="text-[11px] uppercase tracking-wider text-muted font-bold">Batterie (capacité annoncée)</dt>
-                    <dd className="font-semibold">{mah ? `${mah.toLocaleString("fr-FR")} mAh` : "Non publiée"}</dd>
-                    {mah !== null && (
-                      <Gauge value={position(mah, scales.battery)} label="Capacité de la batterie"
-                        detail={`Plus grande que ${percentileBelow(mah, scales.battery.values)} % des smartphones du catalogue.`}
-                        from={`${scales.battery.min.toLocaleString("fr-FR")} mAh`} to={`${scales.battery.max.toLocaleString("fr-FR")} mAh`} />
-                    )}
-                  </div>
-                </dl>
-                <div className="mt-3"><ShopLinks compact title="Ailleurs" brand={c.model.brand_name} name={c.model.name} storageGb={c.config.storage_gb || null} /></div>
+                <div className="pj-detail-shops"><ShopLinks compact title="Ailleurs" brand={c.model.brand_name} name={c.model.name} storageGb={c.config.storage_gb || null} /></div>
               </details>
             </PodiumCard>
           );
         })}
       </Podium>
+      <div className="pj-after">
+        <Brief answers={answers} />
+        <div className="pj-res-actions">
+          {choices.length > 1 ? (
+            <Link href={compareHref(choices, answers)} className="btn btn-ghost min-h-[44px] text-sm">Comparer mes {choices.length} choix</Link>
+          ) : choices.length === 1 ? (
+            <Link href={ficheHref(choices[0])} className="btn btn-ghost min-h-[44px] text-sm">Voir sa fiche</Link>
+          ) : null}
+          <ShareButton title="Mon résultat PickJust" text={choices[0] ? `PickJust me conseille le ${choices[0].model.name}` : undefined} />
+        </div>
+        {ex.shared && <p className="mt-3 text-sm text-muted"><span className="font-semibold text-text">Point commun :</span> {ex.shared}</p>}
+        <ForWhoNote choices={choices} answers={answers} />
+        <GamingAdvice a={answers} models={choices.map(c => c.model)} />
+        <div className="mt-3"><PriceKinds choices={choices} /></div>
+      </div>
       <SavingsList savings={savings} reference={choices[0]} answers={answers} />
       <p className="text-xs text-muted">
         Les jauges situent chaque téléphone entre le moins et le plus performant de notre catalogue. La batterie indiquée est la capacité annoncée par le fabricant.

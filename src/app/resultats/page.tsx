@@ -175,13 +175,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+      {/* Avec des choix, leur titre sert d'en-tête : le premier téléphone reste visible dès l'arrivée sur mobile. */}
+      {choices.length === 0 && <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h1 className="display text-2xl sm:text-3xl">Ton résultat</h1>
         <div className="flex flex-wrap gap-2">
           <ShareButton title="Mon résultat PickJust" text={choices[0] ? `PickJust me conseille le ${choices[0].model.name}` : undefined} label="Partager mon résultat" />
           <a href="#reponses" className="btn btn-ghost min-h-[44px] text-sm">Modifier mes réponses</a>
         </div>
-      </div>
+      </div>}
       {choices.length > 0 && <ChoicesSection choices={choices} answers={answers} scales={scales()} thumbs={thumbnails()} today={today} notice={notice} savings={savings} />}
       {noPremium && (
         <section aria-labelledby="aucun-haut" className="rounded-3xl bg-panel border border-line p-6 grid gap-3">
