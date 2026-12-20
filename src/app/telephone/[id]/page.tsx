@@ -121,7 +121,7 @@ function productJsonLd(m: { id: string; name: string; brand_name: string }, imag
 }
 
 const GROUPS: { title: string; keys: [string, string][] }[] = [
-  { title: "Écran", keys: [["screen_in", "Diagonale"], ["screen_tech", "Technologie"], ["ltpo", "LTPO (fréquence adaptative)"], ["resolution", "Résolution"], ["ppi", "Densité de pixels"], ["refresh_hz", "Fréquence"], ["peak_nits", "Luminosité maximale"], ["hdr", "HDR"], ["glass", "Verre de protection"]] },
+  { title: "Écran", keys: [["screen_in", "Diagonale"], ["screen_tech", "Technologie"], ["ltpo", "LTPO (fréquence adaptative)"], ["resolution", "Résolution"], ["ppi", "Densité de pixels"], ["refresh_hz", "Fréquence"], ["peak_nits", "Luminosité maximale"], ["brightness_hbm", "Luminosité en extérieur (mode haute luminosité)"], ["brightness_measured", "Luminosité mesurée en test"], ["hdr", "HDR"], ["glass", "Verre de protection"]] },
   { title: "Format", keys: [["height_mm", "Hauteur"], ["width_mm", "Largeur"], ["thickness_mm", "Épaisseur"], ["weight_g", "Poids"], ["weight_variants", "Poids selon la finition"]] },
   { title: "Performances", keys: [["chip", "Processeur"], ["cpu", "Cœurs et fréquence"], ["chip_node", "Gravure de la puce"], ["gpu", "Puce graphique"], ["ram_gb", "Mémoire vive (RAM)"], ["ram_type", "Type de mémoire vive"], ["storage", "Stockage"], ["storage_ufs", "Type de stockage"], ["ram_configs", "Mémoire vive / stockage"], ["expandable", "Extension microSD"]] },
   { title: "Photo et vidéo", keys: [["photo_partner", "Partenaire photo"], ["cameras", "Appareils photo arrière"], ["ois", "Stabilisation optique"], ["optical_zoom", "Zoom optique"], ["video", "Principaux modes vidéo"], ["front_camera", "Caméra avant"], ["front_video", "Vidéo avant"]] },
@@ -130,7 +130,7 @@ const GROUPS: { title: string; keys: [string, string][] }[] = [
 ];
 
 /** Lignes affichées seulement si renseignées (relevés récents, pas encore couverts pour tous les modèles). */
-const OPTIONAL_KEYS = new Set(["gpu", "dual_sim", "ltpo", "ppi", "peak_nits", "hdr", "glass", "cpu", "chip_node", "ram_type", "storage_ufs", "photo_partner", "wireless_w", "reverse_wireless", "sim_config", "wifi", "bluetooth", "jack", "weight_variants", "battery_variants", "ram_configs", "front_camera", "front_video", "fast_charge", "charge_measured"]);
+const OPTIONAL_KEYS = new Set(["gpu", "dual_sim", "ltpo", "ppi", "peak_nits", "brightness_hbm", "brightness_measured", "hdr", "glass", "cpu", "chip_node", "ram_type", "storage_ufs", "photo_partner", "wireless_w", "reverse_wireless", "sim_config", "wifi", "bluetooth", "jack", "weight_variants", "battery_variants", "ram_configs", "front_camera", "front_video", "fast_charge", "charge_measured"]);
 
 function bestBy(offers: OfferRow[], cond: string, today: Date) {
   const fresh = offers.filter((o) => o.condition === cond && isFresh(o, today));

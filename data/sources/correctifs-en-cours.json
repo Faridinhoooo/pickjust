@@ -143,6 +143,64 @@
           ]
         }
       ]
+    },
+    {
+      "fabricant": "Samsung",
+      "date": "2026-12-20",
+      "url": "https://security.samsungmobile.com/workScope.smsb",
+      "groupes": [
+        {
+          "libelle": "listé par Samsung parmi les modèles à correctifs trimestriels",
+          "court": "Correctifs trimestriels (liste Samsung)",
+          "modeles": [
+            "samsung-galaxy-a07s",
+            "samsung-galaxy-a08"
+          ]
+        }
+      ]
+    },
+    {
+      "fabricant": "HONOR",
+      "date": "2026-12-20",
+      "url": "https://www.honor.com/fr/support/bulletin/",
+      "groupes": [
+        {
+          "libelle": "listé par HONOR France parmi les modèles à correctifs mensuels",
+          "court": "Correctifs mensuels (HONOR France)",
+          "modeles": [
+            "honor-magic9-pro-max"
+          ]
+        }
+      ]
+    },
+    {
+      "fabricant": "HONOR",
+      "date": "2026-12-20",
+      "url": "https://www.honor.com/de/support/bulletin/",
+      "groupes": [
+        {
+          "libelle": "listé par HONOR Allemagne parmi les modèles à correctifs trimestriels",
+          "court": "Correctifs trimestriels (HONOR Allemagne)",
+          "modeles": [
+            "honor-400-pro"
+          ]
+        }
+      ]
+    },
+    {
+      "fabricant": "OPPO",
+      "date": "2026-12-20",
+      "url": "https://security.oppo.com/en/mend",
+      "groupes": [
+        {
+          "libelle": "mentionné dans la liste des téléphones du centre de sécurité OPPO",
+          "court": "Liste de sécurité OPPO",
+          "modeles": [
+            "oppo-find-n5",
+            "oppo-find-n6"
+          ]
+        }
+      ]
     }
   ]
 }

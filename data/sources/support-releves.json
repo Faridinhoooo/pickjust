@@ -1551,6 +1551,90 @@
    "preuve": "Correspondance code ↔ modèle : fiche d’information européenne liée par Auchan à son G06 Power, référence « g06 power (XT2535-9) », EPREL 2348185",
    "note": "Données EPREL relues le 11-12-2026.",
    "releve_le": "2026-12-11"
+  },
+  {
+   "id": "motorola-moto-g47",
+   "tier": "A",
+   "type": "EPREL (règlement UE 2023/1670)",
+   "fin": "2031-04-29",
+   "nature": "borne minimale calculée depuis la date de début de mise sur le marché, pas une date de fin",
+   "source": "EPREL 2667465 — g47 (XT2625-2) : 5 ans de mises à jour (rubrique 19), début de mise sur le marché UE le 2026-04-29",
+   "url": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2667465_EN.pdf",
+   "preuve": "g47 (XT2625-2) — nom commercial indiqué sur la fiche EPREL",
+   "note": "Borne minimale de suivi, sans présumer de la date réelle de fin.",
+   "releve_le": "2026-12-20"
+  },
+  {
+   "id": "motorola-moto-g37-power",
+   "tier": "A",
+   "type": "EPREL (règlement UE 2023/1670)",
+   "fin": "2031-04-28",
+   "nature": "borne minimale calculée depuis la date de début de mise sur le marché, pas une date de fin",
+   "source": "EPREL 2668576 — g37 power (XT2625-3) : 5 ans de mises à jour (rubrique 19), début de mise sur le marché UE le 2026-04-28",
+   "url": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2668576_EN.pdf",
+   "preuve": "g37 power (XT2625-3) — nom commercial indiqué sur la fiche EPREL",
+   "note": "Borne minimale de suivi, sans présumer de la date réelle de fin.",
+   "releve_le": "2026-12-20"
+  },
+  {
+   "id": "motorola-moto-g17",
+   "tier": "A",
+   "type": "EPREL (règlement UE 2023/1670)",
+   "fin": "2031-02-04",
+   "nature": "borne minimale calculée depuis la date de début de mise sur le marché, pas une date de fin",
+   "source": "EPREL 2556308 — g17 (XT2623-2) : 5 ans de mises à jour (rubrique 19), début de mise sur le marché UE le 2026-02-04",
+   "url": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2556308_EN.pdf",
+   "preuve": "g17 (XT2623-2) — nom commercial indiqué sur la fiche EPREL",
+   "note": "Borne minimale de suivi, sans présumer de la date réelle de fin.",
+   "releve_le": "2026-12-20"
+  },
+  {
+   "id": "motorola-moto-g57",
+   "tier": "A",
+   "type": "EPREL (règlement UE 2023/1670)",
+   "fin": "2032-12-19",
+   "nature": "borne minimale calculée depuis la date de début de mise sur le marché, pas une date de fin",
+   "source": "EPREL 2506521 — g57 (XT2537-2) : 7 ans de mises à jour (rubrique 19), début de mise sur le marché UE le 2025-12-19",
+   "url": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2506521_EN.pdf",
+   "preuve": "g57 (XT2537-2) — nom commercial indiqué sur la fiche EPREL",
+   "note": "Borne minimale de suivi, sans présumer de la date réelle de fin.",
+   "releve_le": "2026-12-20"
+  },
+  {
+   "id": "oppo-reno14-f",
+   "tier": "A",
+   "type": "EPREL (règlement UE 2023/1670)",
+   "fin": "2032-07-31",
+   "nature": "borne minimale calculée depuis la date de fin de mise sur le marché, pas une date de fin",
+   "source": "EPREL 2318911 — CPH2743 : 6 ans de mises à jour (rubrique 19), fin de mise sur le marché UE le 2026-07-31",
+   "url": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2318911_EN.pdf",
+   "preuve": "CPH2743 — https://www.oppo.com/en/smartphones/series-reno/reno14-f-5g/specs/",
+   "note": "Borne minimale de suivi, sans présumer de la date réelle de fin.",
+   "releve_le": "2026-12-20"
+  },
+  {
+   "id": "oppo-a5-pro",
+   "tier": "A",
+   "type": "EPREL (règlement UE 2023/1670)",
+   "fin": "2031-12-31",
+   "nature": "borne minimale calculée depuis la date de fin de mise sur le marché, pas une date de fin",
+   "source": "EPREL 2245892 — CPH2711 : 6 ans de mises à jour (rubrique 19), fin de mise sur le marché UE le 2025-12-31",
+   "url": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2245892_EN.pdf",
+   "preuve": "CPH2711 — https://www.oppo.com/en/smartphones/series-a/a5-pro/specs/",
+   "note": "Borne minimale de suivi, sans présumer de la date réelle de fin.",
+   "releve_le": "2026-12-20"
+  },
+  {
+   "id": "realme-c100",
+   "tier": "A",
+   "type": "EPREL (règlement UE 2023/1670)",
+   "fin": "2031-02-01",
+   "nature": "borne minimale calculée depuis la date de début de mise sur le marché, pas une date de fin",
+   "source": "EPREL 2579166 — RMX5258 : 5 ans de mises à jour (rubrique 19), début de mise sur le marché UE le 2026-02-01",
+   "url": "https://eprel.ec.europa.eu/fiches/smartphonestablets20231669/Fiche_2579166_EN.pdf",
+   "preuve": "RMX5258 — https://www.maxmovil.com/en/shop/reac1005g4256pl-realme-c100-5g-4gb-256gb-purple-blooming-purple-dual-sim-rmx5258-96313?category=334&page=16",
+   "note": "Borne minimale de suivi, sans présumer de la date réelle de fin.",
+   "releve_le": "2026-12-20"
   }
  ]
 }

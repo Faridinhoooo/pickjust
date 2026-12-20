@@ -3194,6 +3194,86 @@
         "checked": "2026-12-12",
         "date": "2025-07-02"
       }
+    },
+    "honor-400-pro": {
+      "france": {
+        "kind": "place de marché française",
+        "url": "https://www.fnac.com/mp52330213/Honor-400-Pro-17-cm-6-7-MagicOS-9-0-5G-12-Go-512-Go-5300-mAh-Gris/w-4",
+        "checked": "2026-12-20",
+        "source": "Fnac France, vendeur français StarTech, 512 Go gris"
+      }
+    },
+    "motorola-moto-g47": {
+      "france": {
+        "kind": "site officiel France",
+        "url": "https://www.motorola.com/fr/fr/p/phones/moto-g/47/pmipmjs44mz",
+        "checked": "2026-12-20",
+        "source": "Motorola France, fiche du Moto G47"
+      }
+    },
+    "motorola-moto-g37-power": {
+      "france": {
+        "kind": "site officiel France",
+        "url": "https://www.motorola.com/fr/fr/p/phones/moto-g/37-power/pmipmjs45m1",
+        "checked": "2026-12-20",
+        "source": "Motorola France, fiche du Moto G37 Power"
+      }
+    },
+    "motorola-moto-g17": {
+      "france": {
+        "kind": "site officiel France",
+        "url": "https://www.motorola.com/fr/fr/p/phones/moto-g/17/pmipmjn44mj",
+        "checked": "2026-12-20",
+        "source": "Motorola France, Moto G17 proposé à l’achat"
+      }
+    },
+    "motorola-moto-g57": {
+      "france": {
+        "kind": "place de marché française",
+        "url": "https://www.cdiscount.com/telephonie/telephone-mobile/motorola-moto-g57-5g/f-14404-aacxy35732.html",
+        "checked": "2026-12-20",
+        "source": "Cdiscount France, Restock System, Moto G57 5G 256 Go"
+      }
+    },
+    "oppo-find-n6": {
+      "france": {
+        "kind": "place de marché française",
+        "url": "https://www.fnac.com/mp54161578/Smartphone-Oppo-Find-N6-5G-512-Go-6-62-Titane-Stellaire/w-4",
+        "checked": "2026-12-20",
+        "source": "Fnac France, PhoneDroidFR, OPPO Find N6 512 Go"
+      }
+    },
+    "oppo-find-n5": {
+      "france": {
+        "kind": "place de marché française",
+        "url": "https://www.cdiscount.com/telephonie/telephone-mobile/oppo-find-n5-5g-512gb16gb/f-14404-aabba73061.html",
+        "checked": "2026-12-20",
+        "source": "Cdiscount France, Restock System, OPPO Find N5 512 Go"
+      }
+    },
+    "realme-c100": {
+      "france": {
+        "kind": "place de marché française",
+        "url": "https://www.cdiscount.com/telephonie/telephone-mobile/smartphone-realme-c100-4/f-14404-aacpe86502.html",
+        "checked": "2026-12-20",
+        "source": "Cdiscount France, FRAGRANT SHOP, C100 5G 128 Go"
+      }
+    },
+    "samsung-galaxy-a08": {
+      "france": {
+        "kind": "place de marché française",
+        "url": "https://www.cdiscount.com/telephonie/telephone-mobile/smartphone-samsung-galaxy/f-14404-aadvq38235.html",
+        "checked": "2026-12-20",
+        "source": "Cdiscount France, pepitetech, Galaxy A08 SM-A085F"
+      }
+    },
+    "samsung-galaxy-a07s": {
+      "france": {
+        "kind": "place de marché française",
+        "url": "https://www.cdiscount.com/telephonie/telephone-mobile/smartphone-samsung-galaxy/f-14404-aadvq38242.html",
+        "checked": "2026-12-20",
+        "source": "Cdiscount France, Restock System, Galaxy A07s SM-A077F"
+      }
     }
   },
   "additions": [

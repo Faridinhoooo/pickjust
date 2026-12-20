@@ -40,6 +40,8 @@ export function specText(key: string, v: unknown): string {
     case "ram_gb": return `${n} Go`;
     case "battery_mah": return `${n} mAh`;
     case "charge_w": case "wireless_w": return `${n} W`;
+    case "brightness_measured":
+    case "brightness_hbm": return `${Number(v).toLocaleString("fr-FR")} nits`;
     case "peak_nits": return `${Number(v).toLocaleString("fr-FR")} nits (pic annoncé)`;
     case "ppi": return `${n} pixels par pouce`;
     case "bluetooth": return `Bluetooth ${n}`;

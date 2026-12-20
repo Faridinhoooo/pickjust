@@ -808,6 +808,96 @@
       "source_url": "https://www.backmarket.fr/fr-fr/p/samsung-go/8b601e65-c2ff-4ce2-9d21-5ea18094a988",
       "relu_le": "2026-12-13",
       "citation": "Galaxy A06 · stockage documenté : 64 / 128 Go. 128 Go également documentés par https://www.backmarket.fr/fr-fr/p/samsung-go/6aa3dca2-0976-4964-aae8-aeabe9a03e1e"
+    },
+    {
+      "model_id": "honor-400-pro",
+      "stockage_go": [
+        512
+      ],
+      "source_url": "https://www.fnac.com/mp52330213/Honor-400-Pro-17-cm-6-7-MagicOS-9-0-5G-12-Go-512-Go-5300-mAh-Gris/w-4",
+      "relu_le": "2026-12-20",
+      "motif": "Fnac France, vendeur français StarTech, 512 Go gris — 512 Go."
+    },
+    {
+      "model_id": "oppo-find-n6",
+      "stockage_go": [
+        512
+      ],
+      "source_url": "https://www.fnac.com/mp54161578/Smartphone-Oppo-Find-N6-5G-512-Go-6-62-Titane-Stellaire/w-4",
+      "relu_le": "2026-12-20",
+      "motif": "Fnac France, PhoneDroidFR, OPPO Find N6 512 Go — 512 Go."
+    },
+    {
+      "model_id": "oppo-find-n5",
+      "stockage_go": [
+        512
+      ],
+      "source_url": "https://www.cdiscount.com/telephonie/telephone-mobile/oppo-find-n5-5g-512gb16gb/f-14404-aabba73061.html",
+      "relu_le": "2026-12-20",
+      "motif": "Cdiscount France, Restock System, OPPO Find N5 512 Go — 512 Go."
+    },
+    {
+      "model_id": "realme-c100",
+      "stockage_go": [
+        128
+      ],
+      "source_url": "https://www.cdiscount.com/telephonie/telephone-mobile/smartphone-realme-c100-4/f-14404-aacpe86502.html",
+      "relu_le": "2026-12-20",
+      "motif": "Cdiscount France, FRAGRANT SHOP, C100 5G 128 Go — 128 Go."
+    },
+    {
+      "model_id": "samsung-galaxy-a08",
+      "stockage_go": [
+        64
+      ],
+      "source_url": "https://www.cdiscount.com/telephonie/telephone-mobile/smartphone-samsung-galaxy/f-14404-aadvq38235.html",
+      "relu_le": "2026-12-20",
+      "motif": "Cdiscount France, pepitetech, Galaxy A08 SM-A085F — 64 Go."
+    },
+    {
+      "model_id": "samsung-galaxy-a07s",
+      "stockage_go": [
+        64
+      ],
+      "source_url": "https://www.cdiscount.com/telephonie/telephone-mobile/smartphone-samsung-galaxy/f-14404-aadvq38242.html",
+      "relu_le": "2026-12-20",
+      "motif": "Cdiscount France, Restock System, Galaxy A07s SM-A077F — 64 Go."
+    },
+    {
+      "model_id": "motorola-moto-g47",
+      "stockage_go": [
+        128
+      ],
+      "source_url": "https://www.fnac.com/mp55716961/Smartphone-Motorola-Moto-G47-Double-SIM-128-Go-6-67-Gris/w-4",
+      "relu_le": "2026-12-20",
+      "motif": "Fnac France — 128 Go."
+    },
+    {
+      "model_id": "motorola-moto-g37-power",
+      "stockage_go": [
+        256
+      ],
+      "source_url": "https://www.motorola.com/fr/fr/p/phones/moto-g/37-power/pmipmjs45m1",
+      "relu_le": "2026-12-20",
+      "motif": "Motorola France, fiche du Moto G37 Power — 256 Go."
+    },
+    {
+      "model_id": "motorola-moto-g17",
+      "stockage_go": [
+        128
+      ],
+      "source_url": "https://www.motorola.com/fr/fr/p/phones/moto-g/17/pmipmjn44mj",
+      "relu_le": "2026-12-20",
+      "motif": "Motorola France, Moto G17 proposé à l’achat — 128 Go."
+    },
+    {
+      "model_id": "motorola-moto-g57",
+      "stockage_go": [
+        256
+      ],
+      "source_url": "https://www.cdiscount.com/telephonie/telephone-mobile/motorola-moto-g57-5g/f-14404-aacxy35732.html",
+      "relu_le": "2026-12-20",
+      "motif": "Cdiscount France, Restock System, Moto G57 5G 256 Go — 256 Go."
     }
   ],
   "en_attente": [
