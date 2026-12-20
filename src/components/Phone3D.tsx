@@ -61,9 +61,11 @@ export function Phone3D(p: Viewer) {
     let cleanup = () => {};
     (async () => {
       try {
-        const THREE = await import("three");
-        const { RoundedBoxGeometry } = await import("three/examples/jsm/geometries/RoundedBoxGeometry.js");
-        const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
+        const [THREE, { RoundedBoxGeometry }, { RoomEnvironment }] = await Promise.all([
+          import("three"),
+          import("three/examples/jsm/geometries/RoundedBoxGeometry.js"),
+          import("three/examples/jsm/environments/RoomEnvironment.js"),
+        ]);
         if (disposed || !host.current) return;
         const el = host.current;
         const W = () => el.clientWidth;
@@ -81,7 +83,8 @@ export function Phone3D(p: Viewer) {
         const scene = new THREE.Scene();
         const pmrem = new THREE.PMREMGenerator(renderer);
         const room = new RoomEnvironment();
-        const lighting = pmrem.fromScene(room, 0.04);
+        // Réduire le calcul des reflets sur les petites vues, sans réduire la résolution du téléphone.
+        const lighting = pmrem.fromScene(room, 0.04, 0.1, 100, { size: W() <= 480 ? 128 : 256 });
         scene.environment = lighting.texture;
         // Éclairage rasant pour détacher les chanfreins pendant la rotation.
         const strip = new THREE.DirectionalLight(0xe4eeff,1.1);
@@ -656,7 +659,13 @@ export function Phone3D(p: Viewer) {
           draw.current();
           setState("pret");
         };
-        const ro = new ResizeObserver(resize);
+        // La première notification peut répéter le rendu initial.
+        let lastWidth = W(), lastHeight = H();
+        const ro = new ResizeObserver(() => {
+          if (lastWidth === W() && lastHeight === H()) return;
+          lastWidth = W(); lastHeight = H();
+          resize();
+        });
         const lost = () => setState("erreur");
         cleanup = () => {
           cancelAnimationFrame(animation);
@@ -721,9 +730,9 @@ export function Phone3D(p: Viewer) {
         }}
         onLostPointerCapture={() => { gesture.current=null; }}
         onPointerCancel={() => { gesture.current=null; }}>
-        <div className={`transition-opacity duration-200 ${p.active && state==="pret" ? "opacity-0" : ""}`}>{p.children}</div>
+        <div className={`transition-opacity duration-75 ${p.active && state==="pret" ? "opacity-0" : ""}`}>{p.children}</div>
         {load && <div ref={host} role="img" aria-hidden={!p.active || undefined} aria-label={elide(`Maquette 3D du ${p.name}`)}
-          className={`absolute inset-0 phone-studio transition-opacity duration-200 ${p.active && state==="pret" ? "" : "opacity-0 pointer-events-none"}`} />}
+          className={`absolute inset-0 phone-studio transition-opacity duration-75 ${p.active && state==="pret" ? "" : "opacity-0 pointer-events-none"}`} />}
         <span className="pointer-events-none absolute bottom-2 right-3 rounded-full bg-black/70 text-white text-xs px-3 py-1">
           {p.active ? state==="pret" ? "Maquette 3D" : "Chargement 3D…" : "↔ Touche ou glisse pour la 3D"}
         </span>

@@ -7,14 +7,33 @@ import { writeFileSync } from "node:fs";
 import { mkdirSync } from "node:fs";
 import sharp from "sharp";
 
+import customModels from "../src/lib/studio-custom.json";
+const custom = new Set(customModels);
 const folder = "public/illustrations/studio";
-mkdirSync(folder, {recursive:true});
+mkdirSync(folder+"/detail", {recursive:true});
 const rect = (x:number,y:number,w:number,h:number,r:number,fill:string) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
 const dot = (x:number,y:number,r:number,fill:string) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
 const gradient = (id:string,...tones:string[]) =>
   `<linearGradient id="${id}" x2=".8" y2="1">${tones.map((c,i)=>`<stop offset="${i/(tones.length-1)}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+
+// Coordonnées normalisées pour conserver les détails sur les petits modules.
+function lens(x:number,y:number,r:number) {
+  return `<g transform="translate(${x} ${y}) scale(${r/100})">
+    <circle r="100" fill="url(#rim)"/>
+    <circle r="95" fill="#141820"/>
+    <circle r="91" fill="url(#rim)"/>
+    <circle r="89" fill="#080a10"/>
+    <circle r="76" fill="url(#glass)" stroke="#252934" stroke-width="1.5"/>
+    <circle r="53" fill="none" stroke="#698aaf" stroke-opacity=".23"/>
+    <circle r="36" fill="#02040a" stroke="#111928" stroke-width="3"/>
+    <path d="M-78 -17 A80 80 0 0 1 43 -67 Q-40 -58 -78 -17" fill="#e1edff" opacity=".38"/>
+    <ellipse cx="-17" cy="-26" rx="18" ry="6" transform="rotate(-32)" fill="url(#glint)"/>
+    <ellipse cx="22" cy="33" rx="25" ry="9" transform="rotate(-28)" fill="url(#glint)" opacity=".55"/>
+    <circle cx="-16" cy="-21" r="3" fill="#d2edff"/>
+  </g>`;
+}
 
 async function render() {
   const db = new DatabaseSync("data/catalog.db",{readOnly:true});
@@ -24,6 +43,12 @@ async function render() {
   for (const row of models) {
     const id=String(row.id), form=String(row.form_factor);
     if (!/^[a-z0-9-]+$/.test(id)) throw Error(id);
+    if (custom.has(id)) {
+      await sharp(`${folder}/${id}.webp`).metadata();
+      await sharp(`${folder}/detail/${id}.webp`).metadata();
+      ids.push(id);
+      continue;
+    }
     const specs=Object.fromEntries(specsFor.all(id).map(v=>[String(v.key),JSON.parse(String(v.value))]));
     const shape=phoneShape(id,cameraLayout(id));
     const d=phoneStudio(shape,lensCount(shape,specs.cameras),form);
@@ -37,8 +62,10 @@ async function render() {
       : shape.apple || shape.camera.front==="pill" ? rect(35,5,30,8,4,"#080809")+dot(59,9,2,"#182031")
       : shape.camera.front==="drop" ? dot(50,3,5,"#080809")
       : dot(50,9,2.45,"#07070b")+dot(50,9,1,"#172032");
-    const scale=Math.min(.96,226/h);
-    const wide=(plate && plate[0]+plate[2]>77) || fx>76 || id==="nothing-phone-3";
+    // Le premier plan ne doit masquer ni une optique, ni le flash.
+    const rightEdge = Math.max(...[...d.optics,d.flash,...(laser?[laser]:[])].map(([x,,a])=>x+a),plate?plate[0]+plate[2]:0);
+    const offset = Math.max(92,Math.min(100,rightEdge+1));
+    const scale = 177/(100+offset);
     const variant=[...id].reduce((v,c)=>v+c.charCodeAt(0),0)%5;
     const paper=[
       '<path d="M-25 164 C104 175 155 18 62 27 C-32 37 -9 153 126 116 L122 248 H-26Z" fill="url(#arc)"/>',
@@ -54,16 +81,18 @@ async function render() {
     }
     ids.push(id);
     const frame = rect(0,0,100,h,r,"url(#edge)")+rect(.7,.7,98.6,h-1.4,r-.7,"#17171b");
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="606" viewBox="0 0 190 240">
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1818" viewBox="0 0 190 240">
     <defs>
     ${gradient("edge","#34363c","#fafaff","#62646b","#18191c","#c5c6cd","#36383d")}
     ${gradient("screen","#111522",d.accent,"#fbf2ee",d.accent,"#29263d")}
     ${gradient("arc",d.accent,"#ffffff",d.accent,"#282738")}
     <linearGradient id="gloss" x2="1" y2=".6"><stop stop-color="white" stop-opacity=".42"/><stop offset=".42" stop-color="white" stop-opacity="0"/><stop offset="1" stop-opacity=".18"/></linearGradient>
-    <radialGradient id="glass">${["#020409","#192f47","#060915","#101522","#030406","#282933","#070709"].map((c,i)=>`<stop offset="${i/6}" stop-color="${c}"/>`).join("")}</radialGradient>
+    ${gradient("rim","#202633","#eff5ff","#656970","#181c24","#a1abbc","#fbfbfc","#333946")}
+    <radialGradient id="glint"><stop stop-color="#f8ffff"/><stop offset=".4" stop-color="#81bffc" stop-opacity=".7"/><stop offset="1" stop-color="#5a89cf" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glass" cx=".46" cy=".44">${["#020409","#223852","#060915","#101522","#030406","#273343","#070709"].map((c,i)=>`<stop offset="${i/6}" stop-color="${c}"/>`).join("")}</radialGradient>
     <clipPath id="display">${rect(2.7,2.7,94.6,h-5.4,r-2,"white")}</clipPath>
     </defs>
-    <g transform="translate(95 120) scale(${scale}) translate(-95 -120)"><g transform="translate(${wide?-3:6} ${(234-h)/2})">${frame}
+    <g transform="translate(95 120) scale(${scale}) translate(${-(100+offset)/2} ${-h/2})"><g>${frame}
     ${rect(1,1,98,h-2,r-1,d.finish)}${rect(1,1,98,h-2,r-1,"url(#gloss)")}
     ${d.flip ? rect(1,1,98,h/2-2,r,"#101018")+rect(3,3,94,h/2-6,r-2,"url(#gloss)")+rect(0,h/2-1,100,2,0,"url(#edge)") : ""}
     ${id.startsWith("nothing-") ? rect(5,5,90,h-10,10,"#acadb1")+rect(6,6,88,h-12,9,"#d4d5d7")+'<circle cx="50" cy="111" r="36" fill="none" stroke="#fafafa" stroke-width="4" stroke-dasharray="71 7"/><path d="M50 156V192" stroke="white" stroke-width="4"/>' : ""}
@@ -75,17 +104,19 @@ async function render() {
     ${d.innerRing ? dot(50,48,21,d.finish) : ""}
     ${[d.inset,d.second].map(i=>i?rect(...i,Math.min(i[2],i[3])/2,"#141519"):"").join("")}
     ${form==="pliable"?rect(98,3,2,h-6,1,"url(#edge)"):""}
-    ${d.optics.map(([x,y,a])=>dot(x,y+.6,a+.25,"#25252a")+dot(x,y,a,"url(#edge)")+dot(x,y,a*.94,"#0b0c11")+dot(x,y,a*.79,"url(#glass)")+dot(x-a*.21,y-a*.23,a*.09,"#7295be")).join("")}
+    ${d.optics.map(([x,y,a])=>lens(x,y,a)).join("")}
     ${laser ? dot(...laser,"#282830")+dot(laser[0],laser[1],laser[2]*.86,"#09090d")+dot(laser[0],laser[1],1.3,"#1e2131") : ""}
     ${d.halo?dot(fx,fy,fr,"url(#edge)")+dot(fx,fy,fr*.91,"#18191d"):""}
     ${dot(fx,fy,d.halo?3.7:fr,"url(#edge)")+dot(fx,fy,d.halo?3:fr*.84,"#fff9e7")+dot(fx,fy,d.halo?2:fr*.52,"#ffdfaa")}
     </g>
-    <g transform="translate(${wide?93:84} ${(246-h)/2})">
-    ${rect(-2,0,100,h,r,"#00000033")}${frame}
+    <g transform="translate(${offset} 0)">
+    ${frame}
     <g clip-path="url(#display)">${rect(0,0,100,h,0,"url(#screen)")}
     ${paper}
+    ${rect(0,0,100,h,0,"url(#gloss)")}
     ${cutout}</g></g></g></svg>`;
-    await sharp(Buffer.from(svg)).webp({quality:94}).toFile(`${folder}/${id}.webp`);
+    await sharp(Buffer.from(svg)).resize(960,1212).webp({quality:95}).toFile(`${folder}/detail/${id}.webp`);
+    await sharp(Buffer.from(svg)).resize(480,606).webp({quality:96,alphaQuality:100}).toFile(`${folder}/${id}.webp`);
   }
   db.close();
   writeFileSync("src/lib/studio-models.json",JSON.stringify(ids,null,2)+"\n");

@@ -1,8 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { createElement, useEffect, useState } from "react";
-import { illustrationFor, illustrationTint } from "@/lib/visual";
+import { createElement, useState } from "react";
+import { detailIllustration, illustrationTint } from "@/lib/visual";
 import { failedBeforeHydration, localPhoto } from "@/lib/photo-path";
 import { Phone3D, type Phone3DProps } from "./Phone3D";
 import { elide } from "@/lib/elide";
@@ -56,14 +56,6 @@ export function Gallery({ name, media, form, mock, brandId, seed }: { name: stri
   const cur = photos[idx];
   // L'aperçu face et dos reste affiché ; la maquette 3D se prépare en arrière-plan et apparaît au premier toucher.
   const [rotating, setRotating] = useState(false);
-  const [preload, setPreload] = useState(false);
-  useEffect(() => {
-    if (!mock) return;
-    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void };
-    if (w.requestIdleCallback) { const id = w.requestIdleCallback(() => setPreload(true)); return () => w.cancelIdleCallback?.(id); }
-    const t = setTimeout(() => setPreload(true), 800);
-    return () => clearTimeout(t);
-  }, [mock]);
   const [failed, setFailed] = useState(false);
   const drag = mock && !failed && mode === "photo";
   const photoIndex = (view: string) => photos.findIndex(item => item.view === view && !broken.has(item.id));
@@ -101,7 +93,7 @@ export function Gallery({ name, media, form, mock, brandId, seed }: { name: stri
         ) : (
           // Sans photo autorisée : même rendu que la carte du catalogue (fond d'écran abstrait propre au modèle),
           // sans légende visible ; le texte « Illustration indicative » reste dans alt.
-          <img draggable={false} style={{filter: illustrationTint(brandId, seed)}} src={illustrationFor(form, brandId, seed)} alt={`Illustration indicative (${name})`} fetchPriority="high" className="absolute inset-0 w-full h-full object-contain p-[7%] drop-shadow-[0_14px_18px_rgba(0,0,0,0.3)]" />
+          <img draggable={false} style={{filter: illustrationTint(brandId, seed)}} src={detailIllustration(form, brandId, seed)} alt={`Illustration indicative (${name})`} fetchPriority="high" className="absolute inset-0 w-full h-full object-contain p-[7%]" />
         )}
         {mode === "chargement" && <p className="absolute inset-0 grid place-items-center bg-transparent text-text font-bold" role="status">Chargement de la vue 3D…</p>}
       </div>
@@ -109,7 +101,7 @@ export function Gallery({ name, media, form, mock, brandId, seed }: { name: stri
   );
   return (
     <div>
-      {drag ? <Phone3D key={seed} {...mock} varyWallpaper={photos.length === 0 && !model3d} photoView={cur?.view} active={rotating} preload={preload} onActive={setRotating}
+      {drag ? <Phone3D key={seed} {...mock} varyWallpaper={photos.length === 0 && !model3d} photoView={cur?.view} active={rotating} preload onActive={setRotating}
         onSnap={paired ? view => setIdx(photoIndex(view)) : undefined} onFail={() => {
         setRotating(false);
         setFailed(true);

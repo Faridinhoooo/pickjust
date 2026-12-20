@@ -94,3 +94,9 @@ export function cardVisual(media: VisualMedia[] | VisualMedia | null | undefined
   // rompraient l'homogénéité du catalogue. Option conservée pour une photo libre de qualité studio (cover).
   return { type: "illustration", src: fallback, tint };
 }
+
+/** La fiche charge le rendu haute définition quand il existe. */
+export function detailIllustration(...args: Parameters<typeof illustrationFor>) {
+  const src = illustrationFor(...args);
+  return src.replace("/studio/", "/studio/detail/");
+}
