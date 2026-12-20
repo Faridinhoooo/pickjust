@@ -886,12 +886,16 @@ ol:has(.compare-art [data-display=generic])+.compare-note{display:block;margin:1
 :root[data-theme="dark"] .simbye-promo-label { color: #b6d8c6; }
 :root[data-theme="dark"] .simbye-promo:hover { border-color: #a4efc6; }
 
-/* Les SVG comportent des marges transparentes autour du téléphone. */
-.range-pics [data-art="drawing"] > img {
+/* Les SVG comportent des marges transparentes autour du téléphone.
+   Les rendus studio (face et dos) remplissent déjà leur cadre : on ne les agrandit pas, sinon ils sont rognés. */
+.range-pics [data-art="drawing"] > img:not([src*="/illustrations/studio/"]) {
   padding: 0;
   object-fit: contain;
   transform-origin: center;
   transform: scale(1.43);
+}
+.range-pics [data-art="drawing"] > img[src*="/illustrations/studio/"] {
+  padding: 3% 3% 10%;
 }
 .range-pics [data-art="drawing"] > img[src*="/clapet-"] {
   transform: scale(1.36);
