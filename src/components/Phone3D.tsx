@@ -243,7 +243,7 @@ export function Phone3D(p: Viewer) {
           phone.position.set(dx,dy,0);
           pivot.position.z = t/2+.02;
           second.position.set(-dx,-dy,-pivot.position.z);
-          const hinge = new THREE.Mesh(new THREE.CylinderGeometry(t*.51,t*.51,(flip?w:h)-.46,32),bodyMat);
+          const hinge = new THREE.Mesh(new THREE.CylinderGeometry(t*.49,t*.49,(flip?w:h)-.46,32),bodyMat);
           if (flip) hinge.rotation.z = Math.PI/2;
           assembly.add(hinge);
           // Une seule image continue sur l'écran intérieur, un autre cadrage sur le capot.
@@ -272,6 +272,28 @@ export function Phone3D(p: Viewer) {
             uv.setXY(i,book ? (1+u)/2 : u,flip ? (1+v)/2 : v);
             otherUV.setXY(i,book ? u/2 : u,flip ? v/2 : v);
           }
+        }
+        // Déplié, l'écran intérieur est d'un seul tenant : une dalle continue recouvre les deux moitiés
+        // (coins arrondis seulement à l'extérieur, pas de bord ni de charnière au milieu), avec un pli à peine visible.
+        let unfolded: T.Object3D | null = null;
+        if (hinged) {
+          const fw = book ? 2*w-2*bezel : sw, fh = flip ? 2*h-2*bezel : sh;
+          const fullGeo = new THREE.ShapeGeometry(outline(fw,fh,radius-bezel), 16);
+          const fuv = fullGeo.attributes.uv;
+          for (let i = 0; i < fuv.count; i++) fuv.setXY(i, (fuv.getX(i) + fw / 2) / fw, (fuv.getY(i) + fh / 2) / fh);
+          const full = new THREE.Mesh(fullGeo, screen.material);
+          const crease = new THREE.Mesh(new THREE.PlaneGeometry(book ? .05 : fw, book ? fh : .05),
+            new THREE.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.07}));
+          crease.position.z = .001;
+          const group = new THREE.Group();
+          group.add(full, crease);
+          group.position.z = t/2+.005;
+          // Comble le creux laissé au milieu par les coins arrondis des deux moitiés : le cadre reste droit.
+          const filler = new THREE.Mesh(slab(book ? radius*2.4 : w, book ? h : radius*2.4, t, .02), bodyMat);
+          filler.position.z = -group.position.z;
+          group.add(filler);
+          assembly.add(group);
+          unfolded = group;
         }
         // Caméra avant : poinçon, îlot dynamique ou encoche en goutte.
         const frontMat = new THREE.MeshBasicMaterial({ color: "#000" });
@@ -592,6 +614,7 @@ export function Phone3D(p: Viewer) {
             const dx = book ? w/2 : 0, dy = flip ? h/2 : 0;
             phone.position.set(dx*(1-shift),dy*(1-shift),0);
             pivot.position.set(-dx*shift,-dy*shift,t/2+.02);
+            if (unfolded) unfolded.visible = folded < .002;
           }
           const viewH = flip ? h*(2-folded) : h;
           const viewW = book ? w*(2-folded) : w;
