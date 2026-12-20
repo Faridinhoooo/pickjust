@@ -1,5 +1,6 @@
 "use client";
 
+import { phoneStudio } from "@/lib/phone-studio";
 import { wallpaperIndex } from "@/lib/visual";
 import { useEffect, useRef, useState } from "react";
 import type { Swatch } from "@/lib/colors";
@@ -41,11 +42,17 @@ export function Phone3D(p: Viewer) {
   const gesture = useRef<{ id: number; x: number; y: number; start: number } | null>(null);
   const host = useRef<HTMLDivElement>(null);
   const setColor = useRef<(hex: string) => void>(() => {});
+  // Les appareils avec des pièces dédiées (prisme, écran arrière, motifs) gardent leur montage.
+  const custom = p.shape.id === "xiaomi-15-ultra";
+  const design = custom ? undefined : phoneStudio(p.shape, p.lenses, p.form);
+  const swatches = design && !p.officialColors
+    ? [{ name: "Aperçu", hex: design.finish, approx: true }, ...p.swatches]
+    : p.swatches;
   const [color, setColorState] = useState(0);
   const [state, setState] = useState<"chargement" | "pret" | "erreur">("chargement");
 
   useEffect(() => {
-    if (!p.active) return;
+    if (!p.active) { setState("chargement"); return; }
     let disposed = false;
     let cleanup = () => {};
     (async () => {
@@ -62,7 +69,9 @@ export function Phone3D(p: Viewer) {
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setSize(W(), H());
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = .74;
         el.appendChild(renderer.domElement);
+        cleanup = () => { renderer.dispose(); renderer.domElement.remove(); };
         renderer.domElement.setAttribute("aria-hidden", "true");
 
         const scene = new THREE.Scene();
@@ -70,14 +79,19 @@ export function Phone3D(p: Viewer) {
         const room = new RoomEnvironment();
         const lighting = pmrem.fromScene(room, 0.04);
         scene.environment = lighting.texture;
+        // Éclairage rasant pour détacher les chanfreins pendant la rotation.
+        const strip = new THREE.DirectionalLight(0xe4eeff,1.1);
+        strip.position.set(-7,4,1.4);
+        scene.add(strip);
         room.dispose();
         pmrem.dispose();
 
         // 1 unité = 10 mm.
         const w = p.widthMm / (book ? 20 : 10), h = p.heightMm / (flip ? 20 : 10), t = p.thicknessMm / 10;
-        const { id, apple, pro, pixel, ultra, diagonal, notch, se } = p.shape;
+        const { id, apple, pro, pixel, ultra, diagonal, se } = p.shape;
+        const notch = design?.notch ?? p.shape.notch;
         const rugged = p.form === "durci", sony = id.startsWith("sony-");
-        const radius = w * (hinged ? .055 : rugged || sony ? .065 : ultra && /S2[234]/.test(p.name) ? 0.038 : apple || pixel ? 0.148 : 0.105);
+        const radius = w * (design ? design.corner / 100 : hinged ? .055 : rugged || sony ? .065 : ultra && /S2[234]/.test(p.name) ? 0.038 : apple || pixel ? 0.148 : 0.105);
         const phone = new THREE.Group();
         const assembly = new THREE.Group(), pivot = new THREE.Group();
         assembly.add(phone, pivot);
@@ -100,11 +114,21 @@ export function Phone3D(p: Viewer) {
           });
           return geo.translate(0,0,b-depth/2);
         }
-        const hex = p.swatches[color]?.hex ?? "#34383f";
-        const bodyMat = new THREE.MeshStandardMaterial({ color: hex, metalness: 0.78, roughness: pro ? 0.21 : 0.33 });
-        const backMat = new THREE.MeshPhysicalMaterial({color: hex, roughness: 0.56, metalness: 0.13, clearcoat: 0.06, envMapIntensity: .64});
+        const hex = swatches[color]?.hex ?? "#34383f";
+        const bodyMat = new THREE.MeshStandardMaterial({ color: hex, metalness: .83, roughness: pro ? .19 : .28, envMapIntensity: .76 });
+        const backMat = new THREE.MeshPhysicalMaterial({color: hex, roughness: .52, metalness: .14, clearcoat: .22, clearcoatRoughness: .32, envMapIntensity: .43, vertexColors:true});
         const dark = new THREE.MeshBasicMaterial({color: "#06070b"});
         phone.add(new THREE.Mesh(slab(w,h,t,radius), bodyMat));
+        // Deux filets biseautés reflètent la lumière aux raccords verre / cadre.
+        const bevel = new THREE.MeshStandardMaterial({color:"#bcc0c7",metalness:.94,roughness:.18});
+        const trim = new THREE.ExtrudeGeometry(outline(w-.032,h-.032,radius-.016), {
+          depth:.009,bevelSize:.02,bevelThickness:.012,bevelSegments:2,curveSegments:12,
+        });
+        for (const sign of [-1,1]) {
+          const edge = new THREE.Mesh(trim,bevel);
+          edge.position.z=sign*(t/2-.022)-.0045;
+          phone.add(edge);
+        }
         const panel = (width: number, height: number, r: number, z: number, material: T.Material, x=0, y=0) => {
           const mesh = new THREE.Mesh(new THREE.ShapeGeometry(outline(width,height,r)), material);
           mesh.position.set(x,y,z);
@@ -112,7 +136,14 @@ export function Phone3D(p: Viewer) {
           phone.add(mesh);
           return mesh;
         };
-        panel(w-.1,h-.1,radius-.05,-t/2-.003,backMat);
+        const rearGlass = panel(w-.1,h-.1,radius-.05,-t/2-.003,backMat);
+        const vertices=rearGlass.geometry.attributes.position;
+        const tint:number[]=[];
+        for (let i=0; i<vertices.count; i++) {
+          const value=.73+.34*vertices.getY(i)/h-.17*vertices.getX(i)/w;
+          tint.push(value,value,value);
+        }
+        rearGlass.geometry.setAttribute("color",new THREE.Float32BufferAttribute(tint,3));
         panel(w-.08,h-.08,radius-.04,t/2+.002,dark);
         const bezel = se ? .36 : rugged ? .34 : apple && notch ? .28 : .18;
         const sw = w-2*bezel, sh = se ? h-3.1 : sony ? h-1.36 : h-2*bezel;
@@ -249,7 +280,7 @@ export function Phone3D(p: Viewer) {
           panel(1.3,.09,.045,t/2+.01,bodyMat,0,h/2-.83);
         } else if (notch) {
           panel(w * (/12/.test(p.name) ? .48 : .36), .76, .23, t/2+.012,dark,0,sh/2-.18);
-        } else if (p.layout.front === "pill") {
+        } else if (p.layout.front === "pill" || (apple && !book)) {
           panel(2.06,.57,.285,t/2+.012,dark,0,sh/2-.48);
         } else if (p.layout.front === "drop") {
           const drop = new THREE.Mesh(new THREE.CircleGeometry(w * 0.045, 32, Math.PI, Math.PI), frontMat);
@@ -328,7 +359,7 @@ export function Phone3D(p: Viewer) {
         const circular = L.island === "circle";
         const plateDepth = xiaomi15 ? .42 : circular ? .24 : .14;
         const plateZ = -t/2 - plateDepth + .01;
-        if (L.island !== "none") {
+        if (!design && L.island !== "none") {
           const bw = L.island === "bar" ? barW : iw;
           const geo = L.island === "circle"
             ? new THREE.CylinderGeometry(iw / 2, iw / 2, plateDepth, 96)
@@ -376,51 +407,133 @@ export function Phone3D(p: Viewer) {
         const lensTex = new THREE.CanvasTexture(optic);
         lensTex.colorSpace=THREE.SRGBColorSpace;
         const lensMat = new THREE.MeshBasicMaterial({map:lensTex,toneMapped:false});
-        if (pixel) panel(ext.x+2.35*lensR,2.32*lensR,1.16*lensR,-t/2-.135,dark,-groupCx,islandCy);
-        const ringMat = new THREE.MeshPhysicalMaterial({ color: rugged ? "#fa501b" : "#9a9ca2", metalness: rugged ? .28 : 1, roughness: 0.25 });
+        // Verre bombé transparent au-dessus du diaphragme, reflets mobiles en rotation.
+        const glassCoating = new THREE.MeshPhysicalMaterial({
+          color:"#345176",transparent:true,opacity:.105,depthWrite:false,
+          roughness:.09,metalness:.42,clearcoat:1,clearcoatRoughness:.07,envMapIntensity:.35,
+        });
+        const domeGeometry = new THREE.SphereGeometry(1,32,12,0,Math.PI*2,0,Math.PI/2);
+        const glaze = (x:number,y:number,z:number,r:number) => {
+          const dome = new THREE.Mesh(domeGeometry,glassCoating);
+          dome.rotation.x=-Math.PI/2;
+          dome.scale.set(r,.025,r);
+          dome.position.set(x,y,z);
+          phone.add(dome);
+        };
         const zBase = L.island === "none" ? -t / 2 - .015 : plateZ;
-        const inset = circular && L.dark;
-        const rise = inset ? .018 : .16;
-        for (const [ox, oy] of offs) {
-          const bx = groupCx + ox, by = islandCy + oy;
-          const r = xiaomi15 ? lensR*(oy>0 ? 1.21 : Math.abs(ox)<.5 ? 1.17 : .88) : ultra && ox > 0 ? lensR*.65 : plusIsland && ox > 0 ? lensR*.6 : lensR;
-          const ring = new THREE.Mesh(new THREE.CylinderGeometry(r,r,rise,48), pixel || inset ? dark : ringMat);
-          ring.rotation.x = Math.PI / 2;
-          ring.position.set(-bx, by, zBase - rise/2);
-          const glass = new THREE.Mesh(new THREE.CircleGeometry(r * 0.91, 40), lensMat);
-          glass.rotation.y = Math.PI;
-          glass.position.set(-bx, by, zBase - rise - .005);
-          phone.add(ring, glass);
-          if (xiaomi15 && oy>0) {
-            const prism = new THREE.MeshBasicMaterial({color:"#101a29"});
-            panel(r*1.35,r*1.04,.12,zBase-.03,prism,-bx,by);
-            const window = panel(r*1.17,r*.88,.09,zBase-.035,lensMat,-bx,by);
-            const coords=window.geometry.attributes.uv;
-            for(let i=0;i<coords.count;i++) coords.setXY(i,.5+coords.getX(i)/(1.17*r),.5+coords.getY(i)/(.88*r));
+        if (design) {
+          const unit = w / 100;
+          const rear = -t / 2;
+          const px = (x: number) => w / 2 - x * unit;
+          const py = (y: number) => h / 2 - y * unit;
+          const mount = rear - (design.plate ? .13 : design.flip ? .025 : .006);
+          if (design.plate) {
+            const [x,y,width,height] = design.plate;
+            const base = new THREE.Mesh(slab(width*unit,height*unit,.14,(design.rounding??width*.49)*unit),bodyMat);
+            base.position.set(px(x+width/2),py(y+height/2),mount+.07);
+            phone.add(base);
+            if (design.graphite) {
+              const polished = new THREE.MeshPhysicalMaterial({
+                color:"#10121b",metalness:.45,roughness:.26,clearcoat:.65,envMapIntensity:.22,
+              });
+              panel(width*unit-.085,height*unit-.085,Math.max(.02,(design.rounding??width*.49)*unit-.043),mount-.008,polished,base.position.x,base.position.y);
+            }
           }
-        }
-        const flash = new THREE.Mesh(new THREE.CircleGeometry(lensR * 0.28, 20), new THREE.MeshBasicMaterial({ color: "#f3efe2" }));
-        flash.rotation.y = Math.PI;
-        const flashInGrid = arrange === "grid" && n === 3;
-        // Galaxy A33/A53 : petit objectif à droite, flash juste en dessous.
-        const side4 = plusIsland ? offs[3] : null;
-        if (side4) flash.scale.setScalar(1.35);
-        const fx = side4 ? groupCx + side4[0] : apple && (pro || diagonal) ? (L.island === "bar" ? barW/2-.6 : groupCx+.8) : ultra ? groupCx+ext.x/2 : L.island === "bar" ? barW / 2 - w * 0.1 : L.island === "circle" ? islandCx + iw * 0.3 : flashInGrid ? groupCx - 0.5 * gap : groupCx + ext.x / 2 + lensR * 1.9;
-        const fy = side4 ? islandCy + side4[1] - gap * .78 : apple && (pro || diagonal) ? islandCy+ih/2-.48 : ultra ? islandCy-.4 : L.island === "bar" ? islandCy : L.island === "circle" ? islandCy - iw * 0.3 : flashInGrid ? islandCy - 0.5 * gap : islandCy + ext.y / 2;
-        // Flash posé sur l'îlot s'il tombe dans ses limites (sinon il serait caché dessous), sinon sur la coque.
-        const onIsland = L.island === "bar" || L.island === "circle" || (L.island !== "none" && Math.abs(fx - islandCx) < iw / 2 && Math.abs(fy - islandCy) < ih / 2);
-        if (xiaomi15) {
-          const y = islandCy+ih*.395;
-          panel(.75,.35,.175,plateZ-.016,new THREE.MeshBasicMaterial({color:"#555149"}),0,y);
-          panel(.63,.245,.122,plateZ-.024,flash.material,0,y);
-          panel(.23,.215,.105,plateZ-.03,new THREE.MeshBasicMaterial({color:"#ffd896"}),.185,y);
-          flash.geometry.dispose();
+          for (const window of [design.inset,design.second]) {
+            if (!window) continue;
+            const [x,y,width,height] = window;
+            panel(width*unit,height*unit,Math.min(width,height)*unit/2,mount-.012,dark,px(x+width/2),py(y+height/2));
+          }
+          if (design.lowerPanel) panel(88*unit,h-72*unit,11*unit,rear-.009,bodyMat,0,-30*unit);
+          if (design.innerRing) panel(42*unit,42*unit,21*unit,mount-.015,bodyMat,0,py(48));
+          if (design.rearScreen) panel(52*unit,61*unit,10*unit,mount-.015,dark,px(67),py(39.5));
+          const metal = new THREE.MeshStandardMaterial({color:"#41434b",metalness:.85,roughness:.27});
+          const rim = new THREE.MeshStandardMaterial({color:"#b1b5bc",metalness:.86,roughness:.2});
+          const disc = (x:number,y:number,r:number,z:number,material:T.Material) => {
+            const face = new THREE.Mesh(new THREE.CircleGeometry(r,64),material);
+            face.rotation.y = Math.PI;
+            face.position.set(px(x),py(y),z);
+            phone.add(face);
+          };
+          for (const [x,y,size] of design.optics) {
+            const r = size*unit, depth = design.inset ? .034 : design.graphite ? .065 : size < 8 ? .105 : .18;
+            const barrel = new THREE.Mesh(new THREE.CylinderGeometry(r,r,depth+.02,64),metal);
+            barrel.rotation.x = Math.PI/2;
+            barrel.position.set(px(x),py(y),mount-depth/2+.01);
+            phone.add(barrel);
+            const lip = new THREE.Mesh(new THREE.TorusGeometry(r*.96,r*.035,10,64),rim);
+            lip.position.set(px(x),py(y),mount-depth);
+            phone.add(lip);
+            disc(x,y,r*.93,mount-depth-.002,dark);
+            disc(x,y,r*.78,mount-depth-.006,lensMat);
+            glaze(px(x),py(y),mount-depth-.007,r*.8);
+          }
+          if (design.laser) {
+            const [x,y,r] = design.laser;
+            disc(x,y,r*unit,mount-.008,metal);
+            disc(x,y,r*unit*.89,mount-.012,dark);
+            disc(x,y,r*unit*.24,mount-.016,lensMat);
+          }
+          const [x,y,outer] = design.flash;
+          const r = design.halo ? 3.7 : outer;
+          const onPlate = design.plate && x >= design.plate[0] && x <= design.plate[0]+design.plate[2]
+            && y >= design.plate[1] && y <= design.plate[1]+design.plate[3];
+          const z = onPlate ? mount-.018 : rear-(design.flip ? .026 : .008);
+          if (design.halo) {
+            disc(x,y,outer*unit,z,rim);
+            disc(x,y,outer*unit*.93,z-.003,dark);
+          }
+          disc(x,y,r*unit,z-.006,rim);
+          disc(x,y,r*unit*.85,z-.01,new THREE.MeshBasicMaterial({color:"#fff3d4",toneMapped:false}));
+          disc(x,y,r*unit*.52,z-.014,new THREE.MeshBasicMaterial({color:"#ffdc93",toneMapped:false}));
+          islandMat.dispose();
         } else {
-          flash.position.set(-fx, fy, (onIsland ? plateZ : -t/2) - .018);
-          phone.add(flash);
+          if (pixel) panel(ext.x+2.35*lensR,2.32*lensR,1.16*lensR,-t/2-.135,dark,-groupCx,islandCy);
+          const ringMat = new THREE.MeshPhysicalMaterial({ color: rugged ? "#fa501b" : "#9a9ca2", metalness: rugged ? .28 : 1, roughness: 0.25 });
+          const inset = circular && L.dark;
+          const rise = inset ? .018 : .16;
+          for (const [ox, oy] of offs) {
+            const bx = groupCx + ox, by = islandCy + oy;
+            const r = xiaomi15 ? lensR*(oy>0 ? 1.21 : Math.abs(ox)<.5 ? 1.17 : .88) : ultra && ox > 0 ? lensR*.65 : plusIsland && ox > 0 ? lensR*.6 : lensR;
+            const ring = new THREE.Mesh(new THREE.CylinderGeometry(r,r,rise,48), pixel || inset ? dark : ringMat);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.set(-bx, by, zBase - rise/2);
+            const glass = new THREE.Mesh(new THREE.CircleGeometry(r * 0.91, 40), lensMat);
+            glass.rotation.y = Math.PI;
+            glass.position.set(-bx, by, zBase - rise - .005);
+            phone.add(ring, glass);
+            glaze(-bx,by,zBase-rise-.006,r*.9);
+            if (xiaomi15 && oy>0) {
+              const prism = new THREE.MeshBasicMaterial({color:"#101a29"});
+              panel(r*1.35,r*1.04,.12,zBase-.03,prism,-bx,by);
+              const window = panel(r*1.17,r*.88,.09,zBase-.035,lensMat,-bx,by);
+              const coords=window.geometry.attributes.uv;
+              for(let i=0;i<coords.count;i++) coords.setXY(i,.5+coords.getX(i)/(1.17*r),.5+coords.getY(i)/(.88*r));
+            }
+          }
+          const flash = new THREE.Mesh(new THREE.CircleGeometry(lensR * 0.28, 20), new THREE.MeshBasicMaterial({ color: "#f3efe2" }));
+          flash.rotation.y = Math.PI;
+          const flashInGrid = arrange === "grid" && n === 3;
+          // Galaxy A33/A53 : petit objectif à droite, flash juste en dessous.
+          const side4 = plusIsland ? offs[3] : null;
+          if (side4) flash.scale.setScalar(1.35);
+          const fx = side4 ? groupCx + side4[0] : apple && (pro || diagonal) ? (L.island === "bar" ? barW/2-.6 : groupCx+.8) : ultra ? groupCx+ext.x/2 : L.island === "bar" ? barW / 2 - w * 0.1 : L.island === "circle" ? islandCx + iw * 0.3 : flashInGrid ? groupCx - 0.5 * gap : groupCx + ext.x / 2 + lensR * 1.9;
+          const fy = side4 ? islandCy + side4[1] - gap * .78 : apple && (pro || diagonal) ? islandCy+ih/2-.48 : ultra ? islandCy-.4 : L.island === "bar" ? islandCy : L.island === "circle" ? islandCy - iw * 0.3 : flashInGrid ? islandCy - 0.5 * gap : islandCy + ext.y / 2;
+          // Flash posé sur l'îlot s'il tombe dans ses limites (sinon il serait caché dessous), sinon sur la coque.
+          const onIsland = L.island === "bar" || L.island === "circle" || (L.island !== "none" && Math.abs(fx - islandCx) < iw / 2 && Math.abs(fy - islandCy) < ih / 2);
+          if (xiaomi15) {
+            const y = islandCy+ih*.395;
+            panel(.75,.35,.175,plateZ-.016,new THREE.MeshBasicMaterial({color:"#555149"}),0,y);
+            panel(.63,.245,.122,plateZ-.024,flash.material,0,y);
+            panel(.23,.215,.105,plateZ-.03,new THREE.MeshBasicMaterial({color:"#ffd896"}),.185,y);
+            flash.geometry.dispose();
+          } else {
+            flash.position.set(-fx, fy, (onIsland ? plateZ : -t/2) - .018);
+            phone.add(flash);
+          }
+          if (apple && pro) panel(.55,.55,.275,zBase-.012,dark,-fx,islandCy-ih/2+.48);
+          if (ultra) panel(.58,.58,.29,zBase-.015,dark,-fx,islandCy+gap*1.25);
         }
-        if (apple && pro) panel(.55,.55,.275,zBase-.012,dark,-fx,islandCy-ih/2+.48);
-        if (ultra) panel(.58,.58,.29,zBase-.015,dark,-fx,islandCy+gap*1.25);
         if (rugged) {
           const grip = new THREE.MeshStandardMaterial({color:"#22252a",roughness:.82});
           for (let i=0;i<4;i++) {
@@ -443,11 +556,12 @@ export function Phone3D(p: Viewer) {
           phone.add(coil);
           if (id === "nothing-phone-3" || id === "nothing-phone-4a-pro") {
             const z = id.endsWith("pro") ? -.15 : -.02;
-            panel(1.76,1.76,.88,-t/2+z,dark,-w*.31,islandCy);
-            for(let i=-2;i<=2;i++) panel(.09,.09,.045,-t/2+z-.01,trace,-w*.31+i*.16,islandCy);
+            const dotY=h/2-w*(id.endsWith("pro")?.33:.22);
+            panel(1.76,1.76,.88,-t/2+z,dark,-w*.28,dotY);
+            for(let i=-2;i<=2;i++) panel(.09,.09,.045,-t/2+z-.01,trace,-w*.28+i*.16,dotY);
           }
         }
-        if (id.startsWith("xiaomi-18-pro")) {
+        if (id.startsWith("xiaomi-18-pro") && !design) {
           panel(w*.38,ih-.34,.48,zBase-.025,dark,-w*.2,islandCy);
         }
 
@@ -513,6 +627,7 @@ export function Phone3D(p: Viewer) {
           camera.aspect = W()/H();
           camera.updateProjectionMatrix();
           draw.current();
+          setState("pret");
         };
         const ro = new ResizeObserver(resize);
         const lost = () => setState("erreur");
@@ -535,7 +650,6 @@ export function Phone3D(p: Viewer) {
         renderer.domElement.addEventListener("webglcontextlost",lost);
         ro.observe(el);
         resize();
-        setState("pret");
       } catch {
         if (!disposed) setState("erreur");
       }
@@ -552,7 +666,7 @@ export function Phone3D(p: Viewer) {
     draw.current();
   };
 
-  const pick = (i: number) => { setColorState(i); setColor.current(p.swatches[i].hex); };
+  const pick = (i: number) => { setColorState(i); setColor.current(swatches[i].hex); };
   const dims = `${p.heightMm.toLocaleString("fr-FR")} × ${p.widthMm.toLocaleString("fr-FR")} × ${p.thicknessMm.toLocaleString("fr-FR")} mm`;
 
   return (
@@ -606,7 +720,7 @@ export function Phone3D(p: Viewer) {
           foldTo.current(!closed);
         }}>{closed ? "Déplier le téléphone" : "Plier le téléphone"}</button>}
         <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label="Coloris">
-          {p.swatches.map((s,i)=>(
+          {swatches.map((s,i)=>(
             <button key={s.name} type="button" aria-pressed={i===color} onClick={()=>pick(i)}
               className={`flex items-center gap-2 px-3 min-h-[44px] border rounded-full text-xs font-semibold ${i===color ? "border-red" : "border-line"}`}>
               <span aria-hidden className="w-5 h-5 rounded-full border border-text/25" style={{background:s.hex}}/>{s.name}

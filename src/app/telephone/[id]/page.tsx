@@ -1,3 +1,4 @@
+import { lensCount } from "@/lib/phone-studio";
 import { directListing } from "@/lib/buying";
 import { BuyingLink } from "@/components/BuyingLink";
 import { IconExternal, IconNext } from "@/components/Icons";
@@ -246,7 +247,7 @@ export default async function Page({ params, searchParams }: Params) {
   const shape = phoneShape(m.id, cameraLayout(m.id));
   const sw = swatches(specs.colors);
   const layout3d = shape.camera;
-  const mock3d = { shape, name: m.name, ...drawingGeometry(shape, specs, m.form_factor), form: m.form_factor, lenses: layout3d.rings ?? (typeof specs.cameras === "string" ? (specs.cameras.match(/\d+ ?(?:Mpx|MP)/gi)?.length || 1) : (layout3d.lenses ?? 2)), swatches: sw.list, officialColors: sw.official, layout: layout3d };
+  const mock3d = { shape, name: m.name, ...drawingGeometry(shape, specs, m.form_factor), form: m.form_factor, lenses: lensCount(shape, specs.cameras), swatches: sw.list, officialColors: sw.official, layout: layout3d };
   // Échéance de sécurité alignée sur celle qui a autorisé la publication (même date, même source).
   const support = displaySupportFor(id);
   const policySource = support?.upgrade_commitment ? supportCommitmentSourceFor(id, support.upgrade_commitment) : undefined;

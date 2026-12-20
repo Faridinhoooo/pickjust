@@ -1162,12 +1162,7 @@ body { letter-spacing: -0.011em; }
 .premium .pj-product { background: none; }
 .premium .compare-art:has([data-display=generic])::before { content: none; }
 
-/*
- * Coche du questionnaire, revue façon Apple : choix unique = aucune case, le contour bleu suffit (comme les options
- * de la boutique Apple) ; choix multiples = petit rond discret à droite, qui se remplit de bleu avec une coche fine
- * (comme la sélection dans Mail ou Photos sur iPhone).
- */
-.pj-quiz .choice[role=radio] .tick { display: none; }
+/* La coche confirme le choix avant le passage manuel à la suite. */
 .pj-quiz .choice .tick {
   order: 2; margin-left: auto; align-self: center;
   width: 22px; height: 22px; border-radius: 999px !important;
@@ -1275,12 +1270,12 @@ body { letter-spacing: -0.011em; }
   transition: rotate .3s var(--ease-apple-out), transform .3s var(--ease-apple-out); }
 .pj-chev .pj-ico { display: block; width: 16px; height: 16px; }
 
-/*
- * Grilles de produits (catalogue, résultats…) : pas d'apparition au défilement, comme les grilles de l'Apple Store.
- * Sur téléphone, un défilement rapide montrait des cartes encore transparentes (effet « chargement ») et faisait
- * redessiner chaque carte. Les cartes hors de l'écran ne sont plus dessinées tant qu'on n'approche pas d'elles.
- */
-.premium main li.card-link:not(.home *) { content-visibility: auto; contain-intrinsic-size: auto 185px; }
+/* Le catalogue paginé garde la hauteur réelle de chaque carte dès le premier rendu.
+ * Une estimation uniforme décale les rangées pendant un balayage rapide. */
+.premium main li.card-link:not(.home *, #resultats *) { content-visibility: auto; contain-intrinsic-size: auto 185px; }
+
+/* En clair, l'ombre diffuse était coupée par le cadre de la miniature. */
+[data-theme=light] [data-art=drawing] > img { filter: none; }
 
 /*
  * « Comment sont choisis les téléphones ? » en mode clair : fini l'aplat presque noir. La page étant déjà gris clair,
@@ -1315,3 +1310,23 @@ body { letter-spacing: -0.011em; }
 .pj-note-bar span { display: block; height: 100%; border-radius: inherit; background: var(--pj-blue); transition: width .3s cubic-bezier(0,0,.5,1); }
 .pj-note-val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pj-note-val .text-muted { font-weight: 500; font-size: 12px; }
+
+/* Un seul contour autour du montant et de la devise. */
+.premium .pj-budget-field:focus-within {
+  outline: 3px solid transparent;
+  box-shadow: inset 0 0 0 2px var(--pj-blue), 0 0 0 4px color-mix(in srgb, var(--pj-blue) 12%, transparent);
+}
+.premium .pj-budget-field input:focus-visible { outline: none; }
+.pj-quiz .choice:is([aria-checked=true],[aria-pressed=true]) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  background: color-mix(in srgb, var(--ink) 4%, var(--page));
+}
+.pj-quiz .choice:is([aria-checked=true],[aria-pressed=true]) .tick {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--page);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pj-quiz .pj-step, .pj-quiz .choice, .pj-quiz .tick { transition: none; }
+}

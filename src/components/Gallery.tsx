@@ -118,6 +118,14 @@ export function Gallery({ name, media, form, mock, brandId, seed }: { name: stri
       )}
 
       <div className="flex flex-wrap gap-3 mt-3">
+        {drag && !rotating && !model3d && (
+          <button type="button" className="btn btn-ghost min-h-[44px] text-sm" onClick={() => setRotating(true)}>Voir en 3D</button>
+        )}
+        {failed && mode === "photo" && mock && (
+          <button type="button" className="btn btn-ghost min-h-[44px] text-sm" onClick={() => {
+            setErr(""); setFailed(false); setRotating(true);
+          }}>Réessayer la 3D</button>
+        )}
         {model3d && mode !== "3d" && (
           <button type="button" className="btn btn-ghost min-h-[44px] text-sm" onClick={open3d}>Voir en 3D</button>
         )}

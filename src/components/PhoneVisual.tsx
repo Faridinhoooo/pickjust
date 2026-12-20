@@ -36,6 +36,8 @@ export function PhoneVisual({ visual, alt, className = "", caption = true, refur
   const cropped = stage && !showIllustration && visual.type === "photo" && !!visual.crop;
   // `bare` : illustration posée directement sur la carte (sans vitrine ni légende visible, le texte reste dans alt).
   const naked = (bare || showcase) && showIllustration;
+  // Préparer les petites vignettes avant les balayages rapides, après les images prioritaires.
+  const preload = stage && bare && !eager;
   // Vue de face détourée (WebP) : affichée entière comme une photo, sans le zoom ni le recadrage des dessins SVG.
   const flat = showIllustration && src.endsWith(".webp");
   return (
@@ -45,8 +47,8 @@ export function PhoneVisual({ visual, alt, className = "", caption = true, refur
       <img
         src={src}
         alt={showIllustration ? `Illustration indicative (${alt})` : alt}
-        loading={eager ? "eager" : "lazy"}
-        fetchPriority={eager ? "high" : "auto"}
+        loading={eager || preload ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : preload ? "low" : "auto"}
         decoding="async"
         ref={(el) => failedBeforeHydration(el, () => setNoLocal(true))}
         onError={() => (local ? setNoLocal(true) : setBroken(true))}

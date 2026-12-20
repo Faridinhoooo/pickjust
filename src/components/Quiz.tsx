@@ -218,13 +218,10 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
     setError("");
     setS((cur) => ({ ...cur, ...(typeof patch === "function" ? patch(cur) : patch) }));
   };
-  /** Choix unique : un appui suffit, on passe à la question suivante (jamais d'envoi automatique). */
+  // L'utilisateur peut corriger sa sélection avant de valider.
   const pick = (patch: Partial<State>) => {
     setError("");
-    const from = step;
     setS((cur) => ({ ...cur, ...patch, answered: [...new Set([...cur.answered, current])] }));
-    // Comme sur apple.com : on laisse voir la sélection un court instant avant de passer à la suite.
-    window.setTimeout(() => setS((cur) => (cur.step === from && from < STEPS.length - 1 ? { ...cur, step: from + 1 } : cur)), 280);
   };
 
   const hasRequirement = s.need5g || !!s.minStorage || s.needWireless || s.needWater || s.esim || s.needDualSim || (s.sizeStrict && !!s.size);
@@ -363,7 +360,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
         <div className="grid gap-3" role="radiogroup" aria-label="Intensité d'utilisation">
           {INTENSITY.map((u) => (
             <button key={u.id} type="button" role="radio" className={card} aria-checked={s.usage === u.id} onClick={() => pick({ usage: u.id })}>
-              <Tick on={s.usage === u.id} text="●" round />
+              <Tick on={s.usage === u.id} round />
               <span><span className="block text-lg font-bold">{u.label}</span><Help text={u.help} /></span>
             </button>
           ))}
@@ -444,7 +441,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
             return (
               <button key={String(z.id)} type="button" role="radio" className={card} aria-checked={on}
                 onClick={() => pick({ size: z.id, sizeStrict: z.id ? s.sizeStrict : false })}>
-                <Tick on={on} text="●" round />
+                <Tick on={on} round />
                 <span><span className="block text-lg font-bold">{z.label}</span><Help text={z.help} /></span>
               </button>
             );
@@ -456,7 +453,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
         <div className="grid gap-3" role="radiogroup" aria-label="Système">
           {OS.map((o) => (
             <button key={o.id} type="button" role="radio" className={card} aria-checked={s.osKey === o.id} onClick={() => pick({ osKey: o.id })}>
-              <Tick on={s.osKey === o.id} text="●" round />
+              <Tick on={s.osKey === o.id} round />
               <span><span className="block text-lg font-bold">{o.label}</span><Help text={o.help} /></span>
             </button>
           ))}
@@ -549,7 +546,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
           </button>
         )}
         <button type="button" className="btn btn-primary" onClick={next} disabled={!budgetCheck.ok} aria-disabled={!budgetCheck.ok}>
-          {isLast ? "Voir mes recommandations" : current === "usages" && !s.usages.length ? "Passer" : "Suivant"}
+          {isLast ? "Voir mes recommandations" : current === "usages" && !s.usages.length ? "Passer" : "Continuer"}
         </button>
       </div>
       {!budgetCheck.ok && <p id="budget-erreur" role="alert" className="text-sm text-warn mt-3">{budgetCheck.error}</p>}

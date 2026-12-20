@@ -1,8 +1,10 @@
+import models from "./studio-models.json";
+const studio = new Set(models);
 // Choix du visuel d'une carte, dans l'ordre demandé :
 //  1. visuel autorisé détouré du modèle exact ;
 //  2. autre photo autorisée du modèle exact (fiche détaillée uniquement : les photos de magasin
 //     — main, antivol, étiquette — sont écartées des miniatures) ;
-//  3. illustration générique locale, choisie selon la forme connue, légendée « Illustration indicative ».
+//  3. illustration locale face/dos, à défaut silhouette générique, choisie selon la forme connue, légendée « Illustration indicative ».
 
 export interface VisualMedia {
   url: string;
@@ -46,7 +48,7 @@ const HUE: Record<string, number> = {
   nothing: 0, cmf: 135, asus: -30, fairphone: -110, sony: 25,
 };
 export function illustrationTint(brand?: string | null, id?: string | null) {
-  if (!brand) return undefined;
+  if (!brand || (id && studio.has(id))) return undefined;
   let hash = 0;
   for (const c of id || brand) hash = (Math.imul(hash, 31) + c.charCodeAt(0)) >>> 0;
   if (id) {
@@ -70,6 +72,7 @@ export function wallpaperIndex(seed: string): number {
 }
 
 export function illustrationFor(form: string | null | undefined, brandId?: string | null, seed?: string | null): string {
+  if (seed && studio.has(seed)) return `/illustrations/studio/${seed}.webp`;
   const shape = form === "pliable" ? "pliable" : form === "clapet" ? "clapet" : "smartphone";
   if (seed) return `/illustrations/fonds/${shape}-${wallpaperIndex(seed)}.svg`;
   if (shape === "smartphone") return "/illustrations/smartphone-face.webp";

@@ -8,7 +8,7 @@ export function BudgetForm({ defaultValue, id = "budget" }: { defaultValue?: num
         Mon budget maximum
       </label>
       <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1 rounded-full bg-page shadow-[inset_0_0_0_1.5px_var(--line)] focus-within:shadow-[inset_0_0_0_2px_var(--ink)]">
+        <div className="pj-budget-field relative flex-1 rounded-full bg-page shadow-[inset_0_0_0_1.5px_var(--line)] focus-within:shadow-[inset_0_0_0_2px_var(--ink)]">
           <input
             id={id}
             name="budget"
