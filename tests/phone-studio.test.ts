@@ -5,7 +5,7 @@ import models from "../src/lib/studio-models.json";
 import { cameraLayout } from "../src/lib/camera-layout";
 import { phoneShape } from "../src/lib/phone-shape";
 import { lensCount, phoneStudio } from "../src/lib/phone-studio";
-import { cardVisual } from "../src/lib/visual";
+import { cardVisual, detailIllustration } from "../src/lib/visual";
 
 describe("Illustrations du catalogue", () => {
   it("préfère la photo détourée et garde une illustration locale par référence", () => {
@@ -17,6 +17,14 @@ describe("Illustrations du catalogue", () => {
       expect(cardVisual(null,null,null,id)).toMatchObject({type:"illustration",src:expected});
       expect(readFileSync("public"+expected).toString("ascii",8,12)).toBe("WEBP");
     }
+  });
+  it("réserve les images haute définition aux fiches et conserve le repli SVG", () => {
+    for (const id of models) {
+      const path = detailIllustration(null,null,id);
+      expect(path).toBe("/illustrations/studio/detail/"+id+".webp");
+      expect(readFileSync("public"+path).toString("ascii",8,12)).toBe("WEBP");
+    }
+    expect(detailIllustration("clapet",null,"inconnu")).toMatch(/\.svg$/);
   });
   it("utilise les dispositions revues même si la fiche ne précise pas les objectifs",()=>{
     for (const [id,layout] of Object.entries(details)) {
