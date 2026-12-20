@@ -1,5 +1,21 @@
 # Consignes pour les assistants (Codex, ChatGPT, Claude…)
 
+## Contrôle avant publication
+
+Priorité à Safari sur iPhone, puis à Chrome sur Android. À chaque envoi, tester sous WebKit avec un profil iPhone et sous Chromium avec un profil Android. Utiliser aussi les appareils physiques disponibles, notamment un iPhone compact et un grand écran, en privilégiant une version récente et la plus ancienne version d’iOS prise en charge quand elle est définie. Consigner les versions réellement testées et les limites. Un profil iPhone sous Chrome ou WebKit sur ordinateur ne valide pas Safari iOS.
+
+Vérifier en portrait et paysage le redimensionnement, les encoches, les barres de navigation, le clavier et le zoom des champs, les zones tactiles et les éléments fixes. Sur les appareils accessibles, tester aussi la reprise après mise en arrière-plan, le défilement vertical pendant les gestes 3D, la tenue de WebGL en mémoire et le retour à l’image si la 3D échoue. Contrôler les solutions de repli des fonctions CSS et JavaScript récentes.
+
+Avant chaque envoi sur main, même pour une petite correction, tester la version de production locale avec les données disponibles. Ne pas publier avec une régression connue. Si un contrôle indispensable est bloqué, préciser la limite et demander l'accord avant l'envoi.
+
+- Compiler, exécuter la suite de tests et vérifier la console et les erreurs réseau. Distinguer une panne du site d'une limite de l'environnement de test.
+- Tester sur ordinateur et mobile en clair et sombre, dont 320 et 390 px, autour des changements de grille et en largeur de bureau. Vérifier aussi l'affichage haute densité. Indiquer les navigateurs, les appareils réels et les émulations utilisés.
+- Examiner les captures à taille réelle et agrandir les bords. Sur l'accueil, les gammes de prix, les baisses récentes, le catalogue et les fiches, vérifier alignement, hauteur des cartes, coins, absence de filament blanc ou de halo, cadrage des images, prix barrés, remises, frais et libellés longs. Contrôler aussi les états au survol et au toucher.
+- Faire défiler rapidement le catalogue et les galeries dans les deux sens. Contrôler le chargement à froid puis à chaud, les images manquantes, les sauts de mise en page et les débordements. Refaire un essai avec processeur et réseau ralentis.
+- Tester la 3D à la souris et au toucher sur plusieurs marques et formats, dont les pliables. Vérifier face, dos, profil, rotations continues, inversions avec dérive verticale, défilement vertical, coloris, pliage et retours répétés entre photo et 3D. Vérifier le repli sans WebGL. Après changement du moteur, contrôler les vues de chaque modèle.
+- Mesurer la latence, les intervalles entre images, les tâches longues et la mémoire après répétition. Comparer à conditions identiques avec la référence précédente. Éviter les rendus inutiles sans dégrader la qualité visuelle. Ne pas assimiler le rendu logiciel à un téléphone réel.
+- Corriger puis rejouer les cas concernés. Conserver les captures et mesures hors du dépôt public et résumer les résultats, les régressions et les limites à Farid avant publication.
+
 ## Numéro de version — à faire à CHAQUE modification envoyée sur `main`
 
 Le site affiche son numéro de version en bas de page. Il se trouve dans `package.json`, champ `"version"`

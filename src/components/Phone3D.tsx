@@ -42,7 +42,7 @@ export function Phone3D(p: Viewer) {
   const foldTo = useRef<(close: boolean) => void>(() => {});
   const book = p.form === "pliable", flip = p.form === "clapet";
   const hinged = book || flip;
-  const gesture = useRef<{ id: number; x: number; y: number; start: number } | null>(null);
+  const gesture = useRef<{ id: number; x: number; y: number; start: number; turning: boolean } | null>(null);
   const host = useRef<HTMLDivElement>(null);
   const setColor = useRef<(hex: string) => void>(() => {});
   // Les appareils avec des pièces dédiées (prisme, écran arrière, motifs) gardent leur montage.
@@ -778,25 +778,30 @@ export function Phone3D(p: Viewer) {
         onPointerDown={e => {
           if (!e.isPrimary || e.button !== 0) return;
           const initial = p.photoView === "dos" ? Math.PI : p.photoView === "profil" ? Math.PI/2 : 0;
-          gesture.current = { id:e.pointerId,x:e.clientX,y:e.clientY,start:p.active ? angle.current : initial };
+          gesture.current = { id:e.pointerId,x:e.clientX,y:e.clientY,start:p.active ? angle.current : initial, turning:false };
           e.currentTarget.setPointerCapture(e.pointerId);
         }}
         onPointerMove={e => {
           const g = gesture.current;
           if (!g || g.id !== e.pointerId) return;
           const dx = e.clientX-g.x, dy = e.clientY-g.y;
-          if (Math.abs(dx)<5 && Math.abs(dy)<5) return;
-          if (Math.abs(dy)>Math.abs(dx)) { gesture.current=null; return; }
+          // Choisir l'axe une seule fois. Une inversion repasse par dx = 0.
+          if (!g.turning) {
+            if (Math.abs(dx)<5 && Math.abs(dy)<5) return;
+            if (Math.abs(dy)>Math.abs(dx)) { gesture.current=null; return; }
+            g.turning = true;
+          }
           rotate(g.start + dx * Math.PI * 1.65 / e.currentTarget.clientWidth);
         }}
         onPointerUp={e => {
           const g = gesture.current;
+          if (g?.id !== e.pointerId) return;
           gesture.current=null;
           // Un simple toucher affiche la maquette, telle quelle : pas de retour automatique à la photo.
-          if (g && g.id===e.pointerId && !p.active && Math.abs(e.clientX-g.x)<12 && Math.abs(e.clientY-g.y)<12) p.onActive(true);
+          if (!g.turning && !p.active && Math.abs(e.clientX-g.x)<12 && Math.abs(e.clientY-g.y)<12) p.onActive(true);
         }}
-        onLostPointerCapture={() => { gesture.current=null; }}
-        onPointerCancel={() => { gesture.current=null; }}>
+        onLostPointerCapture={e => { if (gesture.current?.id === e.pointerId) gesture.current=null; }}
+        onPointerCancel={e => { if (gesture.current?.id === e.pointerId) gesture.current=null; }}>
         <div className={`transition-opacity duration-75 ${p.active && state==="pret" ? "opacity-0" : ""}`}>{p.children}</div>
         {load && <div ref={host} role="img" aria-hidden={!p.active || undefined} aria-label={elide(`Maquette 3D du ${p.name}`)}
           className={`absolute inset-0 phone-studio transition-opacity duration-75 ${p.active && state==="pret" ? "" : "opacity-0 pointer-events-none"}`} />}
@@ -806,7 +811,8 @@ export function Phone3D(p: Viewer) {
       </div>
       <div className="mt-3 grid grid-flow-col auto-cols-fr gap-1 [&>button]:px-1" role="group" aria-label="Vue du téléphone">
         {p.active && <button type="button" className="btn btn-ghost min-h-[44px] text-sm" onClick={()=>{
-          setClosed(false); angle.current=p.photoView === undefined ? Math.PI - .34 : 0; p.onActive(false);
+          // La scène préchargée conserve son angle et sa charnière entre deux visites.
+          p.onActive(false);
         }}>{p.photoView === undefined ? "Aperçu" : "Photo"}</button>}
         {(["Face","Dos","Profil"] as const).map((view,i) => (
           <button key={view} type="button" onClick={()=>rotate([0,Math.PI,Math.PI/2][i])}
