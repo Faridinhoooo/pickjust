@@ -614,12 +614,16 @@
       "couples": [
         [
           8,
+          256
+        ],
+        [
+          8,
           512
         ]
       ],
       "source_url": "https://www.pc21.fr/fiche/motorola-xt2505-1-moto-edge-60-5g-8gb-ram-512gb-pantone-shamrock-i6238846.html",
       "relu_le": "2026-12-12",
-      "citation": "Configuration vendue en France confirmée dans la preuve locale datée du 2026-12-11. PC21 (SARL française, TVA FR), fiche « Motorola XT2505-1 Moto Edge 60 5G 8GB RAM 512GB Pantone Shamrock » (réf. PC21 MOA10871, EAN 840023298196), vendue par PC21 : « EN STOCK » (3 pièces), « EXPEDIE EN 24/48 H », 445,05 € TTC, relue le 11-12-2026. Code fabricant XT2505-1 = dépôt EPREL 2264838 « edge 60 (XT2505-1) ». Preuve de commercialisation en France seulement, aucune offre active.",
+      "citation": "Configuration vendue en France confirmée dans la preuve locale datée du 2026-12-11. PC21 (SARL française, TVA FR), fiche « Motorola XT2505-1 Moto Edge 60 5G 8GB RAM 512GB Pantone Shamrock » (réf. PC21 MOA10871, EAN 840023298196), vendue par PC21 : « EN STOCK » (3 pièces), « EXPEDIE EN 24/48 H », 445,05 € TTC, relue le 11-12-2026. Code fabricant XT2505-1 = dépôt EPREL 2264838 « edge 60 (XT2505-1) ». Preuve de commercialisation en France seulement, aucune offre active. 8 Go + 256 Go également documentés par https://www.cdiscount.com/telephonie/telephone-mobile/motorola-edge-60-5g-8gb-256gb/f-14404-aacai88723.html (Cdiscount France, vendeur Restock System : « Motorola Edge 60 5G 8GB-256GB », en stock, relu le 20-12-2026.)",
       "niveau": "editorial"
     },
     {
@@ -799,14 +803,18 @@
       "model_id": "motorola-edge-50-neo",
       "couples": [
         [
+          8,
+          256
+        ],
+        [
           12,
           512
         ]
       ],
       "source_url": "https://fr-fr.support.motorola.com/app/answers/detail/a_id/182105",
       "relu_le": "2026-12-12",
-      "citation": "Motorola France : Edge 50 Neo, 12 Go de RAM et 512 Go de stockage.",
-      "niveau": "officiel"
+      "citation": "Motorola France : Edge 50 Neo, 12 Go de RAM et 512 Go de stockage. 8 Go + 256 Go également documentés par https://www.cdiscount.com/telephonie/telephone-mobile/motorola-edge-50-neo-dual-5g/f-14404-aaarh58468.html (Cdiscount France, vendeur Restock System : « Edge 50 Neo - 256 Go - 8 Go RAM », en stock, relu le 20-12-2026.)",
+      "niveau": "editorial"
     },
     {
       "model_id": "motorola-edge-70-max",
