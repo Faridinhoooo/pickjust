@@ -93,6 +93,40 @@ function Gauge({ value, label, detail, from, to }: { value: number; label: strin
   );
 }
 
+/** Ce qui a compté, pour un modèle, quand le téléphone est destiné à un enfant ou à un proche âgé. */
+function forWhoFacts(c: Choice, forWho: "enfant" | "senior"): string {
+  const sp = c.model.specs;
+  if (forWho === "enfant") {
+    const w = waterDigit(sp.ip);
+    const drop = typeof sp.eu_drop_class === "string" ? `, classe ${sp.eu_drop_class} pour la tenue aux chutes` : "";
+    if (w !== null && w >= 7) return `étanche (${sp.ip})${drop}.`;
+    if (w !== null) return `résistance à l'eau limitée (${sp.ip})${drop}. Une coque et une protection d'écran sont conseillées.`;
+    return "étanchéité non communiquée. Une coque et une protection d'écran sont conseillées.";
+  }
+  const inch = c.model.form_factor === "pliable" ? null : num(sp.screen_in), mah = num(sp.battery_mah);
+  const bits = [inch !== null ? `écran de ${dec(inch)}″` : null, mah !== null ? `batterie de ${mah.toLocaleString("fr-FR")} mAh` : null].filter(Boolean);
+  return bits.length ? `${bits.join(", ")}.` : "taille d'écran et batterie non communiquées.";
+}
+
+/** Pour un enfant ou un proche âgé : ce que le classement a favorisé, puis ce qui a compté pour chaque modèle proposé. */
+function ForWhoNote({ choices, answers }: { choices: Choice[]; answers: Answers }) {
+  const who = answers.forWho;
+  if (!who || !choices.length) return null;
+  return (
+    <div className="pj-forwho">
+      <p className="pj-forwho-title">{who === "enfant" ? "Pourquoi ces choix pour un enfant ou un ado" : "Pourquoi ces choix pour un proche âgé"}</p>
+      <p className="pj-forwho-text">
+        {who === "enfant"
+          ? "Un téléphone d'enfant tombe et prend l'eau plus souvent qu'un autre. Le classement donne donc plus de poids à la résistance : l'étanchéité d'abord, puis la tenue aux chutes quand le fabricant la publie."
+          : "Pour un proche âgé, le téléphone doit se lire sans effort et tenir sans recharges à répétition. Le classement favorise donc les grands écrans, à partir de 6,6″, et l'autonomie."}
+      </p>
+      <ul className="pj-forwho-list">
+        {choices.map((c) => <li key={c.model.id}><span className="font-semibold">{c.model.name}</span> · {forWhoFacts(c, who)}</li>)}
+      </ul>
+    </div>
+  );
+}
+
 /** Compléments liés au profil précisé (usage, taille, stockage, durée) : seulement ce que la personne a demandé. */
 function profileNotes(c: Choice, answers: Answers, s: Scales): string[] {
   const sp = c.model.specs;
@@ -109,15 +143,6 @@ function profileNotes(c: Choice, answers: Answers, s: Scales): string[] {
     const shown = inch !== null ? `Écran de ${dec(inch)}″` : "Format pliable";
     out.push(ok ? `${shown} : le format ${SIZE_LABELS[answers.size]} que tu cherches.`
       : `${shown} : hors du format ${SIZE_LABELS[answers.size]} souhaité.`);
-  }
-  if (answers.forWho === "enfant") {
-    const w = waterDigit(sp.ip);
-    if (w !== null && w >= 7) out.push(`Pour un enfant ou un ado : étanche (${sp.ip}), il supporte mieux une chute dans l'eau.`);
-    else if (w !== null) out.push(`Pour un enfant ou un ado : résistance à l'eau limitée (${sp.ip}), une coque et une protection d'écran sont conseillées.`);
-    else out.push("Pour un enfant ou un ado : étanchéité non communiquée, une coque et une protection d'écran sont conseillées.");
-  } else if (answers.forWho === "senior") {
-    const bits = [inch !== null ? `un écran de ${dec(inch)}″` : null, mah !== null ? `une batterie de ${mah.toLocaleString("fr-FR")} mAh` : null].filter(Boolean);
-    if (bits.length) out.push(`Pour un proche âgé : ${bits.join(" et ")}.`);
   }
   if (answers.minStorage && c.config.storage_gb >= answers.minStorage) out.push(`${storageLabel(c.config.storage_gb)} de stockage, pour ton minimum de ${storageLabel(answers.minStorage)}.`);
   if (c.total !== null && c.kind !== "date") {
@@ -266,6 +291,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
           ) : null}
         </div>
         <div className="mt-2 text-muted"><ProfileSummary answers={answers} /></div>
+        <ForWhoNote choices={choices} answers={answers} />
         <div className="mt-3"><Priorities a={answers} notice={notice} /></div>
         <GamingAdvice a={answers} models={choices.map(c => c.model)} />
         <RangeNote answers={answers} choices={choices} today={today} />

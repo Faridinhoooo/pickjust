@@ -262,6 +262,8 @@ function modelBlock(model: CandidateModel, answers: Answers, skip: Set<Constrain
   if (!skip.has("double_sim") && answers.needDualSim && model.specs.dual_sim !== true) return "double_sim";
   if (!skip.has("etanche") && answers.needWater && (waterDigit(model.specs.ip) ?? 0) < 7) return "etanche";
   if (!skip.has("format") && answers.sizeStrict && answers.size && !formatMatches(model, answers.size)) return "format";
+  // Les pliables sont une catégorie à part : proposés seulement à qui choisit ce format, et alors seuls proposés.
+  if (!skip.has("format") && (answers.size === "pliable") !== (sizeClass(model) === "pliable")) return "format";
   if (!skip.has("marques")) {
     if (answers.includeBrands?.length && !answers.includeBrands.includes(model.brand_id)) return "marques";
     if (answers.excludeBrands?.includes(model.brand_id)) return "marques";
@@ -1372,7 +1374,13 @@ export function diagnose(answers: Answers, models: CandidateModel[], today: Date
       suggestion: { label: "Retirer l'étanchéité", patch: { needWater: false } },
     });
   }
-  if (answers.sizeStrict && answers.size && anyEntries(answers, models, today, ["format"]).length) {
+  if (answers.size === "pliable" && anyEntries(answers, models, today, ["format"]).length) {
+    blockers.push({
+      criterion: "format",
+      message: "Des offres respectent tes autres critères, mais aucune pour un téléphone pliable.",
+      suggestion: { label: "Voir les smartphones classiques", patch: { size: null, sizeStrict: false } },
+    });
+  } else if (answers.sizeStrict && answers.size && anyEntries(answers, models, today, ["format"]).length) {
     blockers.push({
       criterion: "format",
       message: "Des offres respectent tes autres critères, mais pas dans le format exigé.",

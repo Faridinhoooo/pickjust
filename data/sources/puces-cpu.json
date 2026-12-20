@@ -1032,6 +1032,14 @@
    "cpu_ghz": 2.2,
    "cpu_coeurs": "8 cœurs (2 × Cortex-A76 + 6 × A55)",
    "source_url": "https://en.wikipedia.org/wiki/List_of_MediaTek_systems_on_chips"
+  },
+  {
+   "libelle": "Snapdragon 680",
+   "nom_propre": "Snapdragon 680",
+   "gravure": "6 nm (TSMC N6)",
+   "cpu_ghz": 2.4,
+   "cpu_coeurs": "8 cœurs (4 × 2,4 GHz + 4 × 1,9 GHz)",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Qualcomm_Snapdragon_systems_on_chips"
   }
  ]
 }

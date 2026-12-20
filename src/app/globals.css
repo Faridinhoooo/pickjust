@@ -961,31 +961,40 @@ ol:has(.compare-art [data-display=generic])+.compare-note{display:block;margin:1
 .phone-studio, .premium [data-gallery] { background:transparent; }
 
 /* Violet du premier modèle comparé : plus doux que l'ancien violet électrique, lisible dans les deux thèmes. */
-:root { --cmp-violet: #7457c9; }
-:root[data-theme="dark"] { --cmp-violet: #a48fe6; }
+:root { --cmp-violet: #7d72b8; }
+:root[data-theme="dark"] { --cmp-violet: #b2a9de; }
 
 /* Comparateur : distinguer le niveau d’avantage du modèle concerné. */
 .pj-duel {--pj-ink:#10633e;--pj-tint:#e7f6ec;--pj-wash:#f2f8f4}
 [data-theme=dark] .pj-duel {--pj-ink:#86e4b1;--pj-tint:#163c2e;--pj-wash:#132a22}
-.pj-criterion {padding:22px 0;border-top:1px solid var(--line)}
-.pj-criterion-heading,.pj-verdict,.pj-badge,.pj-meter,.pj-duel .pj-advice h3 {display:flex;align-items:center}
-.pj-criterion-heading {justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+/* Chaque critère : titre et modèle qui fait mieux, jauge d'écart, puis l'explication et les avis presse. */
+.pj-criterion {padding:24px 0;border-top:1px solid var(--line)}
+.pj-criterion-heading,.pj-duel .pj-advice h3 {display:flex;align-items:baseline}
+.pj-criterion-heading {justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
 .pj-criterion-heading h3,.pj-duel .pj-advice h3 {font-size:17px;font-weight:650;letter-spacing:-.025em;line-height:1.35}
-.pj-verdict {gap:6px 10px;flex-wrap:wrap}
-.pj-badge {gap:7px;color:var(--pj-ink);background:var(--pj-tint);border-radius:24px;font-size:13px;font-weight:600;line-height:1.35;padding:5px 10px;white-space:nowrap}
-.pj-meter {gap:2px}
-.pj-meter i {width:6px;height:4px;border-radius:2px;background:currentColor;opacity:.22}
-.pj-meter .filled {opacity:1}
-.pj-winner {font-size:14px;font-weight:550;letter-spacing:-.01em;line-height:1.4}
-.pj-criterion p,.pj-duel .pj-advice p {font-size:15px;line-height:1.6;margin-top:9px;color:color-mix(in srgb,currentColor 85%,var(--muted))}
+.pj-level {font-size:13px;font-weight:500;color:var(--muted);letter-spacing:-.005em}
+.pj-winner {display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:650;letter-spacing:-.01em;color:var(--win)}
+/* Jauge à trois crans : Léger, Net, Majeur ; les crans atteints prennent la couleur du gagnant. */
+.pj-gap {display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:end;gap:0 6px;margin-top:12px;max-width:380px}
+.pj-gap-title {font-size:12px;color:var(--muted);padding-right:6px;line-height:1}
+.pj-gap > span:not(.pj-gap-title) {display:grid;gap:6px;font-size:12px;line-height:1;color:var(--muted)}
+.pj-gap i {display:block;height:5px;border-radius:99px;background:color-mix(in srgb,var(--muted) 18%,transparent)}
+.pj-gap .on i {background:var(--win)}
+.pj-gap .on {color:var(--text)}
+.pj-gap .on:has(+ :not(.on)), .pj-gap .on:last-child {font-weight:650;color:var(--win)}
+.pj-criterion p,.pj-duel .pj-advice p {font-size:15px;line-height:1.6;margin-top:12px;color:color-mix(in srgb,currentColor 85%,var(--muted))}
+.pj-voices {display:grid;gap:8px;margin-top:14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--muted) 7%,transparent)}
+.pj-voices li {display:flex;gap:10px;align-items:baseline;font-size:14px;line-height:1.5;color:color-mix(in srgb,currentColor 80%,var(--muted))}
+.pj-voices b {font-weight:600;color:var(--text)}
+.pj-dot {flex:none;width:7px;height:7px;border-radius:50%;transform:translateY(-1px)}
+.pj-lead {padding:4px 0 22px}
+.pj-lead h3 {font-size:17px;font-weight:650;letter-spacing:-.025em}
+.pj-lead p {font-size:15px;line-height:1.6;margin-top:6px;color:color-mix(in srgb,currentColor 85%,var(--muted))}
 .premium .pj-duel .pj-advice {background:var(--pj-wash);border:1px solid color-mix(in srgb,var(--pj-ink) 15%,transparent);margin-top:5px;border-radius:16px}
-.pj-duel .pj-advice h3 {gap:8px;color:var(--pj-ink)}
+.pj-duel .pj-advice h3 {gap:8px;color:var(--pj-ink);align-items:center}
 @media(max-width:640px){
- .pj-criterion {padding:18px 0}
- .pj-criterion-heading {align-items:flex-start;flex-direction:column;gap:8px}
- .pj-verdict {gap:5px 8px}
- .pj-badge {font-size:12px;padding:4px 8px;gap:5px}
- .pj-winner {font-size:13px}
+ .pj-criterion {padding:20px 0}
+ .pj-voices {padding:10px 12px}
  .premium .pj-duel .pj-advice {padding:16px}
 }
 
@@ -1334,3 +1343,27 @@ body { letter-spacing: -0.011em; }
 @media (prefers-reduced-motion: reduce) {
   .pj-quiz .pj-step, .pj-quiz .choice, .pj-quiz .tick { transition: none; }
 }
+
+/* Questionnaire sans budget : le budget est demandé d'abord, dans une carte nette, avec les montants de l'accueil. */
+.pj-budget-ask {display:grid;gap:6px;margin:0 0 28px;padding:20px 22px 22px;border-radius:22px;background:var(--panel);border:1px solid var(--line);animation:pj-ask-in .45s var(--ease-apple-out,ease) both}
+.pj-budget-ask-title {font:600 1.25rem/1.25 var(--font-display,inherit);letter-spacing:-.015em}
+.pj-budget-ask-hint {font-size:14px;line-height:1.5;color:var(--muted)}
+.pj-budget-ask-field {position:relative;display:block;margin-top:8px}
+.pj-budget-ask-field input {width:100%;font-size:2rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;padding:10px 48px 10px 16px;border-radius:16px;background:var(--page);border:1.5px solid var(--line);transition:border-color .2s,box-shadow .2s}
+.pj-budget-ask-field input::placeholder {color:color-mix(in srgb,var(--muted) 45%,transparent)}
+.pj-budget-ask-field input:focus {outline:none;border-color:var(--pj-blue,var(--ink));box-shadow:0 0 0 4px color-mix(in srgb,var(--pj-blue,var(--ink)) 16%,transparent)}
+.pj-budget-ask-field input[aria-invalid=true] {border-color:var(--warn,#b45309)}
+.pj-budget-ask-field > span {position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:1.5rem;font-weight:700;color:var(--muted)}
+.pj-budget-ask-quick {display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pj-budget-ask-quick button {min-height:40px;padding:0 16px;border-radius:99px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.pj-budget-ask-quick button[aria-pressed=true] {border-color:var(--pj-blue,var(--ink));color:var(--pj-blue,var(--ink));box-shadow:inset 0 0 0 1px var(--pj-blue,var(--ink))}
+@keyframes pj-ask-in {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pj-budget-ask{animation:none}}
+@media (max-width:640px){.pj-budget-ask{padding:16px 16px 18px;border-radius:18px;margin-bottom:22px}.pj-budget-ask-field input{font-size:1.75rem}.pj-budget-ask-quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.pj-budget-ask-quick button{padding:0;font-size:13px}}
+
+/* Résultats pour un enfant ou un proche âgé : ce que le classement a favorisé, et ce qui a compté pour chaque modèle. */
+.pj-forwho {margin-top:14px;padding:16px 18px;border-radius:18px;background:var(--panel);border:1px solid var(--line);color:var(--text)}
+.pj-forwho-title {font-size:15px;font-weight:650;letter-spacing:-.015em}
+.pj-forwho-text {margin-top:4px;font-size:14px;line-height:1.55;color:var(--muted)}
+.pj-forwho-list {display:grid;gap:4px;margin-top:10px;font-size:14px;line-height:1.5}
+@media (max-width:640px){.pj-forwho{padding:14px 15px;border-radius:16px}}

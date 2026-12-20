@@ -1,7 +1,7 @@
 "use client";
 import { CameraTests } from "./CameraTests";
 import { positioning } from "@/lib/duelContext";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { summary, type DuelPhone } from "@/lib/duelSummary";
 import type { Visual } from "@/lib/visual";
 import { PhoneVisual } from "./PhoneVisual";
@@ -11,7 +11,11 @@ import { elide } from "@/lib/elide";
 type Phone = DuelPhone & { visual: Visual; href: string };
 const profiles = {general:"Vue d’ensemble",photo:"Photo",zoom:"Zoom de loin",colors:"Couleurs entre objectifs",lenses:"Ultra grand-angle",filmMain:"Vidéo au quotidien",filmZoom:"Filmer de loin",filmWide:"Filmer un groupe",video:"Vidéo",une_main:"Prise en main",longevite:"Garder longtemps",autonomie:"Autonomie",jeux:"Jeux",battery_video:"Autonomie en vidéo",battery_web:"Autonomie sur Internet",prix:"Prix",fluidite:"Fluidité",ecran:"Écran",resistance:"Résistance"};
 
-export function Duel({ phones, current, priority }: { phones: Phone[]; current:string; priority:string }) {
+/** Niveau d’écart annoncé, de 1 (léger) à 3 (majeur), affiché sur une jauge à trois crans. */
+const GAPS = ["Léger","Net","Majeur"];
+const LEVELS: Record<string,number> = {"Avantage majeur":3,"Net avantage":2,"Avantage":1,"Légère avance":1};
+
+export function Duel({ phones, current, priority, colors = [] }: { phones: Phone[]; current:string; priority:string; colors?: string[] }) {
   const [focus, choose] = useState(priority);
   const [pair, select] = useState("01");
   const [owned, own] = useState(current);
@@ -24,21 +28,29 @@ export function Duel({ phones, current, priority }: { phones: Phone[]; current:s
   const sources = [a,b].map(phone=>Array.from(new Map(Object.values(phone.reviews).flatMap(r=>r.sources).map(s=>[s.url,s.source]))));
   const prominent=(r:typeof result.rows[number])=>r.lead?2:Number(!!r.win && r.title!=="Prise en main");
   const displayed=result.filtered ? result.rows : [...result.rows].sort((x,y)=>prominent(y)-prominent(x));
+  const color=(p:Phone)=>colors[phones.findIndex(x=>x.id===p.id)] ?? "var(--text)";
   const renderRow=(row:typeof result.rows[number])=>{
-    const level=row.label==="Avantage majeur"?3:row.label==="Net avantage"?2:1;
-    return <div key={row.title} className="pj-criterion">
+    // Les avis attribués (« Nom — texte ») sont séparés de l'explication pour être lus comme des voix distinctes.
+    const voiceOf=(line:string)=>[a,b].find(p=>line.startsWith(p.name+" — "));
+    const lines=row.body.split("\n");
+    const text=lines.filter(l=>!voiceOf(l)).join("\n");
+    const voices=lines.flatMap(l=>{const p=voiceOf(l); return p?[{p,text:l.slice(p.name.length+3)}]:[];}).sort((x,y)=>Number(x.p===b)-Number(y.p===b));
+    if(row.lead) return <div key={row.title} className="pj-lead"><h3>{row.title}</h3><p className="whitespace-pre-line">{row.body}</p></div>;
+    const winner=row.win===a.name ? a : row.win===b.name ? b : null;
+    const level=LEVELS[row.label] ?? 1;
+    return <article key={row.title} className="pj-criterion" data-win={winner ? "" : undefined} style={winner ? {"--win":color(winner)} as CSSProperties : undefined}>
       <div className="pj-criterion-heading">
         <h3>{row.title}</h3>
-        {row.win ? <div className="pj-verdict">
-          <span className="pj-badge">
-            <span className="pj-meter" aria-hidden="true">{[1,2,3].map(n=><i key={n} className={n<=level?"filled":""}/>)}</span>
-            {row.label}
-          </span>
-          <span className="pj-winner">{row.win}</span>
-        </div> : row.label && <span className="text-muted text-sm">{row.label}</span>}
+        {winner ? <span className="pj-winner"><span className="pj-dot" aria-hidden style={{background:"var(--win)"}}/>{winner.name}</span>
+          : row.label && <span className="pj-level">{row.label}</span>}
       </div>
-      <p className="whitespace-pre-line">{row.body}</p>
-    </div>;
+      {winner && <div className="pj-gap" role="img" aria-label={"Écart "+GAPS[level-1].toLowerCase()+" en faveur du "+winner.name}>
+        <span className="pj-gap-title" aria-hidden>Écart</span>
+        {GAPS.map((g,i)=><span key={g} className={i<level?"on":""} aria-hidden><i/>{g}</span>)}
+      </div>}
+      {text && <p className="whitespace-pre-line">{text}</p>}
+      {voices.length>0 && <ul className="pj-voices">{voices.map((v,i)=><li key={v.p.id+i}><span className="pj-dot" aria-hidden style={{background:color(v.p)}}/><span><b>{v.p.name}</b> · {v.text}</span></li>)}</ul>}
+    </article>;
   };
   return <section className="pj-duel mx-auto my-6 max-w-3xl bg-panel rounded-3xl border border-line p-4 sm:p-6">
     {phones.length===3 && <select aria-label="Duo à examiner" value={pair} onChange={e=>{select(e.target.value); own(""); choose(priority)}}>

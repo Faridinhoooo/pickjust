@@ -750,6 +750,12 @@
    "nom_propre": "Google Tensor G6",
    "gpu": "IMG CXTP-48-1536",
    "source_url": "https://www.notebookcheck.net/Google-Tensor-G6-Processor-Benchmarks-and-Specs.1406934.0.html"
+  },
+  {
+   "libelle": "Snapdragon 680",
+   "nom_propre": "Snapdragon 680",
+   "gpu": "Adreno 610",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Qualcomm_Snapdragon_systems_on_chips"
   }
  ]
 }

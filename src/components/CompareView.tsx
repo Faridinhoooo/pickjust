@@ -187,7 +187,7 @@ export function CompareView({ sp, heading = "Comparer", intro }: { sp: Record<st
         </p>
       )}
       <a href="#caracteristiques" className="inline-block underline mt-3">Aller aux caractéristiques ↓</a>
-      <Duel priority={answers?.priorities[0] ?? "general"} current={typeof sp.current==="string" ? sp.current : ""}
+      <Duel colors={COMPARE_COLORS} priority={answers?.priorities[0] ?? "general"} current={typeof sp.current==="string" ? sp.current : ""}
         phones={items.map(i=>({
           id:i.m.id, name:i.m.name, release:i.m.release_date, evidence:evidence(i.m.id,i.specs.battery_mah), visual:cardVisual(i.thumb,i.m.form_factor,i.m.brand_id,i.m.id),
           specs:{...i.specs, autonomy_h:i.measured.autonomy_h, charge_measured:i.measured.charge_measured ?? i.specs.charge_measured}, reviews:pressReviewsFor(i.m.id),

@@ -253,6 +253,19 @@ describe("« Les deux me vont » : un iPhone et un Android parmi les 3 choix", (
     const c = topChoices({ ...base, priorities: ["fluidite"], size: "pliable", sizeStrict: true }, [...androids, pli], TODAY);
     expect(c.map((x) => x.model.id)).toEqual(["p1"]);
   });
+  it("format pliable choisi, même sans l'exiger : seuls les pliables sont proposés", () => {
+    const pli = model({ id: "p1", name: "p1", os: "android", form_factor: "pliable", specs: { screen_in: 7.6, chip_tier: 4 }, configs: [{ id: "p1-256", storage_gb: 256, ram_gb: 12, offers: [offer({ id: "o-p1", price: 380 })] }] });
+    const c = topChoices({ ...base, priorities: ["fluidite"], size: "pliable" }, [...androids, pli], TODAY);
+    expect(c.map((x) => x.model.id)).toEqual(["p1"]);
+  });
+  it("pliable non demandé : jamais proposé, même s'il est le plus puissant du budget", () => {
+    const pli = model({ id: "p1", name: "p1", os: "android", form_factor: "pliable", specs: { screen_in: 7.6, chip_tier: 4 }, configs: [{ id: "p1-256", storage_gb: 256, ram_gb: 12, offers: [offer({ id: "o-p1", price: 380 })] }] });
+    for (const size of [null, "grand"] as const) {
+      const c = topChoices({ ...base, priorities: ["fluidite"], size }, [...androids, pli], TODAY);
+      expect(c.length).toBeGreaterThan(0);
+      expect(c.some((x) => x.model.id === "p1")).toBe(false);
+    }
+  });
   it("aucun iPhone dans le budget : on ne dépasse jamais le budget pour en ajouter un", () => {
     const c = topChoices({ ...base, priorities: ["autonomie"] }, [...androids, phone("i1", "ios", 900, 3500)], TODAY);
     expect(c.every((x) => x.model.os === "android")).toBe(true);

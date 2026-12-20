@@ -10,6 +10,9 @@ import { toParams } from "@/lib/answers";
 import { SIZE_HELP } from "@/lib/size";
 import { budgetInput, parseBudget } from "@/lib/money";
 
+/** Montants proposés quand le visiteur arrive sans budget (mêmes repères que l’accueil). */
+const QUICK_BUDGETS = [200, 300, 400, 600, 800];
+
 const KEY = "pickjust-questionnaire-v4";
 const ALL_CONDITIONS: Condition[] = ["neuf", "reconditionne", "occasion"];
 
@@ -50,7 +53,7 @@ const SIZES: { id: SizePref | null; label: string; help: string }[] = [
   { id: "compact", label: "Compact", help: SIZE_HELP.compact },
   { id: "standard", label: "Standard", help: SIZE_HELP.standard },
   { id: "grand", label: "Grand écran", help: SIZE_HELP.grand },
-  { id: "pliable", label: "Pliable", help: SIZE_HELP.pliable },
+  { id: "pliable", label: "Pliable", help: SIZE_HELP.pliable + " On ne te proposera que des pliables." },
   { id: null, label: "Sans préférence", help: "La taille ne compte pas pour moi." },
 ];
 const SIZE_LABEL: Record<SizePref, string> = { compact: "compact", standard: "standard", grand: "grand écran", pliable: "pliable" };
@@ -167,6 +170,9 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
   const heading = useRef<HTMLHeadingElement>(null);
   const previousStep = useRef(s.step);
   const loaded = useRef(false);
+  // Sans budget au départ, on le demande en premier dans une carte bien visible, jusqu'à la première validation.
+  const [askBudget, setAskBudget] = useState(!initial.budget && !budgetRaw);
+  const budgetField = useRef<HTMLInputElement>(null);
 
   // Reprise de la saisie (retour arrière, rechargement) sans écraser un budget fourni dans l'URL.
   useEffect(() => {
@@ -174,7 +180,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as State | null;
       if (saved && !fromResults) {
         setS((cur) => ({ ...saved, osKey: restoreSystem(saved.osKey), budget: initial.budget ?? saved.budget, step: cur.step }));
-        if (!initial.budget && saved.budget) setBudgetText(budgetInput(saved.budget));
+        if (!initial.budget && saved.budget) { setBudgetText(budgetInput(saved.budget)); setAskBudget(false); }
       }
     } catch {}
     loaded.current = true;
@@ -293,8 +299,9 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
   }
 
   function next() {
+    if (!budgetCheck.ok) { budgetField.current?.focus(); return; }
     if (!answeredOk[current]) return setError(MISSING[current]);
-    if (!budgetCheck.ok) return;
+    setAskBudget(false);
     if (isLast) submit();
     else set({ step: step + 1 });
   }
@@ -308,7 +315,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
         <p className="text-sm font-medium text-muted">
           Question {step + 1} sur {STEPS.length} <span className="font-semibold normal-case tracking-normal">· {KIND[current]}</span>
         </p>
-        <label className="pj-quiz-budget flex items-center gap-2 text-sm">
+        {!askBudget && <label className="pj-quiz-budget flex items-center gap-2 text-sm">
           <span className="text-muted">Budget<span className="pj-long"> maximum</span></span>
           <span className="relative">
             <input
@@ -328,7 +335,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
             />
             <span aria-hidden className="absolute right-2.5 top-1/2 -translate-y-1/2 font-bold">€</span>
           </span>
-        </label>
+        </label>}
         <label className="pj-quiz-range flex items-center gap-2 text-sm w-full sm:w-auto order-last sm:order-none">
           <span className="text-muted shrink-0">Gamme</span>
           <select
@@ -349,6 +356,40 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       <div className="pj-quiz-bar h-2 bg-panel-2 rounded-full mb-8 overflow-hidden" aria-hidden>
         <div className="pj-progress h-full transition-all duration-300" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
       </div>
+
+      {askBudget && (
+        <section className="pj-budget-ask" aria-labelledby="budget-ask-titre">
+          <label id="budget-ask-titre" htmlFor="budget-ask" className="pj-budget-ask-title">Ton budget maximum</label>
+          <p className="pj-budget-ask-hint">On commence par là : seuls les téléphones dans ce budget te seront proposés.</p>
+          <span className="pj-budget-ask-field">
+            <input
+              id="budget-ask"
+              ref={budgetField}
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="400"
+              value={budgetText}
+              onChange={(e) => {
+                setBudgetText(e.target.value);
+                const p = parseBudget(e.target.value);
+                set({ budget: p.ok ? p.value : 0 });
+              }}
+              aria-invalid={!!budgetText.trim() && !budgetCheck.ok}
+              aria-describedby="budget-erreur"
+            />
+            <span aria-hidden>€</span>
+          </span>
+          <div className="pj-budget-ask-quick" role="group" aria-label="Montants rapides">
+            {QUICK_BUDGETS.map((v) => (
+              <button key={v} type="button" className="preset home-pill" aria-pressed={budgetCheck.ok && budgetCheck.value === v}
+                onClick={() => { setBudgetText(String(v)); set({ budget: v }); }}>
+                {v} €
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div key={current} className="pj-step">
       <h1 ref={heading} tabIndex={-1} className="display text-3xl sm:text-5xl mb-2 outline-none">
@@ -494,7 +535,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
             <Tick on={s.needDualSim} />
             <span><span className="block text-lg font-bold">Double SIM</span><Help text="Deux lignes en même temps : deux SIM physiques, SIM + eSIM ou deux eSIM, compatibilité confirmée." /></span>
           </button>
-          {s.size && (
+          {s.size && s.size !== "pliable" && (
             <button type="button" className={card} aria-pressed={s.sizeStrict} onClick={() => requirement((cur) => ({ sizeStrict: !cur.sizeStrict }))}>
               <Tick on={s.sizeStrict} />
               <span><span className="block text-lg font-bold">Format {SIZE_LABEL[s.size]}</span><Help text="Le format choisi à la question 5 devient indispensable." /></span>
@@ -545,11 +586,11 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
             <IconBack /> Retour
           </button>
         )}
-        <button type="button" className="btn btn-primary" onClick={next} disabled={!budgetCheck.ok} aria-disabled={!budgetCheck.ok}>
+        <button type="button" className="btn btn-primary" onClick={next} disabled={!budgetCheck.ok && !askBudget} aria-disabled={!budgetCheck.ok}>
           {isLast ? "Voir mes recommandations" : current === "usages" && !s.usages.length ? "Passer" : "Continuer"}
         </button>
       </div>
-      {!budgetCheck.ok && <p id="budget-erreur" role="alert" className="text-sm text-warn mt-3">{budgetCheck.error}</p>}
+      {!budgetCheck.ok && (!askBudget || !!budgetText.trim()) && <p id="budget-erreur" role="alert" className="text-sm text-warn mt-3">{budgetCheck.error}</p>}
     </div>
   );
 }
