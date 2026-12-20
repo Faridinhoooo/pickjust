@@ -1,5 +1,5 @@
 {
- "_about": "Puce graphique (GPU) intégrée à chaque processeur, par libellé de puce tel qu’il figure en base. Relevé du 14-12-2026, complété le 17-12-2026 (listes Wikipedia Snapdragon et MediaTek, documentation des fabricants). Les puces Apple sont exclues : Apple vend une même puce avec un nombre de cœurs graphiques différent selon le modèle.",
+ "_about": "Puce graphique (GPU) intégrée à chaque processeur, par libellé de puce tel qu’il figure en base. Relevé du 14-12-2026, complété le 17-12-2026 (listes Wikipedia Snapdragon et MediaTek, documentation des fabricants), complété le 20-12-2026 (fiche officielle MediaTek Helio G99, listes Wikipedia MediaTek, Snapdragon et UNISOC). Les puces Apple sont exclues : Apple vend une même puce avec un nombre de cœurs graphiques différent selon le modèle.",
  "puces": [
   {
    "libelle": "Snapdragon 8 Gen 2",
@@ -754,6 +754,54 @@
   {
    "libelle": "Snapdragon 680",
    "nom_propre": "Snapdragon 680",
+   "gpu": "Adreno 610",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Qualcomm_Snapdragon_systems_on_chips"
+  },
+  {
+   "libelle": "Helio G99",
+   "nom_propre": "MediaTek Helio G99",
+   "gpu": "Mali-G57 MC2",
+   "source_url": "https://www.mediatek.com/products/smartphones/mediatek-helio-g99"
+  },
+  {
+   "libelle": "MediaTek Helio G99",
+   "nom_propre": "MediaTek Helio G99",
+   "gpu": "Mali-G57 MC2",
+   "source_url": "https://www.mediatek.com/products/smartphones/mediatek-helio-g99"
+  },
+  {
+   "libelle": "Helio G85",
+   "nom_propre": "MediaTek Helio G85",
+   "gpu": "Mali-G52 MC2",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_MediaTek_systems_on_chips"
+  },
+  {
+   "libelle": "MediaTek Helio G80",
+   "nom_propre": "MediaTek Helio G80",
+   "gpu": "Mali-G52 MC2",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_MediaTek_systems_on_chips"
+  },
+  {
+   "libelle": "UNISOC T7250",
+   "nom_propre": "Unisoc T7250",
+   "gpu": "Mali-G57 MP1",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_UNISOC_systems_on_chips"
+  },
+  {
+   "libelle": "Unisoc T612",
+   "nom_propre": "Unisoc T612",
+   "gpu": "Mali-G57 MC1",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_UNISOC_systems_on_chips"
+  },
+  {
+   "libelle": "Snapdragon 685",
+   "nom_propre": "Snapdragon 685",
+   "gpu": "Adreno 610",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Qualcomm_Snapdragon_systems_on_chips"
+  },
+  {
+   "libelle": "Snapdragon 6s 4G Gen 2",
+   "nom_propre": "Snapdragon 6s 4G Gen 2",
    "gpu": "Adreno 610",
    "source_url": "https://en.wikipedia.org/wiki/List_of_Qualcomm_Snapdragon_systems_on_chips"
   }
