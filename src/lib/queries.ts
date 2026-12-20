@@ -230,14 +230,14 @@ function rejectedPhotos(): Set<string> {
 
 export function mediaFor(id: string): MediaRow[] {
   const bad = rejectedPhotos();
-  return rows<MediaRow>(`SELECT * FROM media WHERE model_id=? ORDER BY CASE view WHEN 'face' THEN 0 WHEN 'dos' THEN 1 WHEN 'profil' THEN 2 ELSE 3 END, id`, id)
+  return rows<MediaRow>(`SELECT * FROM media WHERE model_id=? AND provider<>'Wikimedia Commons' ORDER BY CASE view WHEN 'face' THEN 0 WHEN 'dos' THEN 1 WHEN 'profil' THEN 2 ELSE 3 END, id`, id)
     .filter((r) => !bad.has(r.url));
 }
 
 /** Visuel de vignette par modèle : détouré autorisé d'abord, puis une photo libre utilisable en miniature, sinon la première. */
 export function thumbnails(): Map<string, MediaRow> {
   const all = new Map<string, MediaRow[]>();
-  for (const r of rows<MediaRow>(`SELECT * FROM media WHERE kind='photo' ORDER BY CASE quality WHEN 'detoure' THEN 0 ELSE 1 END, CASE view WHEN 'face' THEN 0 WHEN 'dos' THEN 1 WHEN 'autre' THEN 2 ELSE 3 END, id`))
+  for (const r of rows<MediaRow>(`SELECT * FROM media WHERE kind='photo' AND provider<>'Wikimedia Commons' ORDER BY CASE quality WHEN 'detoure' THEN 0 ELSE 1 END, CASE view WHEN 'face' THEN 0 WHEN 'dos' THEN 1 WHEN 'autre' THEN 2 ELSE 3 END, id`))
     if (!rejectedPhotos().has(r.url)) all.set(r.model_id, [...(all.get(r.model_id) ?? []), r]);
   const m = new Map<string, MediaRow>();
   for (const [id, list] of all) {

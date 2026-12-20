@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { localCount } from "./LocalStats";
 import type { Answers, Condition, Priority, RangeChoice, SizePref, Usage, UseCase } from "@/lib/engine";
-import { PREMIUM_AUTO_FROM } from "@/lib/weights";
+import { PREMIUM_AUTO_FROM, PRIORITY_RANK_WEIGHTS } from "@/lib/weights";
 import { toParams } from "@/lib/answers";
 import { SIZE_HELP } from "@/lib/size";
 import { budgetInput, parseBudget } from "@/lib/money";
@@ -80,7 +80,7 @@ const HINTS: Record<Step, string> = {
   intensite: "Ça nous aide à viser la bonne puissance et la bonne batterie.",
   etat: "Plusieurs réponses possibles.",
   usages: "Coche ce qui te correspond. Tu peux aussi passer cette question.",
-  priorites: "Touche-les dans l'ordre d'importance, 3 maximum. Touche à nouveau pour retirer.",
+  priorites: "Touche-les dans l'ordre d'importance, 3 maximum : la première compte le plus dans notre choix. Touche à nouveau pour retirer.",
   taille: "On mettra en avant les téléphones de ce format. Si tu ne veux que ce format, tu pourras l'exiger à la dernière question.",
   os: "Choisis ton système ou compare les deux avec « Peu importe ».",
   exigences: "Coche ce qui est indispensable pour toi. On te proposera uniquement les modèles qui répondent à ces critères.",
@@ -452,12 +452,30 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
                 aria-label={on ? `${p.label}, priorité ${rank + 1}` : p.label}>
                 <Tick on={on} text={String(rank + 1)} round />
                 <span className="min-w-0 break-words">
+                  {on && <span className="block text-xs font-bold uppercase tracking-wide text-[var(--pj-blue)]">{rank === 0 ? "1re priorité" : `${rank + 1}e priorité`}</span>}
                   <span className="block text-lg font-bold">{p.label}</span>
                   {p.help && <Help text={p.help} />}
                 </span>
               </button>
             );
           })}
+        </div>
+      )}
+
+      {current === "priorites" && s.priorities.length > 0 && (
+        <div className="mt-4 rounded-2xl border border-line p-4" aria-live="polite">
+          <p className="text-sm font-bold mb-2">Ton classement compte dans le choix</p>
+          <ol className="space-y-2">
+            {s.priorities.map((id, i) => {
+              const share = Math.round(PRIORITY_RANK_WEIGHTS[s.priorities.length as 1 | 2 | 3][i] * 100);
+              return (
+                <li key={id} className="text-sm">
+                  <span className="flex justify-between gap-3"><span className="font-semibold">{i + 1}. {PRIORITIES.find((x) => x.id === id)?.label}</span><span className="text-muted tabular-nums">{share} %</span></span>
+                  <span aria-hidden className="mt-1 block h-1.5 rounded-full bg-line overflow-hidden"><span className="block h-full rounded-full bg-[var(--pj-blue)] transition-[width] duration-300" style={{ width: `${share}%` }} /></span>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       )}
 

@@ -28,6 +28,8 @@ type Viewer = Phone3DProps & {
   onSnap?: (view: "face" | "dos") => void;
   children: React.ReactNode;
   active: boolean;
+  /** Préparer la maquette en arrière-plan, invisible : au premier toucher, elle s'affiche sans attente ni rechargement. */
+  preload?: boolean;
   onActive: (active: boolean) => void;
   onFail: () => void;
 };
@@ -51,8 +53,10 @@ export function Phone3D(p: Viewer) {
   const [color, setColorState] = useState(0);
   const [state, setState] = useState<"chargement" | "pret" | "erreur">("chargement");
 
+  // Une fois préparée, la scène reste en mémoire : afficher ou masquer la maquette ne la reconstruit pas.
+  const load = p.active || !!p.preload;
   useEffect(() => {
-    if (!p.active) { setState("chargement"); return; }
+    if (!load) { setState("chargement"); return; }
     let disposed = false;
     let cleanup = () => {};
     (async () => {
@@ -655,7 +659,7 @@ export function Phone3D(p: Viewer) {
       }
     })();
     return () => { disposed = true; cleanup(); };
-  }, [p.active]); // eslint-disable-line react-hooks/exhaustive-deps -- galerie remontée par modèle
+  }, [load]); // eslint-disable-line react-hooks/exhaustive-deps -- galerie remontée par modèle
   useEffect(() => {
     if (state === "erreur") p.onFail();
   }, [state, p]);
@@ -689,26 +693,22 @@ export function Phone3D(p: Viewer) {
         onPointerUp={e => {
           const g = gesture.current;
           gesture.current=null;
-          if (!p.onSnap || !g || g.id!==e.pointerId || hinged || Math.abs(e.clientX-g.x)<12 || color!==0) return;
-          const facing = Math.cos(angle.current);
-          if (Math.abs(facing) < .96) return;
-          p.onSnap(facing>0 ? "face" : "dos");
-          setState("chargement");
-          p.onActive(false);
+          // Un simple toucher affiche la maquette, telle quelle : pas de retour automatique à la photo.
+          if (g && g.id===e.pointerId && !p.active && Math.abs(e.clientX-g.x)<12 && Math.abs(e.clientY-g.y)<12) p.onActive(true);
         }}
         onLostPointerCapture={() => { gesture.current=null; }}
         onPointerCancel={() => { gesture.current=null; }}>
-        <div className={p.active && state==="pret" ? "invisible" : ""}>{p.children}</div>
-        {p.active && <div ref={host} role="img" aria-label={elide(`Maquette 3D du ${p.name}`)}
-          className={`absolute inset-0 phone-studio ${state==="pret" ? "" : "opacity-0"}`} />}
+        <div className={`transition-opacity duration-200 ${p.active && state==="pret" ? "opacity-0" : ""}`}>{p.children}</div>
+        {load && <div ref={host} role="img" aria-hidden={!p.active || undefined} aria-label={elide(`Maquette 3D du ${p.name}`)}
+          className={`absolute inset-0 phone-studio transition-opacity duration-200 ${p.active && state==="pret" ? "" : "opacity-0 pointer-events-none"}`} />}
         <span className="pointer-events-none absolute bottom-2 right-3 rounded-full bg-black/70 text-white text-xs px-3 py-1">
-          {p.active ? state==="pret" ? "Maquette 3D" : "Chargement 3D…" : "↔ Glisse pour tourner"}
+          {p.active ? state==="pret" ? "Maquette 3D" : "Chargement 3D…" : "↔ Touche ou glisse pour la 3D"}
         </span>
       </div>
       <div className="mt-3 grid grid-flow-col auto-cols-fr gap-1 [&>button]:px-1" role="group" aria-label="Vue du téléphone">
-        {p.active && p.photoView !== undefined && <button type="button" className="btn btn-ghost min-h-[44px] text-sm" onClick={()=>{
-          setClosed(false); setState("chargement"); angle.current=0; p.onActive(false);
-        }}>Photo</button>}
+        {p.active && <button type="button" className="btn btn-ghost min-h-[44px] text-sm" onClick={()=>{
+          setClosed(false); angle.current=p.photoView === undefined ? Math.PI - .34 : 0; p.onActive(false);
+        }}>{p.photoView === undefined ? "Aperçu" : "Photo"}</button>}
         {(["Face","Dos","Profil"] as const).map((view,i) => (
           <button key={view} type="button" onClick={()=>rotate([0,Math.PI,Math.PI/2][i])}
             className="btn btn-ghost min-h-[44px] text-sm">{view}</button>
