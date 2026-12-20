@@ -61,16 +61,6 @@ export default function Home() {
 
   return (
     <div className="home overflow-x-clip">
-      <aside aria-label="Offre partenaire Simbye" className="flex justify-center px-4 pt-4 sm:pt-5">
-        <Link href="/esim#conditions-simbye" className="simbye-promo">
-          <strong className="simbye-promo-discount">−15 %</strong>
-          <span>
-            <span className="simbye-promo-label">Simbye · Partenaire</span>
-            <span className="block font-semibold">eSIM de voyage · Code <strong>PICKJUST</strong></span>
-          </span>
-          <span aria-hidden="true" className="simbye-promo-arrow"><IconNext /></span>
-        </Link>
-      </aside>
       <section className="studio">
         <div className="stage">
           <div className="devices" aria-hidden="true"><div/><div/></div>
@@ -100,6 +90,16 @@ export default function Home() {
         </div>
       </section>
 
+      <aside aria-label="Offre partenaire Simbye" className="flex justify-center px-4 pt-4 sm:pt-5">
+        <Link href="/esim#conditions-simbye" className="simbye-promo">
+          <strong className="simbye-promo-discount">−15 %</strong>
+          <span>
+            <span className="simbye-promo-label">Simbye · Partenaire</span>
+            <span className="block font-semibold">eSIM de voyage · Code <strong>PICKJUST</strong></span>
+          </span>
+          <span aria-hidden="true" className="simbye-promo-arrow"><IconNext /></span>
+        </Link>
+      </aside>
       <div className="home-upgrade mx-auto max-w-6xl"><div><h2 className="display">Tu hésites à changer ?</h2><p>Compare ton téléphone actuel avec celui qui te fait envie.</p></div><Link href="/comparer" className="btn btn-ghost">Comparer deux modèles <IconNext /></Link></div>
       <Drops models={all}/>
       <section aria-label="Mise à jour des prix">

@@ -30,7 +30,7 @@ export function BudgetForm({ defaultValue, id = "budget" }: { defaultValue?: num
         </button>
       </div>
       <p id={`${id}-aide`} className="text-sm text-muted mt-2">
-        De 50 € à 5 000 €. Les frais connus sont inclus. La livraison peut s’ajouter.
+        Frais connus inclus. La livraison peut s’ajouter.
       </p>
     </form>
   );
