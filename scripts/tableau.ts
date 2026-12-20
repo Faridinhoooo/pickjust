@@ -6,7 +6,7 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { chipIndexes, chipScore, tierFromScore, type ChipMeasures } from "../src/lib/chips";
 
-export const TABLEAU_SOURCE = "Tableau « Smartphones 2023–2026 » (document fourni à PickJust, décembre 2026)";
+export const TABLEAU_SOURCE = "Tableau « Smartphones 2023–2026 » (document fourni à GuidePhone, décembre 2026)";
 
 export interface TableauRow { brand: string; name: string; values: Record<string, string | number> }
 
@@ -116,7 +116,7 @@ export function importTableau(db: DatabaseSync): TableauResult {
           const sc = chipScore(String(v), scores);
           const gm = chipScore(String(v), gaming);
           if (sc !== null) for (const [ck, cv] of [["chip_score", sc], ["chip_tier", tierFromScore(sc)], ...(gm !== null ? [["chip_gaming", gm] as const] : [])] as const)
-            if (!get.get(id, ck)) put.run(id, ck, JSON.stringify(cv), "Indice PickJust de puissance des puces (indicatif)");
+            if (!get.get(id, ck)) put.run(id, ck, JSON.stringify(cv), "Indice GuidePhone de puissance des puces (indicatif)");
         }
         continue;
       }

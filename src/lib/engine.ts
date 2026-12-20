@@ -465,7 +465,7 @@ export function rawMetric(p: Priority, e: TechnicalEntry, answers: Answers, toda
       return withReview(equipment, e.model.reviews?.video?.verdict);
     }
     case "fluidite": {
-      // Puissance mesurée (indice PickJust) ou gamme de puce, écran rapide, mémoire vive. Puce inconnue : non évalué.
+      // Puissance mesurée (indice GuidePhone) ou gamme de puce, écran rapide, mémoire vive. Puce inconnue : non évalué.
       const sc = num(s.chip_score) ?? (num(s.chip_tier) !== null ? num(s.chip_tier)! * 20 : null);
       if (sc === null) return null;
       const hz = num(s.refresh_hz) ?? 0;

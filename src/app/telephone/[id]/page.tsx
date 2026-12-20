@@ -1,3 +1,4 @@
+import { SIMBYE_CODE } from "@/lib/esim";
 import { lensCount } from "@/lib/phone-studio";
 import { directListing } from "@/lib/buying";
 import { BuyingLink } from "@/components/BuyingLink";
@@ -553,13 +554,13 @@ export default async function Page({ params, searchParams }: Params) {
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {sel && <PriceWatchButton configId={sel.id} modelId={id} name={m.name} storage={storageLabel(sel.storage_gb)} storageGb={sel.storage_gb} current={currentBest} />}
-            <ShareButton title={`${m.name} sur PickJust`} text={v?.headline} />
+            <ShareButton title={`${m.name} sur GuidePhone`} text={v?.headline} />
           </div>
           {/^import/.test(audit?.fr_kind ?? "") && (
             <p className="mt-4 rounded-2xl border border-line bg-panel p-4 text-sm"><span className="font-semibold">Modèle d&apos;importation.</span> Pas vendu officiellement par la marque en France : vérifie la version globale ou européenne, la garantie et le service après-vente.</p>
           )}
           <p className="text-xs text-muted mt-4">
-            {affiliate ? "Certains liens vers les vendeurs sont affiliés, sans effet sur le classement ni sur le prix payé." : "Classement et prix indépendants : PickJust ne touche aucune commission sur ces offres de smartphones."}{" "}
+            {affiliate ? "Certains liens vers les vendeurs sont affiliés, sans effet sur le classement ni sur le prix payé." : "Classement et prix indépendants : GuidePhone ne touche aucune commission sur ces offres de smartphones."}{" "}
             <Link href="/classement" className="underline">Comment nous classons</Link>
           </p>
         </div>
@@ -579,7 +580,7 @@ export default async function Page({ params, searchParams }: Params) {
       {/* Puce sans mesure publiée : aucun argument de puissance tiré d'une estimation. */}
       <Advice pros={(v?.buyIf ?? []).filter((x) => !(cm?.estimated && chipName && x.includes(chipName)))} cons={v?.avoidIf ?? []} flaws={testFlaws(id)} />
       {(evidence.length>0 || notes.length>0) && <section className="pj-card mt-6 p-6 space-y-3">
-        <h2 className="display text-2xl">L’avis PickJust</h2>
+        <h2 className="display text-2xl">L’avis GuidePhone</h2>
         <p>{strengths.length ? "À privilégier pour "+strengths.map(a=>a==="video"?"la vidéo":a==="photo"?"la photo":"l’autonomie").join(" et ")+"."
           : "Les tests disponibles ne font pas ressortir de point fort décisif."}</p>
         {limits.length>0 && <p><b>À surveiller · </b>{limits.map(a=>aspectPhrase(a,press[a]!.verdict)).join(" · ")}</p>}
@@ -591,7 +592,7 @@ export default async function Page({ params, searchParams }: Params) {
       {supported && <Link href="/esim" className="block mt-5 rounded-3xl bg-gradient-to-br from-slate-950 to-indigo-900 text-white p-6">
         <span className="text-xs text-blue-200">Offre partenaire · Simbye</span>
         <strong className="block text-xl my-2">Ce modèle accepte l’eSIM</strong>
-        Vérifie la référence avant ton départ. −15 % sur les eSIM avec le code PICKJUST.
+        Vérifie la référence avant ton départ. −15 % sur les eSIM avec le code {SIMBYE_CODE}.
         <span className="block mt-3 font-semibold">Comparer les forfaits de voyage <IconNext /></span>
       </Link>}
       <Indices scores={[]} />
@@ -624,7 +625,7 @@ export default async function Page({ params, searchParams }: Params) {
           <VideoDetails data={phoneEvidence(m.id, undefined)} />
         </Fold>
         <Fold id="tests" title="Avis des tests publiés">
-          <p className="text-sm text-muted">Résumé par PickJust des tests de la presse spécialisée (au moins deux tests pour un verdict). Un avis n&apos;est pas une mesure.</p>
+          <p className="text-sm text-muted">Résumé par GuidePhone des tests de la presse spécialisée (au moins deux tests pour un verdict). Un avis n&apos;est pas une mesure.</p>
           {testsBody}
         </Fold>
       </div>

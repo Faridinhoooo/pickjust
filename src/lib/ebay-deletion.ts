@@ -3,7 +3,7 @@
 //  - validation de l'adresse : GET ?challenge_code=… → { "challengeResponse": SHA-256 hexadécimal de
 //    challenge_code + jeton de vérification + adresse exacte enregistrée chez eBay } (dans cet ordre) ;
 //  - notification : POST, accusé de réception 200 à 204 (sinon eBay la renvoie).
-// PICKJUST ne conserve aucun identifiant de compte eBay (ni pseudonyme, ni identifiant d'utilisateur) : les prix d'annonces
+// GUIDEPHONE ne conserve aucun identifiant de compte eBay (ni pseudonyme, ni identifiant d'utilisateur) : les prix d'annonces
 // sont relevés sans le nom du vendeur et la base est reconstruite chaque jour depuis l'API. Une notification n'appelle
 // donc aucune suppression : sa signature est vérifiée, puis elle est acquittée sans être traitée ni journalisée.
 import { createHash, createVerify } from "node:crypto";
@@ -45,7 +45,7 @@ export function challengeReply(url: string, env: Record<string, string | undefin
 // En-tête = JSON encodé en base64 : { alg: "ECDSA", kid, signature (base64), digest: "SHA1" }. La clé publique se lit
 // par son identifiant (kid) dans l'API Notification d'eBay, avec un jeton d'application (identifiants de production).
 // Décision : une signature absente, illisible ou fausse est refusée (412) ; si la clé ne peut pas être obtenue
-// (identifiants pas encore actifs, API injoignable), la notification est acquittée sans être traitée : PICKJUST n'agit
+// (identifiants pas encore actifs, API injoignable), la notification est acquittée sans être traitée : GUIDEPHONE n'agit
 // jamais sur son contenu, et un refus répété serait compté par eBay comme un défaut de conformité.
 
 export interface SignatureHeader { alg: string; kid: string; signature: string; digest: string }

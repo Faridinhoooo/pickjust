@@ -7,7 +7,7 @@ import { parseSpoken, type VoiceBrand } from "@/lib/voice";
 import { toParams } from "@/lib/answers";
 
 // Recherche vocale de l'accueil. La dictée est celle du navigateur (Web Speech API : Chrome, Edge, Safari),
-// gratuite et sans service ajouté par PickJust. Sans dictée (Firefox…), la même phrase peut être écrite.
+// gratuite et sans service ajouté par GuidePhone. Sans dictée (Firefox…), la même phrase peut être écrite.
 // La phrase est analysée dans le navigateur, puis mène aux mêmes résultats que le questionnaire.
 
 interface RecognitionResult { isFinal: boolean; 0: { transcript: string } }
@@ -219,7 +219,7 @@ export function VoiceSearch({ brands }: { brands: VoiceBrand[] }) {
 
       {supported && (
         <p className="mt-4 text-xs text-muted">
-          La voix est transcrite par le service de dictée de ton navigateur. PickJust ne reçoit ni ne garde aucun enregistrement.
+          La voix est transcrite par le service de dictée de ton navigateur. GuidePhone ne reçoit ni ne garde aucun enregistrement.
         </p>
       )}
     </div>

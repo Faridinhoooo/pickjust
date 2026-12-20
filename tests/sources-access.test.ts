@@ -114,8 +114,8 @@ describe("EPREL : API officielle seulement avec clé, sinon relevé versionné d
 
 describe("User-Agent des imports (politique Wikimedia)", () => {
   it("nomme le client et donne une adresse de contact publique, jamais un navigateur ni localhost", () => {
-    expect(botUserAgent({})).toBe("PickJustCatalogBot/1.0 (+https://pickjust.fr/contact) catalogue-smartphones-import");
-    expect(botUserAgent({ SITE_URL: "http://localhost:3000" })).toContain("https://pickjust.fr/contact");
+    expect(botUserAgent({})).toBe("GuidePhoneCatalogBot/1.0 (+https://guidephone.fr/contact) catalogue-smartphones-import");
+    expect(botUserAgent({ SITE_URL: "http://localhost:3000" })).toContain("https://guidephone.fr/contact");
     expect(botUserAgent({})).not.toMatch(/Mozilla|Chrome|Safari/);
   });
 });

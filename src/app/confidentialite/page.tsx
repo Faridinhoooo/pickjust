@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/LegalPage";
 import { MISSING, siteConfig } from "@/lib/site-config";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Confidentialité et cookies", description: "Données traitées par PickJust : aucun compte, aucun cookie de suivi." };
+export const metadata: Metadata = { title: "Confidentialité et cookies", description: "Données traitées par GuidePhone : aucun compte, aucun cookie de suivi." };
 
 export default function Page() {
   const c = siteConfig();
@@ -13,7 +13,7 @@ export default function Page() {
         <h2>En bref</h2>
         <ul>
           <li>Aucun compte, aucune inscription, aucun formulaire de données personnelles.</li>
-          <li>Aucun cookie publicitaire. Avec ton accord, Vercel Web Analytics et Google Analytics mesurent les visites et les pages vues. Google Analytics utilise des cookies configurés pour six mois. Tu peux refuser ou retirer ton accord en bas de page. Les statistiques agrégées de fréquentation peuvent être publiées sur Similarweb pour présenter notre audience aux partenaires. PickJust retire les paramètres de l’adresse de la page avant envoi. Ton choix est conservé dans ce navigateur et modifiable en bas de page. <a href="https://vercel.com/docs/analytics/privacy-policy" className="underline">Données traitées par Vercel</a> · <a href="https://policies.google.com/privacy?hl=fr" className="underline">Confidentialité Google</a></li>
+          <li>Aucun cookie publicitaire. Avec ton accord, Vercel Web Analytics et Google Analytics mesurent les visites et les pages vues. Google Analytics utilise des cookies configurés pour six mois. Tu peux refuser ou retirer ton accord en bas de page. Les statistiques agrégées de fréquentation peuvent être publiées sur Similarweb pour présenter notre audience aux partenaires. GuidePhone retire les paramètres de l’adresse de la page avant envoi. Ton choix est conservé dans ce navigateur et modifiable en bas de page. <a href="https://vercel.com/docs/analytics/privacy-policy" className="underline">Données traitées par Vercel</a> · <a href="https://policies.google.com/privacy?hl=fr" className="underline">Confidentialité Google</a></li>
           <li>Tes réponses au questionnaire restent dans ton navigateur et dans l&apos;adresse de la page de résultats.</li>
         </ul>
       </section>
@@ -42,7 +42,7 @@ export default function Page() {
           Certaines photos produit sont chargées depuis Wikimedia Commons ou Icecat : ces services reçoivent alors ton adresse IP, comme
           pour toute image publiée sur le web. Les liens « Voir l&apos;offre » ou « Vérifier chez le vendeur » t&apos;emmènent sur le site du
           vendeur, qui applique sa propre politique de confidentialité.
-          {c.affiliate && " Certains de ces liens sont des liens d'affiliation : le vendeur peut alors savoir que tu viens de PickJust."}
+          {c.affiliate && " Certains de ces liens sont des liens d'affiliation : le vendeur peut alors savoir que tu viens de GuidePhone."}
         </p>
       </section>
       <section>

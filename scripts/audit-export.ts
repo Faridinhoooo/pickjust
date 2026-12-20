@@ -81,7 +81,7 @@ const brandName = new Map((db.prepare("SELECT id, name FROM brands").all() as { 
 for (const r of initial) { const a = get(r.brand_id, placeModel(r).family?.label ?? "Autres"); a.before++; if (r.offers > 0) a.beforeOffer++; }
 for (const r of rows) { const a = get(r.brand_id, placeModel(r).family?.label ?? "Autres"); if (r.public) a.pub++; else if (r.decision === "4G uniquement") a.g4++; else a.pending++; if (added.has(r.id)) a.added++; }
 const tot = { before: 0, beforeOffer: 0, pub: 0, g4: 0, pending: 0, added: 0 };
-let md = `# Audit du catalogue PickJust : avant / après\n\nGénéré le ${new Date().toISOString().slice(0, 10)} par \`scripts/audit-export.ts\`. « Avant » = état exporté avant l'audit (\`audit/etat-initial.csv\`). « Publiées » = preuve 5G de la variante + preuve de présence en France depuis le 01/01/2023.\n\n`;
+let md = `# Audit du catalogue GuidePhone : avant / après\n\nGénéré le ${new Date().toISOString().slice(0, 10)} par \`scripts/audit-export.ts\`. « Avant » = état exporté avant l'audit (\`audit/etat-initial.csv\`). « Publiées » = preuve 5G de la variante + preuve de présence en France depuis le 01/01/2023.\n\n`;
 const brands = [...agg.keys()].sort((a, b) => [...agg.get(b)!.values()].reduce((s, x) => s + x.before, 0) - [...agg.get(a)!.values()].reduce((s, x) => s + x.before, 0));
 for (const b of brands) {
   md += `## ${brandName.get(b) ?? b}\n\n| Gamme | Fiches avant | dont avec offre | Publiées après | 4G uniquement (retirées) | Preuve manquante (audit) | Nouvelles fiches |\n|---|---:|---:|---:|---:|---:|---:|\n`;

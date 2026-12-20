@@ -2,15 +2,16 @@
 // d'environnement serveur dans .env.local ou chez l'hébergeur — jamais inventées ici.
 const v = (k: string) => process.env[k]?.trim() || null;
 
-/** Adresse officielle du site (domaine pickjust.fr ; www.pickjust.fr et pickjust.vercel.app y redirigent). */
-export const OFFICIAL_URL = "https://pickjust.fr";
-/** Adresse publique de contact du site (boîte créée et testée par l'éditeur). */
+/** Adresse officielle du site (domaine guidephone.fr ; www.guidephone.fr, pickjust.fr, www.pickjust.fr et pickjust.vercel.app y redirigent). */
+export const OFFICIAL_URL = "https://guidephone.fr";
+/** Adresse publique de contact du site (boîte créée et testée par l'éditeur). Reste sur pickjust.fr tant que
+ * contact@guidephone.fr n'est pas créée et testée. */
 export const CONTACT_EMAIL = "contact@pickjust.fr";
 
 export function siteConfig() {
   const affiliate = v("AFFILIATION_ACTIVE") === "1";
   return {
-    name: "PickJust",
+    name: "GuidePhone",
     url: siteUrl(),
     editor: {
       name: v("EDITEUR_NOM"), // personne physique ou raison sociale

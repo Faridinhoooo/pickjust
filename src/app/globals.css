@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Identité PickJust, version claire : fond blanc, surfaces gris très clair, grands titres, beaucoup d'air,
+ * Identité GuidePhone, version claire : fond blanc, surfaces gris très clair, grands titres, beaucoup d'air,
  * boutons en pilule, cartes arrondies sans bordure. Le rouge reste la couleur de marque, utilisé avec parcimonie.
  */
 :root {
@@ -409,7 +409,7 @@ html.theme-switching * {
 }
 
 /*
- * Charte PICKJUST : appliquée à tout le site via la classe .premium posée sur <body> (:root:has(.premium)). Interface monochrome (noir, blanc, anthracite, gris perle,
+ * Charte GUIDEPHONE : appliquée à tout le site via la classe .premium posée sur <body> (:root:has(.premium)). Interface monochrome (noir, blanc, anthracite, gris perle,
  * argent) ; seuls le tricolore et les couleurs fonctionnelles (état des prix) restent en couleur.
  * Mode clair par défaut ; le mode sombre s'applique seulement sur choix de l'utilisateur (data-theme mémorisé).
  */

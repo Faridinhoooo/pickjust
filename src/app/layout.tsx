@@ -17,16 +17,16 @@ import { siteUrl } from "@/lib/site-config";
 const display = localFont({ src: "./fonts/outfit.woff2", weight: "100 900", variable: "--font-display", display: "swap", preload: false });
 const body = localFont({ src: "./fonts/inter.woff2", weight: "100 900", variable: "--font-body", display: "swap", preload: false });
 
-// Image de partage (1200 × 630) aux couleurs de la charte PICKJUST ; le suffixe de version force les réseaux à la recharger.
-const shareImage = { url: "/partage/pickjust-partage-v2.png", width: 1200, height: 630, alt: "PICKJUST — Le bon smartphone. Au juste prix." };
+// Image de partage (1200 × 630) aux couleurs de la charte GUIDEPHONE ; le suffixe de version force les réseaux à la recharger.
+const shareImage = { url: "/partage/guidephone-partage-v1.png", width: 1200, height: 630, alt: "GuidePhone — Le bon smartphone. Au juste prix." };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  openGraph: { type: "website", locale: "fr_FR", siteName: "PickJust", images: [shareImage] },
+  openGraph: { type: "website", locale: "fr_FR", siteName: "GuidePhone", images: [shareImage] },
   twitter: { card: "summary_large_image", images: [shareImage.url] },
-  applicationName: "PickJust",
+  applicationName: "GuidePhone",
   formatDetection: { telephone: false },
-  title: { default: "PickJust — le bon smartphone pour ton budget", template: "%s · PickJust" },
+  title: { default: "GuidePhone — le bon smartphone pour ton budget", template: "%s · GuidePhone" },
   description: "Entre ton budget, précise tes besoins et découvre quel smartphone acheter, dans quel état et pourquoi.",
 };
 
@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <header className="bg-page/95 backdrop-blur-xl sticky top-0 z-40">
           <div className="pj-header mx-auto max-w-7xl px-4 sm:px-6 flex items-center gap-x-1 sm:gap-x-3 xl:gap-x-6 h-14 sm:h-16">
-            <Link href="/" aria-label="PICKJUST, accueil" className="shrink-0">
+            <Link href="/" aria-label="GuidePhone, accueil" className="shrink-0">
               <Wordmark id="header" tagline={false} className="h-[18px] sm:h-7" />
             </Link>
             <HeaderSearch />

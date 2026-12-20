@@ -4,7 +4,7 @@ import { Field, LegalPage } from "@/components/LegalPage";
 import { MISSING, siteConfig } from "@/lib/site-config";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Contact", description: "Contacter l'éditeur de PickJust et signaler une erreur." };
+export const metadata: Metadata = { title: "Contact", description: "Contacter l'éditeur de GuidePhone et signaler une erreur." };
 
 export default function Page() {
   const c = siteConfig();
@@ -22,7 +22,7 @@ export default function Page() {
           </p>
         )}
         <p className="mt-3 text-sm text-muted">
-          Le site ne propose pas de formulaire : aucune donnée personnelle n&apos;est collectée par PickJust. Ton message n&apos;est
+          Le site ne propose pas de formulaire : aucune donnée personnelle n&apos;est collectée par GuidePhone. Ton message n&apos;est
           utilisé que pour te répondre.
         </p>
       </section>

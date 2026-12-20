@@ -34,7 +34,7 @@ export function PriceHistory({ series, storage }: { series: Partial<Record<"neuf
     <section aria-labelledby="historique" className="mt-12 scroll-mt-24">
       <h2 id="historique" className="display text-2xl sm:text-3xl">Historique des prix <span className="text-red">· {storage}</span></h2>
       <p className="text-sm text-muted mt-1 max-w-3xl">
-        Prix le plus bas relevé chaque jour chez les vendeurs suivis par PickJust (frais inclus quand ils sont publiés).
+        Prix le plus bas relevé chaque jour chez les vendeurs suivis par GuidePhone (frais inclus quand ils sont publiés).
         Entre deux points, le prix n&apos;a pas changé.
       </p>
       <div className="grid md:grid-cols-2 gap-4 mt-4">

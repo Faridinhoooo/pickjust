@@ -117,7 +117,7 @@ export function PriceWatchButton({ configId, modelId, name, storage, storageGb, 
       <button type="button" className="underline text-muted min-h-[44px]" onClick={() => setOpen(false)}>Annuler</button>
       <p id="watch-help" className="basis-full text-xs text-muted">
         {name} {storage}{current ? `, ${fmt(current)} aujourd'hui` : ""}. Sans compte ni e-mail : le suivi reste dans ce navigateur
-        et l&apos;alerte s&apos;affiche quand tu reviens sur PickJust.
+        et l&apos;alerte s&apos;affiche quand tu reviens sur GuidePhone.
       </p>
     </form>
   );

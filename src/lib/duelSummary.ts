@@ -671,7 +671,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
       return intro || voices.length ? [{key:d.key,title:d.title,side,benefit:d.benefit,body:[intro,...voices].filter(Boolean).join("\n")}] : [];
     });
   }
-  // L'avis PickJust en photo ou en vidéo : la note DXOMARK tranche, les notes par objectif disent où se joue l'écart.
+  // L'avis GuidePhone en photo ou en vidéo : la note DXOMARK tranche, les notes par objectif disent où se joue l'écart.
   function lecture(kind:"photo"|"video"):string{
     const x=dxA!.scores[kind]!, y=dxB!.scores[kind]!, side=ahead(x,y,4), gap=Math.abs(x-y);
     const field=kind==="photo"?"photo":"vidéo";
@@ -776,7 +776,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
   }
   // Gains concrets de chaque côté, réutilisés par la page de résultats.
   const gainOut:{a:string[];b:string[]}={a:[],b:[]};
-  // L’avis PickJust de la vue d’ensemble : les gains concrets de chaque côté, du plus parlant au moins parlant.
+  // L’avis GuidePhone de la vue d’ensemble : les gains concrets de chaque côté, du plus parlant au moins parlant.
   if(focusKey==="general"){
     const pct=(x:number,y:number)=>{const r=Math.max(x,y)/Math.min(x,y); return r>=2.5?"environ "+Math.round(r)+" fois plus puissante":r>=1.9?"environ deux fois plus puissante":"environ "+Math.round((r-1)*100)+" % plus puissante";};
     const chipLabel=(p:DuelPhone)=>{const c=chipName(p), node=/^(\d+(?:[.,]\d+)?\s*nm)/.exec(str(p.specs.chip_node)??"")?.[1]; return c?c+(node?" (gravée en "+node+")":""):null;};

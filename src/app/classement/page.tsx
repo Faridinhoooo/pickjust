@@ -1,3 +1,4 @@
+import { SIMBYE_CODE } from "@/lib/esim";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
@@ -39,7 +40,7 @@ export default function Page() {
           <li>L&apos;avis en une phrase et les listes « Achète-le si / Évite-le si » sont générés à partir des données de la fiche : caractéristiques
             sourcées, dates de fin des correctifs de sécurité et avis de la presse (au moins deux tests concordants). Une donnée inconnue
             n&apos;est jamais présentée comme un défaut.</li>
-          <li>Les alternatives comparent le plus bas prix relevé et l&apos;indice PickJust de puissance de la puce, à système d&apos;exploitation
+          <li>Les alternatives comparent le plus bas prix relevé et l&apos;indice GuidePhone de puissance de la puce, à système d&apos;exploitation
             identique : « moins cher » signifie au moins 15 % moins cher avec une puce de niveau proche ; « un cran au-dessus », au plus 35 % plus
             cher avec une puce nettement plus puissante ; « plus petit », un écran plus petit d&apos;au moins 0,3″.</li>
           <li>Les pages de duel reprennent le comparateur pour deux modèles ; aucune marque ne peut demander ou payer un duel.</li>
@@ -51,22 +52,22 @@ export default function Page() {
           <li>Chaque jour, le prix le plus bas de chaque capacité (neuf et reconditionné) est enregistré à la date de son relevé. Un jour sans
             relevé ne crée aucun point : la courbe n&apos;est jamais complétée par estimation.</li>
           <li>Le repère « plus bas prix relevé » n&apos;apparaît qu&apos;après 14 jours de suivi.</li>
-          <li>Le suivi de prix fonctionne sans compte : ton prix cible reste dans ton navigateur et l&apos;alerte s&apos;affiche quand tu reviens sur PickJust.</li>
+          <li>Le suivi de prix fonctionne sans compte : ton prix cible reste dans ton navigateur et l&apos;alerte s&apos;affiche quand tu reviens sur GuidePhone.</li>
         </ul>
       </section>
       <section>
         <h2>Relations avec les vendeurs et rémunération</h2>
         <p>
           {c.affiliate
-            ? "Certains liens vers les vendeurs sont des liens d'affiliation : PickJust peut percevoir une commission si tu achètes après avoir cliqué. Cette commission n'a aucune influence sur le classement, et le prix payé reste le même."
-            : "Les liens vers les vendeurs de smartphones ne rapportent actuellement aucune commission à PickJust."}{" "}
-          Pour les eSIM de voyage, PickJust peut recevoir une commission si tu passes par un lien partenaire ou utilises le code PICKJUST chez Simbye. Cela ne change pas le classement.
+            ? "Certains liens vers les vendeurs sont des liens d'affiliation : GuidePhone peut percevoir une commission si tu achètes après avoir cliqué. Cette commission n'a aucune influence sur le classement, et le prix payé reste le même."
+            : "Les liens vers les vendeurs de smartphones ne rapportent actuellement aucune commission à GuidePhone."}{" "}
+          Pour les eSIM de voyage, GuidePhone peut recevoir une commission si tu passes par un lien partenaire ou utilises le code {SIMBYE_CODE} chez Simbye. Cela ne change pas le classement.
         </p>
       </section>
       <section>
         <h2>Limites</h2>
         <ul>
-          <li>Les caractéristiques sont annoncées par les fabricants ; elles ne sont pas mesurées par PickJust.</li>
+          <li>Les caractéristiques sont annoncées par les fabricants ; elles ne sont pas mesurées par GuidePhone.</li>
           <li>Les prix peuvent changer entre le relevé et ta visite : la date de relevé est affichée sur chaque offre. Vérifie toujours le total chez le vendeur.</li>
         </ul>
       </section>

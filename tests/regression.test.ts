@@ -66,9 +66,9 @@ describe("Surveillance des imports", () => {
 });
 
 describe("Adresse publique du site", () => {
-  it("toujours pickjust.fr sur Vercel ; ailleurs SITE_URL, puis localhost", async () => {
+  it("toujours guidephone.fr sur Vercel ; ailleurs SITE_URL, puis localhost", async () => {
     const { siteUrl } = await import("../src/lib/site-config");
-    expect(siteUrl({ VERCEL: "1", SITE_URL: "https://pickjust.vercel.app", VERCEL_PROJECT_PRODUCTION_URL: "pickjust.vercel.app" })).toBe("https://pickjust.fr");
+    expect(siteUrl({ VERCEL: "1", SITE_URL: "https://pickjust.vercel.app", VERCEL_PROJECT_PRODUCTION_URL: "pickjust.vercel.app" })).toBe("https://guidephone.fr");
     expect(siteUrl({ SITE_URL: "https://exemple.fr/" })).toBe("https://exemple.fr");
     expect(siteUrl({ VERCEL_PROJECT_PRODUCTION_URL: "pickjust.vercel.app" })).toBe("http://localhost:3000");
   });
@@ -83,7 +83,7 @@ describe("Mentions légales", () => {
     const c = siteConfig();
     expect(c.nonProfessional).toBe(true);
     expect(c.editor.email).toBe("contact@pickjust.fr");
-    expect(c.url).toBe("https://pickjust.fr");
+    expect(c.url).toBe("https://guidephone.fr");
     expect(c.host.name).toBe("Vercel Inc.");
     expect(c.host.contact).toBe("https://vercel.com/help");
     process.env = keep;

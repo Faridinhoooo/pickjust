@@ -432,10 +432,10 @@ function importSpecs(db: DatabaseSync) {
     const idx = chipIndexes(readJson("chip-scores.json") as { mesures: ChipMeasures });
     const sc = chip ? chipScore(chip, idx.general) : null;
     if (sc !== null) {
-      upsert.run(id, "chip_score", JSON.stringify(sc), "Indice PickJust de puissance des puces (indicatif)", null);
-      upsert.run(id, "chip_tier", JSON.stringify(tierFromScore(sc)), "Indice PickJust de puissance des puces (indicatif)", null);
+      upsert.run(id, "chip_score", JSON.stringify(sc), "Indice GuidePhone de puissance des puces (indicatif)", null);
+      upsert.run(id, "chip_tier", JSON.stringify(tierFromScore(sc)), "Indice GuidePhone de puissance des puces (indicatif)", null);
       const gm = chipScore(chip, idx.gaming);
-      if (gm !== null) upsert.run(id, "chip_gaming", JSON.stringify(gm), "Indice PickJust de puissance des puces (indicatif)", null);
+      if (gm !== null) upsert.run(id, "chip_gaming", JSON.stringify(gm), "Indice GuidePhone de puissance des puces (indicatif)", null);
     }
     const ram = values[fields.indexOf("ram_gb")] as number | null;
     for (const gb of (values[fields.indexOf("storage")] as number[]) ?? []) {
@@ -1273,7 +1273,7 @@ export async function reportProblems(db: DatabaseSync, since: string) {
   const failed = db.prepare("SELECT source, notes FROM import_runs WHERE started_at >= ? AND status <> 'ok' ORDER BY id").all(since) as { source: string; notes: string | null }[];
   if (!failed.length) return [];
   const lines = failed.map((f) => `• ${f.source} : ${(f.notes ?? "échec").split("\n").slice(-1)[0]}`);
-  const text = `PickJust — ${failed.length} étape(s) d'import en échec le ${new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}\n${lines.join("\n")}`;
+  const text = `GuidePhone — ${failed.length} étape(s) d'import en échec le ${new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}\n${lines.join("\n")}`;
   // Pendant les tests, rien n'est écrit dans le vrai journal ni envoyé au webhook.
   if (process.env.VITEST) return failed;
   fs.mkdirSync(path.join(ROOT, "data"), { recursive: true });
@@ -1500,7 +1500,7 @@ async function main() {
   {
     const run = startRun(db, "Densité de pixels (calcul)");
     const rows = db.prepare("SELECT r.model_id, r.value AS res, s.value AS inch FROM specs r JOIN specs s ON s.model_id = r.model_id AND s.key = 'screen_in' AND s.kind = 'annonce' WHERE r.key = 'resolution' AND r.kind = 'annonce'").all() as { model_id: string; res: string; inch: string }[];
-    const set = db.prepare(`INSERT INTO specs (model_id, key, value, kind, source_name, source_url, checked_at, level) VALUES (?, 'ppi', ?, 'annonce', 'Calcul PickJust : résolution et diagonale de la fiche', NULL, ?, 'editorial')
+    const set = db.prepare(`INSERT INTO specs (model_id, key, value, kind, source_name, source_url, checked_at, level) VALUES (?, 'ppi', ?, 'annonce', 'Calcul GuidePhone : résolution et diagonale de la fiche', NULL, ?, 'editorial')
       ON CONFLICT(model_id, key, kind) DO UPDATE SET value=excluded.value, source_name=excluded.source_name, checked_at=excluded.checked_at`);
     for (const r of rows) {
       const m = /^(\d{3,4})\s*[×x]\s*(\d{3,4})$/.exec(String(JSON.parse(r.res) ?? ""));
@@ -1647,12 +1647,12 @@ if (/import\.ts$/.test(process.argv[1] ?? "")) {
 
 /**
  * Classe de puce recalculée pour toute puce connue (y compris relevée sur une page officielle ou ajoutée par une
- * correction vérifiée) : indice PickJust de puissance (0–100), niveau 1–5 qui en découle et indice jeu, d'après le nom
+ * correction vérifiée) : indice GuidePhone de puissance (0–100), niveau 1–5 qui en découle et indice jeu, d'après le nom
  * de puce normalisé. Appelée après les relevés, puis de nouveau après les corrections vérifiées.
  */
 function recomputeChipIndexes(db: DatabaseSync) {
   const { general: scores, gaming } = chipIndexes(readJson("chip-scores.json") as { mesures: ChipMeasures });
-  const put = db.prepare(`INSERT INTO specs (model_id, key, value, kind, source_name, source_url, checked_at, level) VALUES (?, ?, ?, 'annonce', 'Indice PickJust de puissance des puces (indicatif)', NULL, NULL, 'editorial')
+  const put = db.prepare(`INSERT INTO specs (model_id, key, value, kind, source_name, source_url, checked_at, level) VALUES (?, ?, ?, 'annonce', 'Indice GuidePhone de puissance des puces (indicatif)', NULL, NULL, 'editorial')
       ON CONFLICT(model_id, key, kind) DO UPDATE SET value=excluded.value, source_name=excluded.source_name`);
   for (const r of db.prepare("SELECT model_id, value FROM specs WHERE key='chip' AND kind='annonce'").all() as { model_id: string; value: string }[]) {
     const sc = chipScore(JSON.parse(r.value), scores);

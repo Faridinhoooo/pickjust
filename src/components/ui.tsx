@@ -6,7 +6,7 @@ import { securityHeadline } from "@/lib/support";
 import { cardVisual } from "@/lib/visual";
 import { PhoneVisual } from "./PhoneVisual";
 
-/** Illustration originale (non identifiable) : un téléphone qui affiche l'écran « Tes 3 choix » de PickJust. Accueil. */
+/** Illustration originale (non identifiable) : un téléphone qui affiche l'écran « Tes 3 choix » de GuidePhone. Accueil. */
 export function PhoneIllustration({ className = "" }: { className?: string }) {
   const display = { fontFamily: "var(--font-display), system-ui, sans-serif" };
   const body = { fontFamily: "var(--font-body), system-ui, sans-serif" };
@@ -24,7 +24,7 @@ export function PhoneIllustration({ className = "" }: { className?: string }) {
     </g>
   );
   return (
-    <svg viewBox="0 0 320 600" className={className} role="img" aria-label="Illustration : l'écran des 3 choix PickJust sur un smartphone générique">
+    <svg viewBox="0 0 320 600" className={className} role="img" aria-label="Illustration : l'écran des 3 choix GuidePhone sur un smartphone générique">
       <defs>
         <linearGradient id="pj-edge" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#d9d9de" />

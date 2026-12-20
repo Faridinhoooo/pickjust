@@ -8,7 +8,7 @@ import { SourceLegend } from "@/components/ui";
 import { MARKET_MIN_OBSERVATIONS, MARKET_WINDOW_DAYS } from "@/lib/market";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Sources, couverture et méthode", description: "D'où viennent les prix, les fiches et les dates de mises à jour affichés sur PickJust, à quelle fréquence ils sont relevés et ce qui n'est pas encore couvert.", alternates: { canonical: "/couverture" } };
+export const metadata: Metadata = { title: "Sources, couverture et méthode", description: "D'où viennent les prix, les fiches et les dates de mises à jour affichés sur GuidePhone, à quelle fréquence ils sont relevés et ce qui n'est pas encore couvert.", alternates: { canonical: "/couverture" } };
 
 const SOURCES = [
   { name: "Xiaomi Store France", what: "Liste des Xiaomi, Redmi et POCO depuis les données structurées de la page « Smartphones », puis prix et stock de chaque capacité depuis le point d'accès qui alimente la page d'achat. Livraison standard gratuite dès 69 € selon la FAQ officielle de Xiaomi France (seuil le plus strict des deux pages officielles) : coût total livré connu pour les téléphones vendus par Xiaomi. Échéances de sécurité par modèle relevées sur le Xiaomi Security Center. Caractéristiques relevées sur les pages « Caractéristiques » officielles.", url: "https://www.mi.com/fr/product-list/phone/", status: "Connectée — total livré connu" },

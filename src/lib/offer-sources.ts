@@ -3,7 +3,7 @@
 // Une offre porte sa source (offers.source). Le registre dit de quel type de source il s'agit et par quel réseau
 // passerait un éventuel lien rémunéré. Règle fixe : le moteur de recommandation ne lit jamais ce registre, ni le
 // réseau, ni une commission (vérifié par tests/offer-sources.test.ts) ; il sert seulement à l'affichage et à la
-// transparence (« Comment PICKJUST se finance »).
+// transparence (« Comment GUIDEPHONE se finance »).
 
 export type SourceKind = "boutique_officielle" | "place_de_marche" | "flux_marchand";
 export type Network = "aucun" | "ebay_partner_network" | "awin" | "kwanko" | "effinity" | "rakuten_advertising";

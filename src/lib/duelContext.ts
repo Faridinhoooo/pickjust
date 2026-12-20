@@ -79,7 +79,7 @@ export function transition(from:Position,to:Position,owned:boolean) {
   return years!==null && years>=2?"Tu restes dans la même gamme avec un modèle sorti "+years+" ans plus tard.":"";
 }
 
-// Seuils de lecture PickJust, propres à chaque mesure. Une valeur absente ne signifie jamais égalité.
+// Seuils de lecture GuidePhone, propres à chaque mesure. Une valeur absente ne signifie jamais égalité.
 export function advantage(win:boolean,delta?:number,close=0,clear=Infinity,major=Infinity){
   if(!win) return delta!==undefined && delta<=close?"Très proches":"";
   if(delta!==undefined && delta>=major) return "Avantage majeur";

@@ -183,7 +183,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       {choices.length === 0 && <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h1 className="display text-2xl sm:text-3xl">Ton résultat</h1>
         <div className="flex flex-wrap gap-2">
-          <ShareButton title="Mon résultat PickJust" text={choices[0] ? `PickJust me conseille le ${choices[0].model.name}` : undefined} label="Partager mon résultat" />
+          <ShareButton title="Mon résultat GuidePhone" text={choices[0] ? `GuidePhone me conseille le ${choices[0].model.name}` : undefined} label="Partager mon résultat" />
           <a href="#reponses" className="btn btn-ghost min-h-[44px] text-sm">Modifier mes réponses</a>
         </div>
       </div>}
@@ -493,7 +493,7 @@ function ElsewhereSection({ answers, general, catalog }: { answers: Answers; gen
       <div>
         <h2 id="ailleurs-res" className="display text-xl sm:text-2xl">À regarder aussi</h2>
         <p className="text-sm text-muted mt-1 max-w-3xl">
-        Ces modèles correspondent à ton système, mais PickJust n&apos;a pas de prix vérifié aujourd&apos;hui (rupture, prix « à partir de »,
+        Ces modèles correspondent à ton système, mais GuidePhone n&apos;a pas de prix vérifié aujourd&apos;hui (rupture, prix « à partir de »,
         prix ancien). Leur dernier prix connu passe sous ton budget : vérifie-le chez les vendeurs.
         </p>
       </div>
@@ -515,7 +515,7 @@ function ElsewhereSection({ answers, general, catalog }: { answers: Answers; gen
         </ul>
       )}
       {general && <p className="text-sm text-muted rounded-2xl border border-line px-4 py-3">
-        D&apos;autres marques (OPPO, vivo, HONOR, OnePlus…) n&apos;ont pas encore de prix sur PickJust :{" "}
+        D&apos;autres marques (OPPO, vivo, HONOR, OnePlus…) n&apos;ont pas encore de prix sur GuidePhone :{" "}
         <a href={generalUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline font-semibold text-text hover:opacity-80">
           voir les {os === "iPhone" ? "iPhone" : "smartphones"} à moins de {euros(answers.budget)} sur Google Shopping <IconExternal />
         </a>
@@ -556,7 +556,7 @@ function OccasionAdvice({ answers, catalog, picks, used }: {
             <a className="btn btn-ghost min-h-[44px] text-sm !whitespace-normal" href={search.url} target="_blank" rel="noopener noreferrer nofollow">
               Chercher le {target.name} sur Leboncoin <IconExternal />
             </a>
-            <p className="mt-2 text-xs text-muted">Recherche plafonnée à {euros(answers.budget)}. Aucune annonce vérifiée par PickJust. Vérifie le prix total avec les frais.</p>
+            <p className="mt-2 text-xs text-muted">Recherche plafonnée à {euros(answers.budget)}. Aucune annonce vérifiée par GuidePhone. Vérifie le prix total avec les frais.</p>
           </div>
         )}
         {!alreadyUsed && <Link className="underline min-h-[44px] py-3" href={`/resultats?${withPatch(answers, { conditions: [...answers.conditions, "occasion"] })}`}>Inclure l’occasion dans mes résultats</Link>}
@@ -678,7 +678,7 @@ function WhereToLook({ answers, result, brandName, q, hasLeads }: {
         {hasLeads ? "Élargir ta recherche" : `Aucune offre vérifiée à ${euros(answers.budget)} ou moins pour tes critères`}
       </h2>
       {result.reason === "donnees" ? (
-        <p className="text-muted mt-2">PickJust n’a pas encore assez de prix récents pour cette recherche.</p>
+        <p className="text-muted mt-2">GuidePhone n’a pas encore assez de prix récents pour cette recherche.</p>
       ) : budgetBlock && <p className="text-muted mt-2">{budgetBlock.message}</p>}
         {others.length > 0 && (
           <ul className="mt-6 grid gap-3">
@@ -695,7 +695,7 @@ function WhereToLook({ answers, result, brandName, q, hasLeads }: {
       {links.length > 0 && (
         <details open={!hasLeads} className="mt-4">
           <summary className="cursor-pointer font-semibold min-h-[44px] py-2">Recherches générales chez les vendeurs</summary>
-          <p className="text-sm text-muted">Le budget est appliqué quand le site le permet. PickJust ne touche aucune commission sur ces liens.</p>
+          <p className="text-sm text-muted">Le budget est appliqué quand le site le permet. GuidePhone ne touche aucune commission sur ces liens.</p>
           <ul className="grid sm:grid-cols-2 gap-3 mt-6">
             {links.map((l) => (
               <li key={l.id}>

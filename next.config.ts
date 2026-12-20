@@ -53,10 +53,12 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
-  // Ancienne adresse de production : redirection permanente vers le domaine officiel (chemin et paramètres conservés).
+  // Anciennes adresses (PickJust) et www : redirection permanente vers le domaine officiel (chemin et paramètres conservés).
   // Les adresses de prévisualisation propres à chaque déploiement ne sont pas concernées.
   async redirects() {
-    return [{ source: "/:path*", has: [{ type: "host", value: "pickjust.vercel.app" }], destination: "https://pickjust.fr/:path*", permanent: true }];
+    return ["pickjust.vercel.app", "pickjust.fr", "www.pickjust.fr", "www.guidephone.fr"].map((host) => (
+      { source: "/:path*", has: [{ type: "host", value: host }], destination: "https://guidephone.fr/:path*", permanent: true }
+    ));
   },
 };
 

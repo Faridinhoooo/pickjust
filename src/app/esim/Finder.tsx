@@ -2,7 +2,7 @@
 
 import { IconExternal } from "@/components/Icons";
 import { useState } from "react";
-import { simbyePrice, travelGB, destinations, searchCountries, filterOffers, type Offer } from "@/lib/esim";
+import { SIMBYE_CODE, simbyePrice, travelGB, destinations, searchCountries, filterOffers, type Offer } from "@/lib/esim";
 import s from "./travel.module.css";
 
 import Globe from "./Globe";
@@ -118,14 +118,14 @@ export default function Finder({offers,initial="",children}:{offers:Offer[];init
         <p>Choisis un pays pour comparer les forfaits disponibles sur place.</p>
       </div></div>:!results.length?<p>Aucun forfait vérifié pour ces critères. <button onClick={reset}>Effacer les filtres</button></p>:<>
         <h2>{estimate&&!expanded?"Notre sélection · ":""}{results.length} forfait{results.length>1?"s":""} {selected?"· "+selected.name:""} </h2>
-        <p>Filtre budget et classement avant remise, du moins cher au plus cher. Le lien ouvre le forfait choisi chez Simbye : vérifie le volume et la durée, puis utilise le code <b>PICKJUST</b> pour obtenir −15 % sur ton eSIM. <a href="#conditions-simbye">Conditions</a></p>
-        <p>PickJust peut recevoir une commission via ces liens. Elle ne modifie pas le classement.</p>
+        <p>Filtre budget et classement avant remise, du moins cher au plus cher. Le lien ouvre le forfait choisi chez Simbye : vérifie le volume et la durée, puis utilise le code <b>{SIMBYE_CODE}</b> pour obtenir −15 % sur ton eSIM. <a href="#conditions-simbye">Conditions</a></p>
+        <p>GuidePhone peut recevoir une commission via ces liens. Elle ne modifie pas le classement.</p>
         <div className={s.grid}>{results.map(o=><article key={o.provider+":"+o.id}>
           <small>{o.name} · {o.provider}</small>
           <h3 className={s.plan}><b>{o.dataGB==="unlimited"?"Illimité":o.dataGB.toLocaleString("fr-FR")+" Go"}</b><span>{o.days} jour{o.days>1?"s":""}</span></h3>
           {o.provider==="Simbye"?<>
             <strong>{price.format(simbyePrice(o.priceCents)/100)}</strong>
-            <p>Avec <b>PICKJUST</b> · au lieu de <s>{price.format(o.priceCents/100)}</s></p>
+            <p>Avec <b>{SIMBYE_CODE}</b> · au lieu de <s>{price.format(o.priceCents/100)}</s></p>
             <small>Économie estimée de {price.format((o.priceCents-simbyePrice(o.priceCents))/100)}. Saisis le code et vérifie le total chez Simbye.</small>
           </>:<strong>{price.format(o.priceCents/100)}</strong>}
           <details><summary>Destinations couvertes ({o.countries.length})</summary>

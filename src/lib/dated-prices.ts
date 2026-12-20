@@ -60,7 +60,7 @@ export interface PriceObservation {
   validUntil?: string | null;
   /** Date et heure du constat (ISO 8601) : seule date qui compte pour la fraîcheur. */
   observedAt: string;
-  /** Date d'enregistrement dans PickJust (jamais utilisée pour la fraîcheur). */
+  /** Date d'enregistrement dans GuidePhone (jamais utilisée pour la fraîcheur). */
   importedAt: string;
   method: ObservationMethod;
   /** Identifiant de la source dans data/sources/sources-prix.json. */

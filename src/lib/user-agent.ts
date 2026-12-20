@@ -7,7 +7,7 @@ import { OFFICIAL_URL, siteUrl } from "./site-config";
 export function botUserAgent(env: Record<string, string | undefined> = process.env): string {
   const site = siteUrl(env);
   const base = /localhost|127\.0\.0\.1/.test(site) ? OFFICIAL_URL : site;
-  return `PickJustCatalogBot/1.0 (+${base}/contact) catalogue-smartphones-import`;
+  return `GuidePhoneCatalogBot/1.0 (+${base}/contact) catalogue-smartphones-import`;
 }
 
 /**

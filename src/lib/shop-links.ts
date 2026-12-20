@@ -1,5 +1,5 @@
-// Liens de recherche neutres vers des comparateurs et places de marché publics, pour les modèles dont PickJust
-// n'affiche pas (ou pas encore) de prix. Aucun lien d'affiliation, aucun paramètre de suivi : PickJust ne touche rien.
+// Liens de recherche neutres vers des comparateurs et places de marché publics, pour les modèles dont GuidePhone
+// n'affiche pas (ou pas encore) de prix. Aucun lien d'affiliation, aucun paramètre de suivi : GuidePhone ne touche rien.
 
 export interface ShopLink {
   id: "google" | "idealo" | "backmarket" | "ebay" | "leboncoin";

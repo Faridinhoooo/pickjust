@@ -34,8 +34,8 @@ export function ShopLinks({ brand, name, storageGb, title = "Comparer les prix a
         ))}
       </ul>
       <p className="text-xs text-muted mt-3">
-        Liens de recherche neutres, sans affiliation : PickJust ne touche aucune commission. Les prix affichés sur ces sites
-        n&apos;ont pas été vérifiés par PickJust ; compare le coût total, livraison comprise.
+        Liens de recherche neutres, sans affiliation : GuidePhone ne touche aucune commission. Les prix affichés sur ces sites
+        n&apos;ont pas été vérifiés par GuidePhone ; compare le coût total, livraison comprise.
       </p>
     </section>
   );

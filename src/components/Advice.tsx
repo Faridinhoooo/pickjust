@@ -59,7 +59,7 @@ function GamingDetails({ specs }: { specs: Record<string, unknown> }) {
     <details className="text-sm mb-2">
       <summary className="cursor-pointer font-semibold py-2">{level.label}<span className="sr-only"> · Détails techniques</span></summary>
       <p className="text-muted leading-relaxed pb-2">
-        Indice graphique PickJust · {level.score}/100{typeof specs.chip === "string" && ` · ${specs.chip}`}.
+        Indice graphique GuidePhone · {level.score}/100{typeof specs.chip === "string" && ` · ${specs.chip}`}.
         {" "}Ce repère compare les puces à partir de résultats graphiques AnTuTu mesurés ou estimés. La fluidité dépend aussi du jeu, des réglages et de la chauffe.
       </p>
     </details>
@@ -169,7 +169,7 @@ export function BudgetAdvice({ a, models, today, podium }: { a: Answers; models:
           );})}
         </div>
       </>}
-      <p className="text-xs text-muted mt-3 pb-5">Prix relevés chez les vendeurs suivis par PickJust. D’autres boutiques peuvent proposer moins cher. Ton budget reste inchangé.</p>
+      <p className="text-xs text-muted mt-3 pb-5">Prix relevés chez les vendeurs suivis par GuidePhone. D’autres boutiques peuvent proposer moins cher. Ton budget reste inchangé.</p>
     </details>
   );
 }

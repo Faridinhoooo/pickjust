@@ -31,8 +31,8 @@ export function buildFaq(p: FaqInput): Faq[] {
   out.push({
     q: `Quel est le prix ${du(N)} ?`,
     a: prices.length
-      ? `${cap(le(N))} est proposé ${prices.join(", et ")}, d'après les offres vérifiées par PickJust (prix relevés chez le vendeur, susceptibles de changer).`
-      : `PickJust n'a pas d'offre vérifiée en ce moment pour ${le(N)}. Les liens de recherche de la fiche permettent de comparer les prix chez les vendeurs.`,
+      ? `${cap(le(N))} est proposé ${prices.join(", et ")}, d'après les offres vérifiées par GuidePhone (prix relevés chez le vendeur, susceptibles de changer).`
+      : `GuidePhone n'a pas d'offre vérifiée en ce moment pour ${le(N)}. Les liens de recherche de la fiche permettent de comparer les prix chez les vendeurs.`,
   });
 
   if (p.release) out.push({ q: `Quelle est la date de sortie ${du(N)} ?`, a: `${cap(le(N))} est sorti ${/^\d{1,2}(?:er)? \S+ \d{4}$/.test(p.release) ? "le" : "en"} ${p.release}.` });

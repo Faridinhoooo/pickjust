@@ -102,7 +102,7 @@ export const KEY_SPECS: [key: string, label: string][] = [
 /** Plages plausibles : une valeur hors plage est signalée incorrecte, jamais corrigée. */
 const RANGES: Record<string, [number, number]> = { screen_in: [3.5, 9], battery_mah: [1500, 12000], weight_g: [90, 350], ram_gb: [2, 24] };
 
-/** Sources que PickJust n'utilise pas (Les Numériques et Frandroid admis de nouveau le 11-12-2026). */
+/** Sources que GuidePhone n'utilise pas (Les Numériques et Frandroid admis de nouveau le 11-12-2026). */
 export const BANNED_SOURCES = /01net\.com|numerama\.com/i;
 
 const REJECTED_DECISIONS = new Set(["4G uniquement", "doublon", "hors périmètre"]);

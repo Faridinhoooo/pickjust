@@ -1,4 +1,4 @@
-// Composants de la fiche smartphone (charte PICKJUST) : coup d'œil, performances, autonomie, avis, sections dépliables.
+// Composants de la fiche smartphone (charte GUIDEPHONE) : coup d'œil, performances, autonomie, avis, sections dépliables.
 // Ils n'affichent que des valeurs réelles transmises par la page ; une donnée absente est dite absente, jamais estimée.
 import { IconNext } from "@/components/Icons";
 import { JumpTo } from "./JumpTo";
@@ -167,7 +167,7 @@ export function Battery({ tests, testsListed, capacity, charge, cycles, energyCl
   );
 }
 
-/** « L'avis PICKJUST » : points forts et points à considérer, seulement ceux que les données justifient. */
+/** « L'avis GUIDEPHONE » : points forts et points à considérer, seulement ceux que les données justifient. */
 export function Advice({ pros, cons, flaws = [] }: { pros: string[]; cons: string[]; flaws?: { texte: string; sources: { source: string; url: string }[] }[] }) {
   if (!pros.length && !cons.length && !flaws.length) return null;
   const col = (title: string, list: string[], empty: string, extra?: { texte: string; sources: { source: string; url: string }[] }[]) => (
@@ -182,7 +182,7 @@ export function Advice({ pros, cons, flaws = [] }: { pros: string[]; cons: strin
   );
   return (
     <section aria-labelledby="avis" className="mt-12">
-      <h2 id="avis" className="display text-2xl sm:text-3xl">L&apos;avis PICKJUST</h2>
+      <h2 id="avis" className="display text-2xl sm:text-3xl">L&apos;avis GuidePhone</h2>
       <div className="mt-5 grid md:grid-cols-2 gap-3 sm:gap-4">
         {col("Points forts", pros, "Atouts encore insuffisamment documentés : consulte les caractéristiques détaillées.")}
         {col("À considérer", cons, "Limites encore insuffisamment documentées : vérifie les tests publiés et les caractéristiques détaillées avant d'acheter.", flaws)}
@@ -194,13 +194,13 @@ export function Advice({ pros, cons, flaws = [] }: { pros: string[]; cons: strin
 export interface IndexScore { label: string; value: number }
 
 /**
- * Indices PICKJUST (rapport qualité-prix, etc.) : emplacement prêt, replié par défaut. N'affiche que des indices
+ * Indices GUIDEPHONE (rapport qualité-prix, etc.) : emplacement prêt, replié par défaut. N'affiche que des indices
  * réellement calculés ; aucun indice → rien n'est affiché (pas de note fictive).
  */
 export function Indices({ scores }: { scores: IndexScore[] }) {
   if (!scores.length) return null;
   return (
-    <Fold id="indices" title="Les indices PICKJUST">
+    <Fold id="indices" title="Les indices GuidePhone">
       <ul className="space-y-5">
         {scores.map((s) => (
           <li key={s.label}>

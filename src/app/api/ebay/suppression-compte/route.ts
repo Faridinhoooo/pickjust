@@ -14,7 +14,7 @@ export function GET(req: Request) {
 
 /**
  * Notification de suppression : signature X-EBAY-SIGNATURE vérifiée (412 si absente ou fausse), puis acquittée (204).
- * Le contenu n'est ni traité ni journalisé : PICKJUST ne conserve aucune donnée de compte eBay.
+ * Le contenu n'est ni traité ni journalisé : GUIDEPHONE ne conserve aucune donnée de compte eBay.
  */
 export async function POST(req: Request) {
   const status = await notificationStatus(await req.text(), req.headers.get("x-ebay-signature"));

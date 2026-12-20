@@ -11,7 +11,7 @@ function GoogleVisits(){
   const path=usePathname();
   useEffect(()=>{
     if(!measurement || !/^G-[A-Z0-9]+$/.test(measurement) || choice()!=="yes" ||
-      !["pickjust.fr","www.pickjust.fr"].includes(location.hostname))return;
+      !["guidephone.fr","www.guidephone.fr"].includes(location.hostname))return;
     const w=window as Window & {dataLayer?:unknown[]};
     w.dataLayer??=[];
     // gtag attend un objet Arguments dans la file.
@@ -61,7 +61,7 @@ export default function Audience(){
     if(value==="yes"&&answer==="no"){
       for(const cookie of document.cookie.split(";")){
         const name=cookie.split("=")[0].trim();
-        if(/^_ga($|_)/.test(name))for(const domain of ["","; Domain=pickjust.fr"])
+        if(/^_ga($|_)/.test(name))for(const domain of ["","; Domain="+location.hostname.replace(/^www\./,"")])
           document.cookie=name+"=; Max-Age=0; Path=/"+domain;
       }
       window.location.reload();
@@ -78,7 +78,7 @@ export default function Audience(){
     }}/>}
     {value&&!editing?<button className="block mx-auto text-xs text-muted underline p-4" onClick={()=>setEditing(true)}>Mes préférences de mesure d’audience</button>:
     <aside aria-label="Mesure d’audience" className="pj-card mx-auto max-w-xl p-4 mb-5 text-sm fixed bottom-2 inset-x-3 z-50 shadow-xl max-h-[45dvh] overflow-y-auto">
-      <p>Autorises-tu PickJust à compter les visites avec Vercel Web Analytics{measurement?" et Google Analytics (cookies de mesure)":""} ? Ce choix est facultatif et modifiable en bas de page. <a className="underline" href="/confidentialite">Confidentialité</a></p>
+      <p>Autorises-tu GuidePhone à compter les visites avec Vercel Web Analytics{measurement?" et Google Analytics (cookies de mesure)":""} ? Ce choix est facultatif et modifiable en bas de page. <a className="underline" href="/confidentialite">Confidentialité</a></p>
       <div className="flex gap-3 mt-3">{["no","yes"].map(k=><button key={k} className="flex-1 border rounded-full p-2" onClick={()=>choose(k)}>{k==="yes"?"Accepter":"Refuser"}</button>)}</div>
     </aside>}
   </>;

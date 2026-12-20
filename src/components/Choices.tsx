@@ -202,7 +202,7 @@ export function UsedMarketSection({ budget, options }: { budget: number; options
         <span className="tag text-muted">Jusqu&apos;à {euros(budget)}</span>
       </div>
       <p className="text-sm text-muted mt-1 max-w-3xl">
-        Pas encore d&apos;offre vérifiée par PickJust pour ces téléphones dans ton budget. D&apos;après les annonces d&apos;occasion
+        Pas encore d&apos;offre vérifiée par GuidePhone pour ces téléphones dans ton budget. D&apos;après les annonces d&apos;occasion
         relevées sur eBay, on les trouve le plus souvent dans la fourchette indiquée. Ce sont des prix demandés, pas des offres.
       </p>
       <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
@@ -467,7 +467,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
           ) : choices.length === 1 ? (
             <Link href={ficheHref(choices[0])} className="btn btn-ghost min-h-[44px] text-sm">Voir sa fiche</Link>
           ) : null}
-          <ShareButton title="Mon résultat PickJust" text={choices[0] ? `PickJust me conseille le ${choices[0].model.name}` : undefined} />
+          <ShareButton title="Mon résultat GuidePhone" text={choices[0] ? `GuidePhone me conseille le ${choices[0].model.name}` : undefined} />
         </div>
         {ex.shared && <p className="mt-3 text-sm text-muted"><span className="font-semibold text-text">Point commun :</span> {ex.shared}</p>}
         <ForWhoNote choices={choices} answers={answers} />

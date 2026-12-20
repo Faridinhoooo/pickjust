@@ -76,7 +76,7 @@ export default function Globe({code}:{code?:string}){
           <circle cx="203" cy="142" r="12" stroke="#2997ff" strokeWidth="2"/>
           <circle cx="203" cy="142" r="5" fill="#fff"/>
         </g>}
-        {/* Avion de ligne vu de dessus (nez vers la droite, sens de la trajectoire) : argenté, aileron bleu PickJust. */}
+        {/* Avion de ligne vu de dessus (nez vers la droite, sens de la trajectoire) : argenté, aileron bleu GuidePhone. */}
         <defs>
           <linearGradient id="pj-body" x1="0" y1="-5" x2="0" y2="5" gradientUnits="userSpaceOnUse">
             <stop stopColor="#ffffff"/><stop offset=".55" stopColor="#e9ebef"/><stop offset="1" stopColor="#b9bec8"/>

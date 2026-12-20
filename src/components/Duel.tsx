@@ -77,7 +77,7 @@ export function Duel({ phones, current, priority, colors = [] }: { phones: Phone
     {result.filtered && <button className="underline text-sm min-h-11" onClick={()=>choose("general")}>Retour à la vue d’ensemble</button>}
     <div aria-live="polite">
       {(result.filtered ? result.rows : displayed.slice(0,4)).map(renderRow)}
-      <div className="pj-advice rounded-xl p-4"><h3 className="font-bold"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>L’avis PickJust</h3><p className="mt-1">{result.advice}</p></div>
+      <div className="pj-advice rounded-xl p-4"><h3 className="font-bold"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>L’avis GuidePhone</h3><p className="mt-1">{result.advice}</p></div>
     </div>
     {camera && <details key={camera} className="mt-4">
       <summary className="cursor-pointer font-semibold">Voir les tests {camera==="photo"?"photo":camera==="video"?"vidéo":"sur les couleurs"} en détail</summary>
@@ -86,7 +86,7 @@ export function Duel({ phones, current, priority, colors = [] }: { phones: Phone
     </details>}
     {!result.filtered && result.rows.length>4 && <details className="mt-4"><summary className="cursor-pointer font-semibold">Voir les autres différences ({result.rows.length-4})</summary>{displayed.slice(4).map(renderRow)}</details>}
     <details className="mt-4 text-sm text-muted"><summary className="cursor-pointer">Sources et limites</summary>
-      <p>Les gammes sont une estimation de PickJust selon la famille à sa sortie. Un bon avis dans une gamme ne suffit pas à battre un autre téléphone. Les écarts indiqués reposent sur des mesures comparables ou des fonctions précises. Les illustrations sont indicatives lorsqu’une photo manque. Les avis groupés résument au moins deux médias. Les observations individuelles sont attribuées à leur testeur. Les mesures européennes et les tests en continu sont présentés séparément.</p>
+      <p>Les gammes sont une estimation de GuidePhone selon la famille à sa sortie. Un bon avis dans une gamme ne suffit pas à battre un autre téléphone. Les écarts indiqués reposent sur des mesures comparables ou des fonctions précises. Les illustrations sont indicatives lorsqu’une photo manque. Les avis groupés résument au moins deux médias. Les observations individuelles sont attribuées à leur testeur. Les mesures européennes et les tests en continu sont présentés séparément.</p>
       {[a,b].map(p=><div key={p.id} className="mt-3">
         {p.evidence?.benchmarks && <a className="underline block" href={p.evidence.benchmarks.url}>{p.name} · PhoneArena · Geekbench 6 multicœur {p.evidence.benchmarks.multi} · photo principale {p.evidence.benchmarks.mainPhoto} · relevé du 17/12/2026</a>}
         {p.evidence?.mainPhoto && !p.evidence.benchmarks && <a className="underline block" href="https://www.phonearena.com/phones/benchmarks/camera">{p.name} · PhoneArena · photo à 1× {p.evidence.mainPhoto} · relevé du 17/12/2026</a>}
@@ -97,7 +97,7 @@ export function Duel({ phones, current, priority, colors = [] }: { phones: Phone
       </div>)}
       {[a,b].some(p=>p.id==="xiaomi-17-ultra") && <a className="underline block" href="https://www.mi.com/fr/product/xiaomi-17-ultra/specs/">Xiaomi France · capteur principal de type 1 pouce</a>}
       <p>Un téléobjectif rapproche le sujet grâce à son objectif. Entre deux niveaux de zoom optique, le téléphone peut agrandir l’image numériquement. Le soir, le résultat dépend aussi de la lumière.</p>
-      <p>PickJust retient un écart d’au moins 5 points pour la photo ou la vidéo et 3 points pour le zoom ou l’ultra grand-angle. Les couleurs entre objectifs sont décrites uniquement quand un essai les compare. Un avis isolé ne désigne pas de gagnant. Pour les tests de batterie, il faut dépasser 20 minutes et 5 % de la durée la plus longue.</p>
+      <p>GuidePhone retient un écart d’au moins 5 points pour la photo ou la vidéo et 3 points pour le zoom ou l’ultra grand-angle. Les couleurs entre objectifs sont décrites uniquement quand un essai les compare. Un avis isolé ne désigne pas de gagnant. Pour les tests de batterie, il faut dépasser 20 minutes et 5 % de la durée la plus longue.</p>
       {[a,b].map((p,i)=><p key={p.id} className="mt-2"><a className="underline" href={p.href}>Fiche et sources du {p.name}</a>{sources[i].map(([url,name])=><a className="underline ml-3" key={url} href={url}>{name}</a>)}</p>)}
     </details>
     {change && <button className="underline text-sm min-h-11" onClick={()=>own("")}>Comparer sans téléphone actuel</button>}

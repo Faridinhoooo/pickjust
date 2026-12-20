@@ -1,7 +1,7 @@
-// Identité PickJust : « pick » (choisir) + « just » (le juste choix, le prix juste).
+// Identité GuidePhone : « guide » (conseil) + « phone » (le smartphone choisi pour ton budget).
 // Symbole : une tuile arrondie rouge frappée d'une coche blanche — le bon choix, validé.
 
-export const BRAND = { name: "PickJust", red: "#e0222c", ink: "#0f0f12", text: "#111114" };
+export const BRAND = { name: "GuidePhone", red: "#e0222c", ink: "#0f0f12", text: "#111114" };
 
 /** Symbole seul (favicon, application, réseaux). */
 export function LogoMark({ size = 32, className = "", title }: { size?: number; className?: string; title?: string }) {
@@ -21,13 +21,13 @@ export function LogoMark({ size = 32, className = "", title }: { size?: number; 
   );
 }
 
-/** Logo complet : symbole + nom (« Pick » encre, « Just » rouge). */
+/** Logo complet : symbole + nom (« Guide » encre, « Phone » rouge). */
 export function Logo({ size = 30, className = "" }: { size?: number; className?: string }) {
   return (
     <span className={`inline-flex items-center ${className}`} style={{ gap: Math.round(size * 0.3) }}>
       <LogoMark size={size} />
       <span className="display leading-none font-bold tracking-[-0.03em]" style={{ fontSize: size * 0.82 }}>
-        Pick<span className="text-red">Just</span>
+        Guide<span className="text-red">Phone</span>
       </span>
       <FrenchFlag height={Math.round(size * 0.42)} className="-ml-[0.15em]" />
     </span>

@@ -1,5 +1,5 @@
 // Noms de puces normalisés (« Chipset MediaTek Dimensity 7050 », « Snapdragon 8 génération 2 », « 8S 3e gén. »…)
-// et indice PickJust de puissance (data/sources/chip-scores.json).
+// et indice GuidePhone de puissance (data/sources/chip-scores.json).
 
 /** Nom de puce lisible et comparable, ou null si le libellé ne désigne pas une puce identifiable. */
 export function normalizeChip(raw: unknown): string | null {

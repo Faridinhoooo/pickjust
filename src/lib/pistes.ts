@@ -1,4 +1,4 @@
-// Écran « pas encore d'offre vérifiée » : où chercher quand PickJust n'a aucun prix qui convient.
+// Écran « pas encore d'offre vérifiée » : où chercher quand GuidePhone n'a aucun prix qui convient.
 // Rien n'est inventé : aucun prix n'est attribué à un modèle sans relevé, aucune fourchette n'est promise.
 // Les liens sont des recherches neutres (sans affiliation) déjà filtrées sur le budget quand le site le permet.
 import { segmentOf, type Segment } from "./chips";
@@ -60,7 +60,7 @@ export function modelTier(m: Pick<LeadInput, "id" | "form_factor">): "base" | "p
 }
 
 /**
- * Âge minimal (en années) pour qu'un ancien modèle se trouve couramment d'occasion sous ce budget, quand PickJust
+ * Âge minimal (en années) pour qu'un ancien modèle se trouve couramment d'occasion sous ce budget, quand GuidePhone
  * n'a relevé aucun prix pour lui. Repères prudents d'après la cote de l'occasion en France : un iPhone perd sa valeur
  * bien plus lentement qu'un Android, une version « Pro Max », « Ultra » ou pliable garde un prix élevé plus longtemps.
  * null : modèle à ne pas proposer (gamme inconnue).

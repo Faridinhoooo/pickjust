@@ -1,3 +1,4 @@
+import { SIMBYE_CODE } from "@/lib/esim";
 import { IconNext } from "@/components/Icons";
 import { segmentOf } from "@/lib/chips";
 import { catalogPrice, inPriceBand } from "@/lib/catalog-price";
@@ -11,7 +12,7 @@ import { brandAliases, brands, catalogSummaries, lastUpdate, type ModelSummary }
 import { dateTimeFr, euros } from "@/lib/format";
 import { cardVisual } from "@/lib/visual";
 
-// Accueil PICKJUST. Toutes les valeurs viennent du catalogue publié et des offres réellement relevées.
+// Accueil GUIDEPHONE. Toutes les valeurs viennent du catalogue publié et des offres réellement relevées.
 export const dynamic = "force-dynamic";
 
 const QUICK = [200, 300, 400, 600, 800];
@@ -95,7 +96,7 @@ export default function Home() {
           <strong className="simbye-promo-discount">−15 %</strong>
           <span>
             <span className="simbye-promo-label">Simbye · Partenaire</span>
-            <span className="block font-semibold">eSIM de voyage · Code <strong>PICKJUST</strong></span>
+            <span className="block font-semibold">eSIM de voyage · Code <strong>{SIMBYE_CODE}</strong></span>
           </span>
           <span aria-hidden="true" className="simbye-promo-arrow"><IconNext /></span>
         </Link>

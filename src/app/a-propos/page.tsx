@@ -1,19 +1,20 @@
+import { SIMBYE_CODE } from "@/lib/esim";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 import { siteConfig } from "@/lib/site-config";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "À propos", description: "Mission, méthode et indépendance éditoriale de PickJust." };
+export const metadata: Metadata = { title: "À propos", description: "Mission, méthode et indépendance éditoriale de GuidePhone." };
 
 export default function Page() {
   const c = siteConfig();
   return (
-    <LegalPage title="À propos de PickJust" updated="16 décembre 2026">
+    <LegalPage title="À propos de GuidePhone" updated="16 décembre 2026">
       <section>
         <h2>Notre mission</h2>
         <p>
-          PickJust aide à choisir un smartphone neuf ou reconditionné dans un budget donné, en France, à partir de données
+          GuidePhone aide à choisir un smartphone neuf ou reconditionné dans un budget donné, en France, à partir de données
           vérifiables plutôt que d&apos;arguments commerciaux. Le site recommande au plus trois modèles par recherche, et seulement
           ceux dont le prix a été vérifié dans le budget indiqué : s&apos;il n&apos;y en a que deux, nous n&apos;en ajoutons pas un troisième.
         </p>
@@ -38,9 +39,9 @@ export default function Page() {
           Aucun constructeur ni vendeur ne peut payer pour figurer dans les recommandations ou pour y être mieux placé. Le classement
           applique les mêmes règles publiques à tous les modèles.{" "}
           {c.affiliate
-            ? "Certains liens vers les vendeurs sont des liens d'affiliation, signalés comme tels : PickJust peut percevoir une commission si tu achètes après avoir cliqué, sans surcoût pour toi. Ces commissions n'influencent ni le classement, ni les avis, ni les alternatives proposées."
-            : "Les liens vers les vendeurs de smartphones ne rapportent actuellement aucune commission à PickJust."}{" "}
-          Pour les eSIM de voyage, PickJust peut recevoir une commission si tu passes par un lien partenaire ou utilises le code PICKJUST chez Simbye. Cela ne change pas le classement.
+            ? "Certains liens vers les vendeurs sont des liens d'affiliation, signalés comme tels : GuidePhone peut percevoir une commission si tu achètes après avoir cliqué, sans surcoût pour toi. Ces commissions n'influencent ni le classement, ni les avis, ni les alternatives proposées."
+            : "Les liens vers les vendeurs de smartphones ne rapportent actuellement aucune commission à GuidePhone."}{" "}
+          Pour les eSIM de voyage, GuidePhone peut recevoir une commission si tu passes par un lien partenaire ou utilises le code {SIMBYE_CODE} chez Simbye. Cela ne change pas le classement.
         </p>
       </section>
       <section>
