@@ -296,7 +296,7 @@ export function SavingsList({ savings, reference, answers }: { savings: Choice[]
   );
 }
 
-export function ChoicesSection({ choices, answers, scales, thumbs, today, notice, savings = [] }: { choices: Choice[]; answers: Answers; scales: Scales; thumbs: Map<string, MediaRow>; today: Date; notice?: string; savings?: Choice[] }) {
+export function ChoicesSection({ choices, answers, scales, thumbs, today, notice, savings = [], widened }: { choices: Choice[]; answers: Answers; scales: Scales; thumbs: Map<string, MediaRow>; today: Date; notice?: string; savings?: Choice[]; widened?: React.ReactNode }) {
   const lowest=Math.min(...choices.map(c=>c.kind==="date"?Infinity:c.total??Infinity));
   const leads = choices.length > 0 && choices.every((c) => c.datedLead);
   const ex = explainChoices(choices, answers, today);
@@ -313,6 +313,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
           <span><strong className="tabular-nums">{euros(answers.budget)}</strong> max · {answers.priorities.map((p) => PRIO_SHORT[p]).join(", ")}</span>
           <a href="#reponses">Modifier</a>
         </p>
+        {widened}
         {notice && <p role="status" className="pj-brief-notice mt-2"><strong>Même classement.</strong> {notice}</p>}
         <RangeNote answers={answers} choices={choices} today={today} />
         {(() => {

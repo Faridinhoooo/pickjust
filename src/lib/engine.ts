@@ -1190,6 +1190,25 @@ export function rangeEvidence(m: Pick<CandidateModel, "specs" | "measured" | "su
 }
 
 /**
+ * Aucun choix dans l'état demandé : plutôt qu'une piste sans prix, proposer les mêmes critères dans l'état suivant,
+ * d'abord en ajoutant le reconditionné (garanti), puis l'occasion. Toutes les autres réponses restent inchangées.
+ * null : l'état ne bloque pas, ou aucun état supplémentaire ne donne de choix.
+ */
+export function widenedConditions(answers: Answers, models: CandidateModel[], today: Date): { answers: Answers; choices: Choice[]; added: Condition[] } | null {
+  if (topChoices(answers, models, today).length) return null;
+  const order: Condition[] = ["neuf", "reconditionne", "occasion"];
+  let conds = answers.conditions;
+  for (const next of ["reconditionne", "occasion"] as Condition[]) {
+    if (conds.includes(next)) continue;
+    conds = order.filter((c) => conds.includes(c) || c === next);
+    const widened = { ...answers, conditions: conds };
+    const choices = topChoices(widened, models, today);
+    if (choices.length) return { answers: widened, choices, added: conds.filter((c) => !answers.conditions.includes(c)) };
+  }
+  return null;
+}
+
+/**
  * Les 3 téléphones proposés : trois modèles différents, classés selon les priorités et le profil, parmi les offres
  * confirmées (frais inclus) et celles dont le prix affiché respecte le budget (frais à vérifier).
  */

@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { parseAnswers, setPriorityAt, toggleUsage, toParams, withPatch } from "@/lib/answers";
-import { CONDITION_LABELS, OFFER_MAX_AGE_DAYS, meetsModelRequirements, PRIORITY_LABELS, rangeEvidence, rangeMode, rangeSavings, recommend, topChoices, type Answers, type Condition, type Funnel, type Priority, type Recommendation, type Result, type UseCase, type VerifyCard } from "@/lib/engine";
+import { CONDITION_LABELS, OFFER_MAX_AGE_DAYS, meetsModelRequirements, PRIORITY_LABELS, rangeEvidence, rangeMode, rangeSavings, recommend, topChoices, widenedConditions, type Answers, type Condition, type Funnel, type Priority, type Recommendation, type Result, type UseCase, type VerifyCard } from "@/lib/engine";
 import { brands, candidates, catalogSummaries, marketFor, merchantSyncs, thumbnails, usedMarketOptions } from "@/lib/queries";
 import { dateTimeFr, euros, sourceLabel, storageLabel } from "@/lib/format";
 import { GUIDE_BUDGETS } from "@/lib/budget-guide";
@@ -18,7 +18,7 @@ import { PriceTag } from "@/components/PriceTag";
 import { scales } from "@/lib/scales";
 import { shopLinks, usedLinks } from "@/lib/shop-links";
 import { stepUpModel } from "@/lib/step-up";
-import { budgetSearchLinks, catalogLeads, segmentsForBudget } from "@/lib/pistes";
+import { budgetSearchLinks, catalogLeads, searchSubject, segmentsForBudget } from "@/lib/pistes";
 import { PREMIUM_AUTO_FROM } from "@/lib/weights";
 import { segmentOf } from "@/lib/chips";
 import { keepYearsVerdict } from "@/lib/support";
@@ -140,9 +140,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const result = recommend(answers, models, today);
   const catalog = catalogSummaries().filter(m => meetsModelRequirements(m, answers)
     && (!answers.minStorage || m.storages.some(g => g >= answers.minStorage!)));
-  const pool = result.status === "aucun" ? leadPool(answers, catalog, today) : [];
+  const ownChoices = topChoices(answers, models, today);
+  // Rien dans l'état demandé (souvent : aucun prix neuf) : le meilleur choix dans l'état suivant, signalé comme tel,
+  // plutôt qu'une piste sans prix.
+  const widened = ownChoices.length ? null : widenedConditions(answers, models, today);
+  const choices = widened?.choices ?? ownChoices;
+  const pool = result.status === "aucun" && !widened ? leadPool(answers, catalog, today) : [];
   const leads = personalizedLeads(answers, today, pool);
-  const choices = topChoices(answers, models, today);
   const savings = rangeSavings(answers, models, today, choices);
   // « Haut de gamme uniquement » sans aucun modèle prouvé alors que des offres existent : le dire, proposer d'élargir.
   const noPremium = !choices.length && rangeMode(answers) === "haut-exige" && result.status === "ok" && result.picks.length > 0;
@@ -183,7 +187,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <a href="#reponses" className="btn btn-ghost min-h-[44px] text-sm">Modifier mes réponses</a>
         </div>
       </div>}
-      {choices.length > 0 && <ChoicesSection choices={choices} answers={answers} scales={scales()} thumbs={thumbnails()} today={today} notice={notice} savings={savings} />}
+      {choices.length > 0 && <ChoicesSection choices={choices} answers={widened?.answers ?? answers} scales={scales()} thumbs={thumbnails()} today={today} notice={notice} savings={savings}
+        widened={widened && <WidenedNote answers={answers} widened={widened} brandName={(id) => brandNames.get(id) ?? id} />} />}
       {noPremium && (
         <section aria-labelledby="aucun-haut" className="rounded-3xl bg-panel border border-line p-6 grid gap-3">
           <h2 id="aucun-haut" className="display text-2xl sm:text-3xl">Aucun haut de gamme prouvé</h2>
@@ -196,7 +201,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       )}
       {leads.length > 0 && <CatalogPicks answers={answers} leads={leads} today={today} notice={notice} />}
       <OccasionAdvice answers={answers} catalog={catalog} picks={choices.length ? choices.map(c => c.model) : leads} used={used} />
-      <BudgetAdvice a={answers} models={models} today={today} podium={choices} />
+      <BudgetAdvice a={widened?.answers ?? answers} models={models} today={today} podium={choices} />
     <div className="mt-12 grid lg:grid-cols-[340px_1fr] gap-8 items-start">
       <aside id="reponses" aria-label="Tes réponses" className="bg-panel border border-line rounded-3xl overflow-hidden lg:sticky lg:top-20 order-2 lg:order-none scroll-mt-24 divide-y divide-line">
         <div className="px-4 pt-4 pb-3 flex items-baseline justify-between gap-3">
@@ -353,7 +358,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </div>
           </details>
         ) : (
-          <WhereToLook hasLeads={leads.length > 0} answers={answers} result={result} brandName={(id) => brandNames.get(id) ?? id} q={q} />
+          <WhereToLook hasLeads={leads.length > 0 || !!widened} answers={answers} result={result} brandName={(id) => brandNames.get(id) ?? id} q={q} />
         )}
         {(() => {
           const g = [...GUIDE_BUDGETS].reverse().find((b) => b <= answers.budget) ?? GUIDE_BUDGETS[0];
@@ -638,6 +643,22 @@ function CatalogPicks({ answers, leads, today, notice }: { answers: Answers; lea
         Voir tout le catalogue <IconNext />
       </Link>
     </section>
+  );
+}
+
+/** Choix proposés dans un autre état que celui demandé : le dire avant les cartes, avec le retour possible. */
+function WidenedNote({ answers, widened, brandName }: { answers: Answers; widened: NonNullable<ReturnType<typeof widenedConditions>>; brandName: (id: string) => string }) {
+  const asked = answers.conditions.map((c) => CONDITION_LABELS[c].toLowerCase()).join(" ou ");
+  const added = widened.added.map((c) => (c === "occasion" ? "d’occasion" : CONDITION_LABELS[c].toLowerCase())).join(" ou ");
+  const states = new Set(widened.choices.map((c) => c.offer.condition));
+  const shown = (["reconditionne", "occasion"] as Condition[]).filter((c) => states.has(c))
+    .map((c) => (c === "occasion" ? "d’occasion" : CONDITION_LABELS[c].toLowerCase())).join(" ou ");
+  return (
+    <p role="note" className="mt-3 rounded-2xl border border-line bg-panel px-4 py-3 text-sm">
+      <strong>Aucun {searchSubject(answers, brandName)} {asked} à {euros(answers.budget)} ou moins chez les vendeurs suivis.</strong>{" "}
+      <span className="text-muted">Voici le meilleur choix {shown || added} pour tes autres critères.{!states.has("neuf") && answers.conditions.includes("neuf") && " Ce n’est pas un téléphone neuf : vérifie l’état de la batterie et la garantie du vendeur."}</span>{" "}
+      <Link href={`/resultats?${toParams(widened.answers)}`} className="underline underline-offset-2">Garder ce réglage</Link>
+    </p>
   );
 }
 
