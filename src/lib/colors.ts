@@ -1,3 +1,6 @@
+import { studioFinishes } from "./studio-finishes";
+import { appleFinishes, MIDNIGHT } from "./apple-finishes";
+export { MIDNIGHT };
 // Teintes approchées des coloris annoncés par les fabricants. Les fabricants publient un NOM de coloris
 // (« Noir Stellaire », « Blanc Perle »), jamais un code couleur : la teinte affichée est une approximation
 // choisie d'après les mots du nom, et la maquette le dit.
@@ -38,4 +41,21 @@ export function swatches(names: unknown): { list: Swatch[]; official: boolean } 
   const arr = Array.isArray(names) ? names.filter((x): x is string => typeof x === "string" && x.length > 1 && x.length < 40) : [];
   const uniq = [...new Set(arr)].slice(0, 6);
   return uniq.length ? { list: uniq.map(swatchFor), official: true } : { list: GENERIC_SWATCHES, official: false };
+}
+
+// Teintes du simulateur uniquement. Conserver les coloris relevés sur la fiche.
+export function studioPalette(id: string, palette: Swatch[], official: boolean): Swatch[] {
+  const colors = appleFinishes(id) ?? studioFinishes(id);
+  if (!colors) return palette;
+  if (!official && colors) return Object.entries(colors).map(([name,hex])=>({name,hex,approx:true}));
+  return palette.map(s => {
+    const name = s.name.trim();
+    const match = Object.entries(colors ?? {}).find(([label])=>label.toLowerCase()===name.toLowerCase());
+    if (match) return {...s,hex:match[1]};
+    if (!id.startsWith("apple-iphone-")) return s;
+    const hex = /^(minuit|midnight)$/i.test(name.trim()) ? MIDNIGHT
+      : /^(noir|black|noir sidéral|space black|titane noir|black titanium)$/i.test(name.trim()) ? "#37393c"
+      : s.hex;
+    return { ...s, name, hex };
+  });
 }

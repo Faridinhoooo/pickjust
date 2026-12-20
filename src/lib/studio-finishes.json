@@ -1,0 +1,2147 @@
+{
+  "samsung-galaxy-a05": {
+    "Vert clair": "#c6d69d",
+    "Noir": "#292930",
+    "Argent": "#c5c5ce"
+  },
+  "samsung-galaxy-a05s": {
+    "Argent": "#d1d4de",
+    "Noir": "#242629",
+    "Lime": "#dce7aa"
+  },
+  "samsung-galaxy-a06": {
+    "Noir": "#444e5a",
+    "Bleu clair": "#d9e6f4",
+    "Or": "#e9e4c5"
+  },
+  "samsung-galaxy-a06-5g": {
+    "Noir": "#444e5a",
+    "Bleu clair": "#d9e6f4",
+    "Or": "#e9e4c5"
+  },
+  "samsung-galaxy-a07": {
+    "Lavande": "#b6c0d6",
+    "Vert": "#304e53",
+    "Noir": "#4a4f59"
+  },
+  "samsung-galaxy-a07-5g": {
+    "Lavande": "#b6c0d6",
+    "Vert": "#304e53",
+    "Noir": "#4a4f59"
+  },
+  "samsung-galaxy-a07s": {
+    "Bleu clair": "#c7d2ec",
+    "Noir": "#34383e"
+  },
+  "samsung-galaxy-a14": {
+    "Vert clair": "#c6d5bd",
+    "Noir": "#303134",
+    "Argent": "#d8d7dc"
+  },
+  "samsung-galaxy-a14-5g": {
+    "Vert clair": "#c6d5bd",
+    "Noir": "#303134",
+    "Argent": "#d8d7dc"
+  },
+  "samsung-galaxy-a15": {
+    "Bleu nuit": "#282c40",
+    "Bleu": "#bcd9ee",
+    "Jaune": "#f8efa7"
+  },
+  "samsung-galaxy-a15-5g": {
+    "Bleu nuit": "#282c40",
+    "Bleu": "#bcd9ee",
+    "Jaune": "#f8efa7"
+  },
+  "samsung-galaxy-a16": {
+    "Vert clair": "#c8ddd4",
+    "Noir": "#252935",
+    "Gris": "#c5c9d0"
+  },
+  "samsung-galaxy-a16-5g": {
+    "Turquoise": "#b6e1d8",
+    "Bleu nuit": "#292f42",
+    "Gris": "#d4d6db"
+  },
+  "samsung-galaxy-a17": {
+    "Bleu clair": "#c4d2ec",
+    "Gris": "#b0b1b8",
+    "Noir": "#292b30"
+  },
+  "samsung-galaxy-a17-5g": {
+    "Bleu clair": "#c4d2ec",
+    "Gris": "#b0b1b8",
+    "Noir": "#292b30"
+  },
+  "samsung-galaxy-a18": {
+    "Bleu clair": "#c4d2ec",
+    "Gris": "#b0b1b8",
+    "Noir": "#292b30"
+  },
+  "samsung-galaxy-a23-5g": {
+    "Bleu": "#b4d4e7",
+    "Noir": "#252526",
+    "Blanc": "#f1f1f0"
+  },
+  "samsung-galaxy-a25-5g": {
+    "Lime": "#e5ef9e",
+    "Bleu": "#adc7e2",
+    "Bleu nuit": "#262939"
+  },
+  "samsung-galaxy-a26-5g": {
+    "Menthe": "#bce0c9",
+    "Noir": "#252729",
+    "Blanc": "#f5f5f5"
+  },
+  "samsung-galaxy-a27-5g": {
+    "Bleu": "#343f6d",
+    "Noir": "#28292a",
+    "Rose clair": "#f3dce3"
+  },
+  "samsung-galaxy-a33-5g": {
+    "Bleu": "#b4d3ee",
+    "Noir": "#29292a",
+    "Blanc": "#f4f4f4",
+    "Pêche": "#f7c8b7"
+  },
+  "samsung-galaxy-a53-5g": {
+    "Bleu": "#b4d3ee",
+    "Noir": "#29292a",
+    "Blanc": "#f4f4f4",
+    "Pêche": "#f7c8b7"
+  },
+  "samsung-galaxy-a34-5g": {
+    "Lime": "#d8eea0",
+    "Graphite": "#3a3b3f",
+    "Violet": "#c3b2db",
+    "Argent": "#d1d2de"
+  },
+  "samsung-galaxy-a36-5g": {
+    "Lavande": "#d0caea",
+    "Noir": "#2b2c31",
+    "Lime": "#d9e5bf",
+    "Blanc": "#f1f0ef"
+  },
+  "samsung-galaxy-a37-5g": {
+    "Lavande": "#b8a9c5",
+    "Graphite": "#343539"
+  },
+  "samsung-galaxy-a54-5g": {
+    "Lime": "#d4eda0",
+    "Graphite": "#3e3d43",
+    "Blanc": "#f4f4f4",
+    "Lavande": "#c9b4e0"
+  },
+  "samsung-galaxy-a55-5g": {
+    "Bleu": "#d6e3f2",
+    "Bleu nuit": "#2b3044",
+    "Lime": "#e7efbd",
+    "Lilas": "#cbbfdf"
+  },
+  "samsung-galaxy-a56-5g": {
+    "Graphite": "#4b4d50",
+    "Gris clair": "#d5d4ce",
+    "Olive": "#b9b8a4",
+    "Rose": "#e9caca"
+  },
+  "samsung-galaxy-a57-5g": {
+    "Bleu nuit": "#202539",
+    "Gris": "#acadb1",
+    "Bleu clair": "#c7d5e6",
+    "Lavande": "#c2b6d5"
+  },
+  "samsung-galaxy-s21-5g": {
+    "Violet Phantom": "#a7a1bf",
+    "Gris Phantom": "#434349",
+    "Blanc Phantom": "#f4f3f5",
+    "Rose Phantom": "#edc5bd"
+  },
+  "samsung-galaxy-s21-plus-5g": {
+    "Violet Phantom": "#a7a1bf",
+    "Noir Phantom": "#272728",
+    "Argent Phantom": "#c6cfda"
+  },
+  "samsung-galaxy-s21-ultra-5g": {
+    "Noir Phantom": "#202022",
+    "Argent Phantom": "#bfcbdc"
+  },
+  "samsung-galaxy-s22": {
+    "Vert": "#375052",
+    "Noir": "#28282b",
+    "Rose": "#ebd1cc",
+    "Blanc": "#f4f4f4"
+  },
+  "samsung-galaxy-s22-plus": {
+    "Vert": "#375052",
+    "Noir": "#28282b",
+    "Rose": "#ebd1cc",
+    "Blanc": "#f4f4f4"
+  },
+  "samsung-galaxy-s23": {
+    "Crème": "#f1ebdf",
+    "Lavande": "#dbc8d6",
+    "Vert": "#555b4f",
+    "Noir": "#252528"
+  },
+  "samsung-galaxy-s23-plus": {
+    "Crème": "#f1ebdf",
+    "Lavande": "#dbc8d6",
+    "Vert": "#555b4f",
+    "Noir": "#252528"
+  },
+  "samsung-galaxy-s23-ultra": {
+    "Vert": "#555b4f",
+    "Lavande": "#dbc8d6",
+    "Crème": "#f1ebdf",
+    "Noir": "#252528"
+  },
+  "samsung-galaxy-s25": {
+    "Bleu clair": "#c5d1e5",
+    "Bleu nuit": "#132445",
+    "Gris": "#98999c",
+    "Vert d’eau": "#c9dccf",
+    "Noir absolu": "#202123",
+    "Corail": "#f47e7b",
+    "Or rose": "#e6c3b4"
+  },
+  "samsung-galaxy-s25-plus": {
+    "Bleu clair": "#c5d1e5",
+    "Bleu nuit": "#132445",
+    "Gris": "#98999c",
+    "Vert d’eau": "#c9dccf",
+    "Noir absolu": "#202123",
+    "Corail": "#f47e7b",
+    "Or rose": "#e6c3b4"
+  },
+  "samsung-galaxy-s25-edge": {
+    "Bleu clair titane": "#d3dceb",
+    "Argent titane": "#c9c9c9",
+    "Noir absolu": "#222326"
+  },
+  "samsung-galaxy-s25-ultra": {
+    "Bleu titane": "#a2aabe",
+    "Noir titane": "#353538",
+    "Gris titane": "#99928a",
+    "Argent titane": "#d5d6d3"
+  },
+  "samsung-galaxy-s26": {
+    "Violet": "#494763",
+    "Bleu": "#c4d9e7",
+    "Noir": "#27282b",
+    "Blanc": "#f7f6f7",
+    "Argent": "#c8c8c8",
+    "Or rose": "#ebc7bd"
+  },
+  "samsung-galaxy-s26-plus": {
+    "Violet": "#494763",
+    "Bleu": "#c4d9e7",
+    "Noir": "#27282b",
+    "Blanc": "#f7f6f7",
+    "Argent": "#c8c8c8",
+    "Or rose": "#ebc7bd"
+  },
+  "samsung-galaxy-s26-ultra": {
+    "Violet": "#494763",
+    "Bleu": "#c4d9e7",
+    "Noir": "#27282b",
+    "Blanc": "#f7f6f7",
+    "Argent": "#c8c8c8",
+    "Or rose": "#ebc7bd"
+  },
+  "samsung-galaxy-s26-fe": {
+    "Pistache": "#c7dcd4",
+    "Bleu": "#b8c9dd"
+  },
+  "samsung-galaxy-xcover7": {
+    "Noir": "#333437"
+  },
+  "samsung-galaxy-xcover7-pro": {
+    "Noir": "#333437"
+  },
+  "samsung-galaxy-z-flip3-5g": {
+    "Lavande": "#c8bbd8",
+    "Crème": "#eae3c6",
+    "Vert": "#495956",
+    "Noir": "#26262b"
+  },
+  "samsung-galaxy-z-flip4": {
+    "Violet": "#c4b8db",
+    "Graphite": "#414142",
+    "Bleu": "#b5c5e0",
+    "Or rose": "#e8c9be"
+  },
+  "samsung-galaxy-z-fold6": {
+    "Bleu nuit": "#34394d",
+    "Gris": "#93949a",
+    "Rose": "#ebcdd2",
+    "Blanc": "#f5f4f3"
+  },
+  "samsung-galaxy-z-flip7": {
+    "Bleu nuit": "#23365e",
+    "Noir absolu": "#202125",
+    "Vert d’eau": "#c1ded8",
+    "Corail": "#e86e70"
+  },
+  "samsung-galaxy-z-fold7": {
+    "Bleu nuit": "#23365e",
+    "Noir absolu": "#202125",
+    "Vert d’eau": "#c1ded8",
+    "Gris": "#a2a2a3"
+  },
+  "samsung-galaxy-z-flip7-fe": {
+    "Noir": "#202125",
+    "Blanc": "#f2f1f1"
+  },
+  "samsung-galaxy-z-flip8": {
+    "Rose": "#eab8d2",
+    "Graphite": "#35363b",
+    "Blanc": "#f7f5f4",
+    "Vert d’eau": "#dce6cf"
+  },
+  "samsung-galaxy-z-fold8": {
+    "Lavande": "#c8c1da",
+    "Graphite": "#35363b",
+    "Blanc": "#f6f5f4",
+    "Pistache": "#dce4cd"
+  },
+  "samsung-galaxy-z-fold8-ultra": {
+    "Graphite": "#45454c",
+    "Vert": "#556552"
+  },
+  "samsung-galaxy-a08": {
+    "Bleu marine": "#041e42",
+    "Vert": "#477a7b",
+    "Lavande": "#cbd3ea"
+  },
+  "samsung-galaxy-a13-5g": {
+    "Bleu clair": "#bbd9ec",
+    "Noir": "#29292c"
+  },
+  "samsung-galaxy-a24": {
+    "Noir": "#292929",
+    "Vert": "#baceab",
+    "Argent": "#c0c0c0"
+  },
+  "samsung-galaxy-a35-5g": {
+    "Lilas": "#cbbfdf",
+    "Bleu": "#d6e3f2",
+    "Bleu nuit": "#292c40",
+    "Lime": "#e7efbd"
+  },
+  "samsung-galaxy-s21-fe-5g": {
+    "Olive": "#a6a38b",
+    "Graphite": "#39393c",
+    "Lavande": "#c9badd",
+    "Blanc": "#f1f1f1"
+  },
+  "samsung-galaxy-s22-ultra": {
+    "Bordeaux": "#6c3942",
+    "Vert": "#354b4a",
+    "Noir Phantom": "#28282b",
+    "Blanc": "#f4f4f4"
+  },
+  "samsung-galaxy-s23-fe": {
+    "Menthe": "#d1e4dc",
+    "Graphite": "#33383c",
+    "Crème": "#efeee4",
+    "Violet": "#625777"
+  },
+  "samsung-galaxy-s24": {
+    "Violet cobalt": "#58516c",
+    "Jaune ambre": "#f3e6ba",
+    "Gris marbre": "#c5c5c6",
+    "Noir onyx": "#38383b"
+  },
+  "samsung-galaxy-s24-plus": {
+    "Violet cobalt": "#58516c",
+    "Jaune ambre": "#f3e6ba",
+    "Gris marbre": "#c5c5c6",
+    "Noir onyx": "#38383b"
+  },
+  "samsung-galaxy-s24-fe": {
+    "Bleu": "#bcd0db",
+    "Menthe": "#bdd9cc",
+    "Graphite": "#3c3d3f",
+    "Gris": "#b0b0b0"
+  },
+  "samsung-galaxy-s24-ultra": {
+    "Gris titane": "#aaa598",
+    "Violet titane": "#4e475d",
+    "Jaune titane": "#ebdfb9",
+    "Noir titane": "#3b3a3f"
+  },
+  "samsung-galaxy-s25-fe": {
+    "Bleu clair": "#c0cee1",
+    "Bleu nuit": "#222e46",
+    "Noir absolu": "#222326",
+    "Blanc": "#efefef"
+  },
+  "samsung-galaxy-z-flip5": {
+    "Menthe": "#c7dcd5",
+    "Graphite": "#353639",
+    "Lavande": "#decfe4",
+    "Crème": "#efece4"
+  },
+  "samsung-galaxy-z-flip6": {
+    "Bleu": "#b4cbe0",
+    "Jaune": "#f6df9f",
+    "Menthe": "#bdded6",
+    "Gris": "#87868a"
+  },
+  "samsung-galaxy-z-fold3-5g": {
+    "Noir Phantom": "#26262a",
+    "Argent Phantom": "#bfc6d1",
+    "Vert Phantom": "#344344"
+  },
+  "samsung-galaxy-z-fold4": {
+    "Gris vert": "#536064",
+    "Noir Phantom": "#27272b",
+    "Ivoire": "#e3d8c6"
+  },
+  "samsung-galaxy-z-fold5": {
+    "Bleu glacier": "#cbdae5",
+    "Noir Phantom": "#242428",
+    "Crème": "#f2eee6"
+  },
+  "samsung-galaxy-z-fold-special-edition": {
+    "Noir": "#343537"
+  },
+  "samsung-galaxy-z-trifold": {
+    "Noir": "#27282c"
+  },
+  "poco-c65": {
+    "Noir": "#292c31",
+    "Bleu": "#759cbe",
+    "Violet": "#b6afce"
+  },
+  "poco-c75": {
+    "Noir": "#292c31",
+    "Doré": "#dbbea4",
+    "Vert": "#9dbda9"
+  },
+  "poco-c81-pro": {
+    "Noir": "#292c31",
+    "Or": "#dbbea4",
+    "Vert": "#9dbda9"
+  },
+  "poco-c85": {
+    "Noir": "#292c31",
+    "Violet": "#b6afce",
+    "Vert": "#9dbda9"
+  },
+  "poco-c95-pro": {
+    "Noir": "#292c31",
+    "Bleu": "#759cbe",
+    "Vert": "#9dbda9"
+  },
+  "poco-f5": {
+    "Noir": "#292c31",
+    "Blanc": "#f0f0ef",
+    "Bleu": "#759cbe"
+  },
+  "poco-f5-pro": {
+    "Blanc": "#f0f0ef",
+    "Noir": "#292c31"
+  },
+  "poco-f6": {
+    "Noir": "#292c31",
+    "Vert": "#9dbda9",
+    "Couleur titane": "#999895"
+  },
+  "poco-f6-pro": {
+    "Blanc": "#f0f0ef",
+    "Noir": "#292c31"
+  },
+  "poco-f7": {
+    "Blanc": "#f0f0ef",
+    "Noir": "#292c31",
+    "Argent": "#c2c7ce"
+  },
+  "poco-f7-pro": {
+    "Bleu": "#759cbe",
+    "Argent": "#c2c7ce",
+    "Noir": "#292c31"
+  },
+  "poco-f7-ultra": {
+    "Noir": "#292c31",
+    "Jaune": "#f7c641"
+  },
+  "poco-f8-pro": {
+    "Noir": "#292c31",
+    "Argent": "#c2c7ce",
+    "Bleu": "#759cbe"
+  },
+  "poco-f8-ultra": {
+    "Bleu": "#567494",
+    "Noir": "#292c31"
+  },
+  "poco-f9-pro": {
+    "Noir": "#292c31",
+    "Blanc": "#f0f0ef",
+    "Vert": "#9dbda9"
+  },
+  "poco-f9-ultra": {
+    "Noir": "#292c31",
+    "Rouge": "#942e36"
+  },
+  "poco-m6-pro": {
+    "Noir": "#292c31",
+    "Bleu": "#759cbe",
+    "Violet": "#b6afce"
+  },
+  "poco-m8": {
+    "Noir": "#292c31",
+    "Argent": "#c2c7ce",
+    "Vert": "#9dbda9"
+  },
+  "poco-m8-pro": {
+    "Noir": "#292c31",
+    "Argent": "#c2c7ce",
+    "Vert": "#9dbda9"
+  },
+  "poco-x5-5g": {
+    "Noir": "#292c31",
+    "Vert": "#9dbda9",
+    "Bleu": "#759cbe"
+  },
+  "poco-x5-pro-5g": {
+    "Jaune": "#f7c641",
+    "Bleu": "#759cbe",
+    "Noir": "#292c31"
+  },
+  "poco-x6-5g": {
+    "Noir": "#292c31",
+    "Blanc": "#f0f0ef",
+    "Bleu": "#759cbe"
+  },
+  "poco-x6-pro-5g": {
+    "Noir": "#292c31",
+    "Jaune": "#f7c641",
+    "Gris": "#999895"
+  },
+  "poco-x7": {
+    "Argent": "#c2c7ce",
+    "Vert": "#9dbda9",
+    "Noir": "#292c31"
+  },
+  "poco-x7-pro": {
+    "Noir": "#292c31",
+    "Vert": "#9dbda9",
+    "Jaune": "#f7c641"
+  },
+  "poco-x8": {
+    "Noir": "#292c31",
+    "Blanc": "#f0f0ef",
+    "Orange": "#ef7854"
+  },
+  "poco-x8-pro": {
+    "Noir": "#292c31",
+    "Vert": "#9dbda9",
+    "Blanc": "#f0f0ef",
+    "Jaune": "#f7c641"
+  },
+  "poco-x8-pro-max": {
+    "Bleu": "#bbdbed",
+    "Blanc": "#f0f0ef",
+    "Noir": "#292c31"
+  },
+  "poco-x8s": {
+    "Noir": "#292c31",
+    "Bleu": "#759cbe",
+    "Blanc": "#f0f0ef"
+  },
+  "redmi-12": {
+    "Midnight Black": "#292c31",
+    "Sky Blue": "#add1e6",
+    "Polar Silver": "#c2c7ce"
+  },
+  "redmi-12-5g": {
+    "Midnight Black": "#292c31",
+    "Sky Blue": "#add1e6",
+    "Polar Silver": "#c2c7ce"
+  },
+  "redmi-12c": {
+    "Gris Graphite": "#464851",
+    "Bleu Océan": "#759cbe",
+    "Vert Menthe": "#b9e2d6",
+    "Violet Lavande": "#b6afce"
+  },
+  "redmi-13": {
+    "Noir": "#292c31",
+    "Rose": "#efbcc8",
+    "Bleu": "#759cbe"
+  },
+  "redmi-13c": {
+    "Noir de minuit": "#292c31",
+    "Bleu marine": "#294266",
+    "Blanc Glacier": "#f0f0ef",
+    "Thé vert": "#9dbda9"
+  },
+  "redmi-13c-5g": {
+    "Noir": "#292c31",
+    "Bleu": "#759cbe",
+    "Argent": "#c2c7ce"
+  },
+  "redmi-14c": {
+    "Noir": "#292c31",
+    "Vert": "#9dbda9",
+    "Violet": "#b6afce",
+    "Bleu": "#637eae"
+  },
+  "redmi-15": {
+    "Violet": "#b6afce",
+    "Gris": "#999895",
+    "Noir": "#292c31"
+  },
+  "redmi-15-5g": {
+    "Vert": "#9dbda9",
+    "Gris": "#999895",
+    "Noir": "#292c31"
+  },
+  "redmi-15c": {
+    "Bleu": "#759cbe",
+    "Noir": "#292c31",
+    "Vert": "#9dbda9"
+  },
+  "redmi-15c-5g": {
+    "Noir": "#292c31",
+    "Vert": "#9dbda9",
+    "Violet": "#b6afce"
+  },
+  "redmi-17": {
+    "Noir": "#292c31",
+    "Bleu profond": "#294266",
+    "Violet lotus": "#b6afce",
+    "Vert chêne": "#9dbda9"
+  },
+  "redmi-17-5g": {
+    "Noir": "#292c31",
+    "Bleu profond": "#294266",
+    "Orange vif": "#ef7854"
+  },
+  "redmi-17c-5g": {
+    "Noir": "#292c31",
+    "Marron": "#927362",
+    "Violet": "#b6afce"
+  },
+  "redmi-a2": {
+    "Bleu clair": "#759cbe",
+    "Vert clair": "#9dbda9",
+    "Noir": "#292c31"
+  },
+  "redmi-a3": {
+    "Noir": "#292c31",
+    "Vert": "#9dbda9",
+    "Bleu": "#759cbe"
+  },
+  "redmi-a5": {
+    "Vert": "#9dbda9",
+    "Or": "#dbbea4",
+    "Noir": "#292c31"
+  },
+  "redmi-a7-pro": {
+    "Noir": "#292c31",
+    "Vert": "#9dbda9",
+    "Bleu": "#759cbe"
+  },
+  "redmi-note-12": {
+    "Or": "#ffcda6",
+    "Onyx Gray": "#292c31",
+    "Ice Blue": "#add1e6",
+    "Mint Green": "#b9e2d6"
+  },
+  "redmi-note-12-5g": {
+    "Gris Onyx": "#292c31",
+    "Bleu Givre": "#add1e6",
+    "Vert Forêt": "#35584d"
+  },
+  "redmi-note-12-pro": {
+    "Bleu étoile": "#759cbe",
+    "Gris graphite": "#464851",
+    "Blanc polaire": "#f0f0ef",
+    "Bleu glacier": "#add1e6"
+  },
+  "redmi-note-12-pro-5g": {
+    "Blanc Polaire": "#f0f0ef",
+    "Noir Minuit": "#292c31",
+    "Bleu Ciel": "#add1e6"
+  },
+  "redmi-note-12-pro-plus-5g": {
+    "Blanc Polaire": "#f0f0ef",
+    "Noir Minuit": "#292c31",
+    "Bleu Ciel": "#add1e6"
+  },
+  "redmi-note-13": {
+    "Noir de minuit": "#292c31",
+    "Vert menthe": "#b9e2d6",
+    "Bleu givré": "#add1e6"
+  },
+  "redmi-note-13-5g": {
+    "Noir": "#292c31",
+    "Blanc": "#f0f0ef",
+    "Bleu": "#759cbe"
+  },
+  "redmi-note-13-pro": {
+    "Midnight Black": "#292c31",
+    "Forest Green": "#35584d",
+    "Lavender Purple": "#b6afce"
+  },
+  "redmi-note-13-pro-5g": {
+    "Noir": "#292c31",
+    "Violet": "#b6afce",
+    "Bleu": "#759cbe"
+  },
+  "redmi-note-13-pro-plus-5g": {
+    "Midnight Black": "#292c31",
+    "Moonlight White": "#f0f0ef",
+    "Aurora Purple": "#b6afce",
+    "Argenté": "#c2c7ce"
+  },
+  "redmi-note-14": {
+    "Vert": "#d4e89b",
+    "Noir": "#292c31",
+    "Bleu": "#759cbe"
+  },
+  "redmi-note-14-5g": {
+    "Noir": "#292c31",
+    "Vert": "#9dbda9",
+    "Violet": "#b6afce"
+  },
+  "redmi-note-14-pro": {
+    "Bleu": "#8db6c6",
+    "Noir": "#292c31",
+    "Violet": "#b6afce",
+    "Sable": "#dbbea4"
+  },
+  "redmi-note-14-pro-5g": {
+    "Noir": "#292c31",
+    "Vert": "#9dbda9",
+    "Violet": "#b6afce",
+    "Sable": "#dbbea4"
+  },
+  "redmi-note-14-pro-plus-5g": {
+    "Bleu": "#afd6d8",
+    "Noir": "#292c31",
+    "Violet": "#b6afce",
+    "Couleur limitée sable": "#dbbea4"
+  },
+  "redmi-note-15": {
+    "Noir": "#292c31",
+    "Bleu": "#759cbe",
+    "Vert": "#9dbda9"
+  },
+  "redmi-note-15-5g": {
+    "Noir": "#292c31",
+    "Bleu": "#759cbe",
+    "Violet": "#b6afce"
+  },
+  "redmi-note-15-pro": {
+    "Noir": "#292c31",
+    "Bleu": "#759cbe",
+    "Gris Titane": "#999895"
+  },
+  "redmi-note-15-pro-5g": {
+    "Noir": "#292c31",
+    "Bleu": "#759cbe",
+    "Gris Titane": "#999895"
+  },
+  "redmi-note-15-pro-plus-5g": {
+    "Noir": "#292c31",
+    "Bleu": "#759cbe",
+    "Moka": "#927362"
+  },
+  "redmi-note-17": {
+    "Noir": "#292c31",
+    "Bleu": "#759cbe",
+    "Violet": "#b6afce"
+  },
+  "redmi-note-17-5g": {
+    "Noir": "#292c31",
+    "Bleu": "#759cbe",
+    "Violet": "#b6afce"
+  },
+  "redmi-note-17-pro-5g": {
+    "Noir": "#292c31",
+    "Violet": "#b6afce",
+    "Bleu": "#759cbe"
+  },
+  "redmi-note-17-pro-max-5g": {
+    "Noir": "#292c31",
+    "Vert": "#9dbda9",
+    "Blanc photochromique": "#f0f0ef"
+  },
+  "xiaomi-13": {
+    "Blanc": "#f0f0ef",
+    "Noir": "#292c31",
+    "Vert": "#9dbda9"
+  },
+  "xiaomi-13-lite": {
+    "Rose": "#efbcc8",
+    "Noir": "#292c31",
+    "Bleu": "#759cbe"
+  },
+  "xiaomi-13-pro": {
+    "Blanc céramique": "#f0f0ef",
+    "Noir céramique": "#292c31"
+  },
+  "xiaomi-13-ultra": {
+    "Noir": "#292c31",
+    "Vert": "#9dbda9"
+  },
+  "xiaomi-13t": {
+    "Noir": "#292c31",
+    "Vert": "#9dbda9",
+    "Alpine Blue": "#759cbe"
+  },
+  "xiaomi-13t-pro": {
+    "Noir": "#292c31",
+    "Vert": "#9dbda9",
+    "Bleu": "#759cbe"
+  },
+  "xiaomi-14": {
+    "Noir": "#292c31",
+    "Blanc": "#f0f0ef",
+    "Vert": "#9dbda9"
+  },
+  "xiaomi-14-ultra": {
+    "Blanc": "#f0f0ef",
+    "Noir": "#292c31"
+  },
+  "xiaomi-14t": {
+    "Vert": "#9dbda9",
+    "Noir titane": "#292c31",
+    "Gris titane": "#999895",
+    "Bleu titane": "#829cb6"
+  },
+  "xiaomi-14t-pro": {
+    "Noir titane": "#292c31",
+    "Bleu titane": "#829cb6",
+    "Gris titane": "#999895"
+  },
+  "xiaomi-15": {
+    "Argent": "#c2c7ce",
+    "Blanc": "#f0f0ef",
+    "Noir": "#292c31",
+    "Vert": "#9dbda9"
+  },
+  "xiaomi-15-ultra": {
+    "Blanc": "#f0f0ef",
+    "Noir": "#292c31",
+    "Chrome": "#c2c7ce"
+  },
+  "xiaomi-15t": {
+    "Noir": "#292c31",
+    "Gris": "#999895",
+    "Rose Gold": "#efbcc8"
+  },
+  "xiaomi-15t-pro": {
+    "Noir": "#292c31",
+    "Gris": "#999895",
+    "Moka": "#927362"
+  },
+  "xiaomi-17": {
+    "Rose": "#efbcc8",
+    "Bleu": "#759cbe",
+    "Noir": "#292c31",
+    "Vert": "#296150"
+  },
+  "xiaomi-17-ultra": {
+    "Noir": "#292c31",
+    "Blanc": "#f0f0ef",
+    "Vert": "#9dbda9"
+  },
+  "xiaomi-17t": {
+    "Noir": "#292c31",
+    "Blanc": "#f0f0ef",
+    "Bleu": "#759cbe",
+    "Violet": "#b6afce"
+  },
+  "xiaomi-17t-pro": {
+    "Noir": "#292c31",
+    "Violet": "#b6afce",
+    "Bleu": "#759cbe"
+  },
+  "xiaomi-18-pro": {
+    "Blanc": "#f0f0ef",
+    "Noir": "#292c31",
+    "Bleu Cosmos": "#303169",
+    "Bordeaux": "#942e36"
+  },
+  "xiaomi-18-pro-max": {
+    "Blanc": "#f0f0ef",
+    "Noir": "#292c31",
+    "Bleu Cosmos": "#303169",
+    "Bordeaux": "#942e36"
+  },
+  "xiaomi-mix-flip": {
+    "Noir": "#292c31",
+    "Violet": "#b6afce"
+  },
+  "google-pixel-6": {
+    "Vert océan": "#9fbab6",
+    "Noir carbone": "#292b30",
+    "Corail": "#ed814f"
+  },
+  "google-pixel-6-pro": {
+    "Noir carbone": "#292b30",
+    "Blanc": "#f0eee9",
+    "Sable": "#e7d4b8"
+  },
+  "google-pixel-6a": {
+    "Sauge": "#9db0a1",
+    "Chalk": "#f0eee9",
+    "Charbon": "#292b30"
+  },
+  "google-pixel-7": {
+    "Citronnelle": "#e0e7bb",
+    "Neige": "#f2f2ef",
+    "Obsidienne": "#292a2d"
+  },
+  "google-pixel-7-pro": {
+    "Vert sauge": "#767e77",
+    "Neige": "#f2f2ef",
+    "Obsidienne": "#292a2d"
+  },
+  "google-pixel-7a": {
+    "Bleu océan": "#a7bedc",
+    "Corail": "#ed814f",
+    "Blanc": "#f0eee9",
+    "Charbon": "#292b30"
+  },
+  "google-pixel-8": {
+    "Rose": "#efc3ca",
+    "Vert sauge": "#82887f",
+    "Obsidienne": "#292a2d"
+  },
+  "google-pixel-8-pro": {
+    "Bleu Azur": "#8ab8ee",
+    "Porcelaine": "#f0eee9",
+    "Obsidienne": "#292a2d"
+  },
+  "google-pixel-8a": {
+    "Aloe": "#bceba7",
+    "Bleu Azur": "#779fdc",
+    "Porcelaine": "#f0eee9",
+    "Obsidienne": "#292a2d"
+  },
+  "google-pixel-9": {
+    "Rose vif": "#f697b4",
+    "Vert amande": "#c7d6ba",
+    "Obsidienne": "#292a2d",
+    "Porcelaine": "#f0eee9"
+  },
+  "google-pixel-9-pro": {
+    "Rose quartz": "#e9ced0",
+    "Vert sauge": "#878c82",
+    "Obsidienne": "#292a2d",
+    "Porcelaine": "#f0eee9"
+  },
+  "google-pixel-9-pro-xl": {
+    "Rose quartz": "#e9ced0",
+    "Vert sauge": "#878c82",
+    "Obsidienne": "#292a2d",
+    "Porcelaine": "#f0eee9"
+  },
+  "google-pixel-9-pro-fold": {
+    "Porcelaine": "#f0eee9",
+    "Obsidienne": "#292a2d"
+  },
+  "google-pixel-fold": {
+    "Porcelaine": "#f0eee9",
+    "Obsidienne": "#292a2d"
+  },
+  "google-pixel-9a": {
+    "Iris": "#b8aed0",
+    "Pivoine": "#f588a8",
+    "Porcelaine": "#f0eee9",
+    "Obsidienne": "#292a2d"
+  },
+  "google-pixel-10": {
+    "Indigo": "#546bbe",
+    "Frost": "#bfd6eb",
+    "Obsidian": "#292b30",
+    "Citronnelle": "#dce691"
+  },
+  "google-pixel-10-pro": {
+    "Moonstone": "#8691a3",
+    "Jade": "#92b4a1",
+    "Obsidian": "#292b30",
+    "Porcelaine": "#f0eee9"
+  },
+  "google-pixel-10-pro-xl": {
+    "Moonstone": "#8691a3",
+    "Jade": "#92b4a1",
+    "Obsidian": "#292b30",
+    "Porcelaine": "#f0eee9"
+  },
+  "google-pixel-10-pro-fold": {
+    "Moonstone": "#8691a3",
+    "Jade": "#92b4a1"
+  },
+  "google-pixel-10a": {
+    "Lavande": "#888ddd",
+    "Baie": "#ed485d",
+    "Brume": "#dce0d4",
+    "Obsidian": "#292b30"
+  },
+  "google-pixel-11": {
+    "Hibiscus": "#e14587",
+    "Pistache": "#cdcf73",
+    "Frost": "#bfd6eb",
+    "Obsidian": "#292b30"
+  },
+  "google-pixel-11-pro": {
+    "Canyon": "#e9907e",
+    "Brume": "#cee0dc",
+    "Olive": "#83876a",
+    "Obsidian": "#292b30"
+  },
+  "google-pixel-11-pro-xl": {
+    "Canyon": "#e9907e",
+    "Brume": "#cee0dc",
+    "Olive": "#83876a",
+    "Obsidian": "#292b30"
+  },
+  "google-pixel-11-pro-fold": {
+    "Olive": "#83876a",
+    "Obsidian": "#292b30"
+  },
+  "honor-200": {
+    "Vert émeraude": "#98bfbd",
+    "Noir": "#292b30"
+  },
+  "honor-200-lite": {
+    "Cyan lac": "#9dd5dc",
+    "Noir minuit": "#292b30"
+  },
+  "honor-200-pro": {
+    "Cyan océan": "#b4d9d4",
+    "Noir": "#292b30",
+    "Blanc": "#f0eee9"
+  },
+  "honor-200-smart": {
+    "Vert forêt": "#35584d",
+    "Noir minuit": "#292b30"
+  },
+  "honor-400": {
+    "Argent": "#b1b1b6",
+    "Noir minuit": "#292b30",
+    "Sable": "#e7d4b8"
+  },
+  "honor-400-lite": {
+    "Gris velours": "#b1b1b6",
+    "Noir velours": "#292b30"
+  },
+  "honor-400-pro": {
+    "Gris": "#b1b1b6",
+    "Bleu clair": "#bfd6eb",
+    "Noir": "#292b30"
+  },
+  "honor-400-smart": {
+    "Or désert": "#e7d4b8",
+    "Noir velours": "#292b30"
+  },
+  "honor-400-smart-5g": {
+    "Or désert": "#e7d4b8",
+    "Noir velours": "#292b30"
+  },
+  "honor-600": {
+    "Orange": "#f08043",
+    "Noir": "#292b30",
+    "Blanc": "#f0eee9"
+  },
+  "honor-600-pro": {
+    "Orange": "#f08043",
+    "Noir": "#292b30",
+    "Blanc": "#f0eee9"
+  },
+  "honor-600-lite": {
+    "Vert menthe": "#b9e2d6",
+    "Gris velours": "#b1b1b6",
+    "Noir velours": "#292b30"
+  },
+  "honor-600-smart-5g": {
+    "Blanc": "#f0eee9",
+    "Noir": "#292b30"
+  },
+  "honor-70-lite": {
+    "Bleu": "#779abb",
+    "Noir": "#292b30"
+  },
+  "honor-90": {
+    "Vert émeraude": "#35584d",
+    "Noir minuit": "#292b30",
+    "Argent": "#b1b1b6"
+  },
+  "honor-90-lite": {
+    "Bleu": "#4b8f9b",
+    "Noir": "#292b30"
+  },
+  "honor-90-smart-5g": {
+    "Bleu": "#4b8f9b",
+    "Noir": "#292b30"
+  },
+  "honor-magic-v2": {
+    "Violet": "#776f88",
+    "Noir": "#292b30"
+  },
+  "honor-magic-v2-rsr-porsche-design": {
+    "Gris agate": "#48484c"
+  },
+  "honor-magic6-rsr-porsche-design": {
+    "Gris agate": "#48484c"
+  },
+  "honor-magic-v3": {
+    "Vert forêt": "#35584d",
+    "Noir": "#292b30"
+  },
+  "honor-magic-v5": {
+    "Or": "#e7d4b8",
+    "Noir": "#292b30"
+  },
+  "honor-magic-v6": {
+    "Rouge": "#922c27",
+    "Or": "#e7d4b8",
+    "Noir": "#292b30"
+  },
+  "honor-magic5-lite": {
+    "Vert émeraude": "#35584d",
+    "Noir": "#292b30",
+    "Argent": "#b1b1b6"
+  },
+  "honor-magic5-pro": {
+    "Vert": "#82a49c",
+    "Noir": "#292b30"
+  },
+  "honor-magic6-lite": {
+    "Orange": "#ed814f",
+    "Noir minuit": "#292b30",
+    "Vert": "#92b4a1"
+  },
+  "honor-magic6-pro": {
+    "Vert": "#bac7b1",
+    "Noir": "#292b30"
+  },
+  "honor-magic7-lite": {
+    "Violet titane": "#a2889c",
+    "Noir titane": "#292b30"
+  },
+  "honor-magic7-pro": {
+    "Bleu clair": "#bfd6eb",
+    "Noir minuit": "#292b30",
+    "Gris": "#b1b1b6"
+  },
+  "honor-magic7-rsr-porsche-design": {
+    "Violet": "#72647b",
+    "Gris": "#b1b1b6"
+  },
+  "honor-magic8-lite": {
+    "Vert forêt": "#35584d",
+    "Noir minuit": "#292b30",
+    "Rouge": "#b13648"
+  },
+  "honor-magic8-pro": {
+    "Cyan ciel": "#accdda",
+    "Noir": "#292b30",
+    "Or": "#e7d4b8"
+  },
+  "honor-magic9-pro-max": {
+    "Vert": "#afc258"
+  },
+  "honor-x5c-plus": {
+    "Cyan océan": "#b3d8d1",
+    "Noir minuit": "#292b30"
+  },
+  "honor-x6a": {
+    "Bleu clair": "#bfd6eb",
+    "Noir": "#292b30"
+  },
+  "honor-x7a": {
+    "Bleu clair": "#bfd6eb",
+    "Noir": "#292b30"
+  },
+  "honor-x6b": {
+    "Violet étoilé": "#b8aed0",
+    "Noir minuit": "#292b30",
+    "Vert": "#92b4a1"
+  },
+  "honor-x7b": {
+    "Vert émeraude": "#35584d",
+    "Argent": "#b1b1b6",
+    "Noir": "#292b30"
+  },
+  "honor-x8b": {
+    "Vert émeraude": "#35584d",
+    "Argent": "#b1b1b6",
+    "Noir": "#292b30"
+  },
+  "honor-x9b": {
+    "Orange": "#ed814f",
+    "Vert émeraude": "#35584d",
+    "Argent": "#b1b1b6"
+  },
+  "honor-x9c": {
+    "Violet": "#947a90",
+    "Noir": "#292b30",
+    "Vert menthe": "#b9e2d6"
+  },
+  "vivo-v23-5g": {
+    "Or étincelant": "#e7d4b8",
+    "Noir étoilé": "#292b30"
+  },
+  "vivo-v29-lite-5g": {
+    "Or envoûtant": "#e7d4b8",
+    "Noir étincelant": "#292b30"
+  },
+  "vivo-v30": {
+    "Vert": "#92b4a1",
+    "Noir": "#292b30",
+    "Blanc": "#f0eee9",
+    "Bleu": "#779abb"
+  },
+  "vivo-v40": {
+    "Violet": "#b8aed0",
+    "Pêche": "#f3c3b4",
+    "Argent": "#b1b1b6",
+    "Blanc": "#f0eee9"
+  },
+  "vivo-v70": {
+    "Or": "#e7d4b8",
+    "Brun": "#926955",
+    "Gris": "#b1b1b6",
+    "Noir": "#292b30"
+  },
+  "vivo-v70-fe": {
+    "Violet": "#b8aed0",
+    "Bleu": "#779abb",
+    "Argent": "#b1b1b6"
+  },
+  "vivo-v70-lite-5g": {
+    "Bleu titane": "#7a8baa",
+    "Noir": "#292b30",
+    "Rose": "#efc3ca"
+  },
+  "vivo-x100-pro": {
+    "Noir": "#292b30"
+  },
+  "vivo-x90-pro": {
+    "Noir": "#292b30"
+  },
+  "vivo-x200-pro": {
+    "Titane": "#b1b1b6",
+    "Noir": "#292b30",
+    "Bleu": "#779abb"
+  },
+  "vivo-x300-pro": {
+    "Brun": "#8c6241",
+    "Blanc": "#f0eee9",
+    "Bleu": "#779abb",
+    "Noir": "#292b30"
+  },
+  "vivo-x300-ultra": {
+    "Vert": "#607d5b",
+    "Noir": "#292b30",
+    "Blanc": "#f0eee9"
+  },
+  "vivo-x500-pro": {
+    "Orange": "#ed814f",
+    "Noir": "#292b30",
+    "Gris": "#b1b1b6",
+    "Blanc": "#f0eee9"
+  },
+  "vivo-x500-pro-max": {
+    "Orange": "#ed814f",
+    "Noir": "#292b30",
+    "Gris": "#b1b1b6",
+    "Blanc": "#f0eee9"
+  },
+  "vivo-x80": {
+    "Bleu": "#779abb",
+    "Noir": "#292b30"
+  },
+  "vivo-y21-5g": {
+    "Or": "#e7d4b8",
+    "Noir": "#292b30"
+  },
+  "vivo-y31-5g": {
+    "Noir": "#292b30",
+    "Blanc": "#f0eee9"
+  },
+  "oppo-a18": {
+    "Noir": "#292b30"
+  },
+  "oppo-a38": {
+    "Noir": "#292b30"
+  },
+  "oppo-a40": {
+    "Noir étincelant": "#292b30",
+    "Blanc étoilé": "#f0eee9"
+  },
+  "oppo-a40m": {
+    "Noir scintillant": "#292b30"
+  },
+  "oppo-a5": {
+    "Blanc brumeux": "#f0eee9",
+    "Violet de minuit": "#453950"
+  },
+  "oppo-a5-5g": {
+    "Noir vert": "#1e3832"
+  },
+  "oppo-a5-pro": {
+    "Noir Marron": "#463731",
+    "Bleu Plume": "#779abb"
+  },
+  "oppo-a5-pro-5g": {
+    "Noir Marron": "#463731",
+    "Vert Olive": "#83876a"
+  },
+  "oppo-a58": {
+    "Noir": "#292b30"
+  },
+  "oppo-a5m": {
+    "Pourpre foncé": "#b8aed0"
+  },
+  "oppo-a5x": {
+    "Noir bleu": "#203648"
+  },
+  "oppo-a6-5g": {
+    "Noir Saphir": "#272e53",
+    "Or Aurore": "#e7d4b8"
+  },
+  "oppo-a6-pro-5g": {
+    "Noir Stellaire": "#292b30",
+    "Titane Lunaire": "#b1b1b6"
+  },
+  "oppo-a60": {
+    "Violet Minuit": "#453950",
+    "Bleu Ondulé": "#779abb"
+  },
+  "oppo-a60-5g": {
+    "Noir rouge": "#452c31"
+  },
+  "oppo-a6k": {
+    "Cristal Noir": "#292b30",
+    "Cristal Bleu": "#779abb"
+  },
+  "oppo-a6x": {
+    "Noir Violet": "#352b40",
+    "Bleu Glacier": "#bfd6eb"
+  },
+  "oppo-a6x-5g": {
+    "Noir Violet": "#352b40",
+    "Bleu Glacier": "#bfd6eb"
+  },
+  "oppo-a7-pro-5g": {
+    "Shine Titanium": "#b1b1b6",
+    "Surfing Blue": "#779abb"
+  },
+  "oppo-a78": {
+    "Noir Brume": "#292b30",
+    "Vert d'eau": "#92b4a1"
+  },
+  "oppo-a78-5g": {
+    "Noir": "#292b30",
+    "Glowing Blue": "#779abb"
+  },
+  "oppo-a79-5g": {
+    "Noir Mystère": "#292b30"
+  },
+  "oppo-a80-5g": {
+    "Noir étoilé": "#292b30"
+  },
+  "oppo-a98-5g": {
+    "Cool Black": "#292b30"
+  },
+  "oppo-find-n2-flip": {
+    "Astral Black": "#292b30",
+    "Moonlit Purple": "#b8aed0"
+  },
+  "oppo-find-n3": {
+    "Classic Black": "#292b30",
+    "Champagne Gold": "#e7d4b8"
+  },
+  "oppo-find-n6": {
+    "Stellar Titanium": "#b1b1b6",
+    "Blossom Orange": "#ed814f"
+  },
+  "oppo-find-x10": {
+    "Corail Éclatant": "#ed814f",
+    "Gris Brume": "#b1b1b6",
+    "Bleu Glacier": "#bfd6eb",
+    "Vert Olive": "#83876a"
+  },
+  "oppo-find-x10-pro-max": {
+    "Gris Titane": "#b1b1b6",
+    "Blanc Lune": "#f0eee9"
+  },
+  "oppo-find-x8": {
+    "Noir": "#292b30",
+    "Shell Pink": "#efc3ca",
+    "Star Grey": "#b1b1b6"
+  },
+  "oppo-find-x8-pro": {
+    "Blanc Perle": "#f0eee9",
+    "Noir Stellaire": "#292b30"
+  },
+  "oppo-find-x9": {
+    "Noir Stellaire": "#292b30",
+    "Gris Titane": "#b1b1b6"
+  },
+  "oppo-find-x9-pro": {
+    "Blanc Soie": "#f0eee9",
+    "Charbon Titane": "#292b30"
+  },
+  "oppo-find-x9-ultra": {
+    "Orange Canyon": "#ed814f",
+    "Brun": "#664331"
+  },
+  "oppo-reno10": {
+    "Gris argenté": "#b1b1b6"
+  },
+  "oppo-reno10-pro": {
+    "Gris argenté": "#b1b1b6"
+  },
+  "oppo-reno12": {
+    "Noir Scintillant": "#292b30",
+    "Argent Stellaire": "#b1b1b6"
+  },
+  "oppo-reno12-f": {
+    "Orange ambré": "#ed814f",
+    "Gris mat": "#b1b1b6"
+  },
+  "oppo-reno12-f-5g": {
+    "Vert sombre": "#223d35"
+  },
+  "oppo-reno12-fs-5g": {
+    "Vert Olive": "#83876a"
+  },
+  "oppo-reno12-pro": {
+    "Noir Stellaire": "#292b30",
+    "Argent Aurore": "#b1b1b6"
+  },
+  "oppo-reno13": {
+    "Blanc papillon": "#f0eee9",
+    "Bleu saphir": "#272e53"
+  },
+  "oppo-reno13-f": {
+    "Graphite": "#292b30",
+    "Violet papillon": "#b8aed0",
+    "Bleu saphir": "#272e53"
+  },
+  "oppo-reno13-fs-5g": {
+    "Graphite": "#292b30",
+    "Violet papillon": "#b8aed0",
+    "Bleu saphir": "#272e53"
+  },
+  "oppo-reno13-pro": {
+    "Graphite": "#292b30",
+    "Violet Papillon": "#b8aed0"
+  },
+  "oppo-reno14": {
+    "Blanc opale": "#f0eee9",
+    "Vert émeraude": "#35584d"
+  },
+  "oppo-reno14-f": {
+    "Bleu opale": "#779abb",
+    "Vert émeraude": "#35584d"
+  },
+  "oppo-reno14-fs-5g": {
+    "Bleu opale": "#779abb",
+    "Vert émeraude": "#35584d"
+  },
+  "oppo-reno15": {
+    "Noir crépuscule": "#28354b",
+    "Aurore Blanche": "#f0eee9"
+  },
+  "oppo-reno15-f": {
+    "Noir crépuscule": "#28354b",
+    "Bleu Aurore": "#779abb"
+  },
+  "oppo-reno15-fs": {
+    "Noir crépuscule": "#28354b",
+    "Bleu Aurore": "#779abb"
+  },
+  "oppo-reno15-pro": {
+    "Brun crépuscule": "#705142",
+    "Bleu Aurore": "#779abb"
+  },
+  "oppo-reno16": {
+    "Violet Noir": "#382739",
+    "Blanc Pop": "#f0eee9"
+  },
+  "oppo-reno16-f": {
+    "Violet Noir": "#382739",
+    "Blanc Pop": "#f0eee9"
+  },
+  "oppo-reno16-fs": {
+    "Violet Noir": "#382739",
+    "Blanc Pop": "#f0eee9"
+  },
+  "oppo-reno16-pro": {
+    "Starlight Black": "#292b30",
+    "Blanc Pop": "#f0eee9"
+  },
+  "oppo-reno8-t": {
+    "Noir de Minuit": "#292b30",
+    "Orange Crépuscule": "#ed814f"
+  },
+  "oppo-reno11": {
+    "Vert": "#92b4a1",
+    "Gris": "#b1b1b6"
+  },
+  "oppo-reno14-pro": {
+    "Blanc": "#f0eee9"
+  },
+  "oppo-find-n3-flip": {
+    "Noir": "#292b30",
+    "Crème": "#e7d4b8"
+  },
+  "oppo-find-n5": {
+    "Noir": "#292b30",
+    "Blanc": "#f0eee9"
+  },
+  "realme-11-pro-plus-5g": {
+    "Beige Sunrise": "#e7d4b8",
+    "Vert Oasis": "#92b4a1",
+    "Noir Astral": "#292b30"
+  },
+  "realme-12-plus-5g": {
+    "Vert": "#3f7862",
+    "Beige": "#e7d4b8"
+  },
+  "realme-12-pro": {
+    "Bleu": "#264674",
+    "Beige": "#e7d4b8"
+  },
+  "realme-12-pro-plus-5g": {
+    "Bleu": "#264674",
+    "Beige": "#e7d4b8"
+  },
+  "realme-12x-5g": {
+    "Vert plume": "#92b4a1",
+    "Noir lumineux": "#292b30"
+  },
+  "realme-14-5g": {
+    "Argent Mecha": "#b1b1b6",
+    "Titane tempête": "#615955",
+    "Rose guerrier": "#efc3ca"
+  },
+  "realme-14-pro-5g": {
+    "Blanc perle": "#f0eee9",
+    "Gris suède": "#b1b1b6"
+  },
+  "realme-14-pro-plus-5g": {
+    "Blanc perle": "#f0eee9",
+    "Gris suède": "#b1b1b6",
+    "Violet": "#583989"
+  },
+  "realme-14t-5g": {
+    "Vert": "#277e7c",
+    "Noir obsidienne": "#292b30",
+    "Violet ouragan": "#b8aed0"
+  },
+  "realme-14x-5g": {
+    "Vert péridot": "#92b4a1",
+    "Noir carbone": "#292b30"
+  },
+  "realme-16-5g": {
+    "Blanc Air": "#f0eee9",
+    "Noir Air": "#292b30"
+  },
+  "realme-16-pro-5g": {
+    "Master Gold": "#e7d4b8",
+    "Violet orchidée": "#b8aed0",
+    "Pebble Grey": "#b1b1b6"
+  },
+  "realme-16-pro-plus-5g": {
+    "Master Gold": "#e7d4b8",
+    "Master Grey": "#646466"
+  },
+  "realme-c55": {
+    "Jaune pâle": "#eadba7",
+    "Noir": "#292b30"
+  },
+  "realme-c61": {
+    "Or": "#e7d4b8",
+    "Vert foncé": "#31594a"
+  },
+  "realme-c67": {
+    "Vert clair": "#c7ec8a",
+    "Noir": "#292b30"
+  },
+  "realme-c71": {
+    "Blanc cygne": "#f0eee9",
+    "Vert forêt": "#35584d"
+  },
+  "realme-c75": {
+    "Or": "#e7d4b8",
+    "Noir": "#292b30"
+  },
+  "realme-gt-6": {
+    "Argent": "#b1b1b6",
+    "Vert": "#527261"
+  },
+  "realme-gt-6t": {
+    "Argent": "#b1b1b6",
+    "Vert": "#527261"
+  },
+  "realme-gt-7": {
+    "Bleu IceSense": "#91b1cf",
+    "Noir IceSense": "#292b30"
+  },
+  "realme-gt-7-pro": {
+    "Orange martien": "#ed814f",
+    "Gris galactique": "#b1b1b6"
+  },
+  "realme-gt-7t": {
+    "Jaune": "#f1cc4a",
+    "Noir IceSense": "#292b30",
+    "Bleu IceSense": "#bfd6eb"
+  },
+  "realme-gt-8-pro": {
+    "Blanc": "#f0eee9",
+    "Bleu": "#344166"
+  },
+  "realme-note-50": {
+    "Bleu ciel": "#bfd6eb",
+    "Noir": "#292b30"
+  },
+  "realme-note-60": {
+    "Bleu ciel": "#bfd6eb",
+    "Noir": "#292b30"
+  },
+  "realme-note-70t": {
+    "Or plage": "#e7d4b8",
+    "Noir obsidienne": "#292b30"
+  },
+  "realme-p3": {
+    "Vert": "#92b4a1",
+    "Gris": "#b1b1b6"
+  },
+  "realme-p3-lite": {
+    "Vert": "#92b4a1",
+    "Blanc": "#f0eee9"
+  },
+  "asus-rog-phone-7": {
+    "Blanc": "#f0eee9",
+    "Noir": "#292b30"
+  },
+  "asus-rog-phone-7-ultimate": {
+    "Blanc": "#f0eee9"
+  },
+  "asus-rog-phone-8": {
+    "Gris": "#525256",
+    "Noir": "#292b30"
+  },
+  "asus-rog-phone-8-pro": {
+    "Noir": "#292b30"
+  },
+  "asus-rog-phone-9-pro": {
+    "Noir": "#292b30"
+  },
+  "asus-rog-phone-9": {
+    "Blanc": "#f0eee9",
+    "Noir": "#292b30"
+  },
+  "asus-zenfone-10": {
+    "Vert": "#435544",
+    "Bleu": "#303c52",
+    "Noir": "#292b30",
+    "Blanc": "#f0eee9",
+    "Rouge": "#b13648"
+  },
+  "asus-zenfone-11-ultra": {
+    "Bleu": "#779abb",
+    "Noir": "#292b30",
+    "Gris": "#b1b1b6",
+    "Orange": "#ed814f"
+  },
+  "asus-zenfone-12-ultra": {
+    "Vert menthe": "#b9e2d6",
+    "Noir": "#292b30",
+    "Rose": "#efc3ca"
+  },
+  "oneplus-11": {
+    "Vert": "#37614d",
+    "Noir": "#292b30"
+  },
+  "oneplus-12": {
+    "Vert": "#588e7e",
+    "Noir": "#292b30"
+  },
+  "oneplus-12r": {
+    "Bleu clair": "#bfd6eb",
+    "Gris": "#535458"
+  },
+  "oneplus-13": {
+    "Midnight Ocean": "#24314e",
+    "Arctic Dawn": "#f1ede8",
+    "Black Eclipse": "#292b30"
+  },
+  "oneplus-13r": {
+    "Sable": "#e7d4b8",
+    "Noir": "#292b30"
+  },
+  "oneplus-15": {
+    "Sand Storm": "#e5d9c9",
+    "Infinite Black": "#292b30",
+    "Ultra Violet": "#7c62a4"
+  },
+  "oneplus-15r": {
+    "Mint Breeze": "#bdd6cd",
+    "Charcoal Black": "#292b30"
+  },
+  "oneplus-nord-3-5g": {
+    "Vert menthe": "#b9e2d6",
+    "Gris": "#414247"
+  },
+  "oneplus-nord-4": {
+    "Argent": "#b1b1b6",
+    "Vert menthe": "#b9e2d6",
+    "Noir": "#292b30"
+  },
+  "oneplus-nord-ce3-lite-5g": {
+    "Lime": "#d5e877",
+    "Gris": "#34373c"
+  },
+  "oneplus-nord-ce4-lite-5g": {
+    "Bleu": "#3fbdee",
+    "Argent": "#b1b1b6"
+  },
+  "oneplus-nord-ce5": {
+    "Noir": "#292b30",
+    "Blanc": "#f0eee9"
+  },
+  "oneplus-open": {
+    "Vert forêt": "#35584d",
+    "Noir": "#292b30",
+    "Rouge": "#b13648"
+  },
+  "nothing-phone-2": {
+    "Blanc": "#f0eee9",
+    "Gris": "#3b3e44"
+  },
+  "nothing-phone-2a": {
+    "Blanc": "#f0eee9",
+    "Noir": "#292b30"
+  },
+  "nothing-phone-2a-plus": {
+    "Gris": "#b1b1b6",
+    "Noir": "#292b30"
+  },
+  "nothing-phone-3": {
+    "Blanc": "#f0eee9",
+    "Noir": "#292b30"
+  },
+  "nothing-phone-3a": {
+    "Blanc": "#f0eee9",
+    "Noir": "#292b30",
+    "Bleu": "#779abb"
+  },
+  "nothing-phone-3a-lite": {
+    "Blanc": "#f0eee9",
+    "Noir": "#292b30"
+  },
+  "nothing-phone-3a-pro": {
+    "Gris": "#b1b1b6",
+    "Noir": "#292b30"
+  },
+  "nothing-phone-4a": {
+    "Blanc": "#f0eee9",
+    "Noir": "#292b30"
+  },
+  "nothing-phone-4a-pro": {
+    "Argent": "#b1b1b6",
+    "Noir": "#292b30",
+    "Rose": "#efc3ca"
+  },
+  "nothing-phone-4b": {
+    "Bleu": "#779abb",
+    "Blanc": "#f0eee9"
+  },
+  "nokia-c300": {
+    "Bleu": "#355979"
+  },
+  "nokia-c32": {
+    "Rose": "#efc3ca",
+    "Vert": "#92b4a1",
+    "Noir": "#292b30"
+  },
+  "nokia-g22": {
+    "Bleu": "#224c5f",
+    "Gris": "#464246",
+    "Orange": "#ed814f"
+  },
+  "nokia-g42-5g": {
+    "Violet": "#b8aed0",
+    "Rose": "#ab446e",
+    "Gris": "#383b3c"
+  },
+  "nokia-xr21": {
+    "Vert": "#375648",
+    "Noir": "#292b30"
+  },
+  "sony-xperia-1-v": {
+    "Vert kaki": "#565c4a",
+    "Noir": "#292b30",
+    "Argent": "#b1b1b6"
+  },
+  "sony-xperia-1-vi": {
+    "Vert kaki": "#565c4a",
+    "Noir": "#292b30",
+    "Argent": "#b1b1b6"
+  },
+  "sony-xperia-1-vii": {
+    "Vert mousse": "#535b43",
+    "Noir ardoise": "#292b30",
+    "Violet orchidée": "#b8aed0"
+  },
+  "sony-xperia-1-viii": {
+    "Graphite Black": "#292b30",
+    "Iolite Silver": "#a8abbf",
+    "Garnet Red": "#773339",
+    "Native Gold": "#e7d4b8"
+  },
+  "sony-xperia-5-v": {
+    "Bleu": "#779abb",
+    "Noir": "#292b30",
+    "Argent": "#b1b1b6"
+  },
+  "sony-xperia-10-v": {
+    "Lavande": "#b8aed0",
+    "Vert sauge": "#92b4a1",
+    "Blanc": "#f0eee9",
+    "Noir": "#292b30"
+  },
+  "sony-xperia-10-vi": {
+    "Bleu": "#779abb",
+    "Noir": "#292b30",
+    "Blanc": "#f0eee9"
+  },
+  "sony-xperia-10-vii": {
+    "Turquoise": "#8ecbc5",
+    "Noir": "#292b30",
+    "Blanc": "#f0eee9"
+  },
+  "sony-xperia-10-viii": {
+    "Frozen White": "#f0eee9",
+    "Frosted Grey": "#bcbcc0",
+    "Misty Lilac": "#c5b9d1"
+  },
+  "motorola-edge-40": {
+    "Noir": "#292b30"
+  },
+  "motorola-edge-40-pro": {
+    "Noir": "#292b30"
+  },
+  "motorola-edge-40-neo": {
+    "Peach Fuzz": "#f1b196",
+    "Black Beauty": "#292b30"
+  },
+  "motorola-edge-50": {
+    "Gris carbone": "#424447",
+    "Vert jaspe": "#436964"
+  },
+  "motorola-edge-50-fusion": {
+    "Forest Blue": "#324557",
+    "Marshmallow Blue": "#acd7e5",
+    "Rose": "#f15d87"
+  },
+  "motorola-edge-50-neo": {
+    "Grisaille": "#555d68",
+    "Mocha Mousse": "#a67b67"
+  },
+  "motorola-edge-50-pro": {
+    "Black Beauty": "#292b30",
+    "Lavande": "#b8aed0"
+  },
+  "motorola-edge-50-ultra": {
+    "Peach Fuzz": "#f1b196",
+    "Noir": "#292b30"
+  },
+  "motorola-edge-60": {
+    "Gibraltar Sea": "#324c64"
+  },
+  "motorola-edge-60-fusion": {
+    "Slipstream": "#656e8a"
+  },
+  "motorola-edge-60-neo": {
+    "Poinciana": "#ca4632",
+    "Frostbite": "#8dd0c6"
+  },
+  "motorola-edge-60-pro": {
+    "Sparkling Grape": "#783c75",
+    "Dazzling Blue": "#3156a0"
+  },
+  "motorola-edge-70": {
+    "Cloud Dancer": "#f1f0eb",
+    "Vert olive": "#83876a"
+  },
+  "motorola-edge-70-fusion": {
+    "Orient Blue": "#404970",
+    "Violet": "#b8aed0",
+    "Vert": "#92b4a1"
+  },
+  "motorola-edge-70-fusion-plus": {
+    "Orient Blue": "#404970",
+    "Violet": "#b8aed0",
+    "Vert": "#92b4a1"
+  },
+  "motorola-edge-70-max": {
+    "Ice Melt": "#d2e3eb",
+    "Gris": "#b1b1b6"
+  },
+  "motorola-edge-70-pro": {
+    "Dark Shadow": "#494846",
+    "Chicory Coffee": "#584641"
+  },
+  "motorola-moto-e13": {
+    "Vert aurore": "#265460",
+    "Beige": "#e7d4b8"
+  },
+  "motorola-moto-e14": {
+    "Misty Blue": "#788d96",
+    "Lavande": "#b8aed0"
+  },
+  "motorola-moto-e15": {
+    "Misty Blue": "#788d96",
+    "Lavande": "#b8aed0"
+  },
+  "motorola-moto-g-max": {
+    "Gris": "#b1b1b6"
+  },
+  "motorola-moto-g04": {
+    "Concord Black": "#292b30",
+    "Satin Blue": "#779abb",
+    "Sea Green": "#92b4a1",
+    "Sunrise Orange": "#ed814f"
+  },
+  "motorola-moto-g05": {
+    "Plum Red": "#942a41",
+    "Vert forêt": "#35584d"
+  },
+  "motorola-moto-g06": {
+    "Gris": "#b1b1b6",
+    "Vert": "#92b4a1",
+    "Orange": "#ed814f"
+  },
+  "motorola-moto-g06-power": {
+    "Tapestry": "#365b65"
+  },
+  "motorola-moto-g13": {
+    "Bleu mystère": "#242c39"
+  },
+  "motorola-moto-g14": {
+    "Beige": "#e7d4b8",
+    "Lilas": "#b8aed0",
+    "Bleu ciel": "#bfd6eb",
+    "Gris": "#b1b1b6"
+  },
+  "motorola-moto-g15": {
+    "Iguana Green": "#717849",
+    "Gravity Grey": "#535554"
+  },
+  "motorola-moto-g15-power": {
+    "Iguana Green": "#717849",
+    "Gravity Grey": "#535554"
+  },
+  "motorola-moto-g17": {
+    "Evening Blue": "#353749",
+    "Rose": "#efc3ca"
+  },
+  "motorola-moto-g17-power": {
+    "Alaskan Blue": "#7da4cb"
+  },
+  "motorola-moto-g23": {
+    "Gris Oxford": "#484852",
+    "Bleu": "#779abb",
+    "Blanc": "#f0eee9"
+  },
+  "motorola-moto-g24-power": {
+    "Bleu glacier": "#bfd6eb",
+    "Bleu nuit": "#779abb"
+  },
+  "motorola-moto-g34-5g": {
+    "Charcoal Black": "#292b30",
+    "Ocean Green": "#92b4a1"
+  },
+  "motorola-moto-g35-5g": {
+    "Guava Red": "#eb6559",
+    "Vert": "#92b4a1"
+  },
+  "motorola-moto-g37": {
+    "Fuchsia Red": "#b32e57"
+  },
+  "motorola-moto-g47": {
+    "Fuchsia Red": "#b32e57"
+  },
+  "motorola-moto-g37-power": {
+    "Nautical Blue": "#304772"
+  },
+  "motorola-moto-g45-5g": {
+    "Brilliant Blue": "#315995",
+    "Viva Magenta": "#ae2448"
+  },
+  "motorola-moto-g54-5g": {
+    "Midnight Blue": "#30394f"
+  },
+  "motorola-moto-g55-5g": {
+    "Smoky Green": "#828d7c",
+    "Rose": "#efc3ca",
+    "Noir": "#292b30"
+  },
+  "motorola-moto-g56-5g": {
+    "Dazzling Blue": "#3156a0",
+    "Black Oyster": "#292b30"
+  },
+  "motorola-moto-g57": {
+    "Fluidity": "#579ca5",
+    "Corsair": "#20505c"
+  },
+  "motorola-moto-g57-power": {
+    "Pink Lemonade": "#e45483",
+    "Corsair": "#20505c"
+  },
+  "motorola-moto-g64-5g": {
+    "Pearl Blue": "#779abb",
+    "Mint Green": "#b9e2d6",
+    "Ice Lilac": "#c7bddc"
+  },
+  "motorola-moto-g67": {
+    "Overture": "#545569",
+    "Black Olive": "#373832"
+  },
+  "motorola-moto-g67-power-5g": {
+    "Cilantro": "#557251",
+    "Blue Curacao": "#42a8af"
+  },
+  "motorola-moto-g73-5g": {
+    "Bleu nuit": "#779abb",
+    "Blanc": "#f0eee9"
+  },
+  "motorola-moto-g75-5g": {
+    "Succulent Green": "#9ebcb4",
+    "Noir": "#292b30"
+  },
+  "motorola-moto-g77": {
+    "Black Olive": "#383734"
+  },
+  "motorola-moto-g77-power": {
+    "Black Olive": "#383734"
+  },
+  "motorola-moto-g84-5g": {
+    "Marshmallow Blue": "#bed9e4",
+    "Midnight Blue": "#323d53",
+    "Viva Magenta": "#b32d51"
+  },
+  "motorola-moto-g85-5g": {
+    "Urban Grey": "#484c50"
+  },
+  "motorola-moto-g86-5g": {
+    "Chrysanthemum": "#bd4e4e"
+  },
+  "motorola-moto-g86-power-5g": {
+    "Spellbound": "#41465a",
+    "Cosmic Sky": "#adacc5",
+    "Chrysanthemum": "#bd4e4e"
+  },
+  "motorola-moto-g87": {
+    "Overture": "#505367",
+    "Blue Atoll": "#3eadc0"
+  },
+  "motorola-moto-g96-5g": {
+    "Greener Pastures": "#37574a",
+    "Cattleya Orchid": "#ab658f",
+    "Ashleigh Blue": "#71859d"
+  },
+  "motorola-razr-40": {
+    "Sage Green": "#54635e",
+    "Lavande": "#b8aed0"
+  },
+  "motorola-razr-40s": {
+    "Sage Green": "#54635e",
+    "Lavande": "#b8aed0"
+  },
+  "motorola-razr-40-ultra": {
+    "Phantom Black": "#292b30"
+  },
+  "motorola-razr-50": {
+    "Koala Grey": "#767472",
+    "Beach Sand": "#d8bfa5",
+    "Spritz Orange": "#ed814f"
+  },
+  "motorola-razr-50-ultra": {
+    "Midnight Blue": "#313752",
+    "Spring Green": "#92b4a1",
+    "Peach Fuzz": "#f1b196"
+  },
+  "motorola-razr-60": {
+    "Spring Bud": "#94bb7b",
+    "Gibraltar Sea": "#324c64"
+  },
+  "motorola-razr-60-ultra": {
+    "Mountain Trail": "#835c48",
+    "Scarab": "#223d35"
+  },
+  "motorola-razr-70": {
+    "Bright White": "#f0eee9",
+    "Hematite": "#575856"
+  },
+  "motorola-razr-70-plus": {
+    "Mountain View": "#405845"
+  },
+  "motorola-razr-70-ultra": {
+    "Cocoa": "#6b4d40",
+    "Orient Blue": "#404970"
+  },
+  "motorola-razr-fold": {
+    "Lily White": "#f0eee9",
+    "Blackened Blue": "#142531"
+  },
+  "motorola-signature": {
+    "Martini Olive": "#746d49"
+  },
+  "motorola-signature-27": {
+    "Coal Smoke": "#41413e"
+  },
+  "motorola-thinkphone-25-by-motorola": {
+    "Carbon Black": "#292b30"
+  },
+  "motorola-thinkphone-by-motorola": {
+    "Carbon Black": "#292b30"
+  },
+  "vivo-x300-fe": {
+    "Lilac Purple": "#b8aed0",
+    "Luxe Black": "#292b30"
+  },
+  "oppo-reno11-f": {
+    "Palm Green": "#347868",
+    "Ocean Blue": "#779abb"
+  },
+  "oneplus-11r": {
+    "Galactic Silver": "#b9c7d0",
+    "Sonic Black": "#292b30",
+    "Solar Red": "#b13648"
+  },
+  "oneplus-nord-5": {
+    "Marble Sands": "#ece9e2",
+    "Dry Ice": "#c3ddef",
+    "Phantom Grey": "#484950"
+  },
+  "realme-c100": {
+    "Glory White": "#f0eee9",
+    "Victory Purple": "#b8aed0",
+    "Endurance Brown": "#655148"
+  },
+  "realme-p4-power": {
+    "TransSilver": "#c2c5c6",
+    "TransOrange": "#ed814f",
+    "TransBlue": "#779abb"
+  },
+  "motorola-moto-g53-5g": {
+    "Graphite": "#292b30"
+  },
+  "xiaomi-17-pro-max": {
+    "Blanc": "#f0eee9"
+  }
+}

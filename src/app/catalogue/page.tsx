@@ -361,9 +361,9 @@ function Card({ m, offerState, inRange = false, eager = false }: { m: ModelSumma
         {prices.length ? (
           <ul className="flex flex-wrap gap-1.5 mt-0.5">
             {prices.map((b) => (
-              <li key={b.l} className={`inline-flex items-baseline gap-1.5 border rounded-md px-1.5 py-0.5 ${b.cls}`} title={b.k === "total" ? "frais inclus" : b.k === "depart" ? "prix de départ" : "hors frais, livraison à vérifier"}>
+              <li key={b.l} className={`inline-flex max-w-full flex-wrap items-baseline gap-x-1.5 border rounded-md px-1.5 py-0.5 ${b.cls}`} title={b.k === "total" ? "frais inclus" : b.k === "depart" ? "prix de départ" : "hors frais, livraison à vérifier"}>
                 <span className="text-xs text-muted font-semibold">{b.l}</span>
-                <span className="text-sm font-extrabold tabular-nums text-[#4f8cff]">{euros(b.p)}</span>
+                <span className="text-sm font-extrabold tabular-nums whitespace-nowrap text-[color:var(--pj-blue)]">{euros(b.p)}</span>
                 {b.k !== "total" && <span className="text-[11px] text-warn font-semibold">{b.k === "depart" ? "dès" : "hors frais"}</span>}
               </li>
             ))}

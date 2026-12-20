@@ -759,7 +759,9 @@ body:has(.pj-saved-panel[open]){overflow:hidden}
 .drop-item span{font-size:12px;color:var(--muted)}
 .drop-item h3{margin-top:8px;font-size:17px;font-weight:700;line-height:1.2}
 .drop-item b{font-size:24px;letter-spacing:-.045em}
-.drop-item s{margin-left:6px;color:var(--muted)}
+.drop-item p{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:9px}
+.drop-item s{color:var(--muted)}
+.drop-item small{display:block;text-wrap:balance}
 .pj-signal{display:grid;gap:8px;border-radius:18px;padding:16px;margin:12px 0}
 .pj-signal b{color:var(--text)}
 @media(max-width:640px){.up-read{grid-template-columns:1fr;gap:18px}.upgrade button{font-size:13px;padding:8px 12px}.home-upgrade{padding:22px}.up-pair{gap:6px}.up-bar>div{gap:4px}}

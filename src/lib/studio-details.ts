@@ -1,3 +1,5 @@
+import { studioFinishes } from "./studio-finishes";
+import { appleFinishes } from "./apple-finishes";
 import type { Studio, Disc } from "./galaxy-studio";
 
 // Positions estimées à partir des vues de dos, en % de la largeur.
@@ -7,26 +9,42 @@ export const details: Partial<Record<string,Module>> = {};
 function models(brand:string, names:string, module:Module) {
   for (const name of names.split(" ")) details[brand+"-"+name]=module;
 }
-const apple=(ids:string,m:Module)=>models("apple-iphone",ids,m);
+// La taille physique des objectifs varie moins que la largeur du téléphone.
+// Ramener les coordonnées au format de chaque boîtier, sans étirer les cercles.
+function apple(ids:string,m:Module) {
+  for (const model of ids.split(" ")) {
+    const id = "apple-iphone-"+model;
+    const finish = Object.values(appleFinishes(id)!)[0];
+    const scale = model.endsWith("-mini") ? 1.10 : /-(plus|pro-max)$/.test(model) ? .925 : 1;
+    const wide = m.plate?.[2] === 90;
+    const disc = ([x,y,r]:Disc):Disc => [wide && x>50 ? 100-(100-x)*scale : x*scale,y*scale,r*scale];
+    const p = m.plate;
+    details[id] = {...m,finish, optics:m.optics.map(disc), flash:disc(m.flash),
+      laser:m.laser && disc(m.laser), rounding:m.rounding && m.rounding*scale,
+      plate:p && [wide ? p[0] : p[0]*scale,p[1]*scale,wide ? 90 : p[2]*scale,p[3]*scale]};
+  }
+}
 const pro=(x:number,r:number,wide=false):Module=>({
   plate:[5,5,wide?90:x+8,2*x-23],rounding:11,
   optics:[[17,17,r],[17,2*x-30,r],[x,x-6.5,r]],flash:[wide?84:x,12,3.8],
-  laser:[wide?84:x,2*x-26,4.2],corner:14,finish:"#aaa39c",accent:"#a3806e",
+  laser:[wide?84:x,2*x-26,4.2],corner:14,accent:"#a3806e",
 });
 apple("12-pro 12-pro-max",{plate:[5,5,42,45],rounding:10,
-  optics:[[16,17,8],[16,38,8],[34,27.5,8]],flash:[34,13,3],laser:[34,42,3.5],finish:"#53697e"});
-apple("13-pro 13-pro-max",{...pro(37,9.3),finish:"#aec0d2"});
-apple("14-pro 14-pro-max",{...pro(39,10.6),finish:"#72687d"});
+  optics:[[16,17,8],[16,38,8],[34,27.5,8]],flash:[34,13,3],laser:[34,42,3.5]});
+apple("13-pro 13-pro-max",{...pro(37,9.3)});
+apple("14-pro 14-pro-max",{...pro(39,10.6)});
 apple("15-pro 15-pro-max 16-pro 16-pro-max",pro(39,10.6));
-apple("17-pro 17-pro-max",{...pro(39,10.6,true),finish:"#e57637",accent:"#d65324",lowerPanel:true});
-apple("18-pro 18-pro-max",{...pro(39,10.6,true),finish:"#713f45",accent:"#89434d",lowerPanel:true});
-apple("12 12-mini",{plate:[6,6,36,39],rounding:9,optics:[[16,16,7.8],[16,35,7.8]],flash:[34,26,3.5],finish:"#819eac"});
-apple("13 13-mini 14 14-plus",{plate:[5,5,41,41],rounding:10,optics:[[16.5,16.5,9],[35,35,9]],flash:[35,15,3.6],finish:"#b3c9df"});
-apple("15 15-plus",{plate:[5,5,43,43],rounding:11,optics:[[17,17,9.6],[36,36,9.6]],flash:[36,16,3.6],finish:"#efd5dd"});
-apple("16 16-plus 17",{plate:[6,6,23,45],rounding:11.5,optics:[[17.5,17.5,9.4],[17.5,39.5,9.4]],flash:[40,28.5,3.3],finish:"#8fabc9"});
-apple("16e 17e",{optics:[[18,18,9.9]],flash:[39,18,3.4],finish:"#f0e9e5",notch:true});
-apple("17-air",{plate:[5,5,90,29],rounding:13,optics:[[19,19.5,10.6]],flash:[84,19.5,3.4],finish:"#c0d5e4"});
-apple("duo",{plate:[5,6,90,27],rounding:12,optics:[[18,19.5,10],[41,19.5,10]],flash:[84,19,3.2],finish:"#ded6c9"});
+apple("17-pro 17-pro-max",{...pro(39,10.6,true),accent:"#d65324",lowerPanel:true});
+apple("18-pro 18-pro-max",{...pro(39,10.6,true),accent:"#89434d",lowerPanel:true});
+apple("12 12-mini",{plate:[6,6,36,39],rounding:9,optics:[[16,16,7.8],[16,35,7.8]],flash:[34,26,3.5]});
+apple("13 13-mini",{plate:[5,5,39,39],rounding:10,optics:[[16,16,8.7],[33,33,8.7]],flash:[33,15,3.4]});
+apple("14 14-plus",{plate:[5,5,41,41],rounding:10,optics:[[16.5,16.5,9],[35,35,9]],flash:[35,15,3.6]});
+apple("15 15-plus",{plate:[5,5,43,43],rounding:11,optics:[[17,17,9.6],[36,36,9.6]],flash:[36,16,3.6]});
+apple("17",{corner:17,plate:[5,5,25,48],rounding:12.5,optics:[[17.5,17.5,10.4],[17.5,40.5,10.4]],flash:[42,29,3.4]});
+apple("16 16-plus",{plate:[6,6,23,45],rounding:11.5,optics:[[17.5,17.5,9.4],[17.5,39.5,9.4]],flash:[40,28.5,3.3]});
+apple("16e 17e",{optics:[[18,18,9.9]],flash:[39,18,3.4],notch:true});
+apple("17-air",{corner:17,plate:[4,4,92,34],rounding:14,optics:[[20,21,9.7]],flash:[83,21,3.4]});
+apple("duo",{plate:[5,6,90,27],rounding:12,optics:[[18,19.5,10],[41,19.5,10]],flash:[84,19,3.2]});
 
 const pixel=(ids:string,m:Module)=>models("google-pixel",ids,m);
 pixel("6a",{plate:[0,20,100,28],rounding:1,graphite:true,optics:[[19,34,6.8],[38,34,6.8]],flash:[82,34,3.6]});
@@ -42,15 +60,15 @@ pixel("9-pro-fold 10-pro-fold",{plate:[6,6,60,54],rounding:13,inset:[10,11,40,18
 
 const galaxy=(ids:string,m:Module)=>models("samsung-galaxy",ids,m);
 const column:Disc[]=[[18,18,9],[18,40,9],[18,62,9]];
-galaxy("a14 a15 a16-5g a25-5g a54-5g a55-5g s23 s23-plus s23-fe s24 s24-plus s24-fe",{optics:column,flash:[37,28,3.2]});
+galaxy("a13-5g a24 a14 a15 a16-5g a25-5g a54-5g a55-5g s23 s23-plus s23-fe s24 s24-plus s24-fe",{optics:column,flash:[37,28,3.2]});
 galaxy("a17 a17-5g a18 a27-5g a37-5g a57-5g",{plate:[6,6,23,64],rounding:11.5,graphite:true,
   optics:[[17.5,18,8.5],[17.5,38,8.5],[17.5,58,8.5]],flash:[38,28,3.1]});
 galaxy("s26 s26-plus",{plate:[6,6,24,68],rounding:12,optics:column,flash:[39,27,3.1]});
-galaxy("s26-fe",{plate:[6,6,24,49],rounding:12,optics:column.slice(0,2),flash:[39,27,3.1]});
+galaxy("s26-fe",{plate:[6,6,24,68],rounding:12,optics:column,flash:[39,27,3.1]});
 galaxy("s26-ultra",{plate:[5,5,26,72],rounding:13,optics:[[18,18,10],[18,41,10],[18,64,10],[40,41,6.6]],laser:[40,18,6.6],flash:[40,29.5,3.1],corner:8});
 galaxy("s22-ultra s24-ultra",{optics:[[18,18,9.5],[18,41,9.5],[18,64,9.5],[39,41,6.5]],laser:[39,18,6.5],flash:[39,29.5,3],corner:3.8});
 galaxy("s22 s21-fe-5g",{plate:[0,0,29,76],rounding:9,optics:[[15,16,8.5],[15,38,8.5],[15,60,8.5]],flash:[39,17,3]});
-galaxy("z-fold5 z-fold6 z-fold7 z-fold8-ultra",{plate:[6,6,25,72],rounding:12.5,
+galaxy("z-fold-special-edition z-trifold z-fold5 z-fold6 z-fold7 z-fold8-ultra",{plate:[6,6,25,72],rounding:12.5,
   optics:[[18.5,19,10],[18.5,42,10],[18.5,65,10]],flash:[39,20,3],corner:6});
 galaxy("z-fold8",{plate:[6,6,26,61],rounding:13,optics:[[19,19,10],[19,42,10]],flash:[19,58,3],corner:6});
 galaxy("z-flip5 z-flip6 z-flip7-fe z-flip8",{optics:[[13,14,7.6],[32,14,7.6]],flash:[48,14,2.6],corner:8});
@@ -127,10 +145,10 @@ models("oneplus","nord-5 nord-ce5",{plate:[5,6,25,53],rounding:12.5,inset:[7,8,2
 models("nothing","phone-3a-pro",{plate:[10,8,80,80],rounding:40,
   optics:[[34,29,8],[34,49,9],[55,49,10]],flash:[53,26,4],finish:"#9b9da1"});
 galaxy("xcover7",{optics:[[19,20,8.5]],flash:[19,39,3.5],finish:"#39393a",corner:6});
-galaxy("a06",{optics:[[17,18,9],[17,41,9]],flash:[36,29,3.2],finish:"#c8d7e3"});
-galaxy("a07",{plate:[6,6,24,46],rounding:12,graphite:true,optics:[[18,18,9],[18,40,9]],flash:[37,28,3.2],finish:"#33353b"});
+galaxy("a05 a06 a06-5g",{optics:[[17,18,9],[17,41,9]],flash:[36,29,3.2],finish:"#c8d7e3"});
+galaxy("a07 a07-5g a07s a08",{plate:[6,6,24,46],rounding:12,graphite:true,optics:[[18,18,9],[18,40,9]],flash:[37,28,3.2],finish:"#33353b"});
 galaxy("a53-5g",{plate:[5,6,46,64],rounding:11,optics:[...column,[39,27,6]],flash:[39,47,3]});
-galaxy("z-flip4",{optics:[[13,13,7.8],[13,33,7.8]],flash:[13,51,3.1],finish:"#9699ac",corner:7});
+galaxy("z-flip3-5g z-flip4",{optics:[[13,13,7.8],[13,33,7.8]],flash:[13,51,3.1],finish:"#9699ac",corner:7});
 models("oneplus","13r",{plate:[5,9,62,62],rounding:31,
   optics:[[24,28,9.5],[48,28,9.5],[24,52,9.5]],flash:[48,52,7.5],halo:true,finish:"#dbd5c9"});
 
@@ -171,13 +189,15 @@ models("realme","note-50",{optics:twin,flash:[39,31,7]});
 models("realme","12-plus-5g",{plate:[12,10,76,76],rounding:38,graphite:true,optics:[[36,34,10],[64,34,10],[36,62,10]],flash:[64,62,7],halo:true});
 models("asus","rog-phone-8",details["asus-rog-phone-9"]!);
 galaxy("s23-ultra",details["samsung-galaxy-s24-ultra"]!);
+galaxy("s21-5g s21-plus-5g",{plate:[0,0,29,74],rounding:9,optics:[[15,16,8.5],[15,38,8.5],[15,60,8.5]],flash:[39,17,3]});
+galaxy("s21-ultra-5g",{plate:[0,0,53,75],rounding:10,optics:[...column,[40,55,7]],laser:[40,19,6],flash:[40,36,3.3],corner:8});
 galaxy("s22-plus",details["samsung-galaxy-s22"]!);
 galaxy("s25-fe s25-plus a05s a14-5g a15-5g a16 a34-5g a35-5g",details["samsung-galaxy-s24"]!);
 galaxy("a26-5g a36-5g",details["samsung-galaxy-a37-5g"]!);
-galaxy("a33-5g",details["samsung-galaxy-a53-5g"]!);
+galaxy("a23-5g a33-5g",details["samsung-galaxy-a53-5g"]!);
 galaxy("xcover7-pro",{optics:twin,flash:[32,30,3.3],corner:6,finish:"#414245"});
-apple("se-2022",{corner:12,optics:[[14,14,6.1]],flash:[32,14,3],finish:"#232427"});
-pixel("8-pro",details["google-pixel-9-pro"]!);
+apple("se-2022",{corner:12,optics:[[15,15,6.3]],flash:[33,15,3]});
+
 pixel("fold",{plate:[7,19,86,26],rounding:7,inset:[11,23,42,18],optics:[[21,32,7],[42,32,7],[64,32,8]],flash:[83,32,3.4]});
 models("motorola","edge-60 edge-50-neo moto-g15 moto-g15-power moto-g75-5g moto-g17-power",moto);
 models("motorola","signature-27",{...moto,plate:[3,4,91,55],flash:[80,20,4],halo:false});
@@ -191,4 +211,93 @@ models("sony","xperia-1-viii",{...four,graphite:true,flash:[43,44,3],halo:false,
 models("asus","zenfone-12-ultra",{plate:[5,6,56,40],rounding:9,optics:[[18,19,10],[41,19,9],[37,36,6]],flash:[51,35,3.3],finish:"#aacabf"});
 pixel("11-pro 11-pro-xl",details["google-pixel-11"]!);
 pixel("11-pro-fold",details["google-pixel-10-pro-fold"]!);
-galaxy("z-fold4",{plate:[6,6,25,84],rounding:12,optics:[[18,19,9],[18,40,9],[18,61,9]],flash:[18,80,3],corner:6});
+galaxy("z-fold3-5g z-fold4",{plate:[6,6,25,84],rounding:12,optics:[[18,19,9],[18,40,9],[18,61,9]],flash:[18,80,3],corner:6});
+
+// Vues de dos des fiches Xiaomi. Le disque lumineux reste distinct des objectifs.
+const pairFlash:Module={optics:twin,flash:[39,28,3.8]};
+const tripleFlash:Module={optics:[...twin,[39,20,7.3]],flash:[39,42,3.5]};
+const wideSquare:Module={...four,plate:[4,6,92,53],rounding:9};
+const ring:Module={plate:[14,6,72,72],rounding:36,graphite:true,optics:[[34,28,9],[66,28,9],[34,56,9]],flash:[66,56,7],halo:true};
+models("redmi","12 12-5g 13 note-13",tripleFlash);
+models("redmi","12c",{...pairFlash,plate:[5,5,55,53],rounding:8,graphite:true});
+models("redmi","13c 13c-5g",pairFlash);
+models("redmi","14c",ring);
+models("redmi","a2",{plate:[5,6,36,40],rounding:8,graphite:true,optics:[[15,16,7],[15,34,7]],flash:[31,15,3]});
+models("redmi","a3",{...ring,optics:[[31,42,9],[50,42,7]],flash:[69,42,3.8],halo:false});
+models("redmi","note-12 note-12-5g note-12-pro note-12-pro-5g note-12-pro-plus-5g note-13-5g note-13-pro note-13-pro-5g",
+  {...tripleFlash,plate:[5,6,47,51],rounding:8});
+models("redmi","note-13-pro-plus-5g",{...tripleFlash,plate:[0,0,100,60],rounding:11});
+models("poco","c65",pairFlash);
+models("poco","c75",ring);
+models("poco","f5",tripleFlash);
+models("poco","f5-pro",{plate:[6,6,39,62],rounding:7,graphite:true,optics:[[18,18,8],[18,37,8],[18,56,8]],flash:[35,37,3]});
+models("poco","f6",{optics:[[20,21,13],[20,51,13]],flash:[47,23,7],halo:true});
+models("poco","f6-pro m6-pro x5-5g x5-pro-5g x6-5g",{...wideSquare,optics:[...twin,[40,20,7]],flash:[40,42,4],halo:false});
+models("poco","x6-pro-5g",{...wideSquare,graphite:true});
+models("xiaomi","13 13-pro 13t 13t-pro",{...four,graphite:true,halo:false,flash:[43,44,3.5]});
+models("xiaomi","13-lite",{plate:[5,6,43,59],rounding:8,optics:[[26,26,15],[17,53,7],[34,53,7]],flash:[57,23,3.4]});
+models("xiaomi","13-ultra",details["xiaomi-14-ultra"]!);
+
+pixel("6",{plate:[0,20,100,30],rounding:1,graphite:true,optics:[[17,35,8.5],[39,35,8.5]],flash:[82,35,4]});
+pixel("6-pro",{plate:[0,20,100,30],rounding:1,graphite:true,optics:[[16,35,8],[37,35,8],[60,35,9]],flash:[84,35,4]});
+pixel("8-pro",{...details["google-pixel-9-pro"]!,plate:[0,18,100,32],rounding:1});
+const oval:Module={plate:[5,6,36,65],rounding:18,graphite:true,optics:[[17,20,8],[28,37,8],[17,54,8]],flash:[48,21,3.8]};
+models("honor","200 200-pro",oval);
+models("honor","90 90-lite 90-smart-5g x7a x7b",{...pairFlash,optics:[[18,19,11],[18,45,11]]});
+models("honor","200-lite 200-smart 70-lite x6a x6b x8b 400-smart",{...four,plate:[5,6,51,51]});
+models("honor","400-pro 600-smart-5g x5c-plus",{...tripleFlash,plate:[5,6,49,50],rounding:12});
+models("honor","600-lite",{...pairFlash,plate:[5,6,50,51],rounding:11});
+models("honor","magic5-lite x9b",{plate:[10,8,80,80],rounding:40,graphite:true,innerRing:true,
+  optics:[[19,48,6.8],[81,48,6.8],[50,79,6.8]],flash:[50,17,3.8]});
+models("honor","magic5-pro magic6-pro",{plate:[10,8,80,80],rounding:40,optics:[[32,55,11],[68,55,11],[50,29,11]],flash:[50,68,4]});
+models("honor","magic6-lite x9c",details["honor-magic7-lite"]!);
+models("honor","magic-v3",details["honor-magic-v5"]!);
+models("honor","magic-v2 magic-v2-rsr-porsche-design",{plate:[6,5,28,69],rounding:8,optics:column,flash:[41,18,3]});
+models("honor","magic9-pro-max",{...wideSquare,optics:[[26,31,18],[63,19,10],[63,44,10]],flash:[83,30,4]});
+oppo("a18 a38 a58 a78-5g a98-5g",{...pairFlash,graphite:true,plate:[5,6,25,48],rounding:12});
+oppo("a40m a5m a60 a80-5g reno10 reno10-pro",{...oval,plate:[5,6,31,62],rounding:15,optics:[[20,21,11],[20,48,9]],flash:[20,61,3]});
+oppo("a5 a5-5g a5x a78 a79-5g reno8-t",pairFlash);
+oppo("a5-pro a40 a60-5g",{plate:[5,6,46,49],rounding:10,optics:twin,flash:[39,28,5]});
+oppo("find-n3 find-n5 find-n6 find-x8",details["oppo-find-x8-pro"]!);
+oppo("reno12 reno12-pro",{plate:[6,6,26,68],rounding:10,graphite:true,optics:column,flash:[41,29,3.5]});
+oppo("reno12-f reno12-f-5g reno12-fs-5g",ring);
+oppo("reno14-f reno14-pro",details["oppo-reno14"]!);
+models("vivo","x100-pro x200-pro x500-pro x500-pro-max",details["vivo-x300-pro"]!);
+models("vivo","v23-5g",{plate:[6,6,40,65],rounding:6,optics:column,flash:[36,27,3.6]});
+models("vivo","v29-lite-5g v70-lite-5g y21-5g y31-5g",pairFlash);
+models("vivo","v70 v70-fe",{...four,halo:true});
+models("vivo","v30",{plate:[5,6,43,70],rounding:10,optics:[[17,18,8],[36,18,8],[17,37,8]],flash:[26,59,12],halo:true});
+models("vivo","v40",{plate:[5,6,34,72],rounding:17,optics:[[22,22,10],[22,46,9]],flash:[22,65,6],halo:true});
+
+models("realme","11-pro-plus-5g 12-pro 12x-5g",details["realme-12-plus-5g"]!);
+models("realme","c55 c61 c67 note-60 note-70t",pairFlash);
+models("realme","14-5g 14t-5g 14x-5g p3 p3-lite c71 c75",{...pairFlash,plate:[5,6,47,50],rounding:9});
+models("asus","rog-phone-7 rog-phone-7-ultimate",{plate:[5,8,79,29],rounding:7,graphite:true,optics:[[19,23,10],[43,23,9],[64,23,7]],flash:[91,23,3]});
+models("asus","rog-phone-8-pro zenfone-11-ultra",details["asus-rog-phone-9"]!);
+models("oneplus","11 12 12r",details["oneplus-13r"]!);
+models("oneplus","nord-3-5g nord-ce3-lite-5g nord-ce4-lite-5g",pairFlash);
+models("oneplus","open",{...ring,plate:[10,8,80,80],rounding:40,flash:[93,13,3],halo:false});
+models("nokia","g22 g42-5g c300",{plate:[5,6,37,63],rounding:7,optics:[[16,17,8],[16,38,8],[16,57,7]],flash:[32,18,3]});
+models("nokia","c32 xr21",{...pairFlash,plate:[5,6,38,50],rounding:8});
+models("sony","xperia-1-v xperia-1-vi",{...details["sony-xperia-1-vii"]!,corner:5});
+models("sony","xperia-5-v xperia-10-vi",{plate:[5,8,24,49],rounding:12,optics:[[17,20,9],[17,43,9]],flash:[35,20,3],corner:5});
+models("sony","xperia-10-v",{...details["sony-xperia-1-vii"]!,graphite:false,corner:6});
+models("sony","xperia-10-vii",{plate:[0,12,100,29],rounding:2,optics:[[20,26,10],[43,26,10]],flash:[78,26,3.8],corner:7});
+
+models("motorola","edge-40 edge-40-neo moto-g04 moto-g13 moto-g14 moto-g23 moto-g24-power moto-g34-5g moto-g45-5g moto-g53-5g moto-g54-5g moto-g64-5g moto-g73-5g moto-g84-5g moto-g85-5g",details["motorola-edge-50-fusion"]!);
+models("motorola","edge-40-pro edge-50-pro edge-50-ultra edge-70-pro-plus moto-g17 moto-g37-power moto-g47 moto-g55-5g moto-g56-5g moto-g57 moto-g57-power moto-g67 moto-g67-power-5g moto-g77 moto-g77-power moto-g96-5g signature thinkphone-by-motorola thinkphone-25-by-motorola",moto);
+models("motorola","moto-e13 moto-e14",details["motorola-moto-g06"]!);
+models("motorola","razr-40 razr-40s razr-40-ultra razr-50 razr-50-ultra razr-50s razr-60s",details["motorola-razr-60"]!);
+models("vivo","x300-fe",{plate:[5,6,90,30],rounding:15,graphite:true,optics:[[19,21,10],[43,21,10],[67,21,9]],flash:[85,21,3.8]});
+oppo("reno11-f",{...pairFlash,plate:[5,6,41,52],rounding:9});
+
+models("oneplus","11r",details["oneplus-13r"]!);
+models("xiaomi","17-pro-max",details["xiaomi-18-pro-max"]!);
+models("realme","p4-power",{...four,plate:[5,6,56,52],rounding:14});
+models("realme","c100",{...pairFlash,plate:[5,6,45,50],rounding:10});
+
+// Les profils partagés sont copiés pour conserver la finition propre à chaque référence.
+for (const [id,layout] of Object.entries(details)) {
+  const finishes = studioFinishes(id);
+  if (layout && finishes) details[id] = {...layout,finish:Object.values(finishes)[0]};
+}

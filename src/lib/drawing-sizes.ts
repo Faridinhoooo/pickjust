@@ -2,6 +2,7 @@
 // Ces mesures restent indépendantes des caractéristiques du comparateur.
 type Drawing = { mm: [number, number, number]; source: string };
 export const drawingSizes: Partial<Record<string, Drawing>> = {
+  "samsung-galaxy-z-trifold": { mm: [159.2, 214.1, 4.2], source: "https://news.samsung.com/global/introducing-galaxy-z-trifold-the-shape-of-whats-next-in-mobile-innovation" },
   "xiaomi-18-pro-max": { mm: [163.39, 77.6, 8.39], source: "https://www.mi.com/global/support/faq/details/KA-743537/" },
   "google-pixel-11-pro": { mm: [152.7, 71.9, 8.4], source: "https://support.google.com/pixelphone/answer/7158570?hl=fr" },
   "google-pixel-11-pro-xl": { mm: [162.7, 76.5, 8.5], source: "https://support.google.com/pixelphone/answer/7158570?hl=fr" },

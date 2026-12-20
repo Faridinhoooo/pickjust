@@ -1,3 +1,4 @@
+import { studioFinishes } from "./studio-finishes";
 import { details } from "./studio-details";
 import type { phoneShape } from "./phone-shape";
 import { studio, type Disc, type Studio } from "./galaxy-studio";
@@ -18,6 +19,12 @@ export function lensCount(shape:Shape,cameras:unknown) {
 }
 
 export function phoneStudio(shape:Shape, lenses:number, form:string|null): Studio {
+  const design = buildStudio(shape,lenses,form);
+  const colors = studioFinishes(shape.id);
+  return colors ? {...design,finish:Object.values(colors)[0]} : design;
+}
+
+function buildStudio(shape:Shape,lenses:number,form:string|null): Studio {
   const {id,apple,pro,diagonal,se,camera:c} = shape;
   if (studio[id]) return studio[id]!;
   const [finish,accent] = palette[id.split("-")[0]] ?? ["#777880","#6297ba"];

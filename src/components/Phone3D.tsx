@@ -1,9 +1,10 @@
 "use client";
+import { studioFinishes } from "@/lib/studio-finishes";
 
 import { phoneStudio } from "@/lib/phone-studio";
 import { wallpaperIndex } from "@/lib/visual";
 import { useEffect, useRef, useState } from "react";
-import type { Swatch } from "@/lib/colors";
+import { studioPalette, MIDNIGHT, type Swatch } from "@/lib/colors";
 import type { phoneShape } from "@/lib/phone-shape";
 import type * as T from "three";
 import { elide } from "@/lib/elide";
@@ -47,9 +48,10 @@ export function Phone3D(p: Viewer) {
   // Les appareils avec des pièces dédiées (prisme, écran arrière, motifs) gardent leur montage.
   const custom = p.shape.id === "xiaomi-15-ultra";
   const design = custom ? undefined : phoneStudio(p.shape, p.lenses, p.form);
-  const swatches = design && !p.officialColors
+  const palette: Swatch[] = design && !p.officialColors
     ? [{ name: "Aperçu", hex: design.finish, approx: true }, ...p.swatches]
     : p.swatches;
+  const swatches = studioPalette(p.shape.id, palette, p.officialColors);
   const [color, setColorState] = useState(0);
   const [state, setState] = useState<"chargement" | "pret" | "erreur">("chargement");
 
@@ -94,7 +96,9 @@ export function Phone3D(p: Viewer) {
         pmrem.dispose();
 
         // 1 unité = 10 mm.
-        const w = p.widthMm / (book ? 20 : 10), h = p.heightMm / (flip ? 20 : 10), t = p.thicknessMm / 10;
+        const triple = p.shape.id === "samsung-galaxy-z-trifold";
+        const panes = triple ? 3 : book ? 2 : 1;
+        const w = p.widthMm / (10*panes), h = p.heightMm / (flip ? 20 : 10), t = p.thicknessMm / 10;
         const { id, apple, pro, pixel, ultra, diagonal, se } = p.shape;
         const notch = design?.notch ?? p.shape.notch;
         const rugged = p.form === "durci", sony = id.startsWith("sony-");
@@ -124,6 +128,41 @@ export function Phone3D(p: Viewer) {
         const hex = swatches[color]?.hex ?? "#34383f";
         const bodyMat = new THREE.MeshStandardMaterial({ color: hex, metalness: .83, roughness: pro ? .19 : .28, envMapIntensity: .76 });
         const backMat = new THREE.MeshPhysicalMaterial({color: hex, roughness: .52, metalness: .14, clearcoat: .22, clearcoatRoughness: .32, envMapIntensity: .43, vertexColors:true});
+        // Sur le verre sombre, limiter les reflets blancs du studio, aussi sur le bloc photo.
+        const plateMat = backMat.clone();
+        plateMat.vertexColors = false;
+        // Le tone mapping du studio désature les verres colorés (rouge, orange).
+        // Conserver une base sRGB et réserver une part du rendu aux reflets mobiles.
+        const studioColor = apple || !!studioFinishes(id);
+        if (studioColor) {
+          backMat.toneMapped = false;
+          plateMat.toneMapped = false;
+        }
+        const finishGlass = (value:string) => {
+          const c = new THREE.Color(value);
+          const light = THREE.MathUtils.smoothstep(Math.max(c.r,c.g,c.b), .04, .36);
+          const midnight = apple && value === MIDNIGHT;
+          if (!studioColor) {
+            backMat.color.copy(c);
+            backMat.specularIntensity = .47 + light*.53;
+            plateMat.specularIntensity = .22 + light*.78;
+            backMat.envMapIntensity = .16 + light*.27;
+            backMat.clearcoat = .01 + light*.185;
+            plateMat.color.copy(c);
+            plateMat.envMapIntensity = .105 + light*.32;
+            plateMat.clearcoat = .045 + light*.15;
+          } else {
+            for (const mat of [backMat,plateMat]) {
+              const plate = mat === plateMat;
+              mat.color.copy(c).multiplyScalar(.24);
+              mat.emissive.copy(c).multiplyScalar(midnight ? (plate ? .47 : .28) : plate ? .50 : .65);
+              mat.specularIntensity = midnight ? .025 : .10;
+              mat.envMapIntensity = .14;
+              mat.clearcoat = midnight ? .006 : plate ? .04 : .018;
+            }
+          }
+        };
+        finishGlass(hex);
         const dark = new THREE.MeshBasicMaterial({color: "#06070b"});
         phone.add(new THREE.Mesh(slab(w,h,t,radius), bodyMat));
         // Deux filets biseautés reflètent la lumière aux raccords verre / cadre.
@@ -223,8 +262,8 @@ export function Phone3D(p: Viewer) {
         }
         g.fillStyle="#fff"; g.textAlign="center"; g.font="600 108px system-ui";
         g.save();
-        if (book) g.scale(.5,1);
-        g.fillText("12:30",256,232);
+        if (book) g.scale(1/panes,1);
+        g.fillText("12:30",256*panes,232);
         g.restore();
         if (!se) g.fillRect(180,996,152,6);
         const screenTex = new THREE.CanvasTexture(canvas);
@@ -239,16 +278,30 @@ export function Phone3D(p: Viewer) {
         screen.position.z = t / 2 + 0.004;
         phone.add(screen);
         // Le volet mobile pivote sur le bord intérieur du verre. Le dos photo reste fixe.
+        const rightPivot = new THREE.Group();
         if (hinged) {
           const second = phone.clone();
+          // Le volet gauche se rabat sur le panneau central, puis le volet photo les recouvre.
+          const center = triple ? phone.clone() : null;
+          if (center) {
+            assembly.add(center,rightPivot);
+            rightPivot.add(phone);
+            rightPivot.position.set(w/2,0,t+.04);
+          }
           pivot.add(second);
           const dx = book ? w/2 : 0, dy = flip ? h/2 : 0;
-          phone.position.set(dx,dy,0);
+          phone.position.set(dx,dy,triple ? -rightPivot.position.z : 0);
           pivot.position.z = t/2+.02;
           second.position.set(-dx,-dy,-pivot.position.z);
           const hinge = new THREE.Mesh(new THREE.CylinderGeometry(t*.49,t*.49,(flip?w:h)-.46,32),bodyMat);
           if (flip) hinge.rotation.z = Math.PI/2;
           assembly.add(hinge);
+          if (triple) {
+            pivot.position.x = hinge.position.x = -w/2;
+            const rightHinge = hinge.clone();
+            rightHinge.position.x = w/2;
+            assembly.add(rightHinge);
+          }
           // Une seule image continue sur l'écran intérieur, un autre cadrage sur le capot.
           const outer = screen.clone();
           outer.material = new THREE.MeshBasicMaterial({map:coverTex,toneMapped:false});
@@ -256,31 +309,34 @@ export function Phone3D(p: Viewer) {
           outer.rotation.y = Math.PI;
           outer.position.z = -t/2-.012;
           if (book) {
-            second.add(outer);
+            (center ?? second).add(outer);
             const dot = new THREE.Mesh(new THREE.CircleGeometry(.15,24),dark);
             dot.rotation.y = Math.PI;
             dot.position.set(0,h/2-.55,-t/2-.018);
-            second.add(dot);
+            (center ?? second).add(dot);
           } else {
-            const small = id.endsWith("flip4");
+            const small = /-flip(3-5g|4)$/.test(id);
             outer.scale.set(small ? .46 : .97,small ? .31 : .95,1);
             if (small) outer.position.set(-w*.19,h*.25,-t/2-.012);
             phone.add(outer);
           }
           const otherScreen = second.children[phone.children.indexOf(screen)] as T.Mesh<T.ShapeGeometry>;
           otherScreen.geometry = screenGeo.clone();
+          const middleScreen = center?.children[phone.children.indexOf(screen)] as T.Mesh<T.ShapeGeometry> | undefined;
+          if (middleScreen) middleScreen.geometry = screenGeo.clone();
           const otherUV = otherScreen.geometry.attributes.uv;
           for (let i=0;i<uv.count;i++) {
             const u=uv.getX(i), v=uv.getY(i);
-            uv.setXY(i,book ? (1+u)/2 : u,flip ? (1+v)/2 : v);
-            otherUV.setXY(i,book ? u/2 : u,flip ? v/2 : v);
+            uv.setXY(i,book ? (panes-1+u)/panes : u,flip ? (1+v)/2 : v);
+            middleScreen?.geometry.attributes.uv.setXY(i,(1+u)/3,v);
+            otherUV.setXY(i,book ? u/panes : u,flip ? v/2 : v);
           }
         }
         // Déplié, l'écran intérieur est d'un seul tenant : une dalle continue recouvre les deux moitiés
         // (coins arrondis seulement à l'extérieur, pas de bord ni de charnière au milieu), avec un pli à peine visible.
         let unfolded: T.Object3D | null = null;
         if (hinged) {
-          const fw = book ? 2*w-2*bezel : sw, fh = flip ? 2*h-2*bezel : sh;
+          const fw = book ? panes*w-2*bezel : sw, fh = flip ? 2*h-2*bezel : sh;
           const fullGeo = new THREE.ShapeGeometry(outline(fw,fh,radius-bezel), 16);
           const fuv = fullGeo.attributes.uv;
           for (let i = 0; i < fuv.count; i++) fuv.setXY(i, (fuv.getX(i) + fw / 2) / fw, (fuv.getY(i) + fh / 2) / fh);
@@ -295,6 +351,12 @@ export function Phone3D(p: Viewer) {
           const filler = new THREE.Mesh(slab(book ? radius*2.4 : w, book ? h : radius*2.4, t, .02), bodyMat);
           filler.position.z = -group.position.z;
           group.add(filler);
+          if (triple) {
+            crease.position.x = filler.position.x = -w/2;
+            const rightCrease = crease.clone(), rightFill = filler.clone();
+            rightCrease.position.x = rightFill.position.x = w/2;
+            group.add(rightCrease,rightFill);
+          }
           assembly.add(group);
           unfolded = group;
         }
@@ -458,12 +520,12 @@ export function Phone3D(p: Viewer) {
           const mount = rear - (design.plate ? .13 : design.flip ? .025 : .006);
           if (design.plate) {
             const [x,y,width,height] = design.plate;
-            const base = new THREE.Mesh(slab(width*unit,height*unit,.14,(design.rounding??width*.49)*unit),bodyMat);
+            const base = new THREE.Mesh(slab(width*unit,height*unit,.14,(design.rounding??width*.49)*unit),plateMat);
             base.position.set(px(x+width/2),py(y+height/2),mount+.07);
             phone.add(base);
             if (design.graphite) {
               const polished = new THREE.MeshPhysicalMaterial({
-                color:"#10121b",metalness:.45,roughness:.26,clearcoat:.65,envMapIntensity:.22,
+                color:"#23252d",metalness:.12,roughness:.49,clearcoat:.025,specularIntensity:.1,envMapIntensity:.13,
               });
               panel(width*unit-.085,height*unit-.085,Math.max(.02,(design.rounding??width*.49)*unit-.043),mount-.008,polished,base.position.x,base.position.y);
             }
@@ -473,8 +535,8 @@ export function Phone3D(p: Viewer) {
             const [x,y,width,height] = window;
             panel(width*unit,height*unit,Math.min(width,height)*unit/2,mount-.012,dark,px(x+width/2),py(y+height/2));
           }
-          if (design.lowerPanel) panel(88*unit,h-72*unit,11*unit,rear-.009,bodyMat,0,-30*unit);
-          if (design.innerRing) panel(42*unit,42*unit,21*unit,mount-.015,bodyMat,0,py(48));
+          if (design.lowerPanel) panel(88*unit,h-72*unit,11*unit,rear-.009,plateMat,0,-30*unit);
+          if (design.innerRing) panel(42*unit,42*unit,21*unit,mount-.015,plateMat,0,py(48));
           if (design.rearScreen) panel(52*unit,61*unit,10*unit,mount-.015,dark,px(67),py(39.5));
           const metal = new THREE.MeshStandardMaterial({color:"#41434b",metalness:.85,roughness:.27});
           const rim = new THREE.MeshStandardMaterial({color:"#b1b5bc",metalness:.86,roughness:.2});
@@ -490,11 +552,11 @@ export function Phone3D(p: Viewer) {
             barrel.rotation.x = Math.PI/2;
             barrel.position.set(px(x),py(y),mount-depth/2+.01);
             phone.add(barrel);
-            const lip = new THREE.Mesh(new THREE.TorusGeometry(r*.96,r*.035,10,64),rim);
+            const lip = new THREE.Mesh(new THREE.TorusGeometry(r*.935,r*.06,12,80),rim);
             lip.position.set(px(x),py(y),mount-depth);
             phone.add(lip);
-            disc(x,y,r*.93,mount-depth-.002,dark);
-            disc(x,y,r*.78,mount-depth-.006,lensMat);
+            disc(x,y,r*.88,mount-depth-.002,dark);
+            disc(x,y,r*.76,mount-depth-.006,lensMat);
             glaze(px(x),py(y),mount-depth-.007,r*.8);
           }
           if (design.laser) {
@@ -610,8 +672,12 @@ export function Phone3D(p: Viewer) {
         const camera = new THREE.PerspectiveCamera(30, W() / H());
         let folded = 0, animation = 0;
         draw.current = () => {
-          assembly.rotation.y = angle.current;
-          if (hinged) {
+          assembly.rotation.y = angle.current + (triple ? Math.PI*folded : 0);
+          if (triple) {
+            pivot.rotation.y = Math.PI*Math.min(1,2*folded);
+            rightPivot.rotation.y = -Math.PI*Math.max(0,2*folded-1);
+            if (unfolded) unfolded.visible = folded < .002;
+          } else if (hinged) {
             pivot.rotation.set(flip ? -folded*Math.PI : 0, book ? folded*Math.PI : 0, 0);
             const shift = (1-Math.cos(folded*Math.PI))/2;
             const dx = book ? w/2 : 0, dy = flip ? h/2 : 0;
@@ -620,7 +686,7 @@ export function Phone3D(p: Viewer) {
             if (unfolded) unfolded.visible = folded < .002;
           }
           const viewH = flip ? h*(2-folded) : h;
-          const viewW = book ? w*(2-folded) : w;
+          const viewW = triple ? w*(3-2*Math.max(0,2*folded-1)) : book ? w*(2-folded) : w;
           camera.position.z = Math.max(viewH,viewW/camera.aspect)*2.32 + (hinged ? Math.sin(folded*Math.PI)*4 + folded : 0);
           // Le verre et le cadre noir sont séparés de 0,002 unité. Resserrer
           // la plage de profondeur évite leur scintillement pendant la rotation.
@@ -647,7 +713,7 @@ export function Phone3D(p: Viewer) {
         };
         setColor.current = (hex: string) => {
           bodyMat.color.set(hex);
-          backMat.color.set(hex);
+          finishGlass(hex);
           if (tintIsland) tintBar(hex);
           draw.current();
         };
@@ -681,6 +747,7 @@ export function Phone3D(p: Viewer) {
             const mat = m.material as T.Material | T.Material[] | undefined;
             if (Array.isArray(mat)) mat.forEach((x) => x.dispose()); else mat?.dispose();
           });
+          if (!design?.plate && !design?.lowerPanel && !design?.innerRing) plateMat.dispose();
           lensTex.dispose(); coverTex?.dispose(); screenTex.dispose(); renderer.dispose(); renderer.domElement.remove();
         };
         renderer.domElement.addEventListener("webglcontextlost",lost);
