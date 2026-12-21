@@ -432,7 +432,6 @@ html.theme-switching * {
   --red-deep: #272b30;
   --soft: #f1f2f4; /* gris perle */
   --glow: rgba(10, 10, 10, 0.06);
-  --logo-a: #525861; --logo-b: #272b30; --logo-c: #090909; --logo-tag: #525252; --logo-white-edge: #dddddd;
   --band: #f4f4f5;
   --shadow: rgba(10, 10, 10, 0.15);
   --stage: #ffffff;
@@ -462,7 +461,6 @@ html.theme-switching * {
   --red-deep: #e2e5e9;
   --soft: #1e1e1e;
   --glow: rgba(255, 255, 255, 0.07);
-  --logo-a: #ffffff; --logo-b: #e2e5e9; --logo-c: #707780; --logo-tag: #b5b5b5; --logo-white-edge: none;
   --band: #111111;
   --shadow: rgba(0, 0, 0, 0.85);
   --stage: #f2f2f2;
@@ -655,7 +653,6 @@ html.theme-switching * {
 header>div:first-child{padding-inline:7px;column-gap:2px}
 header nav[aria-label]{font-size:11px;margin-right:0}
 header nav[aria-label] a{padding-inline:3px}
-header a[aria-label*="accueil"] svg{height:14px}
 .studio .eyebrow{letter-spacing:.13em;gap:6px}
 .studio .eyebrow:before,.studio .eyebrow:after{width:24px}
 }
@@ -697,7 +694,6 @@ body:has(.pj-saved-panel[open]){overflow:hidden}
   header>.pj-header{padding-inline:8px;column-gap:2px}
   .pj-header nav[aria-label]{margin-right:0;font-size:12px}
   .pj-header nav[aria-label] a{padding-inline:4px}
-  .pj-header a[aria-label*="accueil"] svg{height:16px}
 }
 @media(max-width:479px){
   header>.pj-header{height:auto;flex-wrap:wrap;justify-content:space-between}
@@ -1079,15 +1075,11 @@ ol:has(.compare-art [data-display=generic])+.compare-note{display:block;margin:1
 header > .pj-tricolore { height: 1px; opacity: 0.85; }
 @media (min-width: 640px) {
   header > .pj-header { height: 52px; }
-  .pj-header a[aria-label*="accueil"] svg { height: 25px; }
   .pj-header nav[aria-label] { font-size: 13px; }
   .pj-header nav[aria-label] a { padding-inline: 12px; }
   .pj-header [role="search"] input { height: 34px; font-size: 13px; }
   .pj-header > div:last-child > * { width: 36px; height: 36px; }
 }
-/* Logo plus lisible sur mobile : le nom de marque ne doit pas être plus petit que les liens du menu. */
-@media (max-width: 639px) { .pj-header a[aria-label*="accueil"] svg { height: 22px; } }
-@media (max-width: 370px) { .pj-header a[aria-label*="accueil"] svg { height: 18px; } }
 
 /*
  * Zoom doux au survol, façon apple.com : le visuel grossit sur place (la carte reste immobile), avec une courbe qui
@@ -1457,3 +1449,21 @@ body { letter-spacing: -0.011em; }
 .pj-fold-head:not(:first-child) {margin-top:12px}
 .pj-fold-head h2 {font-size:20px;font-weight:650;letter-spacing:-.02em}
 .pj-fold-head p {margin-top:4px;font-size:14px;line-height:1.5;color:var(--muted);max-width:60ch}
+
+@media (min-width: 640px) and (max-width: 719px) {
+  .pj-header nav[aria-label] a { padding-inline: 4px; }
+}
+
+.guidephone-logo {
+  display: flex;
+  aspect-ratio: 8320 / 1950;
+  background: url("/boussole.webp") left center / auto 100% no-repeat;
+}
+.guidephone-logo::after {
+  content: "";
+  margin-left: auto;
+  width: 73.558%;
+  background: currentColor;
+  -webkit-mask: url("/guidephone.svg") center / contain no-repeat;
+  mask: url("/guidephone.svg") center / contain no-repeat;
+}
