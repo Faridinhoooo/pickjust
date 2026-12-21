@@ -1,4 +1,5 @@
 import { Suspense as VideoBoundary } from "react";
+import { approvedReview, ReviewText } from "@/components/ApprovedReview";
 import { TestVideos } from "@/components/TestVideos";
 import { SIMBYE_CODE } from "@/lib/esim";
 import { lensCount } from "@/lib/phone-studio";
@@ -258,6 +259,7 @@ export default async function Page({ params, searchParams }: Params) {
   const press = pressReviewsFor(id);
   const pressEra = era(id, m.release_date);
   const supported = specs.esim === true && esimDevices().some(d => d.id===id && d.verified && d.value===true);
+  const review = approvedReview(id);
   const notes = testNotes(id,["photo","video","jeux"]);
   const evidence = ASPECTS.filter(a => (press[a]?.count ?? 0)>=2);
   const strengths = evidence.filter(a=>press[a]?.verdict==="tres_bon");
@@ -581,11 +583,13 @@ export default async function Page({ params, searchParams }: Params) {
       />
       {/* Puce sans mesure publiée : aucun argument de puissance tiré d'une estimation. */}
       <Advice pros={(v?.buyIf ?? []).filter((x) => !(cm?.estimated && chipName && x.includes(chipName)))} cons={v?.avoidIf ?? []} flaws={testFlaws(id)} />
-      {(evidence.length>0 || notes.length>0) && <section className="pj-card mt-6 p-6 space-y-3">
+      {(review || evidence.length>0 || notes.length>0) && <section className="pj-card mt-6 p-6 space-y-3">
         <h2 className="display text-2xl">L’avis GuidePhone</h2>
-        <p>{strengths.length ? "À privilégier pour "+strengths.map(a=>a==="video"?"la vidéo":a==="photo"?"la photo":"l’autonomie").join(" et ")+"."
-          : "Les tests disponibles ne font pas ressortir de point fort décisif."}</p>
-        {limits.length>0 && <p><b>À surveiller · </b>{limits.map(a=>aspectPhrase(a,press[a]!.verdict)).join(" · ")}</p>}
+        {review ? <ReviewText review={review} /> : <>
+          <p>{strengths.length ? "À privilégier pour "+strengths.map(a=>a==="video"?"la vidéo":a==="photo"?"la photo":"l’autonomie").join(" et ")+"."
+            : "Les tests disponibles ne font pas ressortir de point fort décisif."}</p>
+          {limits.length>0 && <p><b>À surveiller · </b>{limits.map(a=>aspectPhrase(a,press[a]!.verdict)).join(" · ")}</p>}
+        </>}
         {notes.map(n=><p key={n.topic}>{n.text} <a className="underline" href={n.url}>{n.source} <IconExternal /></a></p>)}
         <details><summary className="cursor-pointer text-sm">Synthèse des tests et sources</summary>
           {evidence.map(a=><p key={a} className="mt-2 text-sm">{aspectPhrase(a,press[a]!.verdict)} · {press[a]!.sources.map(r=><a key={r.url} href={r.url} className="underline mr-2">{r.source}</a>)}</p>)}
