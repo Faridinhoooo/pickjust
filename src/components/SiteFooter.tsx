@@ -33,11 +33,16 @@ export function SiteFooter() {
       <div className="border-t border-line">
         <div className="mx-auto max-w-6xl px-5 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted">
           <p>© {new Date().getFullYear()} GuidePhone · Les prix peuvent changer chez le vendeur : vérifie toujours le montant final avant de payer.</p>
-          <div className="flex items-center gap-4 shrink-0">
+          <div className="flex items-center justify-between gap-4 shrink-0">
             <span className="tabular-nums" title={process.env.NEXT_PUBLIC_SITE_COMMIT ? `Code de mise en ligne : ${process.env.NEXT_PUBLIC_SITE_COMMIT}` : undefined}>
               Version {process.env.NEXT_PUBLIC_SITE_VERSION}
             </span>
-            <a href="#contenu" className="inline-flex items-center gap-1.5 hover:text-text transition-colors">Haut de page <span aria-hidden>↑</span></a>
+            <a href="#top" aria-label="Haut de page" title="Haut de page"
+              className="inline-grid size-11 place-items-center rounded-xl border border-line bg-panel text-muted hover:text-text hover:border-current transition-colors">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 20V4m-7 7 7-7 7 7" />
+              </svg>
+            </a>
           </div>
         </div>
       </div>

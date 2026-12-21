@@ -4,9 +4,8 @@ const v = (k: string) => process.env[k]?.trim() || null;
 
 /** Adresse officielle du site (domaine guidephone.fr ; www.guidephone.fr, pickjust.fr, www.pickjust.fr et pickjust.vercel.app y redirigent). */
 export const OFFICIAL_URL = "https://guidephone.fr";
-/** Adresse publique de contact du site (boîte créée et testée par l'éditeur). Reste sur pickjust.fr tant que
- * contact@guidephone.fr n'est pas créée et testée. */
-export const CONTACT_EMAIL = "contact@pickjust.fr";
+/** Adresse publique de contact du site. */
+export const CONTACT_EMAIL = "contact@guidephone.fr";
 
 export function siteConfig() {
   const affiliate = v("AFFILIATION_ACTIVE") === "1";

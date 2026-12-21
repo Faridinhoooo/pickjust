@@ -24,7 +24,7 @@ it("sans test commun, ne tranche la photo et la vidéo que sur l’équipement p
   mid.specs={optical_zoom:1,ois:false,video:"4K à 30 i/s",cameras:"50 Mpx principal"};
   const rows=summary(mid,high,"general",true).rows;
   for(const title of ["Photo","Fluidité en 4K"]) expect(rows.find(r=>r.title===title)).toMatchObject({win:high.name});
-  expect(rows.find(r=>r.title==="Photo")?.body).toContain("Aucun test ne compare directement");
+  expect(rows.find(r=>r.title==="Photo")?.body).toContain("Cette comparaison repose sur l’équipement annoncé.");
   expect(rows.find(r=>r.title==="Photo")?.body).toContain("téléobjectif");
   expect(advantage(false)).toBe("");
   expect(advantage(false,2,4)).toBe("Très proches");

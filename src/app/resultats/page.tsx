@@ -4,8 +4,8 @@ import { galaxyRange } from "@/lib/galaxy";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { parseAnswers, setPriorityAt, toggleUsage, toParams, withPatch } from "@/lib/answers";
-import { CONDITION_LABELS, OFFER_MAX_AGE_DAYS, meetsModelRequirements, PRIORITY_LABELS, rangeEvidence, rangeMode, rangeSavings, recommend, topChoices, widenedConditions, type Answers, type Condition, type Funnel, type Priority, type Recommendation, type Result, type UseCase, type VerifyCard } from "@/lib/engine";
+import { parseAnswers, toParams, withPatch } from "@/lib/answers";
+import { CONDITION_LABELS, OFFER_MAX_AGE_DAYS, meetsModelRequirements, PRIORITY_LABELS, rangeEvidence, rangeMode, rangeSavings, recommend, topChoices, widenedConditions, type Answers, type Condition, type Funnel, type Recommendation, type Result, type VerifyCard } from "@/lib/engine";
 import { brands, candidates, catalogSummaries, marketFor, merchantSyncs, thumbnails, usedMarketOptions } from "@/lib/queries";
 import { dateTimeFr, euros, sourceLabel, storageLabel } from "@/lib/format";
 import { GUIDE_BUDGETS } from "@/lib/budget-guide";
@@ -13,13 +13,12 @@ import { SecurityLine, Thumb, BudgetGauge } from "@/components/ui";
 import { ShopLinks } from "@/components/ShopLinks";
 import { offerRel } from "@/lib/site-config";
 import { ChoicesSection, UsedMarketSection } from "@/components/Choices";
-import { budgetInput } from "@/lib/money";
+import { AnswerEditor } from "@/components/AnswerEditor";
 import { PriceTag } from "@/components/PriceTag";
 import { scales } from "@/lib/scales";
 import { shopLinks, usedLinks } from "@/lib/shop-links";
 import { stepUpModel } from "@/lib/step-up";
 import { budgetSearchLinks, catalogLeads, searchSubject, segmentsForBudget } from "@/lib/pistes";
-import { PREMIUM_AUTO_FROM } from "@/lib/weights";
 import { segmentOf } from "@/lib/chips";
 import { keepYearsVerdict } from "@/lib/support";
 import { ShareButton } from "@/components/ShareButton";
@@ -34,43 +33,6 @@ export const metadata: Metadata = { title: "Ton résultat", robots: { index: fal
 
 /** Gamme prouvée (rangeEvidence) : jamais déduite de la seule puce. « non » : aucune étiquette. */
 const RANGE_LABEL: Record<"haut" | "incertain" | "non", string | null> = { haut: "Haut de gamme", incertain: "Gamme incertaine", non: null };
-
-const RANGE_SHORT: Record<"" | "meilleur" | "haut" | "eco", string> = {
-  "": "Automatique", meilleur: "Le meilleur dans mon budget", haut: "Haut de gamme uniquement", eco: "Économiser au maximum",
-};
-
-const USE_SHORT: Record<UseCase, string> = {
-  photo: "Prendre des photos", video: "Filmer", jeux: "Jouer", media: "Vidéos et réseaux sociaux", travail: "Travailler", appels: "Surtout appels et messages",
-};
-
-const PRIO_SHORT: Record<Priority, string> = {
-  photo: "Appareil photo", video: "Qualité vidéo", autonomie: "Autonomie", fluidite: "Fluidité", jeux: "Performances en jeu", ecran: "Qualité d'écran", resistance: "Résistance", une_main: "Utilisation à une main", longevite: "Le garder longtemps", prix: "Dépenser le moins possible",
-};
-
-function EditRow({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
-  return (
-    <details className="group">
-      <summary className="cursor-pointer list-none px-4 py-3 min-h-[56px] grid grid-cols-[1fr_auto] items-center gap-x-3 hover:bg-panel-2/60 transition-colors">
-        <span className="min-w-0">
-          <span className="block text-[11px] uppercase tracking-wider text-muted font-bold">{label}</span>
-          <span className="block font-semibold leading-snug">{value}</span>
-        </span>
-        <span aria-hidden className="text-muted text-sm group-open:rotate-180 transition-transform">▾</span>
-        <span className="sr-only">Modifier</span>
-      </summary>
-      <div className="px-4 pb-4 flex flex-wrap gap-2">{children}</div>
-    </details>
-  );
-}
-
-function Opt({ href, on, children }: { href: string; on: boolean; children: React.ReactNode }) {
-  return (
-    <Link href={`/resultats?${href}`} aria-current={on ? "true" : undefined} className={`px-3.5 py-2 border rounded-full text-sm font-semibold ${on ? "border-text/60 bg-panel-2" : "border-line text-muted hover:text-text hover:border-text/30"}`}>
-      {on && <IconCheck />}
-      {children}
-    </Link>
-  );
-}
 
 function PickCard({ p, rank, today, answers }: { p: Recommendation; rank: number; today: Date; answers: Answers }) {
   const thumbs = thumbnails();
@@ -164,21 +126,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     : [];
   const q = (patch: Partial<Answers>) => withPatch(answers, patch);
 
-  const condValue = answers.conditions.length === 3 ? "Comparer les trois" : answers.conditions.map((c) => CONDITION_LABELS[c]).join(" + ");
-  const refine = [
-    answers.minStorage ? `${storageLabel(answers.minStorage)} minimum` : null,
-    answers.esim ? "eSIM indispensable" : null,
-    answers.needDualSim ? "Double SIM indispensable" : null,
-    answers.need5g ? "5G indispensable" : null,
-    answers.needWireless ? "Recharge sans fil indispensable" : null,
-    answers.needWater ? "Étanche indispensable" : null,
-    answers.sizeStrict && answers.size ? "Format indispensable" : null,
-    answers.includeBrands?.length ? `Marques : ${answers.includeBrands.map((b) => brandNames.get(b) ?? b).join(", ")}` : null,
-    answers.excludeBrands?.length ? `Sauf : ${answers.excludeBrands.map((b) => brandNames.get(b) ?? b).join(", ")}` : null,
-  ].filter(Boolean);
-
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
+    <div id="selection" className="scroll-mt-24 mx-auto max-w-7xl px-4 sm:px-6 py-8">
       {/* Avec des choix, leur titre sert d'en-tête : le premier téléphone reste visible dès l'arrivée sur mobile. */}
       {choices.length === 0 && <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h1 className="display text-2xl sm:text-3xl">Ton résultat</h1>
@@ -203,104 +152,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <OccasionAdvice answers={answers} catalog={catalog} picks={choices.length ? choices.map(c => c.model) : leads} used={used} />
       <BudgetAdvice a={widened?.answers ?? answers} models={models} today={today} podium={choices} />
     <div className="mt-12 grid lg:grid-cols-[340px_1fr] gap-8 items-start">
-      <aside id="reponses" aria-label="Tes réponses" className="bg-panel border border-line rounded-3xl overflow-hidden lg:sticky lg:top-20 order-2 lg:order-none scroll-mt-24 divide-y divide-line">
-        <div className="px-4 pt-4 pb-3 flex items-baseline justify-between gap-3">
-          <h2 className="display text-xl">Tes réponses</h2>
-          <Link href={`/trouver?${toParams(answers)}`} className="text-sm text-muted underline underline-offset-2 hover:text-text">Refaire le questionnaire</Link>
-        </div>
-        <form action="/resultats" method="get" className="px-4 py-3 flex flex-wrap items-end gap-2">
-          {[...toParams(answers).entries()].filter(([k]) => k !== "budget").map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-          <label className="grid gap-1 flex-1">
-            <span className="text-xs uppercase tracking-wider text-muted font-bold">Budget maximum (€)</span>
-            <input name="budget" type="text" inputMode="decimal" autoComplete="off" required defaultValue={budgetInput(answers.budget)} className="bg-page border border-line rounded-xl px-3 py-2 font-bold tabular-nums w-full" />
-          </label>
-          <button className="btn btn-ghost min-h-[42px] px-4 text-sm">Appliquer</button>
-        </form>
-        <EditRow label="État" value={condValue}>
-          {(["neuf", "reconditionne", "occasion"] as Condition[]).map((c) => (
-            <Opt key={c} href={q({ conditions: [c] })} on={answers.conditions.length === 1 && answers.conditions[0] === c}>{CONDITION_LABELS[c]}</Opt>
-          ))}
-          <Opt href={q({ conditions: ["neuf", "reconditionne"] })} on={answers.conditions.join() === "neuf,reconditionne"}>Neuf + reconditionné</Opt>
-          <Opt href={q({ conditions: ["neuf", "reconditionne", "occasion"] })} on={answers.conditions.length === 3}>Les trois</Opt>
-        </EditRow>
-        {[0, 1, 2].filter((k) => k <= answers.priorities.length).map((k) => (
-          <EditRow key={k} label={k === 0 ? "Priorité principale" : k === 1 ? "Deuxième priorité" : "Troisième priorité"} value={answers.priorities[k] ? PRIO_SHORT[answers.priorities[k]] : "Aucune"}>
-            {k > 0 && <Opt href={q({ priorities: setPriorityAt(answers.priorities, k, null) })} on={!answers.priorities[k]}>Aucune</Opt>}
-            {(Object.keys(PRIO_SHORT) as Priority[]).map((p) => {
-              const at = answers.priorities.indexOf(p);
-              return (
-                <Opt key={p} href={q({ priorities: setPriorityAt(answers.priorities, k, p) })} on={answers.priorities[k] === p}>
-                  {PRIO_SHORT[p]}{at >= 0 && at !== k && <span className="text-muted font-normal"> · n°{at + 1}<span className="sr-only">, échangée avec ce rang</span></span>}
-                </Opt>
-              );
-            })}
-          </EditRow>
-        ))}
-        <EditRow label="Usages" value={answers.usages?.length ? answers.usages.map((u) => USE_SHORT[u]).join(" · ") : "Aucun"}>
-          <span className="w-full text-sm text-muted">Coche ou décoche : les autres réponses sont conservées.</span>
-          {(Object.keys(USE_SHORT) as UseCase[]).map((u) => (
-            <Opt key={u} href={q({ usages: toggleUsage(answers.usages, u) })} on={!!answers.usages?.includes(u)}>{USE_SHORT[u]}</Opt>
-          ))}
-        </EditRow>
-        <EditRow label="Gamme" value={RANGE_SHORT[answers.range ?? ""]}>
-          {(["", "meilleur", "haut", "eco"] as const).map((r) => (
-            <Opt key={r || "auto"} href={q({ range: r || null })} on={(answers.range ?? "") === r}>{RANGE_SHORT[r]}</Opt>
-          ))}
-          <span className="w-full text-sm text-muted">Automatique : haut de gamme privilégié à partir de {euros(PREMIUM_AUTO_FROM)}, sauf si le prix est ta priorité.</span>
-        </EditRow>
-        <EditRow label="Prix" value={answers.verifiedOnly ? "Prix vérifiés uniquement" : "Vérifiés et à confirmer"}>
-          <Opt href={q({ verifiedOnly: false })} on={!answers.verifiedOnly}>Vérifiés et à confirmer</Opt>
-          <Opt href={q({ verifiedOnly: true })} on={!!answers.verifiedOnly}>Prix vérifiés uniquement</Opt>
-          <span className="w-full text-sm text-muted">Un prix à confirmer a été relevé il y a plus de {OFFER_MAX_AGE_DAYS} jours (30 au plus) : il peut avoir changé.</span>
-        </EditRow>
-        <EditRow label="Système" value={answers.os === "ios" ? "iPhone uniquement" : answers.os === "android" ? "Android uniquement" : "Peu importe"}>
-          <Opt href={q({ os: "ios" })} on={answers.os === "ios"}>iPhone</Opt>
-          <Opt href={q({ os: "android" })} on={answers.os === "android"}>Android</Opt>
-          <Opt href={q({ os: "any" })} on={answers.os === "any"}>Peu importe</Opt>
-        </EditRow>
-        <EditRow label="Usage" value={answers.usage === "leger" ? "Léger" : answers.usage === "moyen" ? "Régulier" : answers.usage === "intensif" ? "Intensif" : "Sans préférence"}>
-          <Opt href={q({ usage: null })} on={!answers.usage}>Sans préférence</Opt>
-          {(["leger", "moyen", "intensif"] as const).map((u) => <Opt key={u} href={q({ usage: u })} on={answers.usage === u}>{u === "leger" ? "Léger" : u === "moyen" ? "Régulier" : "Intensif"}</Opt>)}
-        </EditRow>
-        <EditRow label="Taille d'écran" value={answers.size === "compact" ? "Compact" : answers.size === "standard" ? "Standard" : answers.size === "grand" ? "Grand écran" : answers.size === "pliable" ? "Pliable" : "Sans préférence"}>
-          {([["compact", "Compact"], ["standard", "Standard"], ["grand", "Grand écran"], ["pliable", "Pliable"]] as const).map(([z, l]) => <Opt key={z} href={q({ size: z })} on={answers.size === z}>{l}</Opt>)}
-          <Opt href={q({ size: null, sizeStrict: false })} on={!answers.size}>Sans préférence</Opt>
-        </EditRow>
-        <EditRow label="Pour qui" value={answers.forWho === "enfant" ? "Un enfant ou un ado" : answers.forWho === "senior" ? "Un proche âgé" : "Pour moi"}>
-          <Opt href={q({ forWho: null })} on={!answers.forWho}>Pour moi</Opt>
-          <Opt href={q({ forWho: "enfant" })} on={answers.forWho === "enfant"}>Un enfant ou un ado</Opt>
-          <Opt href={q({ forWho: "senior" })} on={answers.forWho === "senior"}>Un proche âgé</Opt>
-        </EditRow>
-        <EditRow label="Le garder" value={answers.keepYears ? `${answers.keepYears} an${answers.keepYears > 1 ? "s" : ""}` : "Sans préférence"}>
-          <Opt href={q({ keepYears: null })} on={!answers.keepYears}>Sans préférence</Opt>
-          {[1, 2, 3, 4, 5, 6].map((y) => <Opt key={y} href={q({ keepYears: y })} on={answers.keepYears === y}>{y} an{y > 1 ? "s" : ""}</Opt>)}
-        </EditRow>
-        <EditRow label="Affiner" value={refine.length ? refine.join(" · ") : "Aucun critère"}>
-          <span className="w-full text-sm text-muted">Stockage minimum</span>
-          {[null, 128, 256, 512].map((g) => <Opt key={String(g)} href={q({ minStorage: g })} on={(answers.minStorage ?? null) === g}>{g ? storageLabel(g) : "Sans préférence"}</Opt>)}
-          <span className="w-full text-sm text-muted mt-2">Double SIM</span>
-          <Opt href={q({ needDualSim: true })} on={!!answers.needDualSim}>Indispensable</Opt>
-          <Opt href={q({ needDualSim: false })} on={!answers.needDualSim}>Peu importe</Opt>
-          <span className="w-full text-sm text-muted mt-2">eSIM</span>
-          <Opt href={q({ esim: true })} on={!!answers.esim}>Indispensable</Opt>
-          <Opt href={q({ esim: false })} on={!answers.esim}>Peu importe</Opt>
-          <span className="w-full text-sm text-muted mt-2">Réseau</span>
-          <Opt href={q({ need5g: true })} on={!!answers.need5g}>5G indispensable</Opt>
-          <Opt href={q({ need5g: false })} on={!answers.need5g}>4G acceptée</Opt>
-          <span className="w-full text-sm text-muted mt-2">Recharge sans fil</span>
-          <Opt href={q({ needWireless: true })} on={!!answers.needWireless}>Indispensable</Opt>
-          <Opt href={q({ needWireless: false })} on={!answers.needWireless}>Peu importe</Opt>
-          <span className="w-full text-sm text-muted mt-2">Étanchéité</span>
-          <Opt href={q({ needWater: true })} on={!!answers.needWater}>Indispensable</Opt>
-          <Opt href={q({ needWater: false })} on={!answers.needWater}>Peu importe</Opt>
-          {answers.size && <>
-            <span className="w-full text-sm text-muted mt-2">Format</span>
-            <Opt href={q({ sizeStrict: true })} on={!!answers.sizeStrict}>Indispensable</Opt>
-            <Opt href={q({ sizeStrict: false })} on={!answers.sizeStrict}>Simple préférence</Opt>
-          </>}
-          <Link href={`/trouver?${toParams(answers)}`} className="w-full text-sm underline mt-2">Choisir des marques…</Link>
-        </EditRow>
-      </aside>
+      <AnswerEditor key={toParams(answers).toString()} initial={answers} brandNames={brandNames} />
 
       <div className="grid gap-8 min-w-0 order-1 lg:order-none">
         {result.status === "ok" ? (

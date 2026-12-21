@@ -31,7 +31,7 @@ export function CameraTests({phone,aspect}:{phone:DuelPhone;aspect:"photo"|"vide
     {aspect==="video"?<VideoDetails data={data}/>:notes?.map(n=><p key={n.url+n.text}>{n.text}<br/><a className="underline text-muted" href={n.url}>{n.source} · {n.date}</a></p>)}
     {limits.length>0 && <div><h4 className="font-semibold">Limites relevées en test</h4>
       {limits.map(f=><p className="mt-1" key={f.texte}>{f.texte} · {f.sources.map(s=><a className="underline mr-2" key={s.url} href={s.url}>{s.source}</a>)}</p>)}</div>}
-    {aspect!=="video" && !notes?.length && !limits.length && !review && !individual && (colors || (!scores && !data?.mainPhoto)) &&
+    {aspect!=="video" && !notes?.length && !dx?.scores.photo && !limits.length && !review && !individual && (colors || (!scores && !data?.mainPhoto)) &&
       <p className="text-muted">{colors?"Couleurs entre objectifs non vérifiées.":"Pas encore de test photo pour cette version."}</p>}
   </div>;
 }

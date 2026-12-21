@@ -26,7 +26,7 @@ export function Duel({ phones, current, priority, colors = [] }: { phones: Phone
   const camera = focus==="photo" || focus==="video" || focus==="colors" ? focus : null;
   const result = summary(a,b,focus,change);
   const sources = [a,b].map(phone=>Array.from(new Map(Object.values(phone.reviews).flatMap(r=>r.sources).map(s=>[s.url,s.source]))));
-  const prominent=(r:typeof result.rows[number])=>r.lead?2:Number(!!r.win && r.title!=="Prise en main");
+  const prominent=(r:typeof result.rows[number])=>r.lead?3:r.title==="Portée du zoom" && r.win?2:Number(!!r.win && r.title!=="Prise en main");
   const displayed=result.filtered ? result.rows : [...result.rows].sort((x,y)=>prominent(y)-prominent(x));
   const color=(p:Phone)=>colors[phones.findIndex(x=>x.id===p.id)] ?? "var(--text)";
   const renderRow=(row:typeof result.rows[number])=>{
@@ -76,6 +76,24 @@ export function Duel({ phones, current, priority, colors = [] }: { phones: Phone
     </div>
     {result.filtered && <button className="underline text-sm min-h-11" onClick={()=>choose("general")}>Retour à la vue d’ensemble</button>}
     <div aria-live="polite">
+      {result.headToHead.length > 0 && (
+        <section className="my-4 grid gap-3 rounded-2xl border border-line bg-panel p-4">
+          <h3 className="font-bold">Les deux modèles face à face</h3>
+          {result.headToHead.map(note => (
+            <div key={note.topic} className="text-sm leading-relaxed">
+              <strong>{{ photo: "Photo", zoom: "Zoom", portrait: "Portrait", autonomie: "Autonomie", video: "Vidéo" }[note.topic]} · </strong>
+              {note.detail}
+              <div className="flex flex-wrap gap-x-4">
+                {note.links.map((link, index) => (
+                  <a key={link} href={link} className="text-muted underline underline-offset-2 py-1">
+                    {new URL(link).hostname.replace(/^www\./, "")}{note.links.length > 1 ? ` (${index + 1})` : ""}
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
       {(result.filtered ? result.rows : displayed.slice(0,4)).map(renderRow)}
       <div className="pj-advice rounded-xl p-4"><h3 className="font-bold"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>L’avis GuidePhone</h3><p className="mt-1">{result.advice}</p></div>
     </div>
@@ -91,7 +109,7 @@ export function Duel({ phones, current, priority, colors = [] }: { phones: Phone
         {p.evidence?.benchmarks && <a className="underline block" href={p.evidence.benchmarks.url}>{p.name} · PhoneArena · Geekbench 6 multicœur {p.evidence.benchmarks.multi} · photo principale {p.evidence.benchmarks.mainPhoto} · relevé du 17/12/2026</a>}
         {p.evidence?.mainPhoto && !p.evidence.benchmarks && <a className="underline block" href="https://www.phonearena.com/phones/benchmarks/camera">{p.name} · PhoneArena · photo à 1× {p.evidence.mainPhoto} · relevé du 17/12/2026</a>}
         {p.evidence?.scores && <a className="underline block" href="https://www.phonearena.com/phones/benchmarks/camera">{p.name} · PhoneArena · photo {p.evidence.scores[0]}, vidéo {p.evidence.scores[1]} · ultra grand-angle {p.evidence.scores[2]} · zoom {p.evidence.scores[3]} · vidéo (principal, ultra grand-angle, zoom) {p.evidence.scores.slice(4).join(", ")} · relevé du 16/12/2026</a>}
-        {[...new Map([...(p.evidence?.colors??[]),...(p.evidence?.notes??[]),...(p.evidence?.observations??[]),...(p.evidence?.individual??[])].map(n=>[n.url+n.aspect,n])).values()].map(note=><a className="underline block" key={note.url+note.aspect} href={note.url}>{p.name} · {note.aspect==="color"?"couleurs":note.aspect} · {note.source} · {note.date==="2026-12-16"?"consulté le ":""}{note.date}</a>)}
+        {[...new Map([...(p.evidence?.colors??[]),...(p.evidence?.notes??[]),...(p.evidence?.observations??[]),...(p.evidence?.individual??[])].map(n=>[n.url+n.aspect,n])).values()].map(note=><a className="underline block" key={note.url+note.aspect} href={note.url}>{p.name} · {note.aspect==="color"?"couleurs":note.aspect} · {note.source} · {["2026-12-16","2026-12-21"].includes(note.date)?"consulté le ":""}{note.date}</a>)}
         {p.evidence?.playback && <a className="underline block" href={p.evidence.playback.url}>{p.name} · Notebookcheck · navigation et film téléchargé · {p.evidence.playback.date}</a>}
         {p.evidence?.endurance && <a className="underline block" href={p.evidence.endurance.url}>{p.name} · {p.evidence.endurance.protocol} · {p.evidence.endurance.date}</a>}
       </div>)}

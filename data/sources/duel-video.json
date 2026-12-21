@@ -93,7 +93,16 @@
       "axes": "MZ"
     }
   ],
-  "apple-iphone-18-pro-max": [],
+  "apple-iphone-18-pro-max": [
+    {
+      "aspect": "video",
+      "text": "Le test souligne la stabilité des plans et le suivi du sujet en mouvement. Le mode Log laisse plus de latitude pour retoucher les couleurs au montage.",
+      "source": "Les Numériques",
+      "url": "https://www.lesnumeriques.com/telephone-portable/apple-iphone-18-pro-max-p78846/test.html",
+      "date": "2026-12-21",
+      "axes": "SF"
+    }
+  ],
   "samsung-galaxy-s26-ultra": [
     {
       "aspect": "video",
@@ -406,6 +415,16 @@
       "url": "https://www.phonearena.com/reviews/samsung-galaxy-s23-plus-review_id5605",
       "date": "2026-12-17",
       "axes": "S"
+    }
+  ],
+  "xiaomi-18-pro-max": [
+    {
+      "aspect": "video",
+      "text": "Le Xiaomi propose le Dolby Vision, la 8K à 30 i/s et la 4K à 120 i/s pour les ralentis. Ces modes ne mesurent pas la stabilité en marchant.",
+      "source": "Les Numériques",
+      "url": "https://www.lesnumeriques.com/telephone-portable/xiaomi-18-pro-max-p79107/test.html",
+      "date": "2026-12-21",
+      "axes": "M"
     }
   ]
 }

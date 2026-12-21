@@ -1,3 +1,4 @@
+import comparisons from "../../data/sources/duel-comparatifs.json";
 import { positioning, transition, advantage, lineage, rangeGap, era, eraNote } from "./duelContext";
 import { elide } from "./elide";
 export { elide };
@@ -75,6 +76,12 @@ function progress(n:DuelPhone,o:DuelPhone){
   return {photo,video,down,regression};
 }
 
+// Focales des modules dédiés, hors recadrage numérique (Samsung et PhoneArena).
+const samsungTele: Partial<Record<string, number[]>> = {
+  "samsung-galaxy-s22-plus": [3], "samsung-galaxy-s23": [3], "samsung-galaxy-s23-plus": [3],
+  "samsung-galaxy-s25": [3], "samsung-galaxy-s25-ultra": [3, 5], "samsung-galaxy-s26-ultra": [3, 5],
+};
+
 export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: boolean) {
   // Jamais de « non renseigné » : on n’affiche que les valeurs connues.
   const pair = (left: string | null, right: string | null) =>
@@ -95,9 +102,11 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     return { side, body: `Avis des tests pour ${pair(describe(left) ?? null, describe(right) ?? null)}` };
   };
   const [za, zb] = specs("optical_zoom");
-  const hasLens=(p:DuelPhone)=>["samsung-galaxy-s25-ultra","samsung-galaxy-s23-plus","samsung-galaxy-s23"].includes(p.id) || /téléobjectif|périscop/i.test(String(p.specs.cameras));
+  // Certaines fiches Samsung ne donnent que la résolution de chaque capteur.
+  const lenses = (p: DuelPhone) => samsungTele[p.id];
+  const hasLens = (p: DuelPhone) => !!lenses(p) || /t[ée]l[ée]objectif|p[ée]riscop/i.test(String(p.specs.cameras));
   // Téléobjectifs annoncés (3×, 5×…). Un 5× n’est pas « meilleur » qu’un 3× : seul le choix de cadrage compte.
-  const teleMarks=(p:DuelPhone,z:number|null)=>z && z>1 ? Array.from(new Set([...Array.from(String(p.specs.cameras).matchAll(/(\d+(?:[.,]\d+)?)\s*[x×]/gi),m=>Number(m[1].replace(",","."))).filter(n=>n>1 && n<=z),z])).sort((x,y)=>x-y) : [];
+  const teleMarks=(p:DuelPhone,z:number|null)=>z && z>1 ? lenses(p) ?? Array.from(new Set([...Array.from(String(p.specs.cameras).matchAll(/(\d+(?:[.,]\d+)?)\s*[x×]/gi),m=>Number(m[1].replace(",","."))).filter(n=>n>1 && n<=z),z])).sort((x,y)=>x-y) : [];
   const [ta,tb]=[teleMarks(a,za),teleMarks(b,zb)];
   const zoomSide:Side = (za && za>1 && !hasLens(a)) || (zb && zb>1 && !hasLens(b)) || !za || !zb ? null
     : (za>1)!==(zb>1) ? (za>1?"a":"b") : ahead(ta.length,tb.length);
@@ -289,7 +298,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     const high=zoomSide==="a"?a:b, low=zoomSide==="a"?b:a;
     const [mh,ml]=zoomSide==="a"?[ta,tb]:[tb,ta];
     const body=!ml.length
-      ? "Le "+high.name+" a "+(mh.length>1?"des téléobjectifs ":"un téléobjectif ")+lensText(mh)+" (zoom optique) : tu rapproches le sujet sans perdre en qualité. Le "+low.name+" n’a pas de téléobjectif. Il agrandit une partie de la photo (zoom numérique), ce qui fait perdre des détails."
+      ? "Le "+high.name+" a "+(mh.length>1?"des téléobjectifs ":"un téléobjectif ")+lensText(mh)+" (zoom optique) : tu peux cadrer de plus près sans recadrer la photo du capteur principal. Le "+low.name+" n’a pas de téléobjectif. Il agrandit une partie de la photo (zoom numérique), ce qui fait perdre des détails."
       : "Le "+high.name+" a "+mh.length+" téléobjectifs ("+lensText(mh)+") : tu choisis le cadrage selon le sujet. Le "+low.name+" n’en a qu’un, à "+lensText(ml)+".";
     rows.push({key:"zoom",title:"Portée du zoom",side:zoomSide,benefit:ml.length?"le choix de cadrage en zoom":"les photos de loin",body});
   } else if (za && zb && za>1 && zb>1 && hasLens(a) && hasLens(b) && za!==zb) {
@@ -479,14 +488,14 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
   if(range){
     const high=range.high;
     const H=high==="a"?a:b, L=high==="a"?b:a;
-    const zh=num(H.specs.optical_zoom)??1, zl=num(L.specs.optical_zoom)??1;
+    const zh=num(H.specs.optical_zoom), zl=num(L.specs.optical_zoom);
     const ch=num(H.specs.chip_score), cl=num(L.specs.chip_score);
     const strong=range.gap>=2;
     const frame=range.gap<1
       ? "Même famille, mais le "+H.name+" en est la version supérieure."
-      : "Aucun test ne compare directement ces deux téléphones : l’avantage repose sur l’équipement publié.";
+      : "Cette comparaison repose sur l’équipement annoncé.";
     const photoWhy=[
-      zh>1 && zl<=1 ? "un téléobjectif que le "+L.name+" n’a pas" : "",
+      zh && zh>1 && zl===1 && hasLens(H) ? (teleMarks(H,zh).length>1?"des téléobjectifs ":"un téléobjectif ")+lensText(teleMarks(H,zh))+" que le "+L.name+" n’a pas" : "",
       hasWide(H) && singleLens(L) ? "un ultra grand-angle" : "",
       H.specs.ois===true && L.specs.ois!==true ? "une stabilisation optique" : "",
       ch && cl && ch-cl>=15 ? "une puce bien plus puissante pour traiter l’image" : ""
@@ -649,7 +658,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
       if(only.length) topic.splice(0,topic.length,...only);
       return;
     }
-    const keep=topic.filter(r=>["photo","video","colors","transition"].includes(r.key));
+    const keep=topic.filter(r=>["photo","video","colors","transition"].includes(r.key) || (r.key==="zoom" && !!zoomSide));
     const main=keep.filter(r=>r.key===kind), rest=keep.filter(r=>r.key!==kind);
     topic.splice(0,topic.length,...main,...dxRows(d=>d.aspect===kind && d.key!=="dx_vwide"),...rest);
   }
@@ -773,6 +782,42 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     for(let i=shown.length-1;i>=0;i--) if(["filmMain","filmZoom","filmWide","zoom_quality","mainPhoto"].includes(shown[i].key)) shown.splice(i,1);
     const at=shown[0]?.key==="generation"?1:0;
     shown.splice(at,0,{key:"lecture",title:"Notre lecture photo et vidéo",side:null,benefit:"",body:lecture("photo")+" "+lecture("video")+" Les différences de rendu restent en partie une affaire de goût."});
+  }
+  // Un seul laboratoire peut avoir testé l’un des deux appareils. Citer le
+  // résultat sans comparer des barèmes différents ni modifier le gagnant.
+  if (!dxBoth && !(labA && labB)) {
+    const videoRow = shown.find(row => row.key === "video");
+    if (videoRow) {
+      for (const phone of [a, b]) {
+        if (videoRow.body.includes(phone.name + " — ")) continue;
+        const dx = phone.evidence?.rendu;
+        const score = dx?.scores.video ?? phone.evidence?.scores?.[1];
+        const mode = str(phone.specs.video);
+        if (score) videoRow.body += "\n" + phone.name + " — " + score + " points en vidéo chez " + (dx?.scores.video ? "DXOMARK" : "PhoneArena") + ".";
+        else if (mode && !videoRow.body.includes(mode)) videoRow.body += "\n" + phone.name + " — " + mode;
+      }
+    }
+  }
+  // Garder les essais de la paire exacte, quel que soit l’ordre des deux fiches.
+  const headToHead = comparisons.filter(note =>
+    a.id !== b.id && note.models.includes(a.id) && note.models.includes(b.id)
+    && (focusKey === "general" || note.topic === focusKey
+      || (focusKey === "photo" && ["portrait", "zoom"].includes(note.topic)))
+    && (note.topic !== "autonomie" || note.models.every((id, i) =>
+      (id === a.id ? ba : bb) === note.capacities?.[i]))
+  );
+  const battery = shown.find(r => r.key === "autonomie");
+  if (battery && !batteryLines.length && headToHead.some(n => n.topic === "autonomie")) {
+    battery.body = [capacity, euInfo].filter(Boolean).join(" ");
+    if (focusKey === "autonomie") advice = "Pour estimer la durée entre deux charges, privilégie le test qui ressemble le plus à ton usage.";
+  }
+  if (battery && !measured && !batteryLines.length && !autonomy.side && !headToHead.some(n => n.topic === "autonomie")) {
+    const large = [a, b].filter(p => (num(p.specs.battery_mah) ?? 0) >= 6000);
+    if (large.length) {
+      const reserves = large.length === 2 ? "Les deux ont une batterie de grande capacité."
+        : capacity ? `Le ${large[0].name} se distingue par sa grande capacité.` : `Le ${large[0].name} a une batterie de grande capacité (${Number(large[0].specs.battery_mah).toLocaleString("fr-FR")} mAh).`;
+      battery.body = [capacity, reserves, "C’est un atout pour tenir longtemps. L’écran et la puce influencent aussi l’autonomie.", ...battery.body.split("\n").filter(l=>l.includes(" — "))].filter(Boolean).join(" ");
+    }
   }
   // Gains concrets de chaque côté, réutilisés par la page de résultats.
   const gainOut:{a:string[];b:string[]}={a:[],b:[]};
@@ -985,6 +1030,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     }
   }
   return {
+    headToHead,
     gains: gainOut,
     filtered: focusKey!=="general" && topic.length>0,
     rows: shown.map(({ title, side, body, key }) => ({ lead: key==="generation" || key==="lecture", label: (key==="mainPhoto" && mainA===mainB && (wideSide || zoomSide)) || key==="photo" && closePhoto && (wideSide || zoomSide) && !side ? "" : labelFor(key,side), title, win: side === "a" ? a.name : side === "b" ? b.name : "", body: elide(body) })),

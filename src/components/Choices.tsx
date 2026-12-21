@@ -108,8 +108,8 @@ function Gauge({ value, label, detail, from, to }: { value: number; label: strin
   const pct = Math.round(value * 100);
   return (
     <div className="mt-1.5">
-      <div className="relative h-2.5 bg-panel-2 rounded-full overflow-hidden" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={label} aria-valuetext={detail}>
-        <div className="absolute inset-y-0 left-0 bg-[linear-gradient(90deg,#ff3434,#ffb347_55%,#4ade80)]" style={{ width: "100%", clipPath: `inset(0 ${100 - pct}% 0 0)` }} />
+      <div className="relative h-1.5 bg-panel-2 rounded-full overflow-hidden" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={label} aria-valuetext={detail}>
+        <div className="absolute inset-y-0 left-0 rounded-full bg-[var(--pj-blue)]" style={{ width: `${pct}%` }} />
         {[25, 50, 75].map((t) => <span key={t} aria-hidden className="absolute inset-y-0 w-px bg-page/80" style={{ left: `${t}%` }} />)}
       </div>
       <p className="pj-gauge-scale"><span>{from}</span><span>{to}</span></p>
@@ -374,10 +374,12 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                       <ul className="pj-points">{rv.pros.map((t) => <li key={t}><span className="pj-point-ico pj-point-pro" aria-hidden><IconCheck /></span>{t}</li>)}</ul>
                     </div>
                   )}
-                  {rv.cons.length > 0 && <div>
+                  <div>
                     <p className="pj-review-label">Ce qui peut gêner</p>
-                    <ul className="pj-points">{rv.cons.map((t) => <li key={t}><span className="pj-point-ico pj-point-con" aria-hidden><IconCross /></span>{t}</li>)}</ul>
-                  </div>}
+                    {rv.cons.length ? <ul className="pj-points">{rv.cons.map((t) => <li key={t}><span className="pj-point-ico pj-point-con" aria-hidden><IconCross /></span>{t}</li>)}</ul> : (
+                      <p className="text-sm text-muted">Les données disponibles ne font ressortir aucun point faible pour tes critères.</p>
+                    )}
+                  </div>
                   <dl className="pj-notes" aria-label="Notes sur 10">
                     {rv.notes.map((nt) => (
                       <div key={nt.key} className="pj-note">
@@ -432,7 +434,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                         <dd className="font-semibold">{chip ?? "Non publié"}</dd>
                         {score !== null && (
                           <Gauge value={position(score, scales.chip)} label="Puissance du processeur"
-                            detail={`Indice ${score}/100${tier ? ` (${CHIP_LEVELS[tier]})` : ""} : plus puissant que ${percentileBelow(score, scales.chip.values)} % des smartphones du catalogue.`}
+                            detail={`Indice de puissance de ${score}/100${tier ? ` (${CHIP_LEVELS[tier]})` : ""}. Cet indice dépasse celui de ${percentileBelow(score, scales.chip.values)} % des modèles renseignés.`}
                             from="Moins puissant" to="Plus puissant" />
                         )}
                       </div>
@@ -441,11 +443,11 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                         <div><dt>Stockage</dt><dd className="font-semibold">{c.config.storage_gb ? storageLabel(c.config.storage_gb) : "Selon l'offre"}</dd></div>
                       </div>
                       <div>
-                        <dt>Batterie (capacité annoncée)</dt>
+                        <dt>Capacité de la batterie</dt>
                         <dd className="font-semibold">{mah ? `${mah.toLocaleString("fr-FR")} mAh` : "Non publiée"}</dd>
                         {mah !== null && (
                           <Gauge value={position(mah, scales.battery)} label="Capacité de la batterie"
-                            detail={`Plus grande que ${percentileBelow(mah, scales.battery.values)} % des smartphones du catalogue.`}
+                            detail={`Capacité supérieure à celle de ${percentileBelow(mah, scales.battery.values)} % des modèles renseignés. L’autonomie dépend aussi de l’usage.`}
                             from={`${scales.battery.min.toLocaleString("fr-FR")} mAh`} to={`${scales.battery.max.toLocaleString("fr-FR")} mAh`} />
                         )}
                       </div>

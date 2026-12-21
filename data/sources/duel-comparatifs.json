@@ -1,0 +1,255 @@
+[
+  {
+    "models": [
+      "samsung-galaxy-a57-5g",
+      "samsung-galaxy-s22-plus"
+    ],
+    "topic": "zoom",
+    "detail": "Pour un sujet éloigné, le S22+ dispose d’un téléobjectif 3×. Le troisième capteur du A57 sert à la macro, pour des sujets très proches. Son zoom est numérique.",
+    "links": [
+      "https://www.samsung.com/fr/business/smartphones/galaxy-s/galaxy-s22-plus-sm-s906biddeuh/",
+      "https://www.samsung.com/fr/smartphones/galaxy-a/galaxy-a57-5g-awesome-icyblue-128gb-sm-a576blbbeub/"
+    ]
+  },
+  {
+    "models": [
+      "apple-iphone-18-pro-max",
+      "samsung-galaxy-s26-ultra"
+    ],
+    "topic": "zoom",
+    "detail": "Sur les panneaux photographiés à 4×, le texte ressort mieux sur l’iPhone 18 Pro Max. À 8×, le Galaxy S26 Ultra conserve davantage de texture et de contraste.",
+    "links": [
+      "https://www.tomsguide.com/phones/i-shot-200-photos-with-the-iphone-18-pro-max-vs-galaxy-s26-ultra-heres-the-winner"
+    ]
+  },
+  {
+    "models": [
+      "apple-iphone-18-pro-max",
+      "xiaomi-18-pro-max"
+    ],
+    "topic": "photo",
+    "detail": "Sur la scène nocturne de l’église, l’iPhone 18 Pro Max restitue plus de détails dans le bâtiment et ses abords. Il détache aussi mieux le sujet du fond en portrait.",
+    "links": [
+      "https://www.tomsguide.com/phones/iphones/i-tested-the-iphone-18-pro-max-vs-xiaomi-18-pro-max-in-a-11-round-camera-shootout-here-is-the-winner"
+    ]
+  },
+  {
+    "models": [
+      "apple-iphone-18-pro-max",
+      "xiaomi-18-pro-max"
+    ],
+    "topic": "autonomie",
+    "detail": "Sur le même test mixte viSer, l’iPhone 18 Pro Max tient 33 h 12 contre 22 h 12 pour le Xiaomi 18 Pro Max de 7 050 mAh. Ces durées sont celles du test.",
+    "links": [
+      "https://www.lesnumeriques.com/telephone-portable/apple-iphone-18-pro-max-p78846/test.html",
+      "https://www.lesnumeriques.com/telephone-portable/xiaomi-18-pro-max-p79107/test.html"
+    ],
+    "capacities": [
+      5391,
+      7050
+    ]
+  },
+  {
+    "models": [
+      "xiaomi-18-pro-max",
+      "samsung-galaxy-s26-ultra"
+    ],
+    "topic": "photo",
+    "detail": "Le Xiaomi 18 Pro Max produit des tons plus chauds. Le Galaxy S26 Ultra conserve davantage de détails en ultra grand-angle, notamment le soir.",
+    "links": [
+      "https://www.frandroid.com/versus/3357327_xiaomi-18-pro-max-vs-samsung-galaxy-s26-ultra-comment-choisir-le-meilleur-smartphone-premium-android"
+    ]
+  },
+  {
+    "models": [
+      "xiaomi-18-pro-max",
+      "samsung-galaxy-s26-ultra"
+    ],
+    "topic": "autonomie",
+    "detail": "Le résultat dépend du scénario. Le test relayé par Frandroid place le Xiaomi 18 Pro Max devant, tandis que le protocole mixte viSer des Numériques favorise le Galaxy S26 Ultra. Les deux essais portent sur le Xiaomi de 7 050 mAh.",
+    "links": [
+      "https://www.frandroid.com/versus/3357327_xiaomi-18-pro-max-vs-samsung-galaxy-s26-ultra-comment-choisir-le-meilleur-smartphone-premium-android",
+      "https://www.lesnumeriques.com/telephone-portable/xiaomi-18-pro-max-p79107/test.html"
+    ],
+    "capacities": [
+      7050,
+      5000
+    ]
+  },
+  {
+    "models": [
+      "xiaomi-18-pro-max",
+      "samsung-galaxy-s26-ultra"
+    ],
+    "topic": "portrait",
+    "detail": "Sur le portrait réalisé avec la caméra avant, les détails du visage sont plus nets sur le Galaxy S26 Ultra que sur le Xiaomi 18 Pro Max.",
+    "links": [
+      "https://www.tomsguide.com/phones/samsung-phones/i-tested-the-samsung-galaxy-s26-ultra-vs-xiaomi-18-pro-max-in-an-11-round-camera-shootout-heres-the-winner"
+    ]
+  },
+  {
+    "models": [
+      "apple-iphone-18-pro-max",
+      "apple-iphone-17-pro-max"
+    ],
+    "topic": "photo",
+    "detail": "En plein jour, les deux Pro Max sont très proches en photo principale et en ultra grand-angle. Le 18 Pro Max donne surtout plus de contrôle sur la profondeur de champ grâce à son ouverture variable.",
+    "links": [
+      "https://www.tomsguide.com/phones/iphones/i-put-the-iphone-18-pro-max-vs-iphone-17-pro-max-through-a-7-round-face-off-heres-the-winner"
+    ]
+  },
+  {
+    "models": [
+      "apple-iphone-17-pro-max",
+      "google-pixel-10-pro-xl"
+    ],
+    "topic": "video",
+    "detail": "Dans la séquence 4K à 30 i/s, l’iPhone 17 Pro Max amortit mieux les mouvements que le Pixel 10 Pro XL et garde davantage de détails dans les écarts de lumière.",
+    "links": [
+      "https://www.phonearena.com/reviews/apple-iphone-17-pro-max-vs-google-pixel-10-pro-xl_id7414"
+    ]
+  },
+  {
+    "models": [
+      "apple-iphone-17-pro",
+      "google-pixel-10-pro"
+    ],
+    "topic": "video",
+    "detail": "Les photos sont proches dans ce test. En vidéo, l’iPhone 17 Pro se distingue du Pixel 10 Pro par ses couleurs plus naturelles et ses détails dans les zones claires et sombres.",
+    "links": [
+      "https://www.phonearena.com/reviews/apple-iphone-17-pro-vs-google-pixel-10-pro_id7413"
+    ]
+  },
+  {
+    "models": [
+      "apple-iphone-17-pro",
+      "samsung-galaxy-s25-ultra"
+    ],
+    "topic": "video",
+    "detail": "Sur les scènes filmées au soleil à 8× et 10×, les rochers à l’arrière-plan restent mieux définis sur l’iPhone 17 Pro que sur le Galaxy S25 Ultra.",
+    "links": [
+      "https://www.tomsguide.com/phones/i-took-the-iphone-17-pro-and-galaxy-s25-ultra-to-the-beach-for-a-video-camera-shootout-heres-the-winner"
+    ]
+  },
+  {
+    "models": [
+      "samsung-galaxy-s25-ultra",
+      "apple-iphone-16-pro-max"
+    ],
+    "topic": "video",
+    "detail": "Sur les séquences du face-à-face, le Galaxy S25 Ultra garde un léger avantage sur l’iPhone 16 Pro Max en détail et en dynamique, notamment en filmant au zoom.",
+    "links": [
+      "https://www.phonearena.com/reviews/samsung-galaxy-s25-ultra-vs-apple-iphone-16-pro-max_id6680"
+    ]
+  },
+  {
+    "models": [
+      "samsung-galaxy-s26",
+      "apple-iphone-17-pro"
+    ],
+    "topic": "video",
+    "detail": "Dans le protocole de PhoneArena, l’iPhone 17 Pro devance le Galaxy S26 en vidéo et en photo. Le comparatif porte sur le S26 standard.",
+    "links": [
+      "https://www.phonearena.com/reviews/samsung-galaxy-s26-vs-apple-iphone-17-pro_id7777"
+    ]
+  },
+  {
+    "models": [
+      "apple-iphone-17",
+      "samsung-galaxy-s25"
+    ],
+    "topic": "zoom",
+    "detail": "À 5×, le Galaxy S25 conserve plus de détails grâce à son téléobjectif 3×. L’iPhone 17 doit recadrer davantage l’image du capteur principal.",
+    "links": [
+      "https://www.phonearena.com/reviews/iphone-17-vs-galaxy-s25_id7554"
+    ]
+  },
+  {
+    "models": [
+      "apple-iphone-17",
+      "apple-iphone-17-pro"
+    ],
+    "topic": "photo",
+    "detail": "Le 17 Pro conserve des détails plus nets au zoom. À cadrage classique, les deux iPhone se rapprochent sur les couleurs et la gestion du contre-jour.",
+    "links": [
+      "https://www.phonearena.com/reviews/iphone-17-vs-iphone-17-pro_id7236"
+    ]
+  },
+  {
+    "models": [
+      "apple-iphone-17",
+      "apple-iphone-16"
+    ],
+    "topic": "video",
+    "detail": "Le passage de l’iPhone 16 au 17 améliore surtout la stabilisation vidéo. Le gain global reste modeste et le zoom ne progresse pas dans ce test.",
+    "links": [
+      "https://www.phonearena.com/reviews/iphone-17-vs-iphone-16_id7237"
+    ]
+  },
+  {
+    "models": [
+      "samsung-galaxy-a57-5g",
+      "samsung-galaxy-a56-5g"
+    ],
+    "topic": "photo",
+    "detail": "Sur le portrait comparé, le Galaxy A56 rend plus de détails que le A57. Les écarts de zoom sont faibles entre ces deux modèles.",
+    "links": [
+      "https://www.phonearena.com/reviews/samsung-galaxy-a57-vs-a56_id7779"
+    ]
+  },
+  {
+    "models": [
+      "samsung-galaxy-s26-ultra",
+      "samsung-galaxy-s25-ultra"
+    ],
+    "topic": "photo",
+    "detail": "En faible lumière, le Galaxy S26 Ultra préserve mieux les détails que le S25 Ultra, notamment avec son objectif principal et son téléobjectif 5×.",
+    "links": [
+      "https://www.phonearena.com/reviews/samsung-galaxy-s26-ultra-vs-s25_id7717"
+    ]
+  },
+  {
+    "models": [
+      "samsung-galaxy-s26-ultra",
+      "samsung-galaxy-s26"
+    ],
+    "topic": "photo",
+    "detail": "Sur les scènes courantes, les images du Galaxy S26 sont proches de celles du S26 Ultra. Le surcoût de l’Ultra se voit surtout au zoom et en macro.",
+    "links": [
+      "https://www.tomsguide.com/phones/samsung-phones/i-shot-over-200-photos-with-galaxy-s26-ultra-vs-galaxy-s26-heres-the-winner"
+    ]
+  },
+  {
+    "models": [
+      "samsung-galaxy-s26-ultra",
+      "google-pixel-10-pro-xl"
+    ],
+    "topic": "zoom",
+    "detail": "À 100×, la reconstruction du Pixel 10 Pro XL rend les images plus lisibles que celles du S26 Ultra dans cet essai. Sans traitement génératif, les fichiers de départ sont bien plus proches.",
+    "links": [
+      "https://www.tomsguide.com/phones/i-shot-these-100x-zoom-photos-with-the-galaxy-s26-ultra-vs-pixel-10-pro-xl-heres-the-winner"
+    ]
+  },
+  {
+    "models": [
+      "samsung-galaxy-s26-ultra",
+      "google-pixel-10-pro-xl"
+    ],
+    "topic": "photo",
+    "detail": "Dans la scène nocturne avec des branches en contre-jour, le Galaxy S26 Ultra répartit la lumière plus régulièrement que le Pixel 10 Pro XL.",
+    "links": [
+      "https://www.tomsguide.com/phones/i-shot-200-photos-with-galaxy-s26-ultra-vs-pixel-10-pro-xl-heres-the-winner"
+    ]
+  },
+  {
+    "models": [
+      "samsung-galaxy-s26-ultra",
+      "apple-iphone-17-pro-max"
+    ],
+    "topic": "zoom",
+    "detail": "Le S26 Ultra offre deux cadrages optiques, à 3× et 5×. L’iPhone 17 Pro Max privilégie un seul téléobjectif 4× entre les deux.",
+    "links": [
+      "https://www.phonearena.com/reviews/samsung-galaxy-s26-ultra-vs-apple-iphone-17-pro-max_id7704"
+    ]
+  }
+]

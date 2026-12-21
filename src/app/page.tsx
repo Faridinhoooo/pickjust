@@ -66,9 +66,7 @@ export default function Home() {
         <div className="stage">
           <div className="devices" aria-hidden="true"><div/><div/></div>
           <h1 className="display">
-            Le bon smartphone,
-            <br />
-            <span className="pj-fade-text">au juste prix.</span>
+            Choisir devient <span className="pj-fade-text">simple.</span>
           </h1>
           <p className="rise rise-2 text-lg sm:text-xl text-muted mt-6 max-w-2xl mx-auto leading-relaxed">
             Choisis ton budget. On te propose jusqu’à trois modèles selon tes priorités.
