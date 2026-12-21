@@ -1454,10 +1454,17 @@ body { letter-spacing: -0.011em; }
   .pj-header nav[aria-label] a { padding-inline: 4px; }
 }
 
+:root:not([data-theme=dark]) .studio .pj-fade-text { color: #405f80; }
+
 .guidephone-logo {
   display: flex;
   aspect-ratio: 8320 / 1950;
-  background: url("/boussole.webp") left center / auto 100% no-repeat;
+}
+.guidephone-logo::before {
+  content: "";
+  width: 23.4375%;
+  background: url("/boussole.webp") center / contain no-repeat;
+  filter: grayscale(1) sepia(.42) hue-rotate(174deg) saturate(1.9) contrast(1.1);
 }
 .guidephone-logo::after {
   content: "";

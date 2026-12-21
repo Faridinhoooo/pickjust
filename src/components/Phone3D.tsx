@@ -138,6 +138,29 @@ export function Phone3D(p: Viewer) {
           backMat.toneMapped = false;
           plateMat.toneMapped = false;
         }
+        // Verres arrière teintés dans la masse. La coque ne colore que le reflet
+        // diffus, jamais les lentilles ni les écrans allumés des pliables.
+        const rearPanes = new Map<boolean, T.MeshStandardMaterial>();
+        const rearPane = (display = false) => {
+          const existing = rearPanes.get(display);
+          if (existing) return existing;
+          const glass = new THREE.MeshStandardMaterial({
+            color: display ? "#141923" : "#232830",
+            roughness: display ? .22 : .32,
+            envMap: lighting.texture,
+            envMapIntensity: display ? .055 : .032,
+            toneMapped: false,
+          });
+          rearPanes.set(display, glass);
+          return glass;
+        };
+        const tintPanes = (value: string) => {
+          const swatch = new THREE.Color(value);
+          for (const [display, glass] of rearPanes) {
+            glass.emissive.set(display ? "#151a22" : "#1d222a")
+              .lerp(swatch, display ? .009 : .018);
+          }
+        };
         const finishGlass = (value:string) => {
           const c = new THREE.Color(value);
           const light = THREE.MathUtils.smoothstep(Math.max(c.r,c.g,c.b), .04, .36);
@@ -277,6 +300,20 @@ export function Phone3D(p: Viewer) {
         const screen = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
         screen.position.z = t / 2 + 0.004;
         phone.add(screen);
+
+        // Même texture que la face avant, recadrée sans étirer le motif ni
+        // reprendre l’heure ou la barre de gestes. Le verre reste visible sur le pourtour.
+        const rearDisplay = (width: number, height: number, radius: number, z: number, x: number, y: number) => {
+          panel(width, height, radius, z, rearPane(true), x, y);
+          const edge = Math.min(width, height) * .035;
+          const innerW = width - 2 * edge, innerH = height - 2 * edge;
+          const display = panel(innerW, innerH, radius - edge, z - .003, screen.material, x, y);
+          const coords = display.geometry.attributes.uv;
+          const scale = Math.min(canvas.width / innerW, canvas.height * .66 / innerH);
+          for (let i = 0; i < coords.count; i++) {
+            coords.setXY(i, .5 + coords.getX(i) * scale / canvas.width, .405 + coords.getY(i) * scale / canvas.height);
+          }
+        };
         // Le volet mobile pivote sur le bord intérieur du verre. Le dos photo reste fixe.
         const rightPivot = new THREE.Group();
         if (hinged) {
@@ -533,11 +570,11 @@ export function Phone3D(p: Viewer) {
           for (const window of [design.inset,design.second]) {
             if (!window) continue;
             const [x,y,width,height] = window;
-            panel(width*unit,height*unit,Math.min(width,height)*unit/2,mount-.012,dark,px(x+width/2),py(y+height/2));
+            panel(width*unit,height*unit,Math.min(width,height)*unit/2,mount-.012,rearPane(),px(x+width/2),py(y+height/2));
           }
           if (design.lowerPanel) panel(88*unit,h-72*unit,11*unit,rear-.009,plateMat,0,-30*unit);
           if (design.innerRing) panel(42*unit,42*unit,21*unit,mount-.015,plateMat,0,py(48));
-          if (design.rearScreen) panel(52*unit,61*unit,10*unit,mount-.015,dark,px(67),py(39.5));
+          if (design.rearScreen) rearDisplay(52*unit,61*unit,10*unit,mount-.015,px(67),py(39.5));
           const metal = new THREE.MeshStandardMaterial({color:"#41434b",metalness:.85,roughness:.27});
           const rim = new THREE.MeshStandardMaterial({color:"#b1b5bc",metalness:.86,roughness:.2});
           const disc = (x:number,y:number,r:number,z:number,material:T.Material) => {
@@ -579,7 +616,7 @@ export function Phone3D(p: Viewer) {
           disc(x,y,r*unit*.52,z-.014,new THREE.MeshBasicMaterial({color:"#ffdc93",toneMapped:false}));
           islandMat.dispose();
         } else {
-          if (pixel) panel(ext.x+2.35*lensR,2.32*lensR,1.16*lensR,-t/2-.135,dark,-groupCx,islandCy);
+          if (pixel) panel(ext.x+2.35*lensR,2.32*lensR,1.16*lensR,-t/2-.135,rearPane(),-groupCx,islandCy);
           const ringMat = new THREE.MeshPhysicalMaterial({ color: rugged ? "#fa501b" : "#9a9ca2", metalness: rugged ? .28 : 1, roughness: 0.25 });
           const inset = circular && L.dark;
           const rise = inset ? .018 : .16;
@@ -648,13 +685,15 @@ export function Phone3D(p: Viewer) {
           if (id === "nothing-phone-3" || id === "nothing-phone-4a-pro") {
             const z = id.endsWith("pro") ? -.15 : -.02;
             const dotY=h/2-w*(id.endsWith("pro")?.33:.22);
-            panel(1.76,1.76,.88,-t/2+z,dark,-w*.28,dotY);
+            panel(1.76,1.76,.88,-t/2+z,rearPane(true),-w*.28,dotY);
             for(let i=-2;i<=2;i++) panel(.09,.09,.045,-t/2+z-.01,trace,-w*.28+i*.16,dotY);
           }
         }
         if (id.startsWith("xiaomi-18-pro") && !design) {
-          panel(w*.38,ih-.34,.48,zBase-.025,dark,-w*.2,islandCy);
+          rearDisplay(w*.38,ih-.34,.48,zBase-.025,-w*.2,islandCy);
         }
+
+        tintPanes(hex);
 
         // Boutons latéraux.
         const keys = apple ? [[1,.14,1.65],[-1,.19,1.04],[-1,.095,1.04],[-1,.29,.62]] :
@@ -714,6 +753,7 @@ export function Phone3D(p: Viewer) {
         setColor.current = (hex: string) => {
           bodyMat.color.set(hex);
           finishGlass(hex);
+          tintPanes(hex);
           if (tintIsland) tintBar(hex);
           draw.current();
         };
