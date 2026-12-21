@@ -303,7 +303,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
   const reviews = reviewChoices(choices, answers, today);
   const best = bestNorms(choices);
   return (
-    <section aria-labelledby="choix" className="grid gap-5">
+    <section aria-labelledby="choix" className="grid grid-cols-1 gap-5">
       <div>
         <h1 id="choix" className="display text-[1.6rem] leading-tight sm:text-4xl">
           {leads ? <>Pistes à vérifier</> : choices.length > 1 ? <>Nos <span className="text-red">{choices.length} choix</span> pour toi</> : <>Notre choix pour toi</>}
@@ -374,12 +374,10 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                       <ul className="pj-points">{rv.pros.map((t) => <li key={t}><span className="pj-point-ico pj-point-pro" aria-hidden><IconCheck /></span>{t}</li>)}</ul>
                     </div>
                   )}
-                  <div>
+                  {rv.cons.length > 0 && <div>
                     <p className="pj-review-label">Ce qui peut gêner</p>
-                    {rv.cons.length > 0
-                      ? <ul className="pj-points">{rv.cons.map((t) => <li key={t}><span className="pj-point-ico pj-point-con" aria-hidden><IconCross /></span>{t}</li>)}</ul>
-                      : <p className="text-sm text-muted">Pas de vrai défaut relevé dans nos données.</p>}
-                  </div>
+                    <ul className="pj-points">{rv.cons.map((t) => <li key={t}><span className="pj-point-ico pj-point-con" aria-hidden><IconCross /></span>{t}</li>)}</ul>
+                  </div>}
                   <dl className="pj-notes" aria-label="Notes sur 10">
                     {rv.notes.map((nt) => (
                       <div key={nt.key} className="pj-note">
@@ -389,6 +387,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                       </div>
                     ))}
                   </dl>
+                  {rv.photoContext && <p className="text-sm text-muted">{rv.photoContext}</p>}
                 </div>
 
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-2">

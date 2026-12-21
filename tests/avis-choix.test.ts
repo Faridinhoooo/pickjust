@@ -56,3 +56,34 @@ describe("avis sous chaque choix", () => {
     for (const r of reviewChoices(podium, a, FIGE)) expect(r.cons.join(" ")).not.toMatch(/main|Lourd|Large|Grand format/);
   });
 });
+
+describe("cohérence des notes et des avis", () => {
+  const a = answers("budget=1200&prio=photo&taille=grand");
+  const base = topChoices(a, catalogueFige(), FIGE)[0];
+  const sources = ["A", "B"].map(source => ({ source, url: source, level: "tres_bon" as const }));
+  const avis = { verdict: "tres_bon" as const, count: 2, sources };
+  const model = { ...base.model, form_factor: null, reviews: { photo: avis, autonomie: avis },
+    measured: { autonomy_h: 40 }, specs: { screen_in: 6.77, width_mm: 74.92, weight_g: 179,
+      optical_zoom: 1, cameras: "50 Mpx principal", ois: true, chip_tier: 3 } };
+  const c = { ...base, model, total: 300 };
+  it("explique le compromis du Realme 14 Pro et respecte le poids du zoom", () => {
+    const [r] = reviewChoices([c], a, FIGE);
+    expect(r.notes[0].value).toBe(5);
+    expect(r.photoContext).toMatch(/téléobjectif/);
+    expect(r.pros.join(" ")).not.toMatch(/photo|autonomie/i);
+    const [zoom] = reviewChoices([c], { ...a, preferZoom: true }, FIGE);
+    expect(zoom.notes[0]).toMatchObject({ label: "Photo (zoom)", value: 4 });
+  });
+  it("distingue grand écran, poids et priorité à une main", () => {
+    const phone = { ...c, model: { ...model, measured: {}, reviews: {}, specs: { screen_in: 6.9, width_mm: 79, weight_g: 220 } } };
+    expect(reviewChoices([phone], a, FIGE)[0].cons.join(" ")).toMatch(/Ses 220 g/);
+    expect(reviewChoices([phone], { ...a, priorities: ["une_main"] }, FIGE)[0].cons.join(" ")).toMatch(/fatiguer la main/);
+    phone.model.specs.weight_g = 180;
+    expect(reviewChoices([phone], a, FIGE)[0].cons.join(" ")).not.toMatch(/Large|Grand format|main/);
+  });
+  it("ne proclame pas un gagnant face à une mesure absente", () => {
+    const good = { ...c, model: { ...model, measured: { autonomy_h: 80 } } };
+    const unknown = { ...c, model: { ...model, measured: {} } };
+    expect(reviewChoices([good, unknown], { ...a, priorities: ["autonomie"] }, FIGE)[0].verdict).not.toMatch(/endurant/);
+  });
+});

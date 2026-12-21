@@ -771,8 +771,8 @@ exports[`Instantané du classement — cas A à G > F-contradictoire 1`] = `
 exports[`Instantané du classement — cas A à G > F-divergent 1`] = `
 {
   "classement": [
-    "Fictif photo teste bon · 500 € · 0.627",
-    "Fictif photo teste faible · 500 € · 0.435",
+    "Fictif photo teste bon · 500 € · 0.686",
+    "Fictif photo teste faible · 500 € · 0.376",
   ],
   "entonnoir": {
     "confirmee": 2,
@@ -807,7 +807,7 @@ exports[`Instantané du classement — cas A à G > F-divergent 1`] = `
 exports[`Instantané du classement — cas A à G > F-manquant 1`] = `
 {
   "classement": [
-    "Fictif photo teste bon · 500 € · 0.638",
+    "Fictif photo teste bon · 500 € · 0.728",
     "Fictif photo sans test · 500 € · 0.561",
     "Fictif photo sans ois publiee · 500 € · 0.439",
   ],
@@ -832,7 +832,9 @@ exports[`Instantané du classement — cas A à G > F-manquant 1`] = `
       "derriere": "Le Fictif photo teste bon passe devant grâce à de meilleurs résultats dans les tests photo.",
       "nom": "Fictif photo sans test",
       "prix": 500,
-      "sousCarte": [],
+      "sousCarte": [
+        "En retrait sur photo",
+      ],
       "versus": "Au même prix, il ne fait pas mieux que le Fictif photo teste bon sur tes critères.",
     },
     {

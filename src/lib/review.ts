@@ -13,7 +13,7 @@ import { PHOTO_BEST_MEASURED, PRIORITY_FLOOR, VIDEO_BEST_MEASURED } from "./weig
 
 /** value null : non évalué ; estimate : déduit d'une autre donnée (ex. capacité de batterie), affiché « non mesurée » sans note. */
 export interface Note { key: Priority; label: string; value: number | null; estimate: boolean }
-export interface Review { verdict: string; pros: string[]; cons: string[]; notes: Note[] }
+export interface Review { verdict: string; pros: string[]; cons: string[]; notes: Note[]; photoContext?: string }
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const dec = (v: number) => String(Math.round(v * 10) / 10).replace(".", ",");
@@ -41,7 +41,7 @@ export function notesFor(c: Choice, answers: Answers, today: Date): Note[] {
     const r = q(key, c, answers, today);
     const estimate = r.coverage === "estimation";
     // Une estimation n'est pas une note : on ne la chiffre pas.
-    return { key, label: NOTE_LABELS[key], value: r.value === null || estimate ? null : Math.round(r.value * 10), estimate };
+    return { key, label: key === "photo" && answers.preferZoom ? "Photo (zoom)" : NOTE_LABELS[key], value: r.value === null || estimate ? null : Math.round(r.value * 10), estimate };
   });
 }
 
@@ -76,9 +76,10 @@ function verdicts(choices: Choice[], answers: Answers, today: Date): { text: str
       const vs = values.get(k)!;
       const mine = vs[i];
       // Jamais « le meilleur » sur une estimation, ni sur une valeur modeste.
-      if (mine.value === null || mine.coverage === "estimation" || mine.value < 0.5) continue;
-      const rest = vs.filter((_, j) => j !== i).map((v) => v.value ?? 0);
-      if (rest.every((v) => mine.value! - v >= LEAD_GAP)) { used.add(k); return { text: BEST[k]!, key: k }; }
+      if (mine.value === null || mine.coverage === "estimation" || mine.value < 0.55) continue;
+      const rest = vs.filter((_, j) => j !== i);
+      if (rest.every((v) => v.value !== null && v.coverage !== "estimation" && mine.value! - v.value >= LEAD_GAP
+        && Math.round(mine.value! * 10) > Math.round(v.value * 10))) { used.add(k); return { text: BEST[k]!, key: k }; }
     }
     if (i === cheapest && !used.has("prix")) { used.add("prix"); return { text: "Le moins cher de ta sélection", key: "budget" }; }
     if (i === 0) return { text: "Le plus complet pour ce que tu demandes", key: null };
@@ -89,7 +90,7 @@ function verdicts(choices: Choice[], answers: Answers, today: Date): { text: str
 
 // ───────── Ce qu'on aime ─────────
 
-interface Point { key: Priority | "charge" | "budget"; text: string }
+interface Point { key: Priority | "poids" | "charge" | "budget"; text: string }
 
 function pros(c: Choice, answers: Answers, today: Date): Point[] {
   const s = c.model.specs;
@@ -102,15 +103,15 @@ function pros(c: Choice, answers: Answers, today: Date): Point[] {
   else if (r.autonomie?.verdict === "tres_bon") out.push({ key: "autonomie", text: "Autonomie saluée par les tests." });
 
   const zoom = num(s.optical_zoom);
-  const photoGood = r.photo?.verdict === "tres_bon";
+  const photoGood = !answers.preferZoom && r.photo?.verdict === "tres_bon";
   const dp = dxomarkPhoto(c.model);
   const zoomTail = zoom !== null && zoom >= 3 ? `, avec un vrai téléobjectif ${dec(zoom)}x` : "";
   const dpTwin = dp?.twin ? " (mesure du modèle jumeau, même caméra)" : "";
-  if (dp && dp.score >= 165) out.push({ key: "photo", text: `Parmi les meilleurs appareils photo mesurés : ${dp.score} points chez DXOMARK${dpTwin}${zoomTail}.` });
-  else if (dp && dp.score >= 140) out.push({ key: "photo", text: `Très bonnes photos, de jour comme de nuit : ${dp.score} points chez DXOMARK${dpTwin}${zoomTail}.` });
-  else if (dp && dp.score >= 130) out.push({ key: "photo", text: `Bonnes photos selon les mesures : ${dp.score} points chez DXOMARK${dpTwin}${zoomTail}.` });
-  else if (zoom !== null && zoom >= 3) out.push({ key: "photo", text: photoGood ? `Photo très bonne selon les tests, avec un vrai téléobjectif ${dec(zoom)}x pour zoomer sans perdre en détail.` : `Un vrai téléobjectif ${dec(zoom)}x : portraits et zoom restent nets.` });
-  else if (photoGood) out.push({ key: "photo", text: "Photo jugée très bonne par les tests." });
+  if (!answers.preferZoom && dp && dp.score >= 165) out.push({ key: "photo", text: `Parmi les meilleurs appareils photo mesurés : ${dp.score} points chez DXOMARK${dpTwin}${zoomTail}.` });
+  else if (!answers.preferZoom && dp && dp.score >= 140) out.push({ key: "photo", text: `Bon résultat photo : ${dp.score} points chez DXOMARK${dpTwin}${zoomTail}.` });
+  else if (!answers.preferZoom && dp && dp.score >= 130) out.push({ key: "photo", text: `Bonnes photos selon les mesures : ${dp.score} points chez DXOMARK${dpTwin}${zoomTail}.` });
+  else if (zoom !== null && zoom >= 3) out.push({ key: "photo", text: photoGood ? `Photo appréciée dans les tests, avec un vrai téléobjectif ${dec(zoom)}x pour zoomer sans perdre en détail.` : `Un vrai téléobjectif ${dec(zoom)}x : portraits et zoom restent nets.` });
+  else if (photoGood) out.push({ key: "photo", text: "Les tests apprécient la qualité des photos." });
 
   // Vidéo : la mesure DXOMARK d'abord (seule comparable d'un modèle à l'autre), puis l'équipement et les avis.
   const dxo = dxomarkVideo(c.model);
@@ -120,12 +121,15 @@ function pros(c: Choice, answers: Answers, today: Date): Point[] {
   const twinOf = dxo?.twin ? " (mesure du modèle jumeau, même caméra)" : "";
   if (dxo && dxo.score >= VIDEO_BEST_MEASURED) out.push({ key: "video", text: `La meilleure vidéo mesurée par DXOMARK : ${dxo.score} points${twinOf}${proTail}.` });
   else if (dxo && dxo.score >= 165) out.push({ key: "video", text: `Une référence en vidéo : ${dxo.score} points chez DXOMARK${twinOf}, parmi les meilleures mesures${proTail}.` });
-  else if (dxo && dxo.score >= 150) out.push({ key: "video", text: `Très bon en vidéo : ${dxo.score} points chez DXOMARK${twinOf}${proTail}.` });
-  else if (!dxo && videoClass(s) === "4k60" && s.ois === true) out.push({ key: "video", text: r.video?.verdict === "tres_bon" ? "Vidéo très bonne selon les tests : 4K à 60 i/s, stabilisée." : "Filme en 4K à 60 i/s avec stabilisation optique." });
+  else if (dxo && dxo.score >= 150) out.push({ key: "video", text: `Bon résultat vidéo : ${dxo.score} points chez DXOMARK${twinOf}${proTail}.` });
+  else if (!dxo && videoClass(s) === "4k60" && s.ois === true) out.push({ key: "video", text: r.video?.verdict === "tres_bon" ? "Vidéo appréciée dans les tests : 4K à 60 i/s, stabilisée." : "Filme en 4K à 60 i/s avec stabilisation optique." });
 
   const score = num(s.chip_score);
   const chip = typeof s.chip === "string" ? s.chip : null;
-  if (score !== null && score >= 85) out.push({ key: answers.priorities.includes("jeux") ? "jeux" : "fluidite", text: `Parmi les plus puissants du marché${chip ? ` (${chip})` : ""} : à l'aise avec les jeux les plus lourds.` });
+  const gaming = num(s.chip_gaming);
+  if (gaming !== null && gaming >= 85 && answers.priorities.includes("jeux"))
+    out.push({ key: "jeux", text: "Très bonnes performances graphiques pour les jeux exigeants." });
+  if (score !== null && score >= 85) out.push({ key: "fluidite", text: `Puce très rapide${chip ? ` (${chip})` : ""} pour les applications exigeantes.` });
   else if (score !== null && score >= 70) out.push({ key: "fluidite", text: `Puce rapide${chip ? ` (${chip})` : ""} : fluide au quotidien, sans attente.` });
 
   const nits = num(s.peak_nits), hz = num(s.refresh_hz);
@@ -176,7 +180,7 @@ function cons(c: Choice, choices: Choice[], answers: Answers, today: Date): Poin
   for (const p of answers.priorities) {
     const v = q(p, c, answers, today);
     if (v.value === null || v.value >= PRIORITY_FLOOR || v.coverage === "estimation" || v.coverage === "partielle") continue;
-    if (p === "photo") out.unshift({ key: "photo", text: "Photo basique pour ce que tu demandes : le zoom et les photos de nuit seront en retrait." });
+    if (p === "photo") out.unshift({ key: "photo", text: "Note photo faible pour tes besoins." });
     if (p === "autonomie") out.unshift({ key: "autonomie", text: "Autonomie en retrait sur ce que tu demandes : une recharge chaque soir sera la règle." });
     if (p === "fluidite" || p === "jeux") out.unshift({ key: p, text: "Puce modeste pour ce que tu demandes : les jeux lourds tourneront en qualité réduite." });
   }
@@ -189,15 +193,18 @@ function cons(c: Choice, choices: Choice[], answers: Answers, today: Date): Poin
   if (dxo && dxo.score < 120 && (asked("video") || amount(c) >= 500)) out.push({ key: "video", text: `Vidéo en retrait dans les mesures DXOMARK (${dxo.score} points, le meilleur en a ${VIDEO_BEST_MEASURED}) : correcte pour des souvenirs, pas pour filmer souvent.` });
 
   const zoom = num(s.optical_zoom);
-  if (zoom !== null && zoom < 2 && amount(c) >= 500) out.push({ key: "photo", text: "Pas de téléobjectif : au-delà du zoom 2x, les photos perdent vite en détail." });
+  if (zoom !== null && zoom < 2 && (amount(c) >= 500 || answers.preferZoom || r.photo?.verdict === "tres_bon")) out.push({ key: "photo", text: "Pas de téléobjectif pour les sujets éloignés." });
   if (s.ois === false) out.push({ key: "photo", text: "Pas de stabilisation optique : vidéos plus tremblantes et photos de nuit moins nettes." });
   if (r.photo?.verdict === "faible") out.push({ key: "photo", text: "Photo jugée décevante par les tests." });
   const dp = dxomarkPhoto(c.model);
-  if (dp && dp.score < 120 && (asked("photo") || amount(c) >= 500)) out.push({ key: "photo", text: `Photo en retrait dans les mesures DXOMARK (${dp.score} points, le meilleur en a ${PHOTO_BEST_MEASURED}) : bien de jour, plus juste de nuit.` });
+  if (!answers.preferZoom && dp && dp.score < 120 && (asked("photo") || amount(c) >= 500)) out.push({ key: "photo", text: `Photo en retrait dans les mesures DXOMARK (${dp.score} points, le meilleur en a ${PHOTO_BEST_MEASURED}) : bien de jour, plus juste de nuit.` });
 
   const g = num(s.weight_g), width = num(s.width_mm);
-  if (g !== null && g >= 215) out.push({ key: "une_main", text: `Lourd (${dec(g)} g) : ça se sent en poche et à une main sur la durée.` });
-  else if (width !== null && width >= 77.5) out.push({ key: "une_main", text: `Large (${dec(width)} mm) : difficile de tout atteindre d'une main.` });
+  const largeRequested = answers.size === "grand" && !asked("une_main");
+  if (g !== null && g >= 215) out.push({ key: largeRequested ? "poids" : "une_main", text: largeRequested
+    ? `Ses ${dec(g)} g peuvent se faire sentir sur la durée.`
+    : asked("une_main") ? `Avec ses ${dec(g)} g, il peut fatiguer la main à la longue.` : `Lourd (${dec(g)} g) : ça se sent en poche et à une main sur la durée.` });
+  else if (!largeRequested && width !== null && width >= 77.5) out.push({ key: "une_main", text: `Large (${dec(width)} mm) : difficile de tout atteindre d'une main.` });
 
   const w = num(s.charge_w);
   if (w !== null && w <= 25) out.push({ key: "charge", text: `Recharge lente (${w} W) : compte du temps pour faire le plein.` });
@@ -212,14 +219,14 @@ function cons(c: Choice, choices: Choice[], answers: Answers, today: Date): Poin
   // Réserves plus légères, utilisées seulement si rien de plus important n'a été relevé.
   if (out.length < 2) {
     const soft: Point[] = [];
-    if (g !== null && g >= 205 && g < 215) soft.push({ key: "une_main", text: `Un peu lourd (${dec(g)} g) pour une utilisation à une main.` });
+    if (!largeRequested && g !== null && g >= 205 && g < 215) soft.push({ key: "une_main", text: `Un peu lourd (${dec(g)} g) pour une utilisation à une main.` });
     const score = num(s.chip_score);
-    if (score !== null && score < 50 && amount(c) >= 350) soft.push({ key: "fluidite", text: "Puce de milieu de gamme : fluide au quotidien, plus juste pour les jeux lourds." });
+    if (score !== null && score < 50 && amount(c) >= 350) soft.push({ key: "fluidite", text: "Puce modeste pour les applications exigeantes." });
     if (h === null && !r.autonomie && (asked("autonomie") || out.length === 0)) soft.push({ key: "autonomie", text: "Autonomie pas encore mesurée de façon indépendante : on ne peut pas te la garantir." });
     const repair = typeof s.eu_repairability === "string" ? s.eu_repairability : null;
     if (repair && /^[DE]$/.test(repair)) soft.push({ key: "resistance", text: `Difficile à réparer (indice de réparabilité ${repair} sur l'étiquette européenne).` });
     const inch = num(s.screen_in);
-    if (inch !== null && inch >= 6.7 && (width === null || width < 77.5) && (g === null || g < 205)) soft.push({ key: "une_main", text: `Grand format (${dec(inch)}″) : il dépasse vite d'une petite poche.` });
+    if (!largeRequested && inch !== null && inch >= 6.7 && (width === null || width < 77.5) && (g === null || g < 205)) soft.push({ key: "une_main", text: `Grand format (${dec(inch)}″) : il dépasse vite d'une petite poche.` });
     if (ip && /IP6[5-6]/.test(ip) && !/IP6[789]/.test(ip)) soft.push({ key: "resistance", text: `Protégé des projections d'eau (${ip}), pas d'une immersion.` });
     if (s.wireless === false && amount(c) >= 600) soft.push({ key: "charge", text: "Pas de recharge sans fil, rare à ce prix." });
     out.push(...soft.filter((x) => !out.some((o) => o.key === x.key)));
@@ -246,16 +253,42 @@ function rank(list: Point[], answers: Answers, max: number, lead: string | null 
 export function reviewChoices(choices: Choice[], answers: Answers, today: Date): Review[] {
   const v = verdicts(choices, answers, today);
   return choices.map((c, i) => {
-    const p = pros(c, answers, today);
+    // Même arrondi que le graphique. À 5/10, pas de jugement tranché.
+    const notes = notesFor(c, answers, today);
+    const scores = new Map(notes.map(n => [n.key, n.value]));
+    function compatible({ key }: Point, positive: boolean) {
+      if (key === "poids" || key === "budget" || key === "charge") return true;
+      if (!scores.has(key)) {
+        const r = q(key, c, answers, today);
+        scores.set(key, r.value === null || r.coverage === "estimation" ? null : Math.round(r.value * 10));
+      }
+      const score = scores.get(key);
+      return score == null || (positive ? score >= 6 : score <= 4);
+    }
+    const p = pros(c, answers, today).filter(x => compatible(x, true));
     // Un pliable est large et lourd par nature : ce n'est pas une réserve à lui opposer.
-    const k = cons(c, choices, answers, today).filter((x) => !(x.key === "une_main" && sizeClass(c.model) === "pliable"));
+    const k = cons(c, choices, answers, today).filter((x) => compatible(x, false) && !((x.key === "une_main" || x.key === "poids") && sizeClass(c.model) === "pliable"));
     // Un même critère n'apparaît pas des deux côtés : la réserve prime.
     const blocked = new Set(k.map((x) => x.key));
     return {
       verdict: v[i].text,
       pros: rank(p.filter((x) => !blocked.has(x.key)), answers, 3, v[i].key),
       cons: rank(k, answers, 2),
-      notes: notesFor(c, answers, today),
+      notes,
+      photoContext: notes.some(n => n.key === "photo" && n.value !== null && n.value <= 5)
+        && c.model.reviews?.photo?.verdict === "tres_bon"
+        ? photoExplanation(c, answers) : undefined,
     };
   });
+}
+
+function photoExplanation(c: Choice, answers: Answers): string {
+  const zoom = num(c.model.specs.optical_zoom);
+  const dx = dxomarkPhoto(c.model);
+  if (!answers.preferZoom && dx) return "Les avis sont favorables, mais la note photo suit la mesure DXOMARK.";
+  if (zoom !== null && zoom < 2)
+    return "Les tests apprécient les photos, mais l’absence de téléobjectif limite le zoom et fait baisser la note.";
+  return answers.preferZoom
+    ? "Les tests apprécient les photos dans l’ensemble. Ici, la note privilégie le zoom."
+    : "Les avis sont favorables. La note tient aussi compte de l’équipement photo.";
 }

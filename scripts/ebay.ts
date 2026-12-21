@@ -83,6 +83,8 @@ export function ebayConfigured(env: Record<string, string | undefined> = process
 }
 
 /** Interroge eBay pour chaque configuration publiée et enregistre les observations d'occasion. */
+export class EbayRateLimit extends Error {}
+
 export async function importEbayUsed(db: DatabaseSync, stats: { added: number; updated: number; notes: string[] }, configs: { configId: string; modelName: string; storageGb: number }[]) {
   const t = await token();
   const reasons = new Map<string, number>();
@@ -97,6 +99,8 @@ export async function importEbayUsed(db: DatabaseSync, stats: { added: number; u
       headers: { Authorization: `Bearer ${t}`, "X-EBAY-C-MARKETPLACE-ID": "EBAY_FR", "Accept-Language": "fr-FR" },
       signal: AbortSignal.timeout(30_000),
     });
+    if (res.status === 429) throw new EbayRateLimit("Quota eBay atteint (HTTP 429)");
+    if (res.status === 401 || res.status === 403) throw new Error("Accès eBay refusé");
     if (!res.ok) {
       stats.notes.push(`eBay ${q} : HTTP ${res.status}`);
       continue;
@@ -116,5 +120,6 @@ export async function importEbayUsed(db: DatabaseSync, stats: { added: number; u
     }
     await new Promise((r) => setTimeout(r, 200));
   }
+  if (configs.length && stats.notes.length === configs.length) throw new Error("Toutes les recherches eBay ont échoué");
   stats.notes.push(`${configs.length} configurations interrogées ; exclusions : ${[...reasons].map(([k, v]) => `${v} ${k}`).join(", ") || "aucune"}`);
 }

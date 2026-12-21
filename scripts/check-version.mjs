@@ -11,7 +11,7 @@ if (!base || /^0+$/.test(base)) {
 }
 
 const git = (cmd) => execSync(`git ${cmd}`, { encoding: "utf8" }).trim();
-const IGNORED = [/^data\/sources\/price-history\.json$/, /\.md$/];
+const IGNORED = [/^data\/ebay-day\.txt$/, /^data\/sources\/price-history\.json$/, /\.md$/];
 const changed = git(`diff --name-only ${base} HEAD`).split("\n").filter(Boolean).filter((f) => !IGNORED.some((r) => r.test(f)));
 if (!changed.length) {
   console.log("Aucun fichier du site modifié : pas de changement de version requis.");

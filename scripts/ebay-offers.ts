@@ -18,7 +18,8 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import type { OfferInput } from "./import";
-import { EXCLUDE_TITLE, titleMatchesModel, token } from "./ebay";
+import { OFFERS_MAX } from "./ebay-daily";
+import { EbayRateLimit, EXCLUDE_TITLE, titleMatchesModel, token } from "./ebay";
 import { codeKey } from "./eprel";
 import { storageFromLabel } from "./feeds";
 
@@ -182,6 +183,8 @@ async function api<T>(ctx: Ctx, url: string): Promise<T | null> {
   const headers: Record<string, string> = { Authorization: `Bearer ${ctx.token}`, "X-EBAY-C-MARKETPLACE-ID": "EBAY_FR", "Accept-Language": "fr-FR" };
   if (ctx.campaign) headers["X-EBAY-C-ENDUSERCTX"] = `affiliateCampaignId=${ctx.campaign}`;
   const res = await fetch(url, { headers, signal: AbortSignal.timeout(30_000) });
+  if (res.status === 429) throw new EbayRateLimit("Quota eBay atteint (HTTP 429)");
+  if (res.status === 401 || res.status === 403) throw new Error("Accès eBay refusé");
   if (!res.ok) return null;
   return (await res.json()) as T;
 }
@@ -191,12 +194,15 @@ const storageLabel = (gb: number) => (gb >= 1024 ? `${gb / 1024}To` : `${gb}Go`)
 
 /** Lit les offres eBay de toutes les configurations rattachables. Notes : volumes et motifs d'exclusion. */
 export async function readEbayOffers(db: DatabaseSync, notes: string[], env: Record<string, string | undefined> = process.env): Promise<OfferInput[]> {
-  const ctx: Ctx = { token: await token(), calls: 0, max: Number(env.EBAY_MAX_CALLS ?? 3000), campaign: env.EBAY_CAMPAIGN_ID?.trim() || null };
+  const ctx: Ctx = { token: await token(), calls: 0, max: Math.min(OFFERS_MAX, Math.max(0, Math.floor(Number(env.EBAY_MAX_CALLS ?? OFFERS_MAX) || 0))), campaign: env.EBAY_CAMPAIGN_ID?.trim() || null };
   const perClass = Number(env.EBAY_DETAILS_PER_CONDITION ?? 3);
   const reasons = new Map<string, number>();
   const offers: OfferInput[] = [];
   const configs = configIdentities(db);
+  let queried = 0;
   for (const cfg of configs) {
+    if (ctx.calls >= ctx.max) break;
+    queried++;
     const filter = `conditionIds:{${OFFER_CONDITION_IDS.join("|")}},buyingOptions:{FIXED_PRICE},itemLocationCountry:FR,priceCurrency:EUR,deliveryCountry:FR`;
     const searches = [
       new URLSearchParams({ q: `${cfg.brandName} ${cfg.modelName} ${storageLabel(cfg.storageGb)}`, category_ids: "9355", limit: "50", filter }),
@@ -233,7 +239,7 @@ export async function readEbayOffers(db: DatabaseSync, notes: string[], env: Rec
     await new Promise((r) => setTimeout(r, 100));
   }
   const models = new Set(offers.map((o) => o.modelId)).size;
-  notes.push(`${configs.length} configurations rattachables interrogées, ${ctx.calls} appels (plafond ${ctx.max}) ; ${offers.length} offres vérifiées sur ${models} modèles`);
+  notes.push(`${queried}/${configs.length} configurations rattachables interrogées, ${ctx.calls} appels (plafond ${ctx.max}) ; ${offers.length} offres vérifiées sur ${models} modèles`);
   notes.push(`exclusions : ${[...reasons].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${k}`).join(", ") || "aucune"}`);
   if (ctx.calls >= ctx.max) notes.push("plafond d'appels atteint : configurations restantes non interrogées (EBAY_MAX_CALLS)");
   return offers;

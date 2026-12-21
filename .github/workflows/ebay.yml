@@ -1,0 +1,26 @@
+name: Relevé quotidien eBay
+on:
+  schedule:
+    - cron: "15 8 * * *" # 09 h 15 en hiver et 10 h 15 en été à Paris
+permissions:
+  contents: write
+concurrency:
+  group: actualisation
+  cancel-in-progress: false
+jobs:
+  collecter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Déclencher le relevé dans le build de production, sans transférer les clés
+        run: |
+          day=$(date -u +%F)
+          echo "$day" > data/ebay-day.txt
+          git add data/ebay-day.txt
+          git diff --cached --quiet && exit 0
+          git config user.name "guidephone-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Relevé eBay du $day"
+          git push origin HEAD:main

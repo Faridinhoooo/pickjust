@@ -1340,7 +1340,7 @@ body { letter-spacing: -0.011em; }
 .pj-point-pro { background: color-mix(in srgb, var(--pj-blue) 14%, transparent); color: var(--pj-blue); }
 .pj-point-con { background: var(--panel-2); color: var(--muted); }
 .pj-notes { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
-.pj-note { display: grid; grid-template-columns: minmax(0, 1fr) 36% minmax(48px, auto); align-items: center; gap: 10px; font-size: 14px; }
+.pj-note { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, 36%) minmax(48px, auto); align-items: center; gap: 10px; font-size: 14px; }
 .pj-note dt { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pj-note-bar { height: 6px; border-radius: 999px; background: var(--panel-2); overflow: hidden; }
 .pj-note-bar span { display: block; height: 100%; border-radius: inherit; background: var(--pj-blue); transition: width .3s cubic-bezier(0,0,.5,1); }

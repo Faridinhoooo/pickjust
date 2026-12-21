@@ -563,7 +563,13 @@ export function quality(p: Priority, e: TechnicalEntry, answers: Answers, today:
       return { value: e.total === null ? null : clamp01(1 - e.total / answers.budget), coverage: "mesure" };
     case "photo": {
       const k = photoKnown(s);
-      const v = answers.preferZoom ? clamp01(raw) : clamp01(PHOTO_UNTESTED.slope * raw + PHOTO_UNTESTED.intercept);
+      // Sans mesure, deux avis concordants très favorables lèvent la décote de
+      // prudence de 0,09. Deux avis faibles la doublent. Le zoom reste indépendant.
+      const review = e.model.reviews?.photo;
+      const agreement = review && review.sources.filter(x => x.level === review.verdict).length >= 2
+        ? reviewSign(review.verdict) : 0;
+      const v = answers.preferZoom ? clamp01(raw) : clamp01(PHOTO_UNTESTED.slope * raw
+        + PHOTO_UNTESTED.intercept + agreement * PHOTO_UNTESTED.discount);
       return { value: v, coverage: k.size >= 3 ? "fiche" : "partielle" };
     }
     case "video":

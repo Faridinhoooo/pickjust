@@ -54,12 +54,13 @@ export const PHOTO_BEST_MEASURED = 175;
 
 /**
  * Photo sans mesure DXOMARK : même principe que la vidéo, droite ajustée le 20-12-2026 sur les 70 modèles qui ont les
- * deux (pente 0,591, ordonnée 0,185, corrélation 0,64), puis abaissée de 0,19 (10e centile des écarts) : l'équipement
+ * deux (pente 0,591, ordonnée 0,185, corrélation 0,64), puis abaissée de 0,09 par prudence : l'équipement
  * annoncé surestime le rendu des milieux de gamme (REDMI Note 14 Pro, Galaxy A54/A55 : 0,2 à 0,34 sous la droite).
  * Un modèle non testé est donc présumé dans le bas des modèles mesurés au même équipement : le meilleur équipement
  * annoncé vaut environ 143 points, un milieu de gamme avec stabilisation environ 116.
  */
-export const PHOTO_UNTESTED = { slope: 0.591, intercept: 0.185 - 0.09 } as const;
+const discount = 0.09;
+export const PHOTO_UNTESTED = { slope: 0.591, intercept: 0.185 - discount, discount } as const;
 
 export const VIDEO_UNTESTED = { slope: 1.024, intercept: -0.303, knee: 0.5 } as const;
 

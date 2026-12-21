@@ -1,6 +1,6 @@
 # Activation eBay (clés de production)
 
-## Ce que fait PICKJUST avec eBay
+## Ce que fait GuidePhone avec eBay
 
 | Usage | Données | Affichage |
 |---|---|---|
@@ -9,10 +9,19 @@
 
 Aucun identifiant de compte eBay n'est conservé (ni pseudonyme ni identifiant d'utilisateur).
 
+## Relevé quotidien de production
+
+Le workflow ebay.yml écrit uniquement la date UTC du jour à 08 h 15 UTC. Le commit déclenche le build de production.
+Seul ce build peut appeler Browse. Il faut au moins 4 400 appels disponibles, moins de 50 déjà consommés et un quota valide.
+Plafonds de 900 appels pour la cote et de 3 000 pour les offres. Une réponse 429 interrompt les recherches.
+Les autres builds réutilisent les offres et observations horodatées du cache privé de build Next.js.
+Si le cache est effacé, aucune collecte de remplacement ne démarre sur un commit ordinaire.
+Les imports locaux avec les clés et l'interrupteur actif sollicitent aussi le quota.
+
 ## Étapes
 
 1. **Mettre en ligne l'adresse de notification** (déploiement de production du code eBay) :
-   `https://pickjust.fr/api/ebay/suppression-compte`.
+   `https://guidephone.fr/api/ebay/suppression-compte`.
 2. **Créer le jeton de vérification** (32 à 80 caractères : lettres, chiffres, `_`, `-`). Par exemple dans PowerShell :
    `-join ((48..57)+(65..90)+(97..122) | Get-Random -Count 62 | % {[char]$_})`
 3. **Vercel → Settings → Environment Variables** (Production ; Preview si besoin) :
@@ -20,16 +29,16 @@ Aucun identifiant de compte eBay n'est conservé (ni pseudonyme ni identifiant d
    | Variable | Valeur |
    |---|---|
    | `EBAY_VERIFICATION_TOKEN` | le jeton de l'étape 2 |
-   | `EBAY_DELETION_ENDPOINT` | `https://pickjust.fr/api/ebay/suppression-compte` (exactement la même adresse que dans le portail eBay) |
+   | `EBAY_DELETION_ENDPOINT` | `https://guidephone.fr/api/ebay/suppression-compte` (exactement la même adresse que dans le portail eBay) |
    | `EBAY_CLIENT_ID` | App ID (Client ID) de production |
    | `EBAY_CLIENT_SECRET` | Cert ID (Client Secret) de production |
-   | `EBAY_IMPORT_ACTIVE` | **ne pas créer pour l'instant.** `1` lancera l'import des offres et de la cote d'occasion ; absent, l'import reste désactivé même avec les clés (qui servent aussi à vérifier les signatures) |
+   | `EBAY_IMPORT_ACTIVE` | `1` lancera l'import des offres et de la cote d'occasion ; absent, l'import reste désactivé même avec les clés (qui servent aussi à vérifier les signatures) |
    | `EBAY_CAMPAIGN_ID` | facultatif : identifiant de campagne eBay Partner Network (liens rémunérés) ; sans lui, liens non rémunérés |
    | `EBAY_MAX_CALLS` | facultatif : plafond d'appels par import (3000 par défaut) |
 
    Puis redéployer pour que la route lise les variables.
 4. **Portail eBay Developers → Alerts & Notifications → Marketplace Account Deletion** :
-   - adresse : `https://pickjust.fr/api/ebay/suppression-compte` ;
+   - adresse : `https://guidephone.fr/api/ebay/suppression-compte` ;
    - jeton : celui de l'étape 2 ;
    - **Save** : eBay envoie un défi, la route répond automatiquement ;
    - **Send Test Notification** : la route répond 204.
@@ -49,7 +58,7 @@ Aucun identifiant de compte eBay n'est conservé (ni pseudonyme ni identifiant d
 - Chaque notification porte l'en-tête `X-EBAY-SIGNATURE` (ECDSA, empreinte SHA-1). La route lit la clé publique
   correspondante dans l'API Notification d'eBay (avec les clés de production, cache d'une heure) et vérifie le corps.
 - Signature absente, illisible ou fausse : refus (412). Clé impossible à obtenir (clés pas encore actives) :
-  notification acquittée sans traitement, car PICKJUST n'agit jamais sur son contenu.
+  notification acquittée sans traitement, car GuidePhone n'agit jamais sur son contenu.
 
 ## Limites connues
 

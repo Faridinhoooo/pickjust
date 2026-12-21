@@ -32,7 +32,8 @@ import { applySupportComplements, readSupportComplements } from "./support-compl
 import { convertPhotos } from "./photos-webp";
 import { unexplainedBrandLosses } from "../src/lib/published-brands";
 import { OFFICIAL_URL } from "../src/lib/site-config";
-import { ebayConfigured, importEbayUsed } from "./ebay";
+import { dailyAllowed, loadSnapshot, saveSnapshot, captureUsed, restoreUsed, USED_MAX } from "./ebay-daily";
+import { EbayRateLimit, ebayConfigured, importEbayUsed } from "./ebay";
 import { OFFER_ADAPTERS } from "./offer-adapters";
 import { applyShippingPolicy, loadShippingPolicies } from "./shipping";
 import { loadObservationsIntoDb } from "./prix/charger";
@@ -621,8 +622,8 @@ export function saveOffers(db: DatabaseSync, source: string, offers: OfferInput[
   if (!replay) db.prepare("UPDATE offers SET available=0 WHERE source=? AND is_test=0").run(source);
   const shippingPolicy = loadShippingPolicies()[source];
   for (const raw of offers) {
-    const stamp = source === "manuel" ? raw.checkedAt : collectedAt;
-    if (!stamp || (source === "manuel" && (!Number.isFinite(Date.parse(stamp)) || new Date(stamp).toISOString() !== stamp || stamp > collectedAt))) {
+    const stamp = source === "manuel" || (source === "ebay-fr" && raw.checkedAt) ? raw.checkedAt : collectedAt;
+    if (!stamp || ((source === "manuel" || source === "ebay-fr") && (!Number.isFinite(Date.parse(stamp)) || new Date(stamp).toISOString() !== stamp || stamp > collectedAt))) {
       stats.notes.push("Date de relevé invalide ou absente : " + raw.id);
       continue;
     }
@@ -1343,19 +1344,34 @@ async function main() {
     importPriceObservations(db);
   }
   if (want("offers") || want("verify")) await verifyOffers(db);
+  const deployment = args.includes("--deploy") || process.env.VERCEL === "1";
+  const cache = deployment && process.env.VERCEL_ENV === "production" && ebayConfigured() ? loadSnapshot() : {};
+  const date = new Date();
+  const collect = !deployment || (ebayConfigured() && await dailyAllowed(cache, date));
+  let rateLimited = false;
+  if (deployment && collect) cache.day = date.toISOString().slice(0, 10);
   // Cote d'occasion : API officielle eBay, active seulement si EBAY_CLIENT_ID / EBAY_CLIENT_SECRET sont configurés.
   if (want("offers") || want("occasion")) {
     if (!ebayConfigured()) console.log("[Occasion eBay] import désactivé ou clés absentes (EBAY_CLIENT_ID, EBAY_CLIENT_SECRET, EBAY_IMPORT_ACTIVE=1) — étape ignorée");
-    else {
+    else if (!collect) {
+      if (cache.used?.length) {
+        const run = startRun(db, "Occasion eBay (dernier relevé conservé)");
+        run.stats.added = restoreUsed(db, cache.used);
+        run.finish();
+      }
+    } else {
       const run = startRun(db, "Occasion eBay");
       try {
         // Modèles confirmés en France, plus ceux que la règle « correctifs en cours » peut publier (anciens iPhone).
         const ongoing = JSON.stringify([...readPatchProofs().keys()]);
         const configs = (db.prepare(`SELECT c.id configId, m.name modelName, c.storage_gb storageGb FROM configs c JOIN models m ON m.id=c.model_id
           WHERE c.storage_gb > 0 AND m.is_test=0 AND (m.fr_status='confirme' OR m.id IN (SELECT value FROM json_each(?)))`).all(ongoing) as { configId: string; modelName: string; storageGb: number }[]);
-        await importEbayUsed(db, run.stats, configs);
+        await importEbayUsed(db, run.stats, configs.slice(0, USED_MAX));
+        if (deployment) cache.used = captureUsed(db);
         run.finish();
       } catch (e) {
+        rateLimited = e instanceof EbayRateLimit;
+        if (cache.used) restoreUsed(db, cache.used);
         run.stats.notes.push((e as Error).message);
         run.finish("echec");
       }
@@ -1417,12 +1433,28 @@ async function main() {
   if (want("offers") || want("ebay")) {
     for (const a of OFFER_ADAPTERS) {
       if (!a.configured()) { console.log(`[${a.label}] import désactivé ou clés absentes (${a.missing}) — étape ignorée`); continue; }
-      await runOfferSource(db, a.label, a.source, async () => {
-        const notes: string[] = [];
-        const offers = await a.read(db, notes);
-        console.log(`[${a.label}] ${notes.join(" ; ")}`);
-        return offers;
-      });
+      const ebay = a.source === "ebay-fr";
+      let fresh = false;
+      let snapshot: OfferInput[] = [];
+      if (!ebay || (collect && !rateLimited)) {
+        fresh = await runOfferSource(db, a.label, a.source, async () => {
+          const notes: string[] = [];
+          const offers = await a.read(db, notes);
+          console.log(`[${a.label}] ${notes.join(" ; ")}`);
+          if (ebay && deployment && offers.length) {
+            const checkedAt = now();
+            snapshot = offers.map(o => ({ ...o, checkedAt }));
+          }
+          return offers;
+        });
+        if (fresh && ebay && deployment) cache.offers = snapshot;
+      }
+      if (ebay && deployment) {
+        if (cache.offers?.length && !fresh) {
+          await runOfferSource(db, a.label + " (dernier relevé conservé)", a.source, async () => cache.offers!);
+        }
+        if (collect) saveSnapshot(cache);
+      }
       if (API_VERIFIED.has(a.source)) db.prepare("UPDATE offers SET variant_check='ok', variant_checked_at=? WHERE source=? AND available=1").run(now(), a.source);
     }
   }
