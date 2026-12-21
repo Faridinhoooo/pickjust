@@ -1,3 +1,4 @@
+import { higherModels } from "./duelInference";
 import fieldNotes from "../../data/sources/duel-field-notes.json";
 import { testFlaws } from "./test-flaws";
 import primary from "../../data/sources/duel-main-photo.json";
@@ -63,5 +64,9 @@ export function evidence(id:string, capacity:unknown) {
   const playback=local && local.capacity===capacity ? local : undefined;
   const mainPhoto=(primary as Record<string,number>)[id] ?? phoneTests[id]?.mainPhoto;
   const limits=testFlaws(id).filter(f=>f.aspect);
-  return {limits,mainPhoto,benchmarks:phoneTests[id],colors, playback, notes, individual, observations, endurance, scores:scores[id], rendu:(renduData.models as Record<string,Rendu>)[id]};
+  const references = higherModels(id).filter(ref=>ref.id!==id).map(ref=>{
+    const dx=(renduData.models as Record<string,Rendu>)[ref.id]?.scores;
+    return {...ref, lab:scores[ref.id]?.slice(0,2), dx:dx && {photo:dx.photo,video:dx.video}};
+  });
+  return {references,limits,mainPhoto,benchmarks:phoneTests[id],colors, playback, notes, individual, observations, endurance, scores:scores[id], rendu:(renduData.models as Record<string,Rendu>)[id]};
 }

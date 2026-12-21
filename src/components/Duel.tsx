@@ -44,7 +44,8 @@ export function Duel({ phones, current, priority, colors = [] }: { phones: Phone
         {winner ? <span className="pj-winner"><span className="pj-dot" aria-hidden style={{background:"var(--win)"}}/>{winner.name}</span>
           : row.label && <span className="pj-level">{row.label}</span>}
       </div>
-      {winner && <div className="pj-gap" role="img" aria-label={"Écart "+GAPS[level-1].toLowerCase()+" en faveur du "+winner.name}>
+      {winner && row.label==="Avantage probable" && <span className="pj-level">{row.label}</span>}
+      {winner && row.label!=="Avantage probable" && <div className="pj-gap" role="img" aria-label={"Écart "+GAPS[level-1].toLowerCase()+" en faveur du "+winner.name}>
         <span className="pj-gap-title" aria-hidden>Écart</span>
         {GAPS.map((g,i)=><span key={g} className={i<level?"on":""} aria-hidden><i/>{g}</span>)}
       </div>}

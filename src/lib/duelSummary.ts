@@ -1,3 +1,4 @@
+import { estimate } from "./duelInference";
 import comparisons from "../../data/sources/duel-comparatifs.json";
 import { positioning, transition, advantage, lineage, rangeGap, era, eraNote } from "./duelContext";
 import { elide } from "./elide";
@@ -483,7 +484,41 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
   // Sans test commun : l’équipement publié (téléobjectif, ultra grand-angle, stabilisation, 4K à 60, puce) peut départager
   // la photo et la vidéo ; la gamme seule ne le peut pas (étape 2 du chantier « pertinence »).
   const brandOf=(id:string)=>id.split("-")[0];
-  const range=labA && labB || benchmarkA && benchmarkB ? null : rangeGap(posA,posB,brandOf(a.id)===brandOf(b.id));
+  const family=lineage(a.id,b.id,a.release,b.release);
+  const evolution=family?progress(family.newer==="a"?a:b,family.newer==="a"?b:a):null;
+  const inferred = new Set<string>();
+  const slight = new Set<string>();
+  for (const [index,axis] of [[0,"photo"],[1,"video"]] as const) {
+    const row=rows[index];
+    const field=index===0?"photo":"vidéo";
+    if (row.side || row.key!==axis) continue;
+    if (family) {
+      // Départager une quasi-égalité avant de rédiger les conseils. Les mesures restent visibles.
+      if (family.steps!==1 || evolution?.regression || (index===0?photo:video).side) continue;
+      const x=dxBoth?dxA!.scores[axis]:labA?.[index];
+      const y=dxBoth?dxB!.scores[axis]:labB?.[index];
+      if (!x || !y || Math.abs(x-y)>=4 || (index===0 && benchmarkA && benchmarkB && !dxBoth)) continue;
+      if (labA && labB && (family.newer==="a"?labB[index]-labA[index]:labA[index]-labB[index])>=4) continue;
+      row.side=family.newer;
+      slight.add(axis);
+      row.benefit="la "+field;
+      row.body+="\nÀ résultats proches, GuidePhone donne une légère préférence au "+better(row.side)+", plus récent. Ce choix ne garantit pas un meilleur rendu sur chaque scène.";
+      continue;
+    }
+    if (comparisons.some(n=>n.topic===axis && n.models.includes(a.id) && n.models.includes(b.id))
+      || (axis==="photo" && benchmarkA && benchmarkB) || row.body.includes("Tom’s Guide")) continue;
+    const left=estimate(a,b,axis), right=estimate(b,a,axis);
+    if (!!left===!!right) continue;
+    const ref=left ?? right!;
+    const winner=left?a:b, target=left?b:a;
+    row.side=left?"a":"b";
+    row.benefit="la "+field;
+    inferred.add(axis);
+    const explanation=`En ${field}, ${ref.lab} donne ${ref.x} points au ${winner.name} contre ${ref.y} au ${ref.name}. Ce dernier est plus haut placé dans la gamme que le ${target.name}. Le ${winner.name} devrait donc aussi devancer le ${target.name}.`;
+    row.body=[explanation,...row.body.split("\n").filter(line=>line.includes(" — "))].join("\n");
+  }
+
+  const range=dxBoth || labA && labB || benchmarkA && benchmarkB ? null : rangeGap(posA,posB,brandOf(a.id)===brandOf(b.id));
   const presumed=new Set<string>();
   if(range){
     const high=range.high;
@@ -524,11 +559,9 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     if(presumed.size) strengths[high].push({key:"photo",phrase:"a un équipement photo et vidéo plus complet ("+list([...new Set([...photoWhy,...videoWhy])].slice(0,3))+")"});
   }
   // Même lignée : la génération suivante progresse, sauf concessions visibles dans les fiches (puce, mémoire).
-  const family=lineage(a.id,b.id,a.release,b.release);
-  const evolution=family?progress(family.newer==="a"?a:b,family.newer==="a"?b:a):null;
   const progressed=new Set<string>();
   let leaped=false;
-  if(family && evolution && !evolution.regression && !range && !(labA && labB) && !(benchmarkA && benchmarkB)){
+  if(family && evolution && !evolution.regression && !range && !dxBoth && !(labA && labB) && !(benchmarkA && benchmarkB)){
     const N=family.newer==="a"?a:b;
     const leap=(family.years??0)>=3;
     if(leap) leaped=true;
@@ -543,7 +576,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
         : (leap ? "Avec "+family.years+" ans d’écart, le "+N.name+" progresse, même si aucun test ne mesure encore l’écart." : (family.steps>1?"Avec "+family.steps+" générations d’écart, le ":"Génération suivante oblige, le ")+N.name+" progresse un peu, sans que l’écart soit flagrant. Aucun test ne le mesure encore.");
       row.body=[lead,...row.body.split("\n").filter(l=>l.includes(" — "))].join("\n");
     }
-    strengths[family.newer].push({key:"photo",phrase:"progresse un peu en photo et en vidéo, comme souvent d’une génération à l’autre"});
+    if (progressed.size) strengths[family.newer].push({key:"photo",phrase:"a probablement progressé "+(progressed.size===2?"en photo et en vidéo":progressed.has("photo")?"en photo":"en vidéo")});
   }
   const focusKey = ({ format: "une_main", suivi: "longevite" } as Record<string, string>)[priority] ?? priority;
   const order=["photo","nuit","video","power","soleil","charge","contraste","defilement","zoom","colors","lenses","zoom_quality","filmMain","filmZoom","filmWide","autonomie","battery_video","battery_web","offline","frontale","capteurs","longevite","jeux","wifi","os","prix","une_main"];
@@ -606,7 +639,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
         video:"obtient de meilleurs résultats vidéo dans les tests",
         power:"a plus de puissance pour les applications exigeantes"
       };
-      for(const row of ordered) if(row.side===side && byKey[row.key] && !features.some(f=>f.key===row.key) && !presumed.has(row.key) && !progressed.has(row.key)
+      for(const row of ordered) if(row.side===side && byKey[row.key] && !features.some(f=>f.key===row.key) && !inferred.has(row.key) && !slight.has(row.key) && !presumed.has(row.key) && !progressed.has(row.key)
         && (row.key!=="autonomie" || measured) && (row.key!=="photo" || photo.side===side || labA && labB))
           features.push({key:row.key,phrase:byKey[row.key]});
     }
@@ -697,6 +730,8 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
   }
   function labelFor(key:string,side:Side){
     const win=!!side;
+    if (inferred.has(key)) return "Avantage probable";
+    if (slight.has(key)) return "Légère avance";
     if(dxBoth && (key==="photo" || key==="video")) return advantage(win,Math.abs(dxA!.scores[key]!-dxB!.scores[key]!),4,10,20);
     const dxKey=dxBoth?DX_ROWS.find(r=>r.key===key)?.score:undefined;
     if(dxKey) return advantage(win,Math.abs((dxA!.scores[dxKey]??0)-(dxB!.scores[dxKey]??0)),5,12,25);
@@ -787,7 +822,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
   // résultat sans comparer des barèmes différents ni modifier le gagnant.
   if (!dxBoth && !(labA && labB)) {
     const videoRow = shown.find(row => row.key === "video");
-    if (videoRow) {
+    if (videoRow && !inferred.has("video")) {
       for (const phone of [a, b]) {
         if (videoRow.body.includes(phone.name + " — ")) continue;
         const dx = phone.evidence?.rendu;
@@ -827,6 +862,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     const chipLabel=(p:DuelPhone)=>{const c=chipName(p), node=/^(\d+(?:[.,]\d+)?\s*nm)/.exec(str(p.specs.chip_node)??"")?.[1]; return c?c+(node?" (gravée en "+node+")":""):null;};
     const phrase=(row:Criterion):string|null=>{
       const side=row.side as "a"|"b";
+      if (inferred.has(row.key) || slight.has(row.key)) return "un avantage probable en "+(row.key==="video"?"vidéo":"photo");
       switch(row.key){
         case "photo": case "mainPhoto": return presumed.has(row.key)?"un équipement photo plus complet":progressed.has(row.key)?(leaped?"une photo plus aboutie":"une légère progression en photo"):"de meilleures photos dans les tests";
         case "video": return row.title==="Fluidité en 4K"?"la 4K à 60 images par seconde":presumed.has(row.key)?"une meilleure vidéo":progressed.has(row.key)?(leaped?"une vidéo plus aboutie":"une légère progression en vidéo"):"une meilleure vidéo dans les tests";
@@ -921,7 +957,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
       mainPhoto:[mainA,mainB], video:[labA?.[1],labB?.[1]]
     };
     for(const row of shown){
-      if(!scores[row.key] || progressed.has(row.key) || (row.side && !evolution.regression)) continue;
+      if(!scores[row.key] || (dxBoth && row.key!=="mainPhoto") || slight.has(row.key) || progressed.has(row.key) || (row.side && !evolution.regression)) continue;
       const [x,y]=scores[row.key];
       const field=row.key==="video"?"video":"photo";
       const why=evolution[field];
@@ -937,7 +973,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
             ? "Le "+recent+" garde quand même une légère avance : il a "+joinList(why)+". La différence se voit peu à l’œil nu."
             : "Comme souvent d’une génération à l’autre, le "+recent+" garde une légère avance, difficile à voir à l’œil nu.";
       // Même lignée, sans concession : à résultats proches, le plus récent garde la légère avance.
-      if(!evolution.regression && (lead!==older || close)){ row.side=newer; progressed.add(row.key); }
+      if(!evolution.regression && !row.side && (lead!==older || close) && !(row.key==="video"?video.side:photo.side)){ row.side=newer; progressed.add(row.key); }
       const lines=row.body.split("\n").filter(Boolean);
       // Ne jamais coller la phrase à un avis attribué à un testeur.
       row.body=(lines.length && !lines[0].includes(" — ") ? [lines[0]+" "+note,...lines.slice(1)] : [note,...lines]).join("\n");
@@ -1028,6 +1064,9 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
         : o.tier!==undefined ? " Le "+other.name+" est "+kind(o.tier)+" de "+o.year+" : plus récent, il profite des progrès de sa gamme."
         : " Le "+other.name+" est sorti en "+o.year+".");
     }
+  }
+  if (focus?.side && (inferred.has(focusKey) || slight.has(focusKey))) {
+    advice="En "+(focusKey==="video"?"vidéo":"photo")+", "+(slight.has(focusKey)?"les résultats sont proches. Légère préférence pour le ":"avantage probable pour le ")+better(focus.side)+".";
   }
   return {
     headToHead,
