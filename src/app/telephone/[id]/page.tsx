@@ -1,3 +1,5 @@
+import { Suspense as VideoBoundary } from "react";
+import { TestVideos } from "@/components/TestVideos";
 import { SIMBYE_CODE } from "@/lib/esim";
 import { lensCount } from "@/lib/phone-studio";
 import { directListing } from "@/lib/buying";
@@ -624,6 +626,7 @@ export default async function Page({ params, searchParams }: Params) {
         <Fold id="video" title="Filmer au quotidien">
           <VideoDetails data={phoneEvidence(m.id, undefined)} />
         </Fold>
+        <VideoBoundary fallback={null}><TestVideos model={id} /></VideoBoundary>
         <Fold id="tests" title="Avis des tests publiés">
           <p className="text-sm text-muted">Résumé par GuidePhone des tests de la presse spécialisée (au moins deux tests pour un verdict). Un avis n&apos;est pas une mesure.</p>
           {testsBody}
