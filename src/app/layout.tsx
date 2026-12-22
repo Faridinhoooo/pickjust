@@ -18,7 +18,7 @@ const display = localFont({ src: "./fonts/outfit.woff2", weight: "100 900", vari
 const body = localFont({ src: "./fonts/inter.woff2", weight: "100 900", variable: "--font-body", display: "swap", preload: false });
 
 // Image de partage (1200 × 630) aux couleurs de la charte GUIDEPHONE ; le suffixe de version force les réseaux à la recharger.
-const shareImage = { url: "/partage/guidephone-partage-v1.png", width: 1200, height: 630, alt: "GuidePhone — Le bon smartphone. Au juste prix." };
+const shareImage = { url: "/partage/guidephone-partage-v2.png", width: 1200, height: 630, alt: "GuidePhone — Choisir devient simple. Comparateur de smartphones indépendant et français." };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -26,8 +26,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", images: [shareImage.url] },
   applicationName: "GuidePhone",
   formatDetection: { telephone: false, date: false },
-  title: { default: "GuidePhone — le bon smartphone pour ton budget", template: "%s · GuidePhone" },
-  description: "Entre ton budget, précise tes besoins et découvre quel smartphone acheter, dans quel état et pourquoi.",
+  title: { default: "GuidePhone — Comparateur de smartphones indépendant", template: "%s · GuidePhone" },
+  description: "Compare les smartphones selon ton budget et tes priorités. Prix relevés en France, avis sourcés et recommandations indépendantes.",
 };
 
 export const viewport: Viewport = { themeColor: "#15171c", width: "device-width", initialScale: 1 };
