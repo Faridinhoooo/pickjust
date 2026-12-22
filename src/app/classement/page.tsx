@@ -15,19 +15,19 @@ export const metadata: Metadata = {
 export default function Page() {
   const c = siteConfig();
   return (
-    <LegalPage title="Comment nous classons les offres" updated="16 décembre 2026">
+    <LegalPage title="Comment nous classons les offres" updated="22 décembre 2026">
       <section>
         <h2>Qui est référencé</h2>
         <ul>
-          <li>Les smartphones vendus en France et encore suivis au moins 24 mois par des correctifs de sécurité démontrés (4G et 5G), sauf les marques retirées du site (voir <Link href="/couverture">Sources et couverture</Link>).</li>
-          <li>Les offres des vendeurs dont les prix sont relevés automatiquement : Apple, Samsung, Xiaomi et Google (boutiques officielles françaises).</li>
+          <li>Les smartphones vendus en France (4G et 5G) dont le suivi de sécurité est documenté. La règle générale vise au moins 24 mois restants. Des exceptions existent lorsqu’un suivi officiel actif est attesté ou, pour les Google Pixel, jusqu’à une échéance officielle encore à venir. Une durée plus courte ou inconnue est indiquée sur les fiches (voir <Link href="/couverture">Sources et couverture</Link>).</li>
+          <li>Les offres proviennent de boutiques officielles, revendeurs et places de marché suivis par des flux, des collectes et des relevés manuels vérifiés. La liste des sources et les lacunes figurent sur <Link href="/couverture">Sources et couverture</Link>.</li>
           <li>Aucun vendeur ne paie pour être référencé. Un modèle sans offre reste consultable dans le catalogue.</li>
         </ul>
       </section>
       <section>
         <h2>Critères de classement</h2>
         <ul>
-          <li>Seules les offres disponibles, relevées il y a moins de {OFFER_MAX_AGE_DAYS} jours, pour la capacité exacte et dans l&apos;état choisi sont prises en compte.</li>
+          <li>Les offres actuelles sont disponibles et vérifiées il y a moins de {OFFER_MAX_AGE_DAYS} jours, pour la capacité exacte et l’état choisi. Un prix daté de 30 jours maximum peut aussi être proposé, clairement signalé « à vérifier » : il ne garantit ni le stock ni le budget. L’option « Prix vérifiés uniquement » exclut ces prix datés.</li>
           <li>« Dans ton budget, frais inclus » : seulement si le coût total (prix, frais obligatoires et livraison) est connu et ne dépasse pas ton budget.</li>
           <li>« Frais à vérifier » : le prix affiché respecte ton budget mais le vendeur ne publie pas tous ses frais.</li>
           <li>L&apos;ordre suit tes priorités : prix le plus bas, photo, autonomie, jeux, usage à une main ou durée de suivi logiciel. Chaque carte explique en une phrase pourquoi le modèle ressort.</li>

@@ -6,7 +6,7 @@
 //  - une donnée absente n'est jamais présentée comme un défaut : elle est dite « non évaluée » ;
 //  - les notes sur 10 reprennent la qualité du moteur sur son échelle fixe (engine.quality), identique pour tous.
 
-import { dxomarkPhoto, dxomarkVideo, quality, videoClass, type Answers, type Choice, type Priority } from "./engine";
+import { dxomarkPhoto, dxomarkVideo, quality, telephotoStatus, videoClass, type Answers, type Choice, type Priority } from "./engine";
 import { sizeClass } from "./size";
 import { securityDeadline } from "./support";
 import { PHOTO_BEST_MEASURED, PRIORITY_FLOOR, VIDEO_BEST_MEASURED } from "./weights";
@@ -84,7 +84,7 @@ function verdicts(choices: Choice[], answers: Answers, today: Date): { text: str
     if (i === cheapest && !used.has("prix")) { used.add("prix"); return { text: "Le moins cher de ta sélection", key: "budget" }; }
     if (i === 0) return { text: "Le plus complet pour ce que tu demandes", key: null };
     const gap = amount(choices[0]) - amount(c);
-    return { text: gap >= 30 ? `Presque aussi bon que le N°1, pour ${eur(gap)} de moins` : "Une alternative solide au N°1", key: null };
+    return { text: allPriced && gap >= 30 ? `Presque aussi bon que le N°1, pour ${eur(gap)} de moins` : "Une alternative solide au N°1", key: null };
   });
 }
 
@@ -196,7 +196,7 @@ function cons(c: Choice, choices: Choice[], answers: Answers, today: Date): Poin
   if (dxo && dxo.score < 120 && (asked("video") || amount(c) >= 500)) out.push({ key: "video", text: `Vidéo en retrait dans les mesures DXOMARK (${dxo.score} points, le meilleur en a ${VIDEO_BEST_MEASURED}) : correcte pour des souvenirs, pas pour filmer souvent.` });
 
   const zoom = num(s.optical_zoom);
-  if (zoom !== null && zoom < 2 && (amount(c) >= 500 || answers.preferZoom || r.photo?.verdict === "tres_bon")) out.push({ key: "photo", text: "Pas de téléobjectif pour les sujets éloignés." });
+  if (!answers.preferZoom && zoom !== null && zoom < 2 && (amount(c) >= 500 || r.photo?.verdict === "tres_bon")) out.push({ key: "photo", text: "Pas de téléobjectif pour les sujets éloignés." });
   if (s.ois === false) out.push({ key: "photo", text: "Pas de stabilisation optique : vidéos plus tremblantes et photos de nuit moins nettes." });
   if (r.photo?.verdict === "faible") out.push({ key: "photo", text: "Photo jugée décevante par les tests." });
   const dp = dxomarkPhoto(c.model);
@@ -236,7 +236,7 @@ function cons(c: Choice, choices: Choice[], answers: Answers, today: Date): Poin
   }
 
   // Rien à redire dans les données : on dit au moins ce qu'il coûte de plus que les autres, plutôt qu'une carte sans réserve.
-  if (!out.length && choices.length > 1) {
+  if (!out.length && choices.length > 1 && choices.every(o => o.total !== null && o.kind !== "date")) {
     const priced = choices.filter((o) => o !== c);
     const cheaper = priced.filter((o) => amount(o) < amount(c) - 20);
     if (cheaper.length === priced.length) out.push({ key: "budget", text: `Le plus cher de ta sélection : ${eur(amount(c) - Math.max(...cheaper.map(amount)))} de plus que l'option suivante.` });
@@ -276,7 +276,12 @@ export function reviewChoices(choices: Choice[], answers: Answers, today: Date):
     return {
       verdict: v[i].text,
       pros: rank(p.filter((x) => !blocked.has(x.key)), answers, 3, v[i].key),
-      cons: rank(k, answers, 2),
+      cons: answers.preferZoom && telephotoStatus(c.model.specs) !== "oui"
+        ? [telephotoStatus(c.model.specs) === "non"
+            ? "Sans téléobjectif optique : moins adapté aux sujets éloignés."
+            : "Téléobjectif optique non confirmé : à vérifier si tu photographies de loin.",
+          ...rank(k.filter(x => x.key !== "photo"), answers, 1)]
+        : rank(k, answers, 2),
       notes,
       photoContext: notes.some(n => n.key === "photo" && n.value !== null && n.value <= 5)
         && c.model.reviews?.photo?.verdict === "tres_bon"

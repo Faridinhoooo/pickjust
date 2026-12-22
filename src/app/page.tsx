@@ -69,7 +69,7 @@ export default function Home() {
             Choisir devient <span className="pj-fade-text">simple.</span>
           </h1>
           <p className="rise rise-2 text-lg sm:text-xl text-muted mt-6 max-w-2xl mx-auto leading-relaxed">
-            Choisis ton budget. On te propose jusqu’à trois modèles selon tes priorités.
+            Choisis ton budget. Trois questions suffisent pour trouver jusqu’à trois modèles selon tes priorités.
           </p>
 
           <div className="rise rise-2 mt-8 max-w-xl mx-auto text-left">
@@ -93,8 +93,9 @@ export default function Home() {
         <Link href="/esim#conditions-simbye" className="simbye-promo">
           <strong className="simbye-promo-discount">−15 %</strong>
           <span>
-            <span className="simbye-promo-label">Simbye · Partenaire</span>
+            <span className="simbye-promo-label">Simbye · Partenaire affilié</span>
             <span className="block font-semibold">eSIM de voyage · Code <strong>{SIMBYE_CODE}</strong></span>
+            <span className="simbye-promo-label">GuidePhone peut recevoir une commission.</span>
           </span>
           <span aria-hidden="true" className="simbye-promo-arrow"><IconNext /></span>
         </Link>

@@ -13,7 +13,7 @@ it("ne complète jamais un podium iPhone avec des Android, même à petit budget
   expect(topChoices(a, phones, TODAY).map(x => x.model.id)).toEqual(["3", "4"]);
   expect(topChoices({ ...a, budget: 400 }, phones, TODAY)).toEqual([]);
   expect(topChoices({ ...a, os: "android" }, phones, TODAY).map(x => x.model.os)).toEqual(["android", "android", "android"]);
-  expect(new Set(topChoices({ ...a, os: "any" }, phones, TODAY).map(x => x.model.os))).toEqual(new Set(["ios", "android"]));
+  expect(topChoices({ ...a, os: "any" }, phones, TODAY).map(x => x.model.id)).toEqual(["0", "1", "2"]);
 });
 
 it("cherche aussi les iPhone reconditionnés dans la limite du budget", () => {

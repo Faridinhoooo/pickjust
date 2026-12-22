@@ -76,28 +76,28 @@ export default function Globe({code}:{code?:string}){
           <circle cx="203" cy="142" r="12" stroke="#2997ff" strokeWidth="2"/>
           <circle cx="203" cy="142" r="5" fill="#fff"/>
         </g>}
-        {/* Avion de ligne vu de dessus (nez vers la droite, sens de la trajectoire) : argenté, aileron bleu GuidePhone. */}
-        <defs>
-          <linearGradient id="pj-body" x1="0" y1="-5" x2="0" y2="5" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#ffffff"/><stop offset=".55" stopColor="#e9ebef"/><stop offset="1" stopColor="#b9bec8"/>
-          </linearGradient>
-          <linearGradient id="pj-wing" x1="0" y1="-40" x2="0" y2="40" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#d7dbe2"/><stop offset=".5" stopColor="#f4f5f7"/><stop offset="1" stopColor="#c3c8d1"/>
-          </linearGradient>
-        </defs>
-        <g className={s.plane}><g className={s.depth}><g transform="scale(.55)" stroke="#1d1d1f" strokeOpacity=".25" strokeWidth=".8" strokeLinejoin="round">
-          <rect x="-1" y="-17.5" width="12" height="5" rx="2.5" fill="#8d95a3"/>
-          <rect x="-1" y="12.5" width="12" height="5" rx="2.5" fill="#8d95a3"/>
-          <path fill="url(#pj-wing)" d="M12 -4.5L-14 -37Q-16 -39.5 -19 -39.5H-21L-12 -4.5Z"/>
-          <path fill="url(#pj-wing)" d="M12 4.5L-14 37Q-16 39.5 -19 39.5H-21L-12 4.5Z"/>
-          <path fill="url(#pj-wing)" d="M-32 -4L-42 -16Q-43 -17.5 -45 -17.5H-47L-42 -4Z"/>
-          <path fill="url(#pj-wing)" d="M-32 4L-42 16Q-43 17.5 -45 17.5H-47L-42 4Z"/>
-          <path fill="url(#pj-body)" d="M-46 0C-46 -2.8 -43 -4.5 -37 -4.5H30C40 -4.5 47 -2.6 50 0C47 2.6 40 4.5 30 4.5H-37C-43 4.5 -46 2.8 -46 0Z"/>
-          <path fill="#2997ff" stroke="none" d="M-45 -1H-31Q-29.8 0 -31 1H-45Z"/>
-          <path fill="#1d1d1f" fillOpacity=".6" stroke="none" d="M41.5 -2.7Q45.5 -1.5 46.6 0Q45.5 1.5 41.5 2.7Q42.6 0 41.5 -2.7Z"/>
+        {/* Biréacteur de ligne vu de dessus, sans texture ni dégradé : nez arrondi, ailes en flèche,
+            nacelles distinctes, empennage et pare-brise. La rotation suit toujours la trajectoire. */}
+        <g className={s.plane}><g className={s.depth}><g transform="scale(.6)" stroke="#586474" strokeOpacity=".44" strokeWidth=".8" strokeLinejoin="round">
+          <path fill="#d7dce3" d="M12 -5L-13 -36Q-15 -39 -19 -40L-23 -40L-20 -35L-16 -5Z"/>
+          <path fill="#d7dce3" d="M12 5L-13 36Q-15 39 -19 40L-23 40L-20 35L-16 5Z"/>
+          <path fill="#1659c7" stroke="none" d="M-23 -40H-18L-15 -37L-21 -37Z M-23 40H-18L-15 37L-21 37Z"/>
+          <path fill="#d7dce3" d="M-34 -4.5L-44 -17Q-45.5 -18 -49 -18L-45 -4.5Z"/>
+          <path fill="#d7dce3" d="M-34 4.5L-44 17Q-45.5 18 -49 18L-45 4.5Z"/>
+          <path fill="#c6ccd5" d="M3 -12.5C9 -12.5 12 -14 12 -16.3S9 -20 3 -20H-4Q-7 -16.2 -4 -12.5Z M3 12.5C9 12.5 12 14 12 16.3S9 20 3 20H-4Q-7 16.2 -4 12.5Z"/>
+          <ellipse cx="9.5" cy="-16.3" rx="1.5" ry="2.6" fill="#627080" stroke="none"/>
+          <ellipse cx="9.5" cy="16.3" rx="1.5" ry="2.6" fill="#627080" stroke="none"/>
+          <path fill="#f3f2ef" d="M-49 0C-49 -1.6 -44 -3 -38 -4.4Q-28 -5.3 -18 -5.3H31C41 -5.3 47 -3.2 50 0C47 3.2 41 5.3 31 5.3H-18Q-28 5.3 -38 4.4C-44 3 -49 1.6 -49 0Z"/>
+          <path fill="#1659c7" stroke="none" d="M-47 -1H-34Q-32 0 -34 1H-47Z"/>
+          <path fill="#354354" stroke="none" d="M39 -3.4Q43.5 -2.5 46 -1.1L44.9 -0.5L39.8 -1.8Z M39 3.4Q43.5 2.5 46 1.1L44.9 0.5L39.8 1.8Z"/>
+          <path stroke="#8794a2" strokeWidth="1.25" strokeLinecap="round" strokeDasharray=".6 3.1" d="M-23 -3.6H32M-23 3.6H32"/>
         </g></g></g>
       </svg>
     </div>
-    <button className={s.pause} onClick={()=>setPaused(!paused)} aria-label={paused?"Relancer l’animation":"Suspendre l’animation"}>{paused?"▶":"Ⅱ"}</button>
+    <button className={s.pause} onClick={()=>setPaused(!paused)} aria-label={paused?"Relancer l’animation":"Suspendre l’animation"}>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        {paused?<path d="M6 3.5 12 8 6 12.5Z" fill="currentColor" stroke="none"/>:<path d="M6 4v8m4-8v8"/>}
+      </svg>
+    </button>
   </>;
 }

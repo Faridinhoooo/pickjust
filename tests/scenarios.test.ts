@@ -227,15 +227,15 @@ describe("Fiabilité du questionnaire : le budget est un plafond", () => {
   });
 });
 
-describe("« Les deux me vont » : un iPhone et un Android parmi les 3 choix", () => {
+describe("« Les deux me vont » : le mérite prime sur le système", () => {
   const phone = (id: string, os: "ios" | "android", price: number, mah: number, condition: "neuf" | "reconditionne" = "neuf") =>
     model({ id, name: id, os, specs: { battery_mah: mah, screen_in: 6.3, chip_tier: 3 }, configs: [{ id: `${id}-128`, storage_gb: 128, ram_gb: 8, offers: [offer({ id: `o-${id}`, price, condition })] }] });
   const androids = [phone("a1", "android", 390, 7000), phone("a2", "android", 380, 6500), phone("a3", "android", 370, 6000)];
-  it("ajoute le meilleur iPhone à la place du dernier Android, le n°1 reste en tête", () => {
+  it("ne réserve aucune place à un système moins adapté", () => {
     const c = topChoices({ ...base, priorities: ["autonomie"] }, [...androids, phone("i1", "ios", 390, 3500)], TODAY);
     expect(c[0].model.id).toBe("a1");
-    expect(c.map((x) => x.model.os)).toContain("ios");
-    expect(c.find((x) => x.model.os === "ios")?.diversity).toBe("ios");
+    expect(c.map((x) => x.model.id)).toEqual(["a1", "a2", "a3"]);
+    expect(c.every(x => !x.diversity)).toBe(true);
     expect(c).toHaveLength(3);
   });
   it("n'ajoute jamais un iPhone dans un état non coché (aucun critère assoupli automatiquement)", () => {
