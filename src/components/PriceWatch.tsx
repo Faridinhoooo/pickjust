@@ -64,22 +64,23 @@ export function Bell({ className = "" }: { className?: string }) {
 const fmt = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")} €`;
 
 /** Bloc de la fiche : créer, afficher ou retirer le suivi de la capacité sélectionnée. */
-export function PriceWatchButton({ configId, modelId, name, storage, storageGb, current }: { configId: string; modelId: string; name: string; storage: string; storageGb: number; current: number | null }) {
+export function PriceWatchButton({ configId, modelId, name, storage, storageGb, current, currentConfirmed }: { configId: string; modelId: string; name: string; storage: string; storageGb: number; current: number | null; currentConfirmed: number | null }) {
   const list = useWatches();
   const w = list?.find((x) => x.configId === configId) ?? null;
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState(current ? String(Math.floor(current * 0.95)) : "");
+  const defaultCurrent = currentConfirmed ?? current;
+  const [value, setValue] = useState(defaultCurrent !== null ? String(Math.floor(defaultCurrent * 0.95)) : "");
   if (list === null) return null;
 
   if (w) {
-    const reached = current !== null && current <= w.target;
+    const reached = currentConfirmed !== null && currentConfirmed <= w.target;
     return (
       <div className={`rounded-2xl border p-4 text-sm ${reached ? "border-ok bg-ok/10" : "border-line bg-panel"}`} role="status">
         <p className="font-semibold">
-          {reached ? `Ton prix cible est atteint : ${fmt(current!)} (cible ${fmt(w.target)})` : `Prix suivi : on te le signale ici dès qu'il passe sous ${fmt(w.target)}`}
+          {reached ? `Prix cible atteint : ${fmt(currentConfirmed!)} frais inclus (cible ${fmt(w.target)})` : `Alerte enregistrée · cible ${fmt(w.target)} frais inclus`}
         </p>
         <p className="text-muted mt-1">
-          Suivi enregistré dans ce navigateur uniquement. <Link href="/suivis" className="underline">Voir tous mes suivis</Link>
+          Alerte locale, sans e-mail ni notification push. <Link href="/suivis" className="underline">Voir tous mes suivis</Link>
           {" · "}
           <button type="button" className="underline" onClick={() => writeWatches(readWatches().filter((x) => x.configId !== configId))}>Ne plus suivre</button>
         </p>
@@ -109,15 +110,14 @@ export function PriceWatchButton({ configId, modelId, name, storage, storageGb, 
       <label className="flex flex-col gap-1">
         <span className="font-semibold">Préviens-moi sous</span>
         <span className="flex items-center gap-1">
-          <input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} className="w-28 rounded-xl border border-line bg-page px-3 py-2 tabular-nums" aria-describedby="watch-help" autoFocus />
+          <input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} className="w-28 min-h-[44px] text-base rounded-xl border border-line bg-page px-3 py-2 tabular-nums" aria-describedby="watch-help" />
           <span>€</span>
         </span>
       </label>
       <button type="submit" className="btn btn-primary min-h-[44px]" disabled={!valid}>Suivre</button>
       <button type="button" className="underline text-muted min-h-[44px]" onClick={() => setOpen(false)}>Annuler</button>
       <p id="watch-help" className="basis-full text-xs text-muted">
-        {name} {storage}{current ? `, ${fmt(current)} aujourd'hui` : ""}. Sans compte ni e-mail : le suivi reste dans ce navigateur
-        et l&apos;alerte s&apos;affiche quand tu reviens sur GuidePhone.
+        {name} {storage}{currentConfirmed !== null ? `, ${fmt(currentConfirmed)} frais inclus` : current !== null ? `, ${fmt(current)} hors frais, total non confirmé` : ""}. L’alerte s’affichera ici quand tu reviendras sur GuidePhone, uniquement si un total vérifié atteint ta cible.
       </p>
     </form>
   );

@@ -450,6 +450,8 @@ export function catalogSummaries(): ModelSummary[] {
 }
 
 export function coverage() {
+  const policy = catalogPolicy();
+  const now = new Date();
   const byBrand = rows<{ brand: string; brand_id: string; n: number; confirmed: number; with_specs: number; with_official: number; with_media: number; with_offers: number }>(`
     SELECT b.name brand, b.id brand_id, COUNT(m.id) n, SUM(m.fr_status='confirme') confirmed,
       SUM(EXISTS(SELECT 1 FROM specs s WHERE s.model_id=m.id AND s.level IN ('officiel','autorise'))) with_official,
@@ -469,8 +471,8 @@ export function coverage() {
     (SELECT COUNT(*) FROM support WHERE level IN ('officiel','autorise')) officialSupport,
     (SELECT COUNT(DISTINCT model_id) FROM specs WHERE level='editorial' AND key<>'chip_tier' AND model_id NOT IN (SELECT model_id FROM specs WHERE level IN ('officiel','autorise'))) editorialSpecs,
     (SELECT COUNT(*) FROM models m WHERE is_test=0 AND ${excludedSql("m.brand_id")}) models,
-    (SELECT COUNT(*) FROM models m WHERE is_test=0 AND ${excludedSql("m.brand_id")} AND ${publishedModelSql()}) published,
-    (SELECT COUNT(*) FROM models m WHERE is_test=0 AND ${excludedSql("m.brand_id")} AND ${pricedModelSql()}) priced,
+    (SELECT COUNT(*) FROM models m WHERE is_test=0 AND ${excludedSql("m.brand_id")} AND ${publishedModelSql(policy, now)}) published,
+    (SELECT COUNT(*) FROM models m WHERE is_test=0 AND ${excludedSql("m.brand_id")} AND ${publishedModelSql(policy, now)} AND ${pricedModelSql(policy, now)}) priced,
     (SELECT COUNT(*) FROM offers WHERE available=1 AND is_test=0) offers,
     (SELECT COUNT(*) FROM offers o WHERE ${reliableOfferSql(catalogPolicy())}) recentOffers,
     (SELECT COUNT(DISTINCT model_id) FROM media) media`)!;
@@ -515,7 +517,7 @@ export interface BestPrice { amount: number; kind: PriceKind; seller: string; ur
  * Meilleur prix actuel par capacité et par état, mêmes règles que le catalogue (offres fiables et récentes).
  * Sert au suivi des prix : la liste complète est renvoyée, la liste des suivis du visiteur ne quitte pas son navigateur.
  */
-export function currentBestPrices(): Record<string, { model_id: string; name: string; storage_gb: number; neuf?: BestPrice; reconditionne?: BestPrice }> {
+export function currentBestPrices(): Record<string, { model_id: string; name: string; storage_gb: number; neuf?: BestPrice; reconditionne?: BestPrice; neufTotal?: BestPrice; reconditionneTotal?: BestPrice }> {
   const out: ReturnType<typeof currentBestPrices> = {};
   for (const r of rows<{ config_id: string; model_id: string; name: string; storage_gb: number; condition: string; price: number; mandatory_fees: number | null; shipping: number | null; capacity_status: string; seller: string; url: string }>(
     `SELECT o.config_id, c.model_id, m.name, c.storage_gb, o.condition, o.price, o.mandatory_fees, o.shipping, o.capacity_status, o.seller, o.url
@@ -525,7 +527,17 @@ export function currentBestPrices(): Record<string, { model_id: string; name: st
     const p = priceStatus(r);
     const e = (out[r.config_id] ??= { model_id: r.model_id, name: r.name, storage_gb: r.storage_gb });
     const cur = e[r.condition];
-    if (!cur || p.amount < cur.amount || (p.amount === cur.amount && p.kind === "total")) e[r.condition] = { amount: p.amount, kind: p.kind, seller: r.seller, url: r.url };
+    const offer = { amount: p.amount, kind: p.kind, seller: r.seller, url: r.url };
+    if (!cur || p.amount < cur.amount || (p.amount === cur.amount && p.kind === "total")) e[r.condition] = offer;
+    // Une offre au total confirmé peut être masquée par un montant hors frais moins élevé.
+    const totalKey = r.condition === "neuf" ? "neufTotal" : "reconditionneTotal";
+    const total = e[totalKey];
+    if (p.kind === "total" && (!total || p.amount < total.amount)) e[totalKey] = offer;
+  }
+  // Garder la réponse compacte : champ supplémentaire uniquement si le meilleur montant exclut les frais.
+  for (const e of Object.values(out)) {
+    if (e.neuf?.kind === "total") delete e.neufTotal;
+    if (e.reconditionne?.kind === "total") delete e.reconditionneTotal;
   }
   return out;
 }

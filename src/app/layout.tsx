@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", locale: "fr_FR", siteName: "GuidePhone", images: [shareImage] },
   twitter: { card: "summary_large_image", images: [shareImage.url] },
   applicationName: "GuidePhone",
-  formatDetection: { telephone: false },
+  formatDetection: { telephone: false, date: false },
   title: { default: "GuidePhone — le bon smartphone pour ton budget", template: "%s · GuidePhone" },
   description: "Entre ton budget, précise tes besoins et découvre quel smartphone acheter, dans quel état et pourquoi.",
 };

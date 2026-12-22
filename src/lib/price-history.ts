@@ -3,7 +3,7 @@
 // La base SQLite est reconstruite à chaque déploiement : l'historique vit donc dans un fichier versionné,
 // data/sources/price-history.json, complété chaque jour par scripts/price-history.ts (workflow GitHub
 // « Actualisation quotidienne des prix »). Seuls les changements de prix sont stockés, avec la date du dernier
-// relevé : entre deux points, le prix est resté identique.
+// relevé : entre deux points, aucun nouveau changement de prix n’a été enregistré.
 //
 // Le prix enregistré est celui affiché partout sur le site (src/lib/price.ts) : coût total si les frais sont
 // connus, sinon prix affiché. Rien n'est extrapolé : sans relevé, pas de point.
@@ -70,7 +70,7 @@ export interface HistoryStats {
   since: string;
   /** Dernier relevé. */
   last: string;
-  /** Nombre de jours couverts (du premier au dernier relevé). */
+  /** Nombre de jours calendaires écoulés du premier au dernier relevé (pas un nombre d’observations). */
   days: number;
   current: number;
   lowest: number;
@@ -101,6 +101,10 @@ export function stats(s: Series): HistoryStats {
 
 /** Durée minimale d'historique avant d'afficher une courbe et un conseil. */
 export const MIN_HISTORY_DAYS = 14;
+/** Repère de maturité du suivi, sans faire passer le temps écoulé pour un nombre de relevés. */
+export function historyReadiness(days:number): "premier" | "en_cours" | "suffisant" {
+  return days >= MIN_HISTORY_DAYS ? "suffisant" : days <= 0 ? "premier" : "en_cours";
+}
 
 /**
  * Au-delà de ce délai sans relevé (même durée que l'ancienneté maximale d'une offre, catalog-policy.json), le dernier

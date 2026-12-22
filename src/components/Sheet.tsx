@@ -175,18 +175,24 @@ export function Battery({ tests, testsListed, capacity, charge, cycles, energyCl
 export function Advice({ pros, cons, flaws = [], hasDetailedReview = false }: { pros: string[]; cons: string[]; flaws?: { texte: string; sources: { source: string; url: string }[] }[]; hasDetailedReview?: boolean }) {
   const { visible, showPros, showCons } = adviceDisplay(pros.length, cons.length, flaws.length, hasDetailedReview);
   if (!visible) return null;
-  const col = (title: string, list: string[], empty: string, extra?: { texte: string; sources: { source: string; url: string }[] }[]) => (
-    <div className="pj-card !transform-none p-5">
-      <h3 className="font-bold text-lg">{title}</h3>
-      {list.length || extra?.length ? <ul className="mt-3 space-y-2 text-muted">
-        {list.map((x) => <li key={x} className="flex gap-2"><span aria-hidden>•</span><span>{x}</span></li>)}
-        {extra?.map((f) => <li key={f.texte} className="flex gap-2"><span aria-hidden>•</span><span>{f.texte}{" "}
-          <span className="text-xs whitespace-nowrap">(relevé par {f.sources.map((s, k) => <span key={s.url}>{k ? ", " : ""}<a className="underline" href={s.url} target="_blank" rel="noopener noreferrer">{s.source}</a></span>)})</span></span></li>)}
-      </ul> : <p className="mt-3 text-sm text-muted">{empty}</p>}
-    </div>
-  );
+  const col = (title: string, list: string[], empty: string, extra?: { texte: string; sources: { source: string; url: string }[] }[]) => {
+    const items = [
+      ...list.map((x) => {
+        const sep = x.indexOf(": ");
+        return <li key={x}>{sep > 0 ? <><strong>{x.slice(0, sep + 1)}</strong>{" "}{x.slice(sep + 2)}</> : x}</li>;
+      }),
+      ...(extra ?? []).map(f => <li key={f.texte}>{f.texte}{" "}<span className="pj-advice-source">(relevé par {f.sources.map((s, k) => <span key={s.url}>{k ? ", " : ""}<a className="underline" href={s.url} target="_blank" rel="noopener noreferrer">{s.source}</a></span>)})</span></li>)
+    ];
+    return <div className="pj-card pj-advice-card !transform-none p-5 sm:p-6">
+      <h3 className="pj-advice-card-title">{title}</h3>
+      {items.length ? <>
+        <ul className="pj-advice-list">{items.slice(0, 3)}</ul>
+        {items.length > 3 && <details className="pj-advice-more"><summary className="cursor-pointer min-h-11 flex items-center">Autres points à considérer ({items.length - 3})</summary><ul className="pj-advice-list">{items.slice(3)}</ul></details>}
+      </> : <p className="mt-3 text-sm text-muted">{empty}</p>}
+    </div>;
+  };
   return (
-    <section aria-labelledby="avis" className="mt-12">
+    <section aria-labelledby="avis" className="mt-12 pj-fiche-advice">
       <h2 id="avis" className="display text-2xl sm:text-3xl">À retenir</h2>
       <div className={`mt-5 grid gap-3 sm:gap-4${showPros && showCons ? " md:grid-cols-2" : ""}`}>
         {showPros && col("Points forts", pros, "Atouts encore insuffisamment documentés : consulte les caractéristiques détaillées.")}
