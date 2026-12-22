@@ -40,6 +40,10 @@ function commitCode(): string {
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Liste Next 15.5.31 conservée intégralement : ajouter uniquement le robot d’aperçu Snapchat,
+  // qui exige les métadonnées Open Graph dans <head> (https://developers.snap.com/robots).
+  // Le test de non-régression signale une future évolution de la liste de Next.
+  htmlLimitedBots: /[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|\bSnap URL Preview Service\b/i,
   // Numéro de version (règle dans AGENTS.md) et code du commit, affichés en pied de page.
   env: {
     NEXT_PUBLIC_SITE_VERSION: pkg.version,
