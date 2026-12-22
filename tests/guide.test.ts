@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetGuide, isGuideBudget } from "../src/lib/budget-guide";
+import { budgetGuide, isGuideBudget, GUIDE_RANGES, resolveGuide } from "../src/lib/budget-guide";
 import { model, offer, support, TODAY } from "./fixtures";
 
 const cfg = (id: string, gb: number, offers: ReturnType<typeof offer>[]) => ({ id, storage_gb: gb, ram_gb: null, offers });
@@ -66,5 +66,63 @@ describe("tranche de prix des guides", () => {
     expect(g.winners.find((x) => x.priority === "prix")!.item!.entry.model.id).toBe("high");
     // Tranche vide : on garde toutes les offres sous le plafond.
     expect(budgetGuide(150, [low], TODAY).pick?.entry.model.id).toBe("low");
+  });
+});
+
+
+describe("Guides par tranches explicites", () => {
+  const r = GUIDE_RANGES[0];
+  const withOffer = (id: string, price: number, extra: Partial<ReturnType<typeof offer>> = {}) => model({
+    id, name: id, specs: { optical_zoom: 3, ois: true, chip_tier: 4, rear_video: "4K 60 fps", battery_mah: 5000 },
+    configs: [cfg(`${id}-128`, 128, [offer({ id, price, ...extra })])],
+  });
+  const low = withOffer("low", 399.99);
+  const floor = withOffer("floor", 390, { shipping: 10 });
+  const high = withOffer("high", 795, { mandatory_fees: 5 });
+  const upper = withOffer("upper", 800.01);
+  const feesUnknown = withOffer("frais", 410, { shipping: null });
+  const outsideKnownPrice = withOffer("frais-low", 390, { shipping: null });
+  const stale = withOffer("old", 500, { checked_at: "2026-10-12T08:00:00Z" });
+  const sold = withOffer("sold", 520, { available: false });
+  const startPrice = withOffer("startprice", 550, { capacity_status: "prix_de_depart" });
+
+  it("ajoute uniquement des slugs canoniques publiés", () => {
+    expect(isGuideBudget(800)).toBe(true);
+    expect(resolveGuide("800")).toEqual({ budget: 800 });
+    expect(resolveGuide("400-800")?.range).toEqual(r);
+    expect(resolveGuide("500-1000")?.range?.floor).toBe(500);
+    for (const bad of ["401", "0400", "4e2", "400.0", "400-801", "800-400", "400-800-"]) expect(resolveGuide(bad)).toBeNull();
+  });
+
+  it("garde les bornes inclusives, les frais connus, les offres fraîches et aucun faux prix", () => {
+    const g = budgetGuide(r.budget, [low, floor, high, upper, feesUnknown, outsideKnownPrice, stale, sold, startPrice], TODAY, r);
+    expect(g.offers.map((o) => [o.entry.model.id, o.shown, o.total])).toEqual([
+      ["floor", 400, 400], ["frais", 410, null], ["startprice", 550, null], ["high", 800, 800],
+    ]);
+    expect(g).toMatchObject({ floor: 400, budget: 800, confirmed: 2, toVerify: 2, models: 4, inBand: true });
+    expect(g.winners.find(w => w.priority === "prix")?.item?.entry.model.id).toBe("floor");
+    expect(g.winners.find(w => w.priority === "video")).toBeDefined();
+    for (const selected of [g.pick, ...g.winners.map(w => w.item)].filter(Boolean)) {
+      expect(["floor", "high"]).toContain(selected!.entry.model.id);
+      expect(selected!.total).not.toBeNull();
+    }
+  });
+
+  it("ne décerne pas de sélection à des offres dont le coût final est inconnu et n'élargit pas la tranche", () => {
+    const g = budgetGuide(r.budget, [feesUnknown, startPrice], TODAY, r);
+    expect(g.offers).toHaveLength(2);
+    expect(g.pick).toBeNull();
+    expect(g.winners.every(w => !w.item)).toBe(true);
+    const empty = budgetGuide(r.budget, [low, upper], TODAY, r);
+    expect(empty.offers).toEqual([]);
+    expect(empty.pick).toBeNull();
+    expect(empty.inBand).toBe(false);
+  });
+
+  it("change réellement la population entre les deux tranches et ne réaffiche pas un prix sous la borne", () => {
+    const r2 = GUIDE_RANGES[1];
+    const g = budgetGuide(r2.budget, [floor, high, upper, withOffer("limit", 1000), withOffer("too-much", 1000.01)], TODAY, r2);
+    expect(g.offers.map(o => o.entry.model.id)).toEqual(["high", "upper", "limit"]);
+    expect(g.winners.find(w => w.priority === "prix")?.item?.shown).toBe(800);
   });
 });

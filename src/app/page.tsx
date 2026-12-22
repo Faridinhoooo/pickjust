@@ -13,6 +13,7 @@ import { PhotoFrame } from "@/components/ui";
 import { brandAliases, brands, catalogSummaries, lastUpdate, type ModelSummary } from "@/lib/queries";
 import { dateTimeFr, euros } from "@/lib/format";
 import { cardVisual } from "@/lib/visual";
+import { GUIDE_RANGES } from "@/lib/budget-guide";
 
 // Accueil GUIDEPHONE. Toutes les valeurs viennent du catalogue publié et des offres réellement relevées.
 export const dynamic = "force-dynamic";
@@ -152,6 +153,11 @@ export default function Home() {
             </li>
           ))}
         </ul>
+        <nav aria-label="Sélections par tranche" className="flex flex-wrap items-center justify-center gap-2 mt-6">
+          {GUIDE_RANGES.map((r) => (
+            <Link key={r.slug} href={`/meilleurs-smartphones/${r.slug}`} className="home-pill min-h-[44px] inline-flex items-center px-4 py-2 text-sm">Smartphones {r.label} <span aria-hidden className="ml-1"><IconNext /></span></Link>
+          ))}
+        </nav>
       </section>
 
       {/* ——— Méthode ——— */}

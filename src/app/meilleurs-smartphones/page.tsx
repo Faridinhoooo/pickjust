@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { budgetGuide, GUIDE_BUDGETS } from "@/lib/budget-guide";
+import { budgetGuide, GUIDE_BUDGETS, GUIDE_RANGES } from "@/lib/budget-guide";
 import { candidates } from "@/lib/queries";
 import { euros } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Meilleurs smartphones par budget",
-  description: "Quel smartphone acheter à 150, 200, 250, 300, 350, 400, 500 € ou plus ? Sélections par usage d'après les prix relevés en France.",
+  description: "Quel smartphone acheter à 150, 200, 400, 500, 800 € ou plus ? Sélections par usage d'après les prix relevés en France.",
   alternates: { canonical: "/meilleurs-smartphones" },
 };
 
@@ -17,8 +17,21 @@ export default function Page() {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
       <h1 className="display text-4xl sm:text-6xl">Meilleurs smartphones <span className="text-red">par budget</span></h1>
-      <p className="text-muted mt-3 max-w-3xl">Pour chaque budget : notre choix dans la tranche de prix, le moins cher, le meilleur pour la photo, l&apos;autonomie, les jeux, la prise en main et le suivi logiciel, recalculés à partir des offres récentes.</p>
-      <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+      <p className="text-muted mt-3 max-w-3xl">Pour chaque plafond : notre sélection et les offres disponibles, recalculées à partir des relevés récents. Tu peux aussi explorer une tranche de prix précise.</p>
+      <section aria-labelledby="tranches" className="mt-8">
+        <h2 id="tranches" className="display text-2xl sm:text-3xl">Explorer une tranche de prix</h2>
+        <ul className="grid sm:grid-cols-2 gap-4 mt-4">
+          {GUIDE_RANGES.map((r) => (
+            <li key={r.slug} className="bg-panel rounded-3xl p-5 sm:p-6">
+              <h3 className="display text-2xl"><Link className="hover:underline inline-flex items-center min-h-[44px]" href={`/meilleurs-smartphones/${r.slug}`}>Smartphones {r.label}</Link></h3>
+              <p className="text-sm text-muted mt-2">{r.intro}</p>
+              <Link className="inline-flex items-center min-h-[44px] underline underline-offset-4 text-sm mt-2" href={`/meilleurs-smartphones/${r.slug}`}>Découvrir la sélection</Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <h2 className="display text-2xl sm:text-3xl mt-10">Quel est ton budget maximal ?</h2>
+      <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
         {GUIDE_BUDGETS.map((b) => {
           const g = budgetGuide(b, models, today);
           const pick = g.pick;
