@@ -4,6 +4,8 @@ import { segmentOf } from "@/lib/chips";
 import { catalogPrice, inPriceBand } from "@/lib/catalog-price";
 import {Drops} from "@/components/Market";
 import Link from "next/link";
+import type { Metadata } from "next";
+import { siteUrl } from "@/lib/site-config";
 import { BudgetForm } from "@/components/BudgetForm";
 import { VoiceSearch } from "@/components/VoiceSearch";
 import { FrenchFlag } from "@/components/Logo";
@@ -14,6 +16,8 @@ import { cardVisual } from "@/lib/visual";
 
 // Accueil GUIDEPHONE. Toutes les valeurs viennent du catalogue publié et des offres réellement relevées.
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const QUICK = [200, 300, 400, 600, 800];
 // Trois catégories calculées à partir des prix réellement relevés (aucun prix ni modèle ajouté). Les guides par budget
@@ -60,8 +64,11 @@ export default function Home() {
     .filter((b) => b.n > 0)
     .sort((a, b) => b.n - a.n);
 
+  const website = { "@context": "https://schema.org", "@type": "WebSite", name: "GuidePhone", url: `${siteUrl()}/`, inLanguage: "fr-FR" };
+
   return (
     <div className="home overflow-x-clip">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website).replace(/</g, "\\u003c") }} />
       <section className="studio">
         <div className="stage">
           <div className="devices" aria-hidden="true"><div/><div/></div>
