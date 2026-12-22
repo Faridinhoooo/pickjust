@@ -3542,6 +3542,1564 @@ const reviews = new Map<string, Review>([
         }
       ]
     }
+  ],
+  [
+    "honor-400",
+    {
+      "summary": "Un milieu de gamme de 2025 qui privilégie la bonne autonomie, un écran maniable et les portraits courants. Son capteur haute définition n’équivaut pas à un équipement professionnel complet.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal 200 Mpx réalise de beaux portraits, avec un détourage généralement précis. Frandroid note que les scènes urbaines peuvent être convaincantes de nuit, contrairement aux paysages très sombres."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il filme en 4K à 30 i/s à l’avant comme à l’arrière. L’absence de téléobjectif limite les sujets éloignés, mais cela convient aux vidéos familiales et courtes."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid estime presque deux jours si tu es économe, et plus d’une journée normale. Les Numériques mesure 25 h 06 en usage mixte simulé, un bon résultat pour 2025."
+        }
+      ],
+      "advice": "À retenir pour l’endurance et les photos courantes plutôt que pour le zoom ; en occasion, surveille l’état de la batterie.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/honor/2620819_test-du-honor-400-un-smartphone-moyen-de-gamme-seduisant-equilibre-et-booste-a-lia"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/honor-400-p76665/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "honor-400-lite",
+    {
+      "summary": "Un smartphone accessible de 2025 adapté aux réseaux sociaux, messages et usages classiques. Son bouton photo original ne doit pas faire oublier les limitations du bloc caméra.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal permet des clichés courants et le bouton dédié facilite les prises, mais Frandroid trouve le contrôle tactile du zoom peu précis. Les cadrages numériques poussés ne sont pas sa spécialité."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il filme en Full HD à 30 i/s. Une pression longue du bouton photo peut déclencher une vidéo, mais cela ne remplace ni la 4K ni un système vidéo premium."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a mesuré 15 h 42 sur PCMark en 60 Hz contre 12 h 24 en dynamique, à 250 nits. Les Numériques juge une journée réalisable, sans grande marge le lendemain."
+        }
+      ],
+      "advice": "Adapté à une utilisation simple à budget contenu. Si tu filmes souvent, compare les modèles de même prix proposant la 4K.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/honor/2578517_test-honor-400-lite-leger-et-dote-dun-ecran-performant-il-a-toutefois-du-mal-a-simposer-face-a-la-concurrence"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/honor-400-lite-p76602/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "honor-600",
+    {
+      "summary": "Un milieu de gamme de 2026 qui mise sur un design fin, un écran lumineux et une batterie généreuse. Il est intéressant pour un usage quotidien sans chercher un niveau photo premium sur toutes les focales.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal 200 Mpx offre de bons détails en journée ; Frandroid relève un lissage marqué et un rendu parfois chaud de nuit. Sans vrai téléobjectif, les agrandissements importants deviennent moins convaincants."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La 4K à 30 i/s permet des souvenirs détaillés à l’avant comme à l’arrière. Il n’a pas les possibilités de zoom vidéo du modèle Pro."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a obtenu un peu plus de 15 h sur PCMark jusqu’à 20 %, à 250 nits, et seulement 7 % consommés pour un film de 2 h 30. Les Numériques apprécie également l’endurance."
+        }
+      ],
+      "advice": "Intéressant si la finesse et la batterie priment. Compare le 600 Pro si tu veux un vrai zoom à distance.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/honor/3074601_jai-teste-le-honor-600-cest-une-excellente-alternative-aux-pixel-10a-et-galaxy-a57"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/honor-600-p78147/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "honor-600-pro",
+    {
+      "summary": "Le modèle supérieur de la famille Honor 600 de 2026 offre une vraie polyvalence photo et une batterie très généreuse. Il constitue une alternative aux premium plus coûteux si tu apprécies les portraits et le multimédia.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal 200 Mpx stabilisé et le téléobjectif 3,5x de 50 Mpx donnent de beaux cadrages à distance. Frandroid juge le recadrage 7x exploitable, tandis que les zooms extrêmes perdent nettement en qualité."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture 4K et le téléobjectif stabilisé donnent plus de possibilités pour filmer des sujets éloignés que sur le 600 standard. Les retouches vidéo créées par IA ne sont pas un test de qualité de capture."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid mesure près de 16 h 30 sur PCMark en rafraîchissement variable et environ 20 h en 60 Hz. Les Numériques a obtenu un plein en 50 minutes avec un adaptateur compatible."
+        }
+      ],
+      "advice": "Si tu veux une batterie confortable et un vrai zoom sans choisir un Magic premium, compare le surcoût au 600 classique selon tes usages.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/honor/3079427_test-du-honor-600-pro-ce-clone-de-liphone-17-pro-a-tout-pour-simposer-face-aux-poids-lourds-sous-android"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/honor-600-pro-p78152/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "honor-magic-v5",
+    {
+      "summary": "Un grand pliable de 2025 qui combine faible épaisseur, écran intérieur et autonomie plus généreuse que nombre de concurrents de sa génération. La chauffe en charge lourde reste un compromis.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le bloc photo polyvalent permet notamment de varier les portraits et paysages plutôt que de n’utiliser qu’une seule focale. Le traitement peut être retouché par logiciel, à distinguer du rendu capturé réellement."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture 4K à 60 i/s permet de filmer des séquences fluides. L’écran intérieur facilite la lecture et le montage, tandis que le format pliable offre plusieurs positions de prise de vue."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid estime environ une journée et demie en alternant naturellement les deux écrans. Le mode Performance et les applications exigeantes peuvent augmenter la chauffe et la consommation."
+        }
+      ],
+      "advice": "Pour le confort tablette et le multimédia, c’est intéressant. Vérifie la charnière et les écrans en occasion, et ne te fie pas à la seule puissance sur le papier.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/honor/2769107_test-du-honor-magic-v5-grandes-qualites-petits-defauts-et-belle-bataille"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/honor-magic-v5-p76831/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "honor-magic7-lite",
+    {
+      "summary": "Un milieu de gamme de 2025 construit avant tout pour durer longtemps loin d’une prise. Il est pertinent pour les messages, la lecture et les vidéos, mais pas pour les jeux les plus exigeants.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal 108 Mpx permet des images courantes et des recadrages jusqu’à 3x selon le mode. Ce dernier reste un zoom numérique, moins convaincant qu’un vrai téléobjectif dans les conditions difficiles."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La 4K à 30 i/s est utile pour enregistrer des séquences familiales. Le bloc simple limite les changements de focale et ne vise pas le niveau vidéo des versions Pro."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid extrapole environ 37 h 30 de streaming dans ses conditions d’essai, avec une batterie 6600 mAh. Les Numériques confirme que l’endurance est l’un de ses meilleurs arguments."
+        }
+      ],
+      "advice": "Pour l’autonomie et les usages essentiels, c’est un choix fort à budget contenu. Si tu joues beaucoup, regarde les performances d’autres modèles.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/honor/2454834_test-du-honor-magic7-lite-le-smartphone-pret-a-affronter-les-journees-et-les-annees-sans-broncher"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/honor-magic-7-lite-p76050/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "honor-magic7-pro",
+    {
+      "summary": "Un haut de gamme de 2025 qui reste convaincant pour la photo, les portraits et un écran de qualité. Son autonomie française est moins impressionnante que celle de son prédécesseur.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le capteur principal restitue bien l’atmosphère de nuit, parfois plus naturellement que le Pixel 9 Pro selon Frandroid. Le zoom optique 3x est réussi ; l’ultra grand-angle nocturne peut trop éclaircir la scène."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture 4K à 60 i/s et les différentes focales permettent de filmer des contenus variés. Le véritable avantage du modèle reste la polyvalence de son bloc photo, plutôt qu’un classement vidéo absolu."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid passe facilement une journée même en usage intense, mais relève une autonomie inférieure au Magic 6 Pro avec sa batterie française plus petite. Attention aux capacités différentes selon le marché."
+        }
+      ],
+      "advice": "Intéressant si la photo et le rendu des scènes de nuit passent avant l’endurance extrême ; compare la version européenne aux autres modèles premium de 2025.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/honor/2470288_test-honor-magic-7-pro-une-douce-continuite-dans-lexcellence"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/honor-magic-7-pro-p75756/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "honor-magic8-lite",
+    {
+      "summary": "Un milieu de gamme de 2026 orienté autonomie, bien adapté aux longues sorties et à la consultation régulière de contenus. La puissance en jeu et la photo ambitieuse sont moins centrales dans sa conception.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal est adapté aux images courantes ; le mode nuit allonge l’exposition, ce qui demande de rester bien immobile. Sans vrai téléobjectif, évite les zooms très poussés."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture 4K à 30 i/s permet des séquences détaillées pour les souvenirs. Elle n’offre pas le même équipement de stabilisation et de focales qu’un haut de gamme photo."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a mesuré 17 h 17 sur son test à fréquence d’affichage automatique. Les Numériques confirme deux journées pleines en usage courant ; la charge 66 W est pratique pour une batterie aussi généreuse."
+        }
+      ],
+      "advice": "Excellent candidat si tu recherches surtout l’autonomie à budget maîtrisé. Pour le jeu intensif ou le zoom, compare les modèles spécialisés.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/honor/2913735_test-honor-magic-8-lite-le-smartphone-increvable-qui-ne-craint-ni-leau-ni-les-chutes"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/honor-magic-8-lite-p77683/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-edge-60",
+    {
+      "summary": "Un milieu de gamme de 2025 particulièrement polyvalent grâce à son écran, son endurance et son vrai téléobjectif. Il convient à ceux qui veulent photographier sans investir dans un flagship.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck apprécie les images de jour avec le téléobjectif optique 3x stabilisé. Le zoom numérique 30x peut dépanner pour reconnaître un sujet, mais produit des images floues."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "PhoneArena trouve les vidéos nettes, même avec le téléobjectif, mais observe une stabilisation peu efficace lors des mouvements. Il est donc plus à l’aise sur des plans relativement stables."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Notebookcheck souligne une bonne endurance et une batterie généreuse, même si le modèle Pro possède une capacité supérieure. La batterie et les possibilités de recharge varient selon le marché."
+        }
+      ],
+      "advice": "Si tes priorités sont le zoom et un prix contenu, il mérite d’être comparé au Edge 60 Fusion, qui n’a pas de téléobjectif dédié.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/The-premium-smartphone-that-s-shifting-the-mid-range-benchmark-Motorola-Edge-60-review.1033195.0.html"
+        },
+        {
+          "name": "PhoneArena",
+          "url": "https://www.phonearena.com/reviews/motorola-edge-60-review_id7280"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-edge-60-fusion",
+    {
+      "summary": "Un milieu de gamme de 2025 qui propose un bel écran et une endurance confortable pour le streaming et les messages. La photo reste plus simple que sur le Edge 60 doté d’un téléobjectif.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid juge le grand-angle convaincant, mais l’ultra grand-angle de nuit est très limité. Le zoom numérique au-delà de 2x et le détourage portrait peuvent dégrader les détails."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La 4K à 30 i/s est disponible au dos comme en façade. Les séquences familiales sont adaptées à cet équipement, mais le bloc sans téléobjectif limite les sujets éloignés."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid n’a consommé que 8 % pour 2 h 30 de Netflix à 250 nits et a dépassé la journée et demie en usage mixte. Les Numériques a mesuré 20 h 36 sur son protocole."
+        }
+      ],
+      "advice": "Si tu privilégies la vidéo en streaming, l’autonomie et le confort, il est convaincant. Pour les photos au zoom, compare le Edge 60 standard.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/motorola/2578065_test-du-motorola-edge-60-fusion-lart-de-laspect-premium-accessible"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/motorola-edge-60-fusion-p76466/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-edge-70",
+    {
+      "summary": "Un smartphone fin de fin 2025 qui privilégie la prise en main légère et l’esthétique. Son bloc photo simple est efficace pour les usages courants, mais l’autonomie reflète les compromis liés à sa finesse.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Les deux objectifs arrière 50 Mpx donnent de bonnes images, et le module frontal est adapté aux selfies. Sans vrai téléobjectif, les plans lointains se heurtent au recadrage numérique."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le module principal stabilisé filme en 4K à 30 i/s selon Frandroid. C’est utile pour les souvenirs courants, sans les possibilités d’un modèle premium à téléobjectif."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a mesuré 9 h 12 sur PCMark en adaptatif, plutôt faible dans son classement, tandis que Les Numériques a obtenu 20 h 08 sur son propre protocole. Les usages intensifs peuvent donc nécessiter un appoint."
+        }
+      ],
+      "advice": "À choisir surtout pour sa finesse et son confort. Si tu as besoin d’une batterie durable ou d’un zoom, regarde un modèle moins fin.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/motorola/2859201_test-motorola-edge-70-de-trop-gros-sacrifices-pour-quelques-millimetres-et-quelques-grammes-de-moins"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/motorola-edge-70-p77337/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-edge-70-fusion",
+    {
+      "summary": "Un milieu de gamme de 2026 soigné, adapté au quotidien et au multimédia plutôt qu’à la compétition en jeu. Sa recharge et la simplicité d’utilisation représentent de bons arguments.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid apprécie le principal de jour, avec de beaux détails et des couleurs correctes ; de nuit, le rendu devient moins régulier. Les Numériques note une perte de finesse en périphérie."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La 4K à 30 i/s est disponible à l’avant comme à l’arrière, ce qui convient aux séquences courantes ou aux vidéos face caméra, malgré les limites des modules secondaires de nuit."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid mesure 13 h 12 sur PCMark et 67 % récupérés en trente minutes avec la recharge compatible 68 W ; Les Numériques relève 20 h 05 en usage simulé."
+        }
+      ],
+      "advice": "Si tu souhaites un téléphone équilibré avec charge rapide, sans jeux exigeants prolongés, il est intéressant. Compare son prix et son autonomie aux concurrents.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/motorola/3056679_test-motorola-edge-70-fusion-un-beau-milieu-de-gamme-equilibre-mais-pas-foudroyant"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/motorola-edge-70-fusion-p78303/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g86-5g",
+    {
+      "summary": "Un milieu de gamme accessible de 2025 dont l’écran et les fonctions essentielles sont bien maîtrisés. Il est pratique pour les usages quotidiens, sans viser la puissance d’un haut de gamme.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal Sony 50 Mpx stabilisé est intéressant dans cette catégorie pour les clichés courants. Il manque un téléobjectif ; le zoom numérique ne peut pas offrir le même détail qu’un vrai zoom."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le principal stabilisé est adapté aux souvenirs à main levée en bonne lumière. Le bloc simple limite les cadrages très éloignés et le rendu des scènes difficiles."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a mesuré 10 h 32 sur PCMark en mode adaptatif à 250 nits, et 11 h 08 en mode efficacité. La variante Power est à considérer si l’endurance est ton premier critère."
+        }
+      ],
+      "advice": "Pour le confort multimédia et les photos du quotidien, c’est un compromis cohérent ; compare le G86 Power si tu souhaites une batterie beaucoup plus généreuse.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/motorola/2826519_test-du-motorola-moto-g86-5g-design-soigne-bonnes-performances-mais-autonomie-et-perennite-limitees"
+        },
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/The-brightest-star-in-the-midrange-Motorola-Moto-G86-smartphone-review.1069107.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g86-power-5g",
+    {
+      "summary": "Le modèle Power de 2025 privilégie une énorme batterie et un bel écran à un prix de milieu de gamme. Il est particulièrement adapté aux personnes restant longtemps loin d’une prise.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le bloc photo reste celui d’un smartphone accessible, avec un principal stabilisé pratique pour les souvenirs. Les modules secondaires limitent les photos de nuit et les sujets éloignés par rapport aux téléphones spécialisés."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La vidéo du principal est adaptée aux séquences courantes. Comme sur le G86 normal, l’absence de vrai téléobjectif limite les prises de vue à distance."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Notebookcheck a mesuré 27 h de navigation Wi-Fi continue avec une batterie de 6720 mAh, et environ trois heures pour le plein avec la charge 30 W. Une très longue autonomie ne signifie donc pas recharge rapide."
+        }
+      ],
+      "advice": "Si tu dois passer un week-end loin d’une prise, ce modèle est à considérer. Pour de belles photos à distance, regarde plutôt les modèles dotés d’un zoom dédié.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Motorola-Moto-G86-Power-review-bright-OLED-display-and-massive-battery-for-long-runtimes.1132774.0.html"
+        },
+        {
+          "name": "Tech Advisor",
+          "url": "https://www.techadvisor.com/article/2909838/moto-g86-power-5g-review.html"
+        }
+      ]
+    }
+  ],
+  [
+    "nothing-phone-3",
+    {
+      "summary": "Un smartphone de 2025 au design original qui monte en gamme en photo et multimédia. Il ne faut toutefois pas le confondre avec les plus puissants appareils spécialisés en jeu ou les champions de l’autonomie.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le bloc photo complet offre davantage de liberté pour les portraits et les sujets éloignés que les modèles Nothing plus simples. Les traitements et la lumière influent toujours sur le rendu."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture 4K à 60 i/s au dos et les différentes focales permettent de varier les plans. Pour les usages lourds prolongés, la chauffe mérite d’être surveillée."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a obtenu une bonne journée de travail sur la batterie 5150 mAh, avec un plein légèrement supérieur à une heure. Les Numériques a mesuré 18 h 21 en usage simulé."
+        }
+      ],
+      "advice": "Si tu apprécies l’interface et le design et veux une vraie polyvalence photo, il est pertinent. Pour une autonomie record ou du jeu soutenu, compare les modèles spécialisés.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/test/2722861_test-nothing-phone-3-equilibre-atypique-sans-etre-le-plus-performant"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/nothing-phone-3-p76247/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "nothing-phone-4a",
+    {
+      "summary": "Un milieu de gamme de 2026 qui se distingue par son design et un véritable zoom périscopique, particulièrement intéressant à ce niveau de gamme. Il convient à la photo quotidienne sans investir dans un flagship.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid apprécie le principal et le zoom périscopique repris du 3a Pro, qui élargit nettement les possibilités pour les sujets éloignés. L’ultra grand-angle et la basse lumière rappellent les limites du milieu de gamme."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La 4K est disponible pour des vidéos détaillées, et les plusieurs focales donnent de la souplesse pour cadrer un sujet. Les scènes en faible lumière sont moins convaincantes que sur les meilleurs premium."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid passe une journée sans difficulté et davantage en usage modéré ; le plein prend un peu plus d’une heure. C’est une autonomie correcte pour des usages mixtes."
+        }
+      ],
+      "advice": "Si tu veux un vrai zoom à budget contenu, il mérite d’être comparé au 4a Pro, notamment si les différences de prix sont importantes.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/nothing/2998037_test-nothing-phone-4a-zoom-periscopique-top-smartphone-milieu-gamme"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/nothing-phone-4a-p77964/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "nothing-phone-4a-pro",
+    {
+      "summary": "Un milieu de gamme de 2026 qui se démarque pour la photo à distance, le design original et une bonne autonomie. Il offre une vraie polyvalence sans atteindre le tarif des meilleurs photophones.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid juge le grand-angle convaincant de jour et en faible luminosité. Son téléobjectif périscopique permet de réaliser de beaux cadrages éloignés, un atout dans sa catégorie."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La vidéo 4K à 30 i/s permet des séquences courantes nettes, avec plusieurs focales. Les téléphones premium orientés vidéo sont mieux armés pour les scènes exigeantes."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a mesuré 16 h 29 sur PCMark jusqu’à 20 % et une charge de 18 à 100 % en 55 minutes. Les Numériques mesure 24 h 27 en usage simulé, proche de deux jours légers."
+        }
+      ],
+      "advice": "Si tu veux une bonne batterie et un vrai téléobjectif dans cette gamme, le 4a Pro est l’une des options particulièrement intéressantes.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/nothing/3007783_jai-teste-cet-ovni-le-nothing-phone-4a-pro-un-petit-ecran-au-dos-et-un-zoom-bluffant-pour-son-prix"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/nothing-phone-4a-pro-p78153/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "oneplus-13",
+    {
+      "summary": "Un haut de gamme de début 2025 très équilibré pour le jeu, les usages courants et la recharge. Son téléobjectif complète la photo, mais il n’est pas infaillible en basse lumière.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le téléobjectif périscopique stabilisé 3x de 50 Mpx permet de beaux portraits à distance. Frandroid met en évidence des difficultés de mise au point dans une scène extrêmement sombre."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il filme jusqu’en 8K ; Frandroid apprécie surtout le progrès de la stabilisation renforcée, désormais disponible en 4K plutôt que seulement en Full HD. Utile si tu filmes en mouvement."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a constaté près de deux jours en usage courant et seulement 11 % consommés pour 2 h 30 de Netflix. Les Numériques retrouve une excellente endurance en laboratoire."
+        }
+      ],
+      "advice": "Un choix solide si tu veux de la puissance et de l’autonomie avec une photo polyvalente ; pour une vidéo nocturne très exigeante, compare les autres premium de 2025.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/oneplus/2441660_test-oneplus-13"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/oneplus-13-p75279/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "oneplus-13r",
+    {
+      "summary": "Un smartphone puissant et endurant de 2025 qui offre un téléobjectif sans devoir acheter le flagship OnePlus 13. Il convient particulièrement aux jeux et au multimédia.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le capteur principal 50 Mpx stabilisé et le nouveau téléobjectif 2x de 50 Mpx sont pratiques pour les souvenirs et les portraits. Le zoom ne va pas aussi loin que sur le 13."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Frandroid confirme la 4K à 60 i/s, mais sans stabilisation renforcée qui nécessite de revenir en Full HD à 60 i/s. La double capture avant et arrière est disponible pour te filmer en même temps que la scène."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a mesuré 16 h 20 sur PCMark jusqu’à 20 %, et estimé 33 h de streaming à 60 Hz et 300 nits. Ces résultats illustrent l’excellente endurance en usage approprié."
+        }
+      ],
+      "advice": "Pertinent pour les longues sorties, les jeux et la vidéo courante, en particulier si son prix est très inférieur à celui du OnePlus 13.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/oneplus/2451566_test-du-oneplus-13r-une-evolution-significative-pour-ce-smartphone-de-milieu-de-gamme"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/oneplus-13r-p76042/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "oneplus-nord-4",
+    {
+      "summary": "Un milieu de gamme de 2024 qui privilégie la rapidité au quotidien et un châssis métallique soigné. Les utilisateurs qui ne recherchent pas la meilleure photo y trouveront un équilibre agréable.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal réalise de bonnes images de jour avec une colorimétrie assez naturelle, parfois légèrement pâle. Les changements rapides de lumière peuvent perturber le traitement."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La 4K à 60 i/s est disponible et convient aux souvenirs soignés en journée. L’absence de téléobjectif dédié limite les possibilités pour les sujets éloignés."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid situe son autonomie dans la bonne moyenne de 2024, avec plus d’une journée possible en évitant les jeux lourds et les usages trop intenses. Les Numériques apprécie son équilibre global."
+        }
+      ],
+      "advice": "Il reste pertinent pour les applications et le multimédia. Si tu l’achètes d’occasion, vérifie la santé de la batterie.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/oneplus/2272398_test-du-oneplus-nord-4-tout-en-equilibre"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/oneplus-nord-4-p75309/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "oneplus-nord-5",
+    {
+      "summary": "Un milieu de gamme de 2025 qui privilégie la fluidité et les applications gourmandes avec un bon rendu des photos courantes. Son équipement photo simplifié et l’autonomie en usage intensif sont à considérer.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal produit des images précises en plein jour, mais Frandroid note une baisse de détails et un lissage plus fort de nuit. Sans téléobjectif, le zoom numérique reste limité."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le principal stabilisé peut filmer en 4K à 60 i/s ; c’est pratique pour les séquences du quotidien. Tu n’as pas le choix des focales offert par les modèles premium."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid estime environ dix heures d’usage soutenu avant la recharge ; Les Numériques apprécie davantage l’endurance générale. La batterie européenne 5200 mAh diffère des versions de capacité supérieure."
+        }
+      ],
+      "advice": "Si tu recherches la puissance et l’écran plutôt que le zoom, il est intéressant. Vérifie la variante européenne lorsque tu compares les résultats d’autonomie.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/oneplus/2748149_test-du-oneplus-nord-5-un-milieu-de-gamme-solide-sur-ses-appuis-mais-sans-surprise"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/oneplus-nord-5-p76772/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "oneplus-nord-ce5",
+    {
+      "summary": "Un smartphone accessible de 2025 adapté aux jeux modérés et aux usages simples. Il privilégie la puissance et l’équilibre, sans offrir une photo aussi polyvalente que les versions plus chères.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid apprécie le principal 50 Mpx stabilisé et sa précision de jour. Le zoom numérique et les petits modules photographiques sont moins indiqués pour les sujets éloignés ou les scènes sombres."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il filme en 4K à 60 i/s ; Frandroid précise que la stabilisation renforcée nécessite de passer à la Full HD à 60 i/s. Selon ta manière de filmer, ce choix peut faire la différence."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid mesure 13 h 32 sur PCMark en mode adaptatif contre 17 h 38 à 60 Hz. La batterie européenne 5200 mAh est différente de celle des marchés où la capacité est plus généreuse."
+        }
+      ],
+      "advice": "Un choix intéressant si tu souhaites une interface fluide et une bonne autonomie à prix contenu ; vérifie la variante avant d’utiliser les chiffres issus de tests étrangers.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/oneplus/2742125_test-du-oneplus-nord-ce5-lessentiel-est-maitrise-mais-sans-flamboyance"
+        },
+        {
+          "name": "TechRadar",
+          "url": "https://www.techradar.com/phones/oneplus-phones/never-get-blindsided-by-an-empty-battery-i-was-pleased-with-the-oneplus-nord-ce5s-performance-and-camera-but-its-battery-life-can-outlast-many-flagships-on-the-market"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-find-x8-pro",
+    {
+      "summary": "Un haut de gamme de fin 2024 qui a remis Oppo en concurrence sur la photo et l’autonomie. Son équipement est particulièrement pertinent pour les voyages et les sujets à distance.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Les différentes focales avec deux téléobjectifs permettent de cadrer une scène large ou distante sans simple zoom numérique. Une commande photo dédiée facilite le déclenchement dans certaines positions."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Frandroid a apprécié la 4K à 60 i/s sur plusieurs cadrages, avec stabilisation renforcée, HDR et réduction des bruits autour de la voix. Le Dual-View permet de se filmer avec la caméra avant et arrière simultanément."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid juge la batterie internationale 5910 mAh rassurante en usage soutenu. Les Numériques confirme une journée entière intensive et a mesuré 53 minutes pour un plein avec l’équipement compatible 80 W."
+        }
+      ],
+      "advice": "À privilégier si tu veux beaucoup de polyvalence photo et une bonne autonomie à prix réduit ; en occasion, vérifie l’état de la batterie.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/oppo/2402632_test-oppo-find-x8-pro-tellement-de-puissance-sous-des-airs-si-sage"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/oppo-find-x8-pro-p75850/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-find-x9",
+    {
+      "summary": "Un haut de gamme de fin 2025 qui se distingue par une autonomie exceptionnelle dans un format relativement compact. Il offre une photo polyvalente, mais ses performances prolongées sont moins régulières que sa puissance brute.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le bloc photo Hasselblad à plusieurs focales permet de varier les images de paysage et les portraits. Le Labo Fnac apprécie la restitution d’ensemble ; il reste toutefois moins ambitieux que le téléobjectif 200 Mpx du Pro."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Notebookcheck apprécie la netteté des vidéos, avec capture jusqu’en 4K à 120 i/s pour les ralentis. Il ne propose pas de 8K, et le Find X9 Pro est mieux équipé pour les sujets distants."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Notebookcheck a obtenu un peu plus de 29 h de navigation Wi-Fi continue, et le Labo Fnac dépasse également 24 h sur son protocole. Ces résultats illustrent sa grande autonomie, sous réserve de la variante exacte."
+        }
+      ],
+      "advice": "Très intéressant pour ceux qui privilégient batterie et photo dans un format raisonnable ; compare sa stabilité en jeu aux modèles spécialisés si c’est ta priorité.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Oppo-Find-X9-smartphone-review-High-end-for-under-900-but-with-SoC-problems.1173149.0.html"
+        },
+        {
+          "name": "Labo Fnac",
+          "url": "https://leclaireur.fnac.com/test/660697-test-labo-du-oppo-find-x9-un-haut-de-gamme-assume/"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-find-x9-pro",
+    {
+      "summary": "Un haut de gamme de fin 2025 particulièrement adapté aux portraits, au zoom et aux grandes journées de photo. Les performances sont excellentes au départ, mais la puce se bride lors d’efforts prolongés.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le téléobjectif 200 Mpx et le traitement Hasselblad offrent des possibilités intéressantes pour les visages et les sujets éloignés. Le principal stabilisé aide aussi dans les scènes moins éclairées."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture 4K à 120 i/s selon le mode et les différentes focales permettent de filmer des contenus ambitieux. Les performances diminuent toutefois lors de tâches intensives prolongées, dont l’encodage vidéo."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid obtient 17 h 23 sur PCMark, et environ 20 h en usage mixte avec la batterie 7500 mAh ; Les Numériques atteint deux jours raisonnables. Les applications intensives réduisent cette marge."
+        }
+      ],
+      "advice": "Si ton objectif principal est la photo et l’endurance, il est très bien armé. Pour du gaming prolongé, compare la stabilité des autres premium.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/oppo/2844123_test-oppo-find-x9-pro-un-smartphone-brillant-photo-mais-qui-manque-de-souffle"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/oppo-find-x9-pro-p77304/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "poco-f7-pro",
+    {
+      "summary": "Un smartphone de 2025 qui offre beaucoup de puissance sans prix de fleuron. Il est plus convaincant pour le jeu et les applications exigeantes que pour la polyvalence photo.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le zoom numérique 4x peut dépanner de jour, mais Frandroid voit déjà le bruit effacer les micro-détails ; le 8x et au-delà sont peu convaincants. L’absence de téléobjectif dédié limite les sujets lointains."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Notebookcheck apprécie la stabilisation du principal, qui filme jusqu’en 8K à 24 i/s ou 4K à 60 i/s. Le passage entre les focales pendant un enregistrement est limité à la Full HD à 30 i/s."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid obtient jusqu’à 17 h en usage classique sur une batterie 6000 mAh, et une bonne journée de travail. Les jeux exigeants diminuent nettement cette marge."
+        }
+      ],
+      "advice": "C’est une option pour jouer à budget contenu ; si le zoom compte autant que la puissance, compare le F7 Ultra ou le F8 Pro.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/xiaomi/2556583_test-du-poco-f7-pro-un-smartphone-gaming-a-prix-raisonne"
+        },
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/More-smartphone-is-hardly-possible-for-the-price-Xiaomi-Poco-F7-Pro-review.1004392.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "poco-f7-ultra",
+    {
+      "summary": "Ce POCO de 2025 cherche à se rapprocher de l’expérience premium avec une puissance élevée et un bloc photo plus polyvalent. La batterie est moins remarquable que celles de certains POCO orientés endurance.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le téléobjectif optique 2,5x permet des plans serrés et des portraits plus naturels qu’un simple recadrage. Les niveaux de zoom numériques élevés restent moins fiables."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il filme jusqu’en 4K à 60 i/s et en 8K à 24 i/s selon le mode, avec plusieurs focales pour varier les séquences."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid mesure 13 h 12 sur son test PCMark, résultat moyen pour sa catégorie. Sa recharge rapide aide à compenser cette limite, mais n’équivaut pas à une batterie plus durable en déplacement."
+        }
+      ],
+      "advice": "Pour la puissance et le vrai téléobjectif, il est plus polyvalent que le F7 Pro ; pour l’endurance avant tout, regarde aussi d’autres POCO.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/xiaomi/2548117_test-xiaomi-poco-f7-ultra-pour-les-joueurs-qui-desirent-aussi-une-bonne-polyvalence-en-photo"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/poco-f7-ultra-p76437/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "poco-f8-pro",
+    {
+      "summary": "Un POCO de fin 2025 adapté aux jeux et au multimédia qui devient aussi plus polyvalent en photo. Un bon candidat pour ceux qui veulent privilégier la puissance sans négliger totalement les portraits.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal donne des images détaillées de jour, et le téléobjectif 2,5x permet enfin de cadrer proprement un sujet à distance modérée. Les textures fines et l’ultra grand-angle de nuit restent moins convaincants."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La 4K à 60 i/s offre de bons détails et une mise au point réactive selon Frandroid. La stabilisation optique et électronique du principal est pratique ; la dynamique n’atteint pas toujours les meilleurs haut de gamme."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a obtenu une grosse journée et demie en usage soutenu et jusqu’à deux journées modérées. Une recharge 100 W compatible permet de récupérer rapidement de la marge."
+        }
+      ],
+      "advice": "Excellent si tu privilégies gaming et batterie mais veux aussi un vrai zoom pour les portraits. L’Ultra affine encore la photo à distance.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/xiaomi/2917451_test-du-xiaomi-poco-f8-pro-un-rapport-qualite-prix-agressif-qui-se-paye-meme-un-teleobjectif"
+        },
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Xiaomi-Poco-F8-Pro-Smartphone-Review-Flagship-feeling-at-a-mid-range-price.1189650.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "poco-f8-ultra",
+    {
+      "summary": "Un POCO haut de gamme de fin 2025 qui se distingue par la puissance, l’endurance et un vrai progrès en photo. Sa chauffe lors des usages les plus lourds reste à surveiller.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le téléobjectif 5x de 50 Mpx rapproche les sujets éloignés, et le principal donne des images très nettes de jour. Frandroid note cependant des couleurs parfois trop flatteuses."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Les Numériques apprécie la vidéo nette même dans la pénombre, avec un faible bruit résiduel. Il est capable de filmer jusqu’en 8K à 30 i/s ou 4K à 60 i/s selon le mode."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Les Numériques estime deux jours classiques possibles sur la batterie 6500 mAh ; Frandroid confirme une grande journée en usage intensif. Les jeux prolongés réduisent ce temps."
+        }
+      ],
+      "advice": "Convient à ceux qui veulent la puissance et un vrai zoom sans choisir un modèle photo spécialisé, à condition d’accepter la température sous forte charge.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/xiaomi/2883191_test-du-xiaomi-poco-f8-ultra-a-deux-doigts-de-la-perfection"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/poco-f8-ultra-p77570/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "realme-gt-6",
+    {
+      "summary": "Un smartphone de 2024 qui apporte une puissance proche du haut de gamme et une autonomie particulièrement solide pour son année. Il se montre aussi polyvalent pour les portraits.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le téléobjectif 2x de 50 Mpx conserve de beaux détails et le recadrage 4x reste exploitable de jour. L’ultra grand-angle de nuit est nettement moins réussi : préfère le capteur principal."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture 4K à 60 i/s permet des séquences fluides et le téléobjectif donne un choix de cadrages. Dans l’obscurité, le principal est plus adapté que l’ultra grand-angle."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a relevé 17 h 40 sur son protocole ViSer, un des meilleurs résultats de ses tests 2024. Les Numériques est plus réservé selon sa méthode ; vérifie l’état de batterie d’un appareil ancien."
+        }
+      ],
+      "advice": "Si tu souhaites beaucoup d’autonomie et de puissance dans cette gamme, il est intéressant, notamment si son prix est bas face aux nouvelles générations.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/realme/2091946_test-du-realme-gt-6-le-pourfendeur-des-poco-de-xiaomi"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/realme-gt-6-p75196/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "realme-gt-7",
+    {
+      "summary": "Un smartphone de 2025 qui marie puissance et autonomie hors du commun pour sa génération. Son vrai zoom 2x le rend plus polyvalent en photo que le GT 7T.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid apprécie les images de jour du principal et du zoom optique 2x, notamment pour les portraits. Le principal garde un rendu convaincant de nuit, contrairement aux modules secondaires dans les scènes difficiles."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le constructeur confirme la capture jusqu’en 4K à 120 i/s, en Dolby Vision 4K à 60 i/s ou en 8K à 30 i/s selon le mode. Le téléobjectif apporte des cadrages supplémentaires."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid dépasse une journée et demie en usage intense et deux jours en usage modéré. Les Numériques mesure 23 h 11 sur son protocole ; le plein 120 W a pris 79 minutes chez eux."
+        }
+      ],
+      "advice": "Excellent candidat si tu recherches autonomie, jeu et une photo suffisamment polyvalente sans acheter un photophone premium.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/realme/2629897_test-du-realme-gt-7-le-smartphone-qui-casse-les-codes-de-lautonomie"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/realme-gt-7-p76693/test.html"
+        },
+        {
+          "name": "realme France",
+          "url": "https://www.realme.com/fr/realme-gt-7-5g/specs"
+        }
+      ]
+    }
+  ],
+  [
+    "realme-gt-7-pro",
+    {
+      "summary": "Un haut de gamme de fin 2024 particulièrement intéressant pour le jeu et les longues journées, avec un équipement photo plus polyvalent que celui d’un smartphone uniquement orienté performances.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal capture bien la lumière, avec des couleurs et contrastes parfois trop renforcés. Le téléobjectif donne de vrais cadrages serrés ; l’ultra grand-angle est en retrait, surtout de nuit."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il peut filmer en 8K à 24 i/s selon Frandroid, avec plusieurs focales pour varier les plans. Dans les scènes sombres, privilégie la caméra principale plutôt que l’ultra grand-angle."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid observe près de 23 h d’usage mixte et environ 16 h en usage intensif. Les Numériques a mesuré 22 h 32 en laboratoire et 38 minutes pour une charge complète avec le matériel adapté."
+        }
+      ],
+      "advice": "Pour les jeux et l’endurance, il reste très intéressant si le prix a baissé ; les passionnés d’ultra grand-angle nocturne préféreront des alternatives.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/realme/2422996_test-du-realme-gt-7-pro"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/realme-gt7-pro-p75848/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "realme-gt-7t",
+    {
+      "summary": "Un smartphone de 2025 pensé pour une grande autonomie et de bonnes performances, avec des concessions surtout sur ses objectifs photo. Il est intéressant pour les jeux et le multimédia.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal délivre de belles photos détaillées de jour et un mode nuit convaincant selon Frandroid. En revanche, l’ultra grand-angle manque de finesse et aucun téléobjectif ne remplace le recadrage numérique."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La 4K à 60 i/s est disponible en façade et au dos selon les caractéristiques constructeur. Le bloc à deux caméras limite cependant les cadrages loin du sujet."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid confirme une excellente endurance grâce aux 7000 mAh ; Les Mobiles rapporte deux jours modérés ou une journée et demie intensive et une recharge très rapide dans son essai."
+        }
+      ],
+      "advice": "Si tes priorités sont le jeu, la batterie et regarder du contenu, c’est un bon compromis. Compare au GT 7 si tu veux également un téléobjectif.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/realme/2645503_test-du-realme-gt-7t-autonomie-impressionnante-mais-est-ce-suffisant-pour-convaincre"
+        },
+        {
+          "name": "Les Mobiles",
+          "url": "https://www.lesmobiles.com/test/realme-gt-7t-la-montee-en-puissance-face-aux-meilleurs-smartphones-de-2025"
+        },
+        {
+          "name": "realme France",
+          "url": "https://www.realme.com/fr/more-products/realme-gt-7t-5g/specs"
+        }
+      ]
+    }
+  ],
+  [
+    "realme-gt-8-pro",
+    {
+      "summary": "Un haut de gamme de fin 2025 orienté puissance et endurance, avec un bloc photo ambitieux notamment pour les portraits et le zoom. Les traitements de lumière ne font pas toujours l’unanimité.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid apprécie les détails et le zoom 6x issu d’un recadrage du téléobjectif 3x. Le principal peut privilégier le sujet au détriment de ciels très lumineux, avec des hautes lumières surexposées."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture 4K à haute cadence et la 8K à 30 i/s permettent de varier les séquences ; les différentes focales aident à filmer des plans rapprochés. Le traitement des hautes lumières mérite d’être surveillé."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid relève 18 h 44 sur PCMark et seulement 8 % de consommation pour un film Netflix de 2 h 30. La batterie de 7000 mAh et la recharge 120 W sont de gros atouts."
+        }
+      ],
+      "advice": "Pour la batterie, le jeu et les photos de voyage, il est très bien armé. Pour une fidélité maximale au réel, compare les traitements des autres premium.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/realme/3041899_notre-test-du-realme-gt-8-pro-un-design-audacieux-au-service-dune-photo-de-rue"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/realme-gt-8-pro-p77381/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "samsung-galaxy-a14-5g",
+    {
+      "summary": "Un smartphone d’entrée de gamme de 2023 pour les appels, la navigation et les applications peu exigeantes. Il ne constitue pas un choix pour les amateurs de vidéo ou de jeu soutenu.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal 50 Mpx réalise des clichés de jour convaincants pour son budget selon Frandroid. Le mode nuit éclaircit efficacement, mais les détails et les couleurs peuvent se dégrader."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La Full HD est suffisante pour filmer de courts souvenirs. Elle n’offre pas la précision ni les possibilités de stabilisation des modèles de gamme supérieure."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a mesuré 14 h 27 sur son protocole et une journée et demie en usage normal. Les Numériques mesure 2 h 42 pour la recharge 15 W ; une batterie vieillissante réduit la marge."
+        }
+      ],
+      "advice": "Si ton budget est strict, contrôle l’état de l’appareil et de la batterie. Pour filmer régulièrement ou profiter d’un écran plus agréable, compare une génération plus récente.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/samsung/1660889_test-samsung-galaxy-a14-5g"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/samsung-galaxy-a14-5g-p72451/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "samsung-galaxy-a15-5g",
+    {
+      "summary": "Une entrée de gamme de 2024 qui convient aux usages essentiels grâce à un AMOLED 90 Hz et la connectivité 5G. Il ne faut pas attendre d’un modèle de ce prix les performances d’un Galaxy S.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le capteur principal 50 Mpx donne des clichés utilisables en lumière favorable ; Les Numériques juge le volet photo globalement modeste. Les modules secondaires ne remplacent pas un vrai téléobjectif."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "PhoneArena recommande d’utiliser le principal pour filmer, constatant des secousses lors de la marche et un ultra grand-angle moins efficace. La vidéo reste pensée pour les souvenirs simples."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Les deux tests soulignent une autonomie pratique dans sa catégorie. La batterie 5000 mAh n’est toutefois pas une garantie de durée sur un appareil reconditionné ou ancien."
+        }
+      ],
+      "advice": "À considérer pour les appels, les messages et une utilisation raisonnable. Pour filmer plus régulièrement, un A25 ou un autre modèle stabilisé apporte davantage.",
+      "sources": [
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/samsung-galaxy-a15-5g-p74355/test.html"
+        },
+        {
+          "name": "PhoneArena",
+          "url": "https://www.phonearena.com/reviews/samsung-galaxy-a15-5g-review_id6175"
+        }
+      ]
+    }
+  ],
+  [
+    "samsung-galaxy-a16-5g",
+    {
+      "summary": "Un Samsung abordable de fin 2024 adapté aux messages, aux appels et aux réseaux sociaux. Son grand écran et son suivi logiciel sont ses arguments, pas les performances photo ou jeu.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal convient surtout aux scènes bien éclairées. Frandroid relève des difficultés de gestion de la lumière et de la perte de détails dès le zoom 2x ; le mode nuit éclaircit la scène sans améliorer vraiment la précision."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La vidéo Full HD à 30 i/s est adaptée aux souvenirs occasionnels. Pour filmer en 4K ou en marchant avec une bonne stabilisation, mieux vaut viser une gamme supérieure."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a relevé environ 20 h en usage normal et 12 à 16 h intensives. La recharge complète 25 W a pris entre 1 h 45 et 1 h 50 lors du test. L’état d’une batterie ancienne change ce résultat."
+        }
+      ],
+      "advice": "Si le budget et la simplicité passent avant tout, c’est un choix cohérent. Compare à l’A17 5G pour son principal stabilisé.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/samsung/2395984_test-samsung-galaxy-a16-5g-du-mieux-mais-il-manque-encore-de-punch"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/samsung-galaxy-a16-5g-p75872/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "samsung-galaxy-a25-5g",
+    {
+      "summary": "Un modèle accessible de 2024 qui associe un écran agréable et un principal stabilisé, utile pour des souvenirs sans gros budget. Son autonomie et sa charge sont moyennes.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le capteur principal 50 Mpx bénéficie d’une stabilisation optique et convient surtout aux clichés courants. Les modules secondaires et le zoom numérique offrent moins de précision que des focales premium."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La vidéo 4K à 30 i/s est un avantage par rapport aux modèles A15/A16 limités à la Full HD, en particulier si tu comptes revoir tes souvenirs sur un grand écran."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Lors du test Frandroid, le téléphone a fini une journée variée vers 20 h avec 25 % de réserve. Les Numériques a mesuré 14 h 29 en usage simulé ; la charge plafonne à 25 W."
+        }
+      ],
+      "advice": "Pour quelques vidéos 4K et les usages essentiels, c’est un compromis intéressant. En occasion, vérifie la batterie plutôt que de compter sur deux jours.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/samsung/1969450_test-samsung-galaxy-a25"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/samsung-galaxy-a25-p74337/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "samsung-galaxy-a33-5g",
+    {
+      "summary": "Un milieu de gamme de 2022 qui peut convenir aux usages simples avec un écran agréable et de la 5G, mais les nouveaux modèles sont mieux armés pour durer longtemps et jouer.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid décrit des clichés contrastés et flatteurs, avec un traitement qui s’éloigne parfois de la scène réelle. Lorsque la lumière manque, la dynamique devient moins bien maîtrisée."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La vidéo est plus adaptée aux souvenirs courants en bonne lumière qu’aux projets exigeants. Le module principal est préférable pour éviter les limites des petits capteurs secondaires."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a mesuré 10 h 09 sur son protocole ViSer, un résultat modeste. Il accepte une charge 25 W, peu rapide ; après plusieurs années, la batterie doit être vérifiée."
+        }
+      ],
+      "advice": "À choisir seulement si le prix et l’état sont vraiment intéressants. Un modèle plus récent peut mieux répondre aux priorités de durée de vie et d’autonomie.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/samsung/1352985_test-samsung-galaxy-a33"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/samsung-galaxy-a33-5g-p67955/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "samsung-galaxy-a34-5g",
+    {
+      "summary": "Un milieu de gamme de 2023 qui garde de l’intérêt pour le multimédia et une autonomie décente à son époque. Il est surtout adapté aux usages courants plutôt qu’à la photo ou au jeu haut de gamme.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le capteur principal 48 Mpx stabilisé délivre des clichés courants ; l’ultra grand-angle permet de photographier des groupes. Sans téléobjectif optique, les gros agrandissements sont peu détaillés."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture 4K est possible et les modes de cadrage peuvent aider pour la vidéo familiale. Le principal est plus adapté aux prises de vue exigeantes que les capteurs secondaires."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid estime une journée et demie sans problème en usage varié et jusqu’à deux plus calmes. Les Numériques mesure 18 h 15 en usage simulé, mieux que l’A33."
+        }
+      ],
+      "advice": "En occasion, privilégie un appareil à batterie saine ; compare avec l’A35 et l’A55 si les prix sont proches.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/samsung/1673833_test-du-samsung-galaxy-a34-il-y-a-un-peu-de-haut-de-gamme-dans-ce-smartphone-a-400-euros"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/samsung-galaxy-a34-p72075/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "samsung-galaxy-a35-5g",
+    {
+      "summary": "Un milieu de gamme de 2024 équilibré pour ses usages courants et la photo familiale. Sa batterie n’est toutefois pas aussi rassurante que celle de l’A55 sur certains tests.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal 50 Mpx stabilisé et les modes portrait permettent des souvenirs chaleureux et de modifier le flou d’arrière-plan après capture. Les petits modules secondaires offrent moins de souplesse en basse lumière."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture 4K à 30 i/s convient aux vidéos du quotidien. Le capteur principal est à privilégier pour obtenir des séquences plus nettes."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid estime environ une journée et demie en usage mixte ; Les Numériques mesure 15 h 21 selon son protocole et 1 h 26 pour un plein. Ces mesures décrivent des appareils neufs en 2024."
+        }
+      ],
+      "advice": "Intéressant si la photo du quotidien et le budget importent. Pour une plus grande autonomie, regarde aussi l’A55 ou des générations récentes.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/test/1988154_test-du-samsung-galaxy-a35"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/samsung-galaxy-a35-p74574/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "samsung-galaxy-a53-5g",
+    {
+      "summary": "Un milieu de gamme de 2022 orienté écran, simplicité et photo familiale. À son âge, l’état de la batterie et le support logiciel importent autant que la fiche technique initiale.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le capteur principal stabilisé et les objectifs secondaires donnent des cadrages pratiques pour la famille et les paysages. La photo nocturne et le zoom numérique sont limités par rapport aux haut de gamme."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture 4K convient aux souvenirs du quotidien. Pour les mouvements brusques et le zoom lointain, ne t’attends pas à la même maîtrise qu’un Galaxy S récent."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid juge réaliste environ une journée et demie avec usage prudent. Les Numériques a obtenu 16 h 43 en usage simulé, moins que certains prédécesseurs. L’état réel de la batterie est déterminant aujourd’hui."
+        }
+      ],
+      "advice": "Vérifie la capacité de batterie en reconditionné, et compare un A54 ou A55 si le prix est proche.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/samsung/1279969_test-samsung-galaxy-a53"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/samsung-galaxy-a53-p67405/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "samsung-galaxy-a54-5g",
+    {
+      "summary": "Un ancien milieu de gamme de 2023 polyvalent pour les messages, le multimédia et la photo courante. Il a fait progresser la puissance et l’écran face à l’A53.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal 50 Mpx stabilisé éclaire efficacement les scènes sombres par logiciel, mais Frandroid trouve parfois le résultat peu naturel. L’ultra grand-angle de nuit est nettement moins réussi."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il filme en 4K, ce qui convient aux souvenirs soignés ; préfère le principal pour les séquences dans des conditions difficiles plutôt que l’ultra grand-angle."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid mesure 12 h 49 sur ViSer jusqu’à 10 %. Les Numériques a relevé 16 h 18 jusqu’à extinction selon sa méthode ; une vraie journée est possible sur un exemplaire sain, sans marge exceptionnelle."
+        }
+      ],
+      "advice": "Si tu le trouves en bon état, il reste cohérent pour la photo courante. Le A55 offre davantage d’endurance sur plusieurs tests.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/samsung/1648285_test-samsung-galaxy-a54-smartphone"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/samsung-galaxy-a54-p71971/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "samsung-galaxy-a55-5g",
+    {
+      "summary": "Un milieu de gamme de 2024 particulièrement rassurant pour l’endurance et bien adapté à la photo quotidienne. Il n’ambitionne pas de remplacer les Galaxy S pour les jeux les plus lourds ou le zoom.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal restitue de bonnes images détaillées et gère bien les contre-jours selon Frandroid. En revanche, aucun téléobjectif optique ne permet de conserver la précision sur un sujet distant."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La vidéo 4K à 30 i/s est bien adaptée aux séquences familiales. Le capteur principal stabilisé est préférable pour filmer à main levée."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a atteint deux jours avec un usage modéré mais seulement une journée de travail lors d’usages volontairement intensifs. Les Numériques mesure 24 h 17 en usage simulé, excellent résultat pour 2024."
+        }
+      ],
+      "advice": "Un bon choix si tu recherches batterie, écran et simplicité. En reconditionné, vérifie l’état de l’accumulateur avant d’attendre la même endurance.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/samsung/2004930_test-samsung-galaxy-a55-5g"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/samsung-galaxy-a55-p74326/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "xiaomi-14",
+    {
+      "summary": "Un compact premium de 2024 qui convient aux photographes occasionnels appréciant un vrai zoom dans un format maniable. La recharge est particulièrement rapide pour sa génération.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le principal donne des photos détaillées, des couleurs précises et une large dynamique. Le téléobjectif 3,2x est pratique pour les portraits ; DXOMARK apprécie ses textures aux longues focales."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "DXOMARK a observé quelques instabilités d’exposition en vidéo, bien que l’ensemble permette de varier les cadrages. Pour filmer des scènes très contrastées en mouvement, compare les références de 2024."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid relève 14 h 01 sur son protocole ViSer et une charge de 10 à 100 % en 37 minutes, avec parfois deux jours en usage courant. La batterie d’un appareil reconditionné peut avoir vieilli."
+        }
+      ],
+      "advice": "Très intéressant si tu souhaites un compact puissant avec zoom optique, sous réserve d’une bonne santé de batterie.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/test/1954942_test-xiaomi-14"
+        },
+        {
+          "name": "DXOMARK",
+          "url": "https://www.dxomark.com/xiaomi-14-camera-test/"
+        }
+      ]
+    }
+  ],
+  [
+    "xiaomi-14-ultra",
+    {
+      "summary": "Le fleuron photo Xiaomi de 2024 privilégie la polyvalence des objectifs et la prise de vue ambitieuse. Il est encombrant et ne mise pas sur les records de batterie.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le bloc à quatre caméras permet de passer du paysage aux sujets éloignés, avec plusieurs focales et l’ouverture variable du principal. C’est particulièrement intéressant si tu aimes maîtriser tes compositions."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Frandroid confirme la 8K à 30 i/s sur les différentes focales. Le mode film et le Master Cinema en 4K à 24 ou 30 i/s sont intéressants pour travailler la profondeur de champ et le rendu vidéo."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La version internationale 5000 mAh a tenu une journée variée chez Frandroid, avec 12 h sur ViSer jusqu’à 10 %. Le plein à 90 W a pris 48 minutes ; la version chinoise a une capacité différente."
+        }
+      ],
+      "advice": "Choisis-le pour ses objectifs plutôt que pour sa compacité ou sa batterie. Vérifie la variante et l’état de l’accumulateur en occasion.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/xiaomi/1983486_test-du-xiaomi-14-ultra-ce-telephone-cache-un-appareil-photo"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/xiaomi-14-ultra-p74581/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "xiaomi-14t",
+    {
+      "summary": "Un modèle de 2024 qui offre une expérience polyvalente, particulièrement pour les usages du quotidien et la photo en bonne lumière sans le tarif d’un très haut de gamme.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid apprécie le traitement plus naturel et les détails de jour. Les scènes nocturnes restent plus difficiles ; les différentes focales permettent de varier les portraits et les paysages."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il offre des possibilités de capture vidéo adaptées aux souvenirs, avec un traitement d’image qui progresse sur sa génération. Le modèle Pro cible davantage les utilisateurs exigeants en performances."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Les Numériques juge l’endurance confortable sur le modèle de 5000 mAh. La charge filaire 67 W est rapide, mais il n’y a pas de recharge sans fil et le bloc dédié est vendu séparément."
+        }
+      ],
+      "advice": "Pour un budget raisonnable et des usages mixtes, il est cohérent. Si tu recherches davantage de puissance ou une recharge plus rapide, compare le Pro.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/xiaomi/2345370_test-du-xiaomi-14t-un-smartphone-qui-decoiffe-mais-imparfait"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/xiaomi-14t-p75672/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "xiaomi-14t-pro",
+    {
+      "summary": "Un haut de gamme accessible de 2024 adapté aux jeux et à la photo courante. Il se distingue surtout de la version 14T par son niveau de performances et sa recharge.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Les Numériques apprécie les images issues du partenariat Leica, mais l’ultra grand-angle est moins réussi de nuit. Frandroid juge les zooms nocturnes poussés peu exploitables : reste sur des focales adaptées."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le bloc à trois caméras permet de varier les plans de voyage, avec une bonne souplesse pour filmer à main levée. L’ultra grand-angle en faible lumière reste un compromis."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a mesuré 12 h 59 sur SmartViser et un plein en moins de 50 minutes avec un bloc 67 W. La charge maximale compatible 120 W est plus rapide ; Les Numériques confirme une journée confortable sans en faire un record."
+        }
+      ],
+      "advice": "Si tu privilégies la puissance et la rapidité de recharge, il mérite d’être comparé au 14T. En occasion, vérifie la batterie.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/xiaomi/2345108_test-du-xiaomi-14t-pro-un-smartphone-brillant-mais-trop-chaleureux"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/xiaomi-14t-pro-p75635/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "xiaomi-15",
+    {
+      "summary": "Un haut de gamme compact de 2025 qui combine de belles performances, un téléobjectif et une recharge rapide. Il plaît à ceux qui veulent une bonne photo sans grand gabarit.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Les trois caméras Leica donnent des images détaillées de jour. Le zoom optique 2,6x convient aux portraits et aux cadrages serrés, mais reste moins puissant que les téléobjectifs du 15 Ultra."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La vidéo haute définition jusque 8K à 30 i/s selon le mode et le Dolby Vision donnent de la souplesse pour les séquences soignées. Les focales permettent de varier les plans."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid a atteint deux jours avec un usage modéré sur la batterie internationale 5240 mAh. Les Numériques rapporte une journée confortable sans record, et 47 minutes pour le plein avec le chargeur dédié."
+        }
+      ],
+      "advice": "Si tu veux un compact polyvalent et une recharge très rapide, il est intéressant. Compare le 15 Ultra si le zoom longue distance est important.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/xiaomi/2540339_test-xiaomi-15"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/xiaomi-15-p75137/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "xiaomi-15-ultra",
+    {
+      "summary": "Un photophone premium de 2025 particulièrement intéressant pour le zoom, les portraits et la création vidéo. Son grand module photo et sa chauffe en charge lourde sont les compromis de cette ambition.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Les deux téléobjectifs, dont le 4,3x de 200 Mpx, offrent une véritable souplesse pour les sujets éloignés. Les selfies en contre-jour sont moins réguliers que les photos prises avec les caméras principales."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture 4K à 120 i/s selon le mode, la 8K et le Dolby Vision le rendent très intéressant pour les vidéos créatives. L’accessoire photo dédié permet de tenir le téléphone comme un appareil photo, mais reste optionnel."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid juge la batterie internationale 5410 mAh satisfaisante et mesure un peu plus de 45 minutes de 5 à 100 % avec un bloc adapté. Les Numériques souligne que la chauffe pénalise l’endurance dans les usages gourmands."
+        }
+      ],
+      "advice": "Prioritaire si tu souhaites de vraies focales photo ; pour les longues sessions de jeu, examine aussi la dissipation thermique et les modèles spécialisés.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/xiaomi/2531111_test-du-xiaomi-15-ultra-derriere-lappareil-photo-se-cache-un-super-smartphone"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/xiaomi-15-ultra-p76279/test.html"
+        }
+      ]
+    }
   ]
 ]);
 
