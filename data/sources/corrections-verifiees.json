@@ -30745,6 +30745,17 @@
       "relu_le": "2026-12-20",
       "niveau": "officiel",
       "motif": "eSIM déjà indiquée d'après une source éditoriale ; confirmée sur la fiche technique officielle Apple."
+    },
+    {
+      "model_id": "oppo-find-x10-pro-max",
+      "key": "video",
+      "ancienne_valeur": "Vidéo 8K : 30 ips",
+      "nouvelle_valeur": "Vidéo 8K : 30 ips ; Vidéo 4K : 120 ips, 60 ips, 30 ips ; Vidéo 1080P : 120 ips, 60 ips, 30 ips ; Vidéo 720P : 30 ips",
+      "citation": "Modes vidéo arrière : 8K/30, 4K/120-60-30, Full HD/120-60-30, HD/30 (fiche CPH2913).",
+      "source_url": "https://www.oppo.com/fr/smartphones/series-find-x/find-x10-pro-max/specs/",
+      "relu_le": "2026-12-22",
+      "niveau": "officiel",
+      "motif": "Ancien extracteur ne retenait que la première résolution ; correction de la valeur tronquée si l'import officiel ne l'a pas déjà complétée."
     }
   ]
 }

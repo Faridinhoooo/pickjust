@@ -1,6 +1,7 @@
 import { estimate } from "./duelInference";
 import comparisons from "../../data/sources/duel-comparatifs.json";
-import { positioning, transition, advantage, lineage, rangeGap, era, eraNote } from "./duelContext";
+import { transition, advantage, lineage, rangeGap, era, eraNote } from "./duelContext";
+import { launchPosition } from "./phonePresentation";
 import { elide } from "./elide";
 export { elide };
 import { CONDITION_LABELS, video4k60 } from "./engine";
@@ -10,6 +11,7 @@ import { reviewSign, verdictLabel, type Aspect, type PressReviews } from "./revi
 export type DuelPhone = {
   evidence?: ReturnType<typeof import("./duelEvidence").evidence>;
   release?: string | null;
+  editorial?: { summary: string };
   id: string;
   name: string;
   specs: Record<string, unknown>;
@@ -91,7 +93,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
   const specs = (key: string) => [num(a.specs[key]), num(b.specs[key])] as const;
   const facts = (key: string, left: number | null, right: number | null) =>
     pair(left === null ? null : specText(key, left), right === null ? null : specText(key, right));
-  const posA=positioning(a.id,a.release),posB=positioning(b.id,b.release);
+  const posA=launchPosition(a.id,a.release,a.editorial?.summary),posB=launchPosition(b.id,b.release,b.editorial?.summary);
   const different=posA.tier!==undefined && posB.tier!==undefined && posA.tier!==posB.tier;
   const press = (aspect: Aspect) => {
     const [left, right] = [a.reviews[aspect], b.reviews[aspect]];
@@ -154,7 +156,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     { key: "jeux", title: "Jeux 3D", side: ahead(ga, gb, 4),
       body: ga !== null && gb !== null && Math.abs(ga-gb) > 4
         ? `Le ${ga > gb ? a.name : b.name} a plus de marge dans les jeux 3D : graphismes plus poussés et parties plus fluides.`
-        : "En jeu, les deux se valent.",
+        : ga!==null && gb!==null ? "En jeu, les indices graphiques sont proches." : "Les données disponibles ne permettent pas de départager leurs performances en jeu.",
       benefit: "la puissance graphique en jeu" },
     { key: "prix", title: "Prix", side: comparable ? ahead(b.price, a.price) : null,
       body: `Offres relevées pour ${pair(formatOffer(a), formatOffer(b))} ${comparable
@@ -250,10 +252,10 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     if(single.length) rows[index].body+="\n"+single.join("\n");
   }
   // L’étiquette énergie européenne reste une information secondaire : l’autonomie réelle passe d’abord.
-  const euInfo=measured ? "Pour info, l’étiquette énergie européenne annonce "+Math.round(ha)+" h pour le "+a.name+" et "+Math.round(hb)+" h pour le "+b.name+"." : "";
+  const euInfo=measured ? "L’étiquette énergie européenne indique "+ha.toLocaleString("fr-FR")+" h pour le "+a.name+" et "+hb.toLocaleString("fr-FR")+" h pour le "+b.name+", selon un protocole identique. Ce ne sont pas des heures d’écran." : "";
   const capacity=ba && bb ? (ba===bb ? "Les deux batteries font "+ba.toLocaleString("fr-FR")+" mAh." : "Batterie de "+ba.toLocaleString("fr-FR")+" mAh pour le "+a.name+", "+bb.toLocaleString("fr-FR")+" mAh pour le "+b.name+".") : "";
   if(measured){
-    rows[4].body=[capacity,"Aucune mesure en usage réel pour l’instant.",euInfo].filter(Boolean).join(" ");
+    rows[4].body=[capacity,euInfo,"Aucun essai d’endurance commun de même protocole n’est renseigné dans ce comparatif ; les essais individuels restent utiles pour se faire une idée."].filter(Boolean).join(" ");
   }
   const streaming=!!(a.evidence?.endurance && b.evidence?.endurance);
   const baTest=streaming?a.evidence?.endurance:a.evidence?.playback, bbTest=streaming?b.evidence?.endurance:b.evidence?.playback;
@@ -808,6 +810,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     const web=topic.find(r=>r.key==="battery_web"),film=topic.find(r=>r.key==="battery_video");
     if(web?.side && film?.side && web.side!==film.side)
       advice="Le "+better(web.side)+" tient plus longtemps sur le Web. Pour regarder des vidéos, le "+better(film.side)+" tient plus longtemps.";
+    else if(measured && focus?.side && !web?.side && !film?.side)advice="Pour estimer la durée au quotidien, regarde d’abord les essais individuels. Selon le protocole de l’étiquette énergie européenne, le "+better(focus.side)+" a l’avantage en autonomie. La durée réelle dépend de tes usages et de l’état de la batterie.";
     else if(!focus?.side && !web?.side && !film?.side)advice="La capacité en mAh ne suffit pas pour départager ces téléphones en autonomie.";
     else advice="Pour "+(web?.side?web:film?.side?film:focus)!.benefit+", le "+better((web?.side?web:film?.side?film:focus)!.side)+" a l’avantage.";
   }
@@ -844,7 +847,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
   const battery = shown.find(r => r.key === "autonomie");
   if (battery && !batteryLines.length && headToHead.some(n => n.topic === "autonomie")) {
     battery.body = [capacity, euInfo].filter(Boolean).join(" ");
-    if (focusKey === "autonomie") advice = "Pour estimer la durée entre deux charges, privilégie le test qui ressemble le plus à ton usage.";
+    if (focusKey === "autonomie") advice = "Pour choisir en usage quotidien, privilégie les observations des testeurs. Les mesures comparables ci-dessous situent les deux téléphones dans un scénario précis, sans garantir une durée réelle.";
   }
   if (battery && !measured && !batteryLines.length && !autonomy.side && !headToHead.some(n => n.topic === "autonomie")) {
     const large = [a, b].filter(p => (num(p.specs.battery_mah) ?? 0) >= 6000);
@@ -1030,13 +1033,14 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
   }
   // Resituer un ancien modèle dans son année : ses tests le comparaient aux téléphones de l’époque.
   for(const [p,other] of [[a,b],[b,a]] as const){
-    const e=era(p.id,p.release), o=positioning(other.id,other.release);
+    const pLaunch=launchPosition(p.id,p.release,p.editorial?.summary);
+    const e=era(p.id,p.release,new Date(),pLaunch.tier), o=launchPosition(other.id,other.release,other.editorial?.summary);
     if(!e || o.year===null || o.year-e.year!<2) continue;
     const excellent=e.top || p.reviews.photo?.verdict==="tres_bon" || p.reviews.video?.verdict==="tres_bon";
     for(const row of shown){
       const aspect=row.key==="video"?"video":"photo";
       if(!["photo","mainPhoto","video"].includes(row.key) || !(row.body.includes(p.name) || p.reviews[aspect])) continue;
-      const critic=row.body.includes(other.name+" — ") && (family || positioning(other.id,other.release).tier!>=e.tier!);
+      const critic=row.body.includes(other.name+" — ") && (family || o.tier!==undefined && o.tier>=e.tier!);
       row.body+=critic
         ? "\nChaque test juge un téléphone face aux modèles de son époque : ceux du "+p.name+" datent de "+e.year+". Les réserves sur le "+other.name+" sont formulées face aux meilleurs de "+o.year+" ; sur ces points, le "+p.name+", plus ancien, ne fait en général pas mieux."
         : "\nLes avis sur le "+p.name+" datent de sa sortie, en "+e.year+".";
@@ -1072,7 +1076,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     headToHead,
     gains: gainOut,
     filtered: focusKey!=="general" && topic.length>0,
-    rows: shown.map(({ title, side, body, key }) => ({ lead: key==="generation" || key==="lecture", label: (key==="mainPhoto" && mainA===mainB && (wideSide || zoomSide)) || key==="photo" && closePhoto && (wideSide || zoomSide) && !side ? "" : labelFor(key,side), title, win: side === "a" ? a.name : side === "b" ? b.name : "", body: elide(body) })),
+    rows: shown.map(({ title, side, body, key }) => ({ key, basis: key==="autonomie" && measured && !batteryLines.length ? "eprel" : undefined, lead: key==="generation" || key==="lecture", label: (key==="mainPhoto" && mainA===mainB && (wideSide || zoomSide)) || key==="photo" && closePhoto && (wideSide || zoomSide) && !side ? "" : labelFor(key,side), title, win: side === "a" ? a.name : side === "b" ? b.name : "", body: elide(body) })),
     advice: elide(advice.trim()),
   };
 }

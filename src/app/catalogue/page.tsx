@@ -8,6 +8,8 @@ import { brandAliases, brands, catalogSummaries, type ModelSummary } from "@/lib
 import { searchModels } from "@/lib/search";
 import { dateFr, euros } from "@/lib/format";
 import { SEGMENT_LABELS, segmentOf } from "@/lib/chips";
+import { launchRangeLabel } from "@/lib/phonePresentation";
+import { approvedReview } from "@/lib/approvedReviews";
 import { Crumbs } from "@/components/ui";
 import { PhoneVisual } from "@/components/PhoneVisual";
 import { ScrollToResults } from "@/components/ScrollToResults";
@@ -129,8 +131,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <select name="reseau" defaultValue={sp.reseau ?? ""} aria-label="Réseau" className={select}>
             <option value="">Réseau</option><option value="5g">5G</option><option value="4g">4G uniquement</option>
           </select>
-          <select name="segment" defaultValue={sp.segment ?? ""} aria-label="Gamme de prix" className={select}>
-            <option value="">Gamme</option><option value="entree">{SEGMENT_LABELS.entree}</option><option value="milieu">{SEGMENT_LABELS.milieu}</option><option value="haut">{SEGMENT_LABELS.haut}</option>
+          <select name="segment" defaultValue={sp.segment ?? ""} aria-label="Niveau de puissance actuel" className={select}>
+            <option value="">Puissance actuelle</option><option value="entree">{SEGMENT_LABELS.entree}</option><option value="milieu">{SEGMENT_LABELS.milieu}</option><option value="haut">{SEGMENT_LABELS.haut}</option>
           </select>
           <select name="forme" defaultValue={folds ? "pliables" : sp.forme ?? ""} aria-label="Format" className={select}>
             <option value="">Format</option><option value="classique">Classique</option><option value="pliables">Pliables (tous)</option><option value="pliable">Pliable livre</option><option value="clapet">À clapet</option><option value="durci">Durci</option>
@@ -325,7 +327,7 @@ const SUB = "text-xs text-text/70";
 
 function Card({ m, offerState, inRange = false, eager = false }: { m: ModelSummary; offerState?: string; inRange?: boolean; eager?: boolean }) {
   const fam = placeModel(m).family;
-  const seg = segmentOf(m.specs);
+  const launch = launchRangeLabel(m.id, approvedReview(m.id)?.summary);
   const prices = [
     offerState !== "reconditionne" && m.minNew !== null ? { l: "Neuf", p: m.minNew, k: m.newKind, cls: "border-text/25" } : null,
     offerState !== "neuf" && m.minRefurb !== null ? { l: "Reconditionné", p: m.minRefurb, k: m.refurbKind, cls: "border-ok/50" } : null,
@@ -354,7 +356,7 @@ function Card({ m, offerState, inRange = false, eager = false }: { m: ModelSumma
         </h4>
         <p className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 pr-10 ${SUB}`}>
           <span>{shortRelease(m.release_date)}</span>
-          {seg && <span>· {SEGMENT_LABELS[seg]}</span>}
+          {launch && <span title="Positionnement à sa sortie">· {launch} à sa sortie</span>}
           {m.net5g === "non" && <span className="font-semibold text-text">· 4G</span>}
           {m.form_factor && m.form_factor !== "classique" && <span>· {m.form_factor === "pliable" ? "Pliable" : m.form_factor === "clapet" ? "À clapet" : "Durci"}</span>}
         </p>

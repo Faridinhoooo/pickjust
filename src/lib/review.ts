@@ -184,12 +184,12 @@ function cons(c: Choice, choices: Choice[], answers: Answers, today: Date): Poin
     const v = q(p, c, answers, today);
     if (v.value === null || v.value >= PRIORITY_FLOOR || v.coverage === "estimation" || v.coverage === "partielle") continue;
     if (p === "photo") out.unshift({ key: "photo", text: "Note photo faible pour tes besoins." });
-    if (p === "autonomie") out.unshift({ key: "autonomie", text: "Autonomie en retrait sur ce que tu demandes : une recharge chaque soir sera la règle." });
+    if (p === "autonomie") out.unshift({ key: "autonomie", text: "Autonomie en retrait sur ce que tu demandes : tu pourrais avoir besoin de recharger plus souvent selon ton usage." });
     if (p === "fluidite" || p === "jeux") out.unshift({ key: p, text: "Puce modeste pour ce que tu demandes : les jeux lourds tourneront en qualité réduite." });
   }
 
   const h = num(c.model.measured.autonomy_h);
-  if (!asked("autonomie") && h !== null && h <= 50) out.push({ key: "autonomie", text: `Autonomie juste (${dec(h)} h sur l'étiquette énergie européenne) : en usage soutenu, prévois une recharge chaque soir.` });
+  if (!asked("autonomie") && h !== null && h <= 50) out.push({ key: "autonomie", text: `Autonomie juste selon l’étiquette énergie européenne (${dec(h)} h sur son protocole) ; la durée réelle dépend de ton usage.` });
   else if (r.autonomie?.verdict === "faible") out.push({ key: "autonomie", text: "Autonomie jugée décevante par les tests." });
 
   const dxo = dxomarkVideo(c.model);
@@ -225,7 +225,7 @@ function cons(c: Choice, choices: Choice[], answers: Answers, today: Date): Poin
     if (!largeRequested && g !== null && g >= 205 && g < 215) soft.push({ key: "une_main", text: `Un peu lourd (${dec(g)} g) pour une utilisation à une main.` });
     const score = num(s.chip_score);
     if (score !== null && score < 50 && amount(c) >= 350) soft.push({ key: "fluidite", text: "Puce modeste pour les applications exigeantes." });
-    if (h === null && !r.autonomie && (num(s.battery_mah) ?? 0) < 6000 && (asked("autonomie") || out.length === 0)) soft.push({ key: "autonomie", text: "Autonomie pas encore mesurée de façon indépendante : on ne peut pas te la garantir." });
+    if (h === null && !r.autonomie && (num(s.battery_mah) ?? 0) < 6000 && (asked("autonomie") || out.length === 0)) soft.push({ key: "autonomie", text: "Autonomie non évaluée dans le classement : consulte les essais disponibles avant de choisir." });
     const repair = typeof s.eu_repairability === "string" ? s.eu_repairability : null;
     if (repair && /^[DE]$/.test(repair)) soft.push({ key: "resistance", text: `Difficile à réparer (indice de réparabilité ${repair} sur l'étiquette européenne).` });
     const inch = num(s.screen_in);

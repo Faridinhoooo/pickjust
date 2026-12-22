@@ -251,5 +251,21 @@
     "links": [
       "https://www.phonearena.com/reviews/samsung-galaxy-s26-ultra-vs-apple-iphone-17-pro-max_id7704"
     ]
+  },
+  {
+    "models": [
+      "xiaomi-18-pro",
+      "google-pixel-11"
+    ],
+    "topic": "autonomie",
+    "detail": "Dans le scénario mixte simulé viSer des Numériques, le Xiaomi 18 Pro de 6 000 mAh atteint 21 h 58 contre 17 h 11 pour le Pixel 11 de 4 985 mAh, soit 4 h 47 de différence. Ces durées sont celles du protocole et non une promesse en usage quotidien.",
+    "links": [
+      "https://www.lesnumeriques.com/telephone-portable/xiaomi-18-pro-p79118/test.html",
+      "https://www.lesnumeriques.com/telephone-portable/google-pixel-11-p78616/test.html"
+    ],
+    "capacities": [
+      6000,
+      4985
+    ]
   }
 ]

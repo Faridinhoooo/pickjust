@@ -450,13 +450,13 @@ function importSpecs(db: DatabaseSync) {
 /** Sous-scores Photo et Vidéo publiés par DXOMARK (data/sources/dxomark.json), enregistrés comme mesures (kind « mesure »). */
 function importDxomarkVideo(db: DatabaseSync) {
   const run = startRun(db, "photo et vidéo DXOMARK");
-  const d = readJson("dxomark.json") as { releve_le: string; mesures: { model_id: string; photo: number; video: number; url: string }[] };
+  const d = readJson("dxomark.json") as { releve_le: string; mesures: { model_id: string; photo: number; video: number; url: string; releve_le?: string }[] };
   const upsert = db.prepare(`INSERT INTO specs (model_id, key, value, kind, source_name, source_url, checked_at) VALUES (?,?,?,'mesure',?,?,?)
     ON CONFLICT(model_id, key, kind) DO UPDATE SET value=excluded.value, source_name=excluded.source_name, source_url=excluded.source_url, checked_at=excluded.checked_at`);
   for (const m of d.mesures) {
     if (!db.prepare("SELECT 1 FROM models WHERE id=?").get(m.model_id)) { run.stats.notes.push(`fiche absente pour ${m.model_id}`); continue; }
-    upsert.run(m.model_id, "video_dxomark", JSON.stringify(m.video), "DXOMARK — sous-score Vidéo", m.url, d.releve_le);
-    upsert.run(m.model_id, "photo_dxomark", JSON.stringify(m.photo), "DXOMARK — sous-score Photo", m.url, d.releve_le);
+    upsert.run(m.model_id, "video_dxomark", JSON.stringify(m.video), "DXOMARK — sous-score Vidéo", m.url, m.releve_le ?? d.releve_le);
+    upsert.run(m.model_id, "photo_dxomark", JSON.stringify(m.photo), "DXOMARK — sous-score Photo", m.url, m.releve_le ?? d.releve_le);
     run.stats.updated++;
   }
   // Jumeau non testé : même marque, même puce, mêmes caméras, même vidéo, même zoom et même stabilisation annoncés que
@@ -476,8 +476,8 @@ function importDxomarkVideo(db: DatabaseSync) {
     if (match.length !== 1) continue;
     const m = match[0];
     const name = (db.prepare("SELECT name FROM models WHERE id=?").get(m.model_id) as { name: string }).name;
-    twinUpsert.run(id, "video_dxomark_jumeau", JSON.stringify(m.video), `DXOMARK — sous-score Vidéo mesuré sur : ${name} (même caméra, même puce)`, m.url, d.releve_le);
-    twinUpsert.run(id, "photo_dxomark_jumeau", JSON.stringify(m.photo), `DXOMARK — sous-score Photo mesuré sur : ${name} (même caméra, même puce)`, m.url, d.releve_le);
+    twinUpsert.run(id, "video_dxomark_jumeau", JSON.stringify(m.video), `DXOMARK — sous-score Vidéo mesuré sur : ${name} (même caméra, même puce)`, m.url, m.releve_le ?? d.releve_le);
+    twinUpsert.run(id, "photo_dxomark_jumeau", JSON.stringify(m.photo), `DXOMARK — sous-score Photo mesuré sur : ${name} (même caméra, même puce)`, m.url, m.releve_le ?? d.releve_le);
     run.stats.notes.push(`${id} : jumeau de ${m.model_id}`);
   }
   run.finish();

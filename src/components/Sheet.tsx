@@ -4,6 +4,7 @@ import { IconNext } from "@/components/Icons";
 import { JumpTo } from "./JumpTo";
 import type { ReactNode } from "react";
 import { adviceDisplay } from "@/lib/adviceDisplay";
+import { autonomyReading } from "@/lib/autonomyReading";
 
 const PATHS = {
   chip: <><rect x="5" y="5" width="14" height="14" rx="2" /><rect x="9" y="9" width="6" height="6" /><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3" /></>,
@@ -114,7 +115,8 @@ export interface UsageTests { light: string | null; classic: string | null; inte
  * Autonomie au quotidien : tests indépendants détaillés d'abord ; sinon un constat sobre. La mesure EPREL est
  * repliée avec son contexte ; aucune conversion mAh ou EPREL → jours d'utilisation.
  */
-export function Battery({ tests, testsListed, capacity, charge, cycles, energyClass, eprelHours }: { tests: UsageTests | null; testsListed: boolean; capacity: string | null; charge: string | null; cycles: string | null; energyClass: string | null; eprelHours: string | null }) {
+export function Battery({ tests, testsListed, capacity, charge, cycles, energyClass, eprelHours, editorialAutonomy }: { tests: UsageTests | null; testsListed: boolean; capacity: string | null; charge: string | null; cycles: string | null; energyClass: string | null; eprelHours: string | null; editorialAutonomy?: string }) {
+  const reading = editorialAutonomy ? autonomyReading(editorialAutonomy) : null;
   const extras = ([["Capacité", capacity], ["Recharge", charge], ["Durabilité", cycles], ["Classe énergétique", energyClass]] as const).filter(([, v]) => v);
   return (
     <section aria-labelledby="autonomie" className="mt-12">
@@ -134,15 +136,16 @@ export function Battery({ tests, testsListed, capacity, charge, cycles, energyCl
         <div className="pj-card !transform-none mt-5 p-5 flex items-start gap-3">
           <Icon name="battery" className="shrink-0 mt-0.5" />
           <p>
-            <span className="font-semibold">Autonomie quotidienne non documentée</span>
+            <span className="font-semibold">{editorialAutonomy ? "Autonomie au quotidien : ce que disent les sources" : "Autonomie quotidienne non documentée"}</span>
             <span className="block text-sm text-muted mt-0.5">
-              {testsListed
+              {reading ? <>{reading.practical.length ? reading.practical.join(" ") : "Pas de durée quotidienne chiffrée et isolée dans cet avis."} {reading.observations.join(" ")} <a href="#avis-autonomie" className="underline">Voir les sources et l’avis complet</a>.</> : testsListed
                 ? <>Des tests indépendants sont référencés, mais sans mesure détaillée exploitable (durée par usage ou temps d&apos;écran). <a href="#tests" className="underline">Voir les avis des tests</a></>
                 : "Aucune mesure détaillée d'autonomie en usage réel n'est encore référencée pour ce modèle."}
             </span>
           </p>
         </div>
       )}
+      {!tests && reading && reading.supplemental.length>0 && <details className="mt-3 text-sm text-muted"><summary className="cursor-pointer min-h-11 font-medium">Autres mesures, recharge et limites</summary><p className="leading-relaxed">{reading.supplemental.join(" ")}</p></details>}
       {extras.length > 0 && (
         <>
           <h3 className="font-bold text-lg mt-8">Données complémentaires</h3>

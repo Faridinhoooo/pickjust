@@ -10,8 +10,8 @@ const ranges: [RegExp,number][] = [
 const premium=/-(pro|ultra|pro-max|pro-xl|ultimate)(-5g)?$|^(oppo-find-x\d+-(pro|ultra)|honor-magic\d+-pro|vivo-x\d+-(pro|ultra))/;
 const flexible=/fold|flip|razr|trifold|rog-phone/;
 
-export function positioning(id:string, release?:string|null) {
-  const tier=ranges.find(([pattern])=>pattern.test(id))?.[1];
+export function positioning(id:string, release?:string|null, launchTier?:number) {
+  const tier=launchTier??ranges.find(([pattern])=>pattern.test(id))?.[1];
   const year=release && /^\d{4}/.test(release)?Number(release.slice(0,4)):null;
   const top=tier===3 && premium.test(id) && !flexible.test(id);
   // rank : niveau fin (0 à 3,5), utilisé pour juger l’écart quand aucun test ne compare les deux modèles.
@@ -32,8 +32,8 @@ export function rangeGap(a:ReturnType<typeof positioning>,b:ReturnType<typeof po
 }
 
 // Un avis de presse juge un téléphone face aux modèles de son année. Au-delà de deux ans, on le resitue.
-export function era(id:string,release?:string|null,now=new Date()){
-  const p=positioning(id,release);
+export function era(id:string,release?:string|null,now=new Date(),launchTier?:number){
+  const p=positioning(id,release,launchTier);
   if(p.year===null || p.tier===undefined) return null;
   const age=now.getFullYear()-p.year;
   if(age<2) return null;

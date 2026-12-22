@@ -408,7 +408,7 @@ export function factorFact(k: FactorKey, x: Choice, y: Choice, answers: Answers,
       if (hx !== null) return `une autonomie mesurée de ${fr1(hx)} h (celle du ${y.model.name} est estimée d'après sa batterie)`;
       if (hy !== null) return "une estimation d’autonomie favorable, à confirmer par une mesure";
       if (mx !== null && my !== null && mx <= my) return "une estimation d’autonomie favorisée par les avis des tests";
-      if (mx !== null && my !== null) return `une plus grosse batterie (${mx.toLocaleString("fr-FR")} mAh contre ${my.toLocaleString("fr-FR")}, simple indice : autonomie non mesurée)`;
+      if (mx !== null && my !== null) return `une plus grosse batterie (${mx.toLocaleString("fr-FR")} mAh contre ${my.toLocaleString("fr-FR")}, simple indice, pas une mesure d’autonomie comparable)`;
       return "une meilleure autonomie selon les tests";
     }
     case "fluidite": case "jeux": {

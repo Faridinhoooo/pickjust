@@ -34,9 +34,8 @@ import { ShopLinks, UsedLinks } from "@/components/ShopLinks";
 import { swatches } from "@/lib/colors";
 import { cameraLayout } from "@/lib/camera-layout";
 import { drawingGeometry, phoneShape } from "@/lib/phone-shape";
-import { describe } from "@/components/KeySpecs";
+import { phoneIntroduction } from "@/lib/phonePresentation";
 import { MoreSpecsButton } from "@/components/MoreSpecsButton";
-import { segmentOf } from "@/lib/chips";
 import { Crumbs } from "@/components/ui";
 import { SpecSheet, type SpecLine } from "@/components/SpecSheet";
 import { CompareToggle, CompareTray } from "@/components/CompareTray";
@@ -515,7 +514,7 @@ export default async function Page({ params, searchParams }: Params) {
     { icon: "shield", target: "suivi", row: "Correctifs de sécurité", label: "Sécurité", value: secValue, note: sec.state === "en_cours" && sec.remainingLabel ? `Correctifs encore ${sec.remainingLabel}` : sec.ongoing ? sec.ongoing.short : sec.announcedYears ? `${String(sec.announcedYears).replace(".", ",")} ans annoncés` : "Fin de support à documenter", muted: sec.state !== "en_cours" && !sec.ongoing },
   ];
   const bestCond: "neuf" | "reconditionne" | null = priceNew !== null && (priceRefurb === null || priceNew <= priceRefurb) ? "neuf" : priceRefurb !== null ? "reconditionne" : null;
-  const lead = describe({ name: m.name, brand: m.brand_name, form: m.form_factor, segment: segmentOf(specs), releaseLabel: m.release_date ? rel.date : null, specs, storages: configs.map((c) => c.storage_gb), ram }).split(/(?<=\.)\s/)[0];
+  const lead = phoneIntroduction({ id, name: m.name, brand: m.brand_name, form: m.form_factor, releaseLabel: m.release_date ? rel.date : null, specs, summary: review?.summary });
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 pb-28">
       {jsonLd}
@@ -561,7 +560,7 @@ export default async function Page({ params, searchParams }: Params) {
           </div>
           <div className="pj-fiche-utility mt-3 flex flex-wrap items-center gap-2">
             {sel && <PriceWatchButton configId={sel.id} modelId={id} name={m.name} storage={storageLabel(sel.storage_gb)} storageGb={sel.storage_gb} current={currentBest} />}
-            <ShareButton title={`${m.name} sur GuidePhone`} text={v?.headline} />
+            <ShareButton title={`${m.name} sur GuidePhone`} text={review?.summary ?? v?.headline} />
           </div>
           {/^import/.test(audit?.fr_kind ?? "") && (
             <p className="mt-4 rounded-2xl border border-line bg-panel p-4 text-sm"><span className="font-semibold">Modèle d&apos;importation.</span> Pas vendu officiellement par la marque en France : vérifie la version globale ou européenne, la garantie et le service après-vente.</p>
@@ -578,6 +577,7 @@ export default async function Page({ params, searchParams }: Params) {
       <Battery
         tests={null}
         testsListed={testsListed}
+        editorialAutonomy={review?.sections.find(section=>section.label==="Autonomie")?.text}
         capacity={num(specs.battery_mah) ? `${fr(num(specs.battery_mah)!)} mAh` : null}
         charge={num(specs.charge_w) ? `${fr(num(specs.charge_w)!)} W` : null}
         cycles={num(specs.eu_battery_cycles) ? `${fr(num(specs.eu_battery_cycles)!)} cycles` : null}
