@@ -762,8 +762,8 @@ body:has(.pj-saved-panel[open]){overflow:hidden}
 .pj-signal{display:grid;gap:8px;border-radius:18px;padding:16px;margin:12px 0}
 .pj-signal b{color:var(--text)}
 @media(max-width:640px){.up-read{grid-template-columns:1fr;gap:18px}.upgrade button{font-size:13px;padding:8px 12px}.home-upgrade{padding:22px}.up-pair{gap:6px}.up-bar>div{gap:4px}}
-@media(prefers-reduced-motion:no-preference){.pj-pick,.pj-quiz h1,.up-read{animation:pj-appear .38s ease-out both}.pj-pick:nth-child(2){animation-delay:.09s}.pj-pick:nth-child(3){animation-delay:.18s}}
-@keyframes pj-appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){.pj-pick,.pj-quiz h1,.up-read{animation:pj-appear .16s ease-out both}}
+@keyframes pj-appear{from{opacity:1;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.up-bar i{transition:none}}
 #historique,#baisses{scroll-margin-top:84px}
 
@@ -1149,8 +1149,8 @@ body { letter-spacing: -0.011em; }
 .pj-quiz .choice:is([aria-checked=true],[aria-pressed=true]) .tick { background: var(--pj-blue); border-color: var(--pj-blue); color: #fff; }
 .pj-quiz .choice:is([aria-checked=true],[aria-pressed=true]) .tick > span { opacity: 1; transform: none; }
 .pj-quiz .pj-step {
-  transition: opacity .45s var(--ease-apple-out), translate .45s var(--ease-apple-out);
-  @starting-style { opacity: 0; translate: 0 10px; }
+  transition: translate .15s var(--ease-apple-out);
+  @starting-style { translate: 0 4px; }
 }
 .pj-quiz .pj-step h1 { animation: none; }
 .pj-quiz [role=radiogroup] [role=radio]:not(.choice), .pj-quiz details button {
@@ -1360,7 +1360,7 @@ body { letter-spacing: -0.011em; }
 }
 
 /* Questionnaire sans budget : le budget est demandé d'abord, dans une carte nette, avec les montants de l'accueil. */
-.pj-budget-ask {display:grid;gap:6px;margin:0 0 28px;padding:20px 22px 22px;border-radius:22px;background:var(--panel);border:1px solid var(--line);animation:pj-ask-in .45s var(--ease-apple-out,ease) both}
+.pj-budget-ask {display:grid;gap:6px;margin:0 0 28px;padding:20px 22px 22px;border-radius:22px;background:var(--panel);border:1px solid var(--line);animation:pj-ask-in .15s var(--ease-apple-out,ease) both}
 .pj-budget-ask-title {font:600 1.25rem/1.25 var(--font-display,inherit);letter-spacing:-.015em}
 .pj-budget-ask-hint {font-size:14px;line-height:1.5;color:var(--muted)}
 .pj-budget-ask-field {position:relative;display:block;margin-top:8px}
@@ -1372,7 +1372,7 @@ body { letter-spacing: -0.011em; }
 .pj-budget-ask-quick {display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pj-budget-ask-quick button {min-height:40px;padding:0 16px;border-radius:99px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 .pj-budget-ask-quick button[aria-pressed=true] {border-color:var(--pj-blue,var(--ink));color:var(--pj-blue,var(--ink));box-shadow:inset 0 0 0 1px var(--pj-blue,var(--ink))}
-@keyframes pj-ask-in {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pj-ask-in {from{transform:translateY(4px)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.pj-budget-ask{animation:none}}
 @media (max-width:640px){.pj-budget-ask{padding:16px 16px 18px;border-radius:18px;margin-bottom:22px}.pj-budget-ask-field input{font-size:1.75rem}.pj-budget-ask-quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.pj-budget-ask-quick button{padding:0;font-size:13px}}
 
@@ -1505,3 +1505,33 @@ body { letter-spacing: -0.011em; }
 .pj-editorial-sections dd { font-size:15.5px;line-height:1.65;color:var(--text);text-wrap:pretty; }
 .pj-editorial-conseil { max-width:82ch;border-left:2px solid var(--pj-blue);padding:9px 0 9px 13px;color:var(--muted);font-size:15px;line-height:1.6; }
 @media (max-width:640px) { .pj-editorial-lead{font-size:16px}.pj-editorial-sections dd{font-size:15px}.pj-advice-list{gap:10px} }
+
+/* Questionnaire : trois choix essentiels, le détail reste facultatif et accessible. */
+.pj-quiz-flow .pj-quiz-mode { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; margin-bottom:12px; }
+.pj-quiz-flow .pj-quiz-mode p { font-size:14px; font-weight:600; color:var(--text); }
+.pj-quiz-flow .pj-quiz-text-action { min-height:44px; padding:4px 0; color:var(--muted); font-size:14px; text-decoration:underline; text-underline-offset:3px; }
+.pj-quiz-flow .pj-quiz-text-action:focus-visible { outline:2px solid var(--pj-blue); outline-offset:3px; border-radius:4px; }
+.pj-quiz-flow .pj-quiz-saved { margin-block:8px 12px; line-height:1.45; }
+.premium main .pj-quiz-flow h1.display { font-weight:600; letter-spacing:-.03em; }
+.pj-quiz-flow .choice { border-color:transparent; }
+.pj-quiz-flow .choice:not([aria-checked=true],[aria-pressed=true]):hover { border-color:var(--line-strong); }
+.pj-quiz-flow .choice:is([aria-checked=true],[aria-pressed=true]) { border-color:var(--ink); }
+.pj-quiz-flow .pj-quiz-actions[data-final-quick=true] .pj-quiz-refine { margin-inline-start:auto; }
+@media (max-width:639px) {
+  .pj-quiz-flow .pj-quiz-mode { margin-bottom:4px; }
+  .pj-quiz-flow .pj-quiz-actions[data-final-quick=true] { flex-wrap:wrap; gap:6px; background:var(--page); }
+  .pj-quiz-flow .pj-quiz-actions[data-final-quick=true] .pj-quiz-refine { width:100%; min-height:44px; margin:0; justify-content:center; border-color:transparent; }
+}
+@media (max-width:359px) {
+  .pj-quiz-flow .pj-quiz-duo { grid-template-columns:1fr; }
+  .pj-quiz-flow .pj-quiz-actions[data-final-quick=true] .btn-primary { padding-inline:8px; }
+}
+/* Partenaire : traitement éditorial discret, seule la remise porte la couleur verte. */
+.simbye-promo { background:var(--panel); color:var(--text); border-color:var(--line); border-radius:14px; gap:.65rem; padding:.45rem .7rem .45rem .45rem; transition:none; animation:none; }
+.simbye-promo:hover { border-color:var(--line-strong); }
+.simbye-promo-discount { border-radius:9px; font-size:.95rem; padding:.42rem .6rem; }
+.simbye-promo-label { color:var(--muted); font-size:.72rem; }
+.simbye-promo-arrow { color:var(--muted); }
+:root[data-theme="dark"] .simbye-promo { background:var(--panel); border-color:var(--line); color:var(--text); }
+:root[data-theme="dark"] .simbye-promo-label { color:var(--muted); }
+:root[data-theme="dark"] .simbye-promo:hover { border-color:var(--line-strong); }

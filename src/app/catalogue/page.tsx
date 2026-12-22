@@ -18,7 +18,7 @@ import { CompareToggle, CompareTray } from "@/components/CompareTray";
 import { compareByRange, familiesOf, familyById, placeModel } from "@/lib/families";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Catalogue des smartphones", description: "Les smartphones vendus en France encore suivis au moins 24 mois, rangés par marque et par gamme : caractéristiques sourcées, durée des correctifs de sécurité et prix relevés chez le vendeur quand ils sont fiables.", alternates: { canonical: "/catalogue" } };
+export const metadata: Metadata = { title: "Catalogue des smartphones", description: "Les smartphones vendus en France dont le suivi de sécurité est documenté, rangés par marque et par gamme : caractéristiques sourcées, durée des correctifs et prix relevés chez les vendeurs.", alternates: { canonical: "/catalogue" } };
 
 const PAGE = 96;
 type SP = Record<string, string | undefined>;
@@ -111,7 +111,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         <h1 className="display text-3xl sm:text-5xl">{folds && !brand ? "Pliables" : brand ? brand.name : "Catalogue"}{folds && brand && !serie ? <span className="text-muted"> · pliables</span> : null}{serie ? <span className="text-muted"> · {serie.label}</span> : null}</h1>
         <p className="text-sm text-muted" aria-live="polite">{list.length} modèle{list.length > 1 ? "s" : ""}{q && <> pour « {q} »</>}</p>
       </div>
-      <Favorites />{folds && <p className="text-sm text-muted mt-1 max-w-3xl">Tous les smartphones pliables du catalogue : les modèles « livre », qui s&apos;ouvrent en petite tablette, puis les modèles à clapet, qui se replient en carré compact.</p>}<p className={`${folds ? "hidden" : "hidden sm:block"} text-sm text-muted mt-1 max-w-3xl`}>Ces modèles vendus en France bénéficient encore d’au moins deux ans de mises à jour de sécurité. Les prix affichés correspondent à des offres en stock vérifiées il y a moins de {OFFER_MAX_AGE_DAYS} jours pour la capacité indiquée.</p>
+      <Favorites />{folds && <p className="text-sm text-muted mt-1 max-w-3xl">Tous les smartphones pliables du catalogue : les modèles « livre », qui s&apos;ouvrent en petite tablette, puis les modèles à clapet, qui se replient en carré compact.</p>}<p className={`${folds ? "hidden" : "hidden sm:block"} text-sm text-muted mt-1 max-w-3xl`}>Nous privilégions les modèles avec au moins deux ans de correctifs restants. Certains modèles restent consultables si leur suivi officiel est actif ou si leur échéance officielle est encore à venir. Les offres actuelles sont vérifiées il y a moins de {OFFER_MAX_AGE_DAYS} jours pour la capacité indiquée ; les anciens prix sont signalés.</p>
 
       {/* Recherche rapide et filtres : une seule ligne défilante sur mobile. */}
       <form key={JSON.stringify(sp)} action={folds ? "/catalogue/pliables" : "/catalogue"} method="get" role="search" className="mt-4 bg-panel rounded-2xl p-2.5 grid gap-2">

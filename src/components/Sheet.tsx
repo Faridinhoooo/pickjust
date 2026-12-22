@@ -101,7 +101,7 @@ export function Performance({ chip, tier, estimated }: { chip: string | null; ti
               <p>{TIER_TEXT[tier! - 1]}</p>
             </>
           ) : (
-            <p>Cette puce est encore récente : son niveau exact sera précisé dès les premiers tests.</p>
+            <p>Nous n’avons pas de mesure comparable confirmée pour cette puce.</p>
           )}
         </div>
       </div>

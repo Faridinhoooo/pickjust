@@ -368,6 +368,23 @@ const VIDEO_WEIGHTS = { res: 0.45, ois: 0.2, front: 0.1, chip: 0.25 };
 const VIDEO_WEIGHTS_OIS = { res: 0.3, ois: 0.45, front: 0.07, chip: 0.18 };
 
 /** Critères photo dont la valeur est connue (publiée, même si elle est « non ») pour ce modèle. */
+/** Téléobjectif optique annoncé : distinction explicite entre absence publiée et caractéristique inconnue.
+ * Les valeurs de zoom de la fiche sont des données optiques, jamais un recadrage numérique déduit des mégapixels. */
+export function telephotoStatus(s: Record<string, unknown>): "oui" | "non" | "inconnu" {
+  const z = num(s.optical_zoom);
+  const cams = typeof s.cameras === "string" && s.cameras.trim() ? s.cameras : null;
+  // En cas de contradiction entre la fiche optique et sa description, ne pas confirmer un téléobjectif.
+  if (cams && /(?:sans|pas de|aucun)\s+(?:vrai\s+)?t[ée]l[ée]objectif/i.test(cams)) return z !== null && z > 1 ? "inconnu" : "non";
+  if (cams && /t[ée]l[ée]objectif|p[ée]riscope/i.test(cams)) return z === 1 ? "inconnu" : "oui";
+  if (z !== null && z > 1) return "oui";
+  if (z === 1) return "non";
+  return cams && /(?:principal|grand[ ‑-]*angle)/i.test(cams) ? "non" : "inconnu";
+}
+
+/** Le zoom précise la photo : il ne renverse ni le prix ni une autre priorité placée au premier rang. */
+export const prioritizeOpticalZoom = (answers: Answers) =>
+  answers.preferZoom === true && answers.priorities[0] === "photo" && rangeMode(answers) !== "eco";
+
 export function photoKnown(s: Record<string, unknown>): Set<PhotoKey> {
   const k = new Set<PhotoKey>();
   const cams = typeof s.cameras === "string" && s.cameras.trim() !== "";
@@ -815,11 +832,26 @@ export function rank(answers: Answers, entries: Entry[], today: Date) {
   }
   // Plancher des priorités : une priorité ratée (note connue sous PRIORITY_FLOOR) n'est pas compensée par un point
   // fort ailleurs, tant qu'assez de modèles sans telle faiblesse existent. L'ordre interne de chaque groupe est conservé.
-  const weak = new Set(ordered.filter(x => floorMisses(x.norms, prios).length).map(x => x.e.model.id));
+  // Zoom explicitement demandé en photo n°1 : une faiblesse secondaire ne neutralise pas
+  // le meilleur zoom et le meilleur score pondéré. Les autres priorités restent comptées dans le score.
+  const floorPriorities = prioritizeOpticalZoom(answers) ? prios.slice(0, 1) : prios;
+  const weak = new Set(ordered.filter(x => floorMisses(x.norms, floorPriorities).length).map(x => x.e.model.id));
   if (weak.size && ordered.length - weak.size >= PRIORITY_FLOOR_MIN) {
-    return demoteShortSupport([...ordered.filter(x => !weak.has(x.e.model.id)), ...ordered.filter(x => weak.has(x.e.model.id))], today);
+    return demoteShortSupport(preferDocumentedPriority([...ordered.filter(x => !weak.has(x.e.model.id)), ...ordered.filter(x => weak.has(x.e.model.id))], answers, today), today);
   }
-  return demoteShortSupport(ordered, today);
+  return demoteShortSupport(preferDocumentedPriority(ordered, answers, today), today);
+}
+
+/** Une préférence explicite ne crée pas de filtre : si les candidats documentés manquent,
+ * les autres restent disponibles à la fin, avec leur limite affichée. Le score reste intact. */
+function preferDocumentedPriority<T extends { e: Entry }>(list: T[], answers: Answers, today: Date): T[] {
+  const relevant = prioritizeOpticalZoom(answers)
+    ? (x: T) => telephotoStatus(x.e.model.specs) === "oui"
+    : answers.priorities[0] === "longevite"
+      ? (x: T) => (securityDeadline(x.e.model.support, today).monthsLeft ?? 0) > 0
+      : null;
+  if (!relevant) return list;
+  return [...list.filter(relevant), ...list.filter(x => !relevant(x))];
 }
 
 /**
@@ -1239,21 +1271,8 @@ export function topChoices(answers: Answers, models: CandidateModel[], today: Da
   });
   const out = ranked.slice(0, count).map((x, i) => pick(x, i));
 
-  // « Peu importe » : au moins un iPhone et au moins un Android parmi les choix, si c'est possible avec les MÊMES
-  // critères (budget, état, exigences) : aucun critère n'est assoupli automatiquement.
-  // En haut de gamme, « Peu importe » signifie priorité aux meilleurs scores : pas de place réservée à un OS.
-  const strictPremium = rangeMode(answers) === "haut-exige" || rangeMode(answers) === "haut-auto";
-  if (answers.os === "any" && count >= 2 && !strictPremium) {
-    for (const sys of ["ios", "android"] as const) {
-      if (out.some((c) => c.model.os === sys)) continue;
-      const alt = ranked.find((x) => x.e.model.os === sys);
-      const other = false;
-      if (!alt) continue;
-      // Remplace le dernier choix de l'autre système (on garde le n°1 tel quel).
-      const replaceAt = out.length < count ? out.length : [...out.keys()].reverse().find((i) => i > 0 && out.filter((c) => c.model.os === out[i].model.os).length > 1) ?? out.length - 1;
-      out[replaceAt] = pick(alt, replaceAt, { diversity: sys, otherCondition: other });
-    }
-  }
+  // « Peu importe » : iOS et Android sont à égalité de traitement. Aucune place réservée :
+  // seules les contraintes explicites de système modifient l'admissibilité.
   // Priorité prix ou économie sans AUCUN total confirmé (seulement des prix datés ou des livraisons inconnues) :
   // pistes à vérifier, aucun gagnant économique (les totaux ne sont pas comparables).
   const priceMode = answers.priorities[0] === "prix" || rangeMode(answers) === "eco";
@@ -1283,7 +1302,8 @@ export function rangeSavings(answers: Answers, models: CandidateModel[], today: 
   const mode = rangeMode(answers);
   if ((mode !== "haut-exige" && mode !== "haut-auto") || !podium.length) return [];
   const ids = new Set(podium.map((c) => c.model.id));
-  const cheapest = Math.min(...podium.map((c) => c.total ?? c.shown));
+  if (podium.some(c => c.total === null || c.kind === "date")) return [];
+  const cheapest = Math.min(...podium.map(c => c.total!));
   if (!podium.every((c) => rangeEvidence(c.model, today).level === "haut")) return [];
   // Aucune économie hypothétique : seules des offres vérifiées, comparées à un podium dont le moins cher est vérifié.
   return topChoices({ ...answers, range: "meilleur", verifiedOnly: true }, models, today, 12)

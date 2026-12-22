@@ -1,7 +1,7 @@
 "use client";
 
 import { IconBack, IconCheck, IconCross } from "@/components/Icons";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { localCount } from "./LocalStats";
 import type { Answers, Condition, Priority, RangeChoice, SizePref, Usage, UseCase } from "@/lib/engine";
@@ -67,9 +67,29 @@ const OS: { id: OsKey; label: string; help: string }[] = [
 
 const STEPS = ["intensite", "etat", "usages", "priorites", "taille", "os", "exigences"] as const;
 type Step = (typeof STEPS)[number];
+const QUICK_STEPS: readonly Step[] = ["etat", "priorites", "os"];
+const REFINE_STEPS: readonly Step[] = ["intensite", "usages", "taille", "exigences"];
+type Mode = "quick" | "full" | "refine";
+const stepsFor = (mode: Mode): readonly Step[] => mode === "quick" ? QUICK_STEPS : mode === "refine" ? REFINE_STEPS : STEPS;
+function restoreMode(value: unknown): Mode {
+  // Les anciennes sessions du questionnaire à sept étapes restent dans ce parcours.
+  return value === "quick" || value === "refine" ? value : "full";
+}
+/** Navigation clavier des groupes de choix uniques, avec activation au déplacement. */
+function radioKeys(e: KeyboardEvent<HTMLDivElement>) {
+  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+  const radios = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+  const index = radios.indexOf(e.target as HTMLButtonElement);
+  if (index < 0 || !radios.length) return;
+  e.preventDefault();
+  const next = e.key === "Home" ? 0 : e.key === "End" ? radios.length - 1
+    : (index + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1) + radios.length) % radios.length;
+  radios[next].focus();
+  radios[next].click();
+}
 const TITLES: Record<Step, string> = {
   intensite: "Comment utilises-tu ton téléphone ?",
-  etat: "Neuf ou reconditionné ?",
+  etat: "Dans quel état ?",
   usages: "Tu t'en sers surtout pour…",
   priorites: "Tes priorités",
   taille: "Quel format préfères-tu ?",
@@ -115,7 +135,12 @@ interface State {
   excludeBrands: string[];
   /** Intention de gamme (null = automatique). */
   range: RangeChoice | null;
+  mode: Mode;
   step: number;
+  // Paramètres anciens ou de la page des résultats, non représentés par une question.
+  verifiedOnly?: boolean;
+  keepYears?: Answers["keepYears"];
+  forWho?: Answers["forWho"];
 }
 
 function restoreSystem(value: unknown): OsKey | null {
@@ -161,6 +186,10 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       includeBrands: initial.includeBrands ?? [],
       excludeBrands: initial.excludeBrands ?? [],
       range: initial.range ?? null,
+      verifiedOnly: initial.verifiedOnly,
+      keepYears: initial.keepYears,
+      forWho: initial.forWho,
+      mode: fromResults ? "full" : "quick",
       step: 0,
     };
   });
@@ -168,7 +197,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
   const budgetCheck = parseBudget(budgetText);
   const [error, setError] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
-  const previousStep = useRef(s.step);
+  const previousStep = useRef(`${s.mode}:${s.step}`);
   const loaded = useRef(false);
   // Sans budget au départ, on le demande en premier dans une carte bien visible, jusqu'à la première validation.
   const [askBudget, setAskBudget] = useState(!initial.budget && !budgetRaw);
@@ -179,8 +208,12 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
     try {
       const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as State | null;
       if (saved && !fromResults) {
-        setS((cur) => ({ ...saved, osKey: restoreSystem(saved.osKey), budget: initial.budget ?? saved.budget, step: cur.step }));
-        if (!initial.budget && saved.budget) { setBudgetText(budgetInput(saved.budget)); setAskBudget(false); }
+        const mode = restoreMode(saved.mode);
+        const sameBudget = (!initial.budget || initial.budget === saved.budget) && !budgetRaw;
+        const step = saved.mode && sameBudget && Number.isInteger(saved.step) ? Math.max(0, Math.min(saved.step, stepsFor(mode).length - 1)) : 0;
+        setS((cur) => ({ ...cur, ...saved, osKey: restoreSystem(saved.osKey), budget: initial.budget ?? saved.budget, mode, step }));
+        // Un montant explicite (même invalide) dans l’URL prime sur la saisie mémorisée.
+        if (!initial.budget && !budgetRaw && saved.budget) { setBudgetText(budgetInput(saved.budget)); setAskBudget(false); }
       }
     } catch {}
     loaded.current = true;
@@ -193,12 +226,14 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
     } catch {}
   }, [s]);
 
-  const step = Math.min(s.step, STEPS.length - 1);
-  const current = STEPS[step];
-  const isLast = step === STEPS.length - 1;
+  const steps = stepsFor(s.mode);
+  const step = Math.max(0, Math.min(s.step, steps.length - 1));
+  const current = steps[step];
+  const isLast = step === steps.length - 1;
+  const stepIdentity = `${s.mode}:${step}`;
   useEffect(() => {
-    if (previousStep.current === step) return;
-    previousStep.current = step;
+    if (previousStep.current === stepIdentity) return;
+    previousStep.current = stepIdentity;
     setError("");
     // Safari peut garder le focus sur le même titre et la position de la question précédente.
     heading.current?.focus({ preventScroll: true });
@@ -217,7 +252,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       stop();
       window.removeEventListener("touchstart", stop);
     };
-  }, [step]);
+  }, [stepIdentity]);
 
   /** Mise à jour fonctionnelle : deux appuis rapprochés ne s'écrasent jamais. */
   const set = (patch: Partial<State> | ((cur: State) => Partial<State>)) => {
@@ -268,12 +303,12 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
   }
 
   function submit() {
-    if (!budgetCheck.ok) return;
-    const osKey = s.osKey ?? "any";
+    if (!budgetCheck.ok || !s.conditions.length || !s.priorities.length || !s.osKey) return;
+    const osKey = s.osKey;
     const answers: Answers = {
       budget: budgetCheck.value,
-      conditions: s.conditions.length ? s.conditions : ALL_CONDITIONS,
-      priorities: s.priorities.length ? s.priorities : ["prix"],
+      conditions: s.conditions,
+      priorities: s.priorities,
       os: osKey,
       usage: s.usage,
       preferZoom: s.preferZoom,
@@ -291,8 +326,9 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       excludeBrands: s.excludeBrands,
       range: s.range,
       // Réponses venues des résultats que le questionnaire ne repose pas : conservées telles quelles.
-      keepYears: initial.keepYears ?? null,
-      forWho: initial.forWho ?? null,
+      keepYears: s.keepYears ?? null,
+      forWho: s.forWho ?? null,
+      verifiedOnly: s.verifiedOnly,
     };
     if (process.env.NODE_ENV === "development") localCount({ kind: "quiz", budget: answers.budget, brands: answers.includeBrands ?? [] });
     router.push(`/resultats?${toParams(answers).toString()}`);
@@ -306,19 +342,43 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
     else set({ step: step + 1 });
   }
 
+  function switchToFull() {
+    set({ mode: "full", step: 0 });
+  }
+
+  function refine() {
+    if (!budgetCheck.ok) { budgetField.current?.focus(); return; }
+    if (!answeredOk[current]) return setError(MISSING[current]);
+    setAskBudget(false);
+    set({ mode: "refine", step: 0 });
+  }
+
+  const hasSavedDetails = !!(s.usage || s.usages.length || s.size || hasRequirement || s.range ||
+    s.includeBrands.length || s.excludeBrands.length || s.keepYears || s.forWho || s.verifiedOnly);
+  // Affinage : les choix de la première partie restent modifiables via le parcours complet.
   const card = "choice cut-sm";
   const Help = ({ text }: { text: string }) => <span className="block text-muted text-sm mt-0.5">{text}</span>;
 
   return (
-    <div className="pj-quiz mx-auto max-w-3xl px-4 sm:px-6 py-8">
+    <div className="pj-quiz pj-quiz-flow mx-auto max-w-3xl px-4 sm:px-6 py-8" data-quiz-mode={s.mode}>
+      <div className="pj-quiz-mode">
+        <p>{s.mode === "quick" ? "Choix rapide" : s.mode === "refine" ? "Affiner ma recherche" : "Parcours complet"}</p>
+        {s.mode === "quick" || s.mode === "refine" ? (
+          <button type="button" className="pj-quiz-text-action" onClick={switchToFull}>Parcours complet</button>
+        ) : !fromResults && (
+          <button type="button" className="pj-quiz-text-action" onClick={() => set({ mode: "quick", step: 0 })}>Choix rapide</button>
+        )}
+      </div>
+      {s.mode === "quick" && hasSavedDetails && <p className="pj-quiz-saved text-sm text-muted">Tes critères détaillés précédents sont conservés. Tu peux les modifier dans le parcours complet.</p>}
       <div className="pj-quiz-top flex flex-wrap items-center gap-3 justify-between mb-4">
         <p className="text-sm font-medium text-muted">
-          Question {step + 1} sur {STEPS.length} <span className="font-semibold normal-case tracking-normal">· {KIND[current]}</span>
+          Question {step + 1} sur {steps.length} <span className="font-semibold normal-case tracking-normal">· {KIND[current]}</span>
         </p>
         {!askBudget && <label className="pj-quiz-budget flex items-center gap-2 text-sm">
           <span className="text-muted">Budget<span className="pj-long"> maximum</span></span>
           <span className="relative">
             <input
+              ref={budgetField}
               type="text"
               inputMode="decimal"
               autoComplete="off"
@@ -336,7 +396,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
             <span aria-hidden className="absolute right-2.5 top-1/2 -translate-y-1/2 font-bold">€</span>
           </span>
         </label>}
-        <label className="pj-quiz-range flex items-center gap-2 text-sm w-full sm:w-auto order-last sm:order-none">
+        {s.mode !== "quick" && <label className="pj-quiz-range flex items-center gap-2 text-sm w-full sm:w-auto order-last sm:order-none">
           <span className="text-muted shrink-0">Gamme</span>
           <select
             value={s.range ?? ""}
@@ -350,11 +410,11 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
             <option value="eco">Économiser au maximum</option>
           </select>
           <span id="gamme-aide" className="sr-only">Automatique : haut de gamme privilégié à partir de {PREMIUM_AUTO_FROM} euros, sauf si le prix est ta priorité.</span>
-        </label>
+        </label>}
       </div>
 
       <div className="pj-quiz-bar h-2 bg-panel-2 rounded-full mb-8 overflow-hidden" aria-hidden>
-        <div className="pj-progress h-full transition-all duration-300" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+        <div className="pj-progress h-full transition-all duration-300" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
       </div>
 
       {askBudget && (
@@ -391,14 +451,14 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
         </section>
       )}
 
-      <div key={current} className="pj-step">
+      <div key={stepIdentity} className="pj-step">
       <h1 ref={heading} tabIndex={-1} className="display text-3xl sm:text-5xl mb-2 outline-none">
         {TITLES[current]}
       </h1>
       <p className="pj-quiz-hint text-muted mb-6">{HINTS[current]}</p>
 
       {current === "intensite" && (
-        <div className="grid gap-3" role="radiogroup" aria-label="Intensité d'utilisation">
+        <div className="grid gap-3" role="radiogroup" onKeyDown={radioKeys} aria-label="Intensité d'utilisation">
           {INTENSITY.map((u) => (
             <button key={u.id} type="button" role="radio" className={card} aria-checked={s.usage === u.id} onClick={() => pick({ usage: u.id })}>
               <Tick on={s.usage === u.id} round />
@@ -494,7 +554,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       )}
 
       {current === "taille" && (
-        <div className="grid sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Format">
+        <div className="grid sm:grid-cols-2 gap-3" role="radiogroup" onKeyDown={radioKeys} aria-label="Format">
           {SIZES.map((z) => {
             const on = s.answered.includes("taille") && s.size === z.id;
             return (
@@ -509,7 +569,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       )}
 
       {current === "os" && (
-        <div className="grid gap-3" role="radiogroup" aria-label="Système">
+        <div className="grid gap-3" role="radiogroup" onKeyDown={radioKeys} aria-label="Système">
           {OS.map((o) => (
             <button key={o.id} type="button" role="radio" className={card} aria-checked={s.osKey === o.id} onClick={() => pick({ osKey: o.id })}>
               <Tick on={s.osKey === o.id} round />
@@ -531,7 +591,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
               <span><span className="block text-lg font-bold">Stockage minimum</span><Help text="Les capacités inférieures sont écartées." /></span>
             </button>
             {!!s.minStorage && (
-              <div className="flex flex-wrap gap-2 mt-2 pl-12" role="radiogroup" aria-label="Capacité minimum">
+              <div className="flex flex-wrap gap-2 mt-2 pl-12" role="radiogroup" onKeyDown={radioKeys} aria-label="Capacité minimum">
                 {[128, 256, 512].map((gb) => (
                   <button key={gb} type="button" role="radio" aria-checked={s.minStorage === gb} onClick={() => requirement({ minStorage: gb })}
                     className={`px-4 py-2 rounded-full text-sm font-bold min-h-[44px] border ${s.minStorage === gb ? "bg-red border-red text-white" : "border-line"}`}>
@@ -549,6 +609,10 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
             <Tick on={s.needWater} />
             <span><span className="block text-lg font-bold">Étanche</span><Help text="Résiste à l'immersion (IP67 ou IP68 annoncé)." /></span>
           </button>
+          <button type="button" className={card} aria-pressed={s.esim} onClick={() => requirement((cur) => ({ esim: !cur.esim }))}>
+            <Tick on={s.esim} />
+            <span><span className="block text-lg font-bold">eSIM</span><Help text="Seuls les modèles dont la compatibilité eSIM est confirmée." /></span>
+          </button>
           <button type="button" className={card} aria-pressed={s.needDualSim} onClick={() => requirement((cur) => ({ needDualSim: !cur.needDualSim }))}>
             <Tick on={s.needDualSim} />
             <span><span className="block text-lg font-bold">Double SIM</span><Help text="Deux lignes en même temps : deux SIM physiques, SIM + eSIM ou deux eSIM, compatibilité confirmée." /></span>
@@ -556,7 +620,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
           {s.size && s.size !== "pliable" && (
             <button type="button" className={card} aria-pressed={s.sizeStrict} onClick={() => requirement((cur) => ({ sizeStrict: !cur.sizeStrict }))}>
               <Tick on={s.sizeStrict} />
-              <span><span className="block text-lg font-bold">Format {SIZE_LABEL[s.size]}</span><Help text="Le format choisi à la question 5 devient indispensable." /></span>
+              <span><span className="block text-lg font-bold">Format {SIZE_LABEL[s.size]}</span><Help text="Le format que tu as choisi devient indispensable." /></span>
             </button>
           )}
           <button type="button" className={card} aria-pressed={s.noRequirement}
@@ -598,15 +662,17 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
 
       <p role="alert" className="text-sm text-warn mt-4 min-h-[1.25rem]">{error}</p>
 
-      <div className="pj-quiz-actions flex flex-wrap gap-3 mt-4">
-        {step > 0 && (
-          <button type="button" className="btn btn-ghost" onClick={() => set({ step: step - 1 })}>
+      {s.mode === "quick" && isLast && <p className="pj-quiz-saved text-sm text-muted">Tes réponses suffisent pour une première sélection. Pour préciser tes usages, le format ou les équipements indispensables, affine tes critères.</p>}
+      <div className="pj-quiz-actions flex flex-wrap gap-3 mt-4" data-final-quick={s.mode === "quick" && isLast ? "true" : undefined}>
+        {(step > 0 || s.mode === "refine") && (
+          <button type="button" className="btn btn-ghost" onClick={() => step === 0 && s.mode === "refine" ? set({ mode: "quick", step: QUICK_STEPS.length - 1 }) : set({ step: step - 1 })}>
             <IconBack /> Retour
           </button>
         )}
         <button type="button" className="btn btn-primary" onClick={next} disabled={!budgetCheck.ok && !askBudget} aria-disabled={!budgetCheck.ok}>
-          {isLast ? "Voir mes recommandations" : current === "usages" && !s.usages.length ? "Passer" : "Continuer"}
+          {isLast ? "Voir mes résultats" : current === "usages" && !s.usages.length ? "Passer" : "Continuer"}
         </button>
+        {s.mode === "quick" && isLast && <button type="button" className="btn btn-ghost pj-quiz-refine" onClick={refine}>Affiner mes critères</button>}
       </div>
       {!budgetCheck.ok && (!askBudget || !!budgetText.trim()) && <p id="budget-erreur" role="alert" className="text-sm text-warn mt-3">{budgetCheck.error}</p>}
     </div>

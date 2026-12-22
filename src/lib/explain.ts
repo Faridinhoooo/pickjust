@@ -6,7 +6,7 @@
 //  - jamais de qualité photo déduite des mégapixels, jamais d'autonomie déduite des seuls mAh ;
 //  - quand les données ne permettent pas de trancher, on le dit en une phrase.
 
-import { SCORE_TIE, dxomarkPhoto, dxomarkVideo, formatMatches, photoKnown, quality, videoClass, type Answers, type Choice, type PhotoKey, type Priority } from "./engine";
+import { SCORE_TIE, dxomarkPhoto, dxomarkVideo, formatMatches, photoKnown, prioritizeOpticalZoom, quality, telephotoStatus, videoClass, type Answers, type Choice, type PhotoKey, type Priority } from "./engine";
 import { keepYearsVerdict, securityDeadline, untilPhrase, type Deadline } from "./support";
 import { aspectPhrase, reviewSign, type Aspect } from "./reviews";
 import { summary, type DuelPhone } from "./duelSummary";
@@ -505,9 +505,22 @@ const flat = (t: string) => t.replace(/\s*\(([^)]*)\)/g, ", $1");
 const priceLine = (diff: number, a: Choice, b: Choice) =>
   datedPair(a, b) ? "" : diff <= -1 ? ` Il coûte ${money(-diff)} de moins${incl(a, b)}.` : diff >= 1 ? ` Il coûte ${money(diff)} de plus${incl(a, b)}.` : "";
 
+/** Règles explicites de priorité des données documentées : une partition ne change pas le score. */
+function documentedReason(a: Choice, b: Choice, answers: Answers, today: Date): string | null {
+  if (prioritizeOpticalZoom(answers) && telephotoStatus(a.model.specs) === "oui" && telephotoStatus(b.model.specs) !== "oui") {
+    return "il dispose d'un téléobjectif optique annoncé, comme tu le souhaites";
+  }
+  if (answers.priorities[0] === "longevite" && (sec(a, today).monthsLeft ?? 0) > 0 && sec(b, today).monthsLeft === null) {
+    return "sa durée restante de correctifs de sécurité est documentée, contrairement à celle de l'autre modèle";
+  }
+  return null;
+}
+
 /** N°1 face au N°2 : ce qui le fait réellement passer devant (contributions), la concession, le prix, l'incertitude. */
 function leaderWhy(p0: Priority, a: Choice, b: Choice, answers: Answers, today: Date): string {
   const f = decisiveFactors(a, b);
+  const documented = documentedReason(a, b, answers, today);
+  if (documented) return `Devant ${le(b.model.name)} : ${documented}.` + priceLine(f.priceDiff, a, b);
   if (f.tie && !isUnconfirmedTotal(a) && isUnconfirmedTotal(b)) {
     return `À performances proches sur tes critères, ${le(a.model.name)} passe devant avec un total confirmé. ${b.kind === "date" ? "Le prix de l’autre modèle est ancien." : "Les frais de l’autre modèle restent à vérifier."}`;
   }
@@ -543,6 +556,8 @@ function altWhy(p0: Priority, alt: Choice, first: Choice, answers: Answers, toda
     : d >= 1
       ? own.length ? `Pour ${money(d)} de plus${incl(alt, first)}, il a ${joinFr(own)}.` : `Il coûte ${money(d)} de plus${incl(alt, first)}, sans avantage sur tes critères face ${au(first.model.name)}.`
       : own.length ? `Au même prix, il a ${joinFr(own)}.` : f.losses.length && !f.tie ? `Au même prix, il ne fait pas mieux que ${le(first.model.name)} sur tes critères.` : `Au même prix, il fait jeu égal avec ${le(first.model.name)} sur tes critères.`;
+  const documented = documentedReason(first, alt, answers, today);
+  if (documented) return { why, behind: `${cap(le(first.model.name))} passe devant : ${documented}.` };
   if (!isUnconfirmedTotal(first) && isUnconfirmedTotal(alt) && (f.tie || !f.losses.length)) {
     return { why, behind: `${cap(le(first.model.name))} passe devant avec un total confirmé. ${alt.kind === "date" ? "Ce prix est ancien." : "Les frais de cet appareil restent à vérifier."}` };
   }
@@ -633,7 +648,7 @@ export function explainChoices(choices: Choice[], answers: Answers, today: Date)
     let behind: string | null = null;
     let others: string | null = null;
     if (i === 0 && n >= 2) {
-      const twins = choices.slice(1).filter((o) => equivalent(p0, c, o, today));
+      const twins = choices.slice(1).filter((o) => !documentedReason(c, o, answers, today) && equivalent(p0, c, o, today));
       const rival = choices.find((o, k) => k > 0 && !twins.includes(o));
       versus = twins.length === n - 1 || !rival
         ? `À égalité avec ${joinFr(twins.map((o) => le(o.model.name)))} : ${twins.some((o) => datedPair(c, o)) ? "" : "même prix et "}même résultat sur tes critères.`
@@ -642,7 +657,7 @@ export function explainChoices(choices: Choice[], answers: Answers, today: Date)
     } else if (i >= 1) {
       const r = altWhy(p0, c, choices[0], answers, today);
       versus = r.why;
-      behind = equivalent(p0, choices[0], c, today) ? null : r.behind;
+      behind = !documentedReason(choices[0], c, answers, today) && equivalent(p0, choices[0], c, today) ? null : r.behind;
       others = otherDifferences(c, choices[0], decisiveFactors(c, choices[0]).wins.map((w) => w.k), today);
     }
     if (!lead) {
