@@ -1482,6 +1482,19 @@ body { letter-spacing: -0.011em; }
 .pj-fiche-secondary > div > button[aria-pressed=true] { background:color-mix(in srgb,var(--pj-blue) 10%,var(--panel)); }
 .pj-fiche-utility .btn-ghost { border-radius:14px; }
 
+/* Fiche : tablettes tactiles en portrait, sous la grille ordinateur à 1024 px.
+   Les mobiles étroits, le paysage et les fenêtres à souris gardent leur disposition. */
+@media (min-width: 600px) and (max-width: 1023px) and (orientation: portrait) and (pointer: coarse) and (hover: none) {
+  .pj-fiche-hero {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(16px, 2.8vw, 24px);
+  }
+  .premium .pj-fiche-hero h1.display {
+    font-size: clamp(30px, 4.5vw, 44px);
+    overflow-wrap: anywhere;
+  }
+}
+
 /* L'historique est informatif : neutraliser les liens automatiques de date ajoutés par certains navigateurs mobiles. */
 .pj-price-history a[x-apple-data-detectors] { color:inherit!important; text-decoration:none!important; pointer-events:none; cursor:default; }
 .pj-price-history .pj-signal strong { color:var(--text); }
