@@ -34,6 +34,18 @@ Le numéro a trois chiffres : **REFONTE.NOUVEAUTÉ.CORRECTION**.
 - Plusieurs commits pour un même travail : un seul changement de numéro, sur le dernier.
 - Les commits automatiques « Historique des prix du … » (pickjust-bot) ne changent pas le numéro.
 - Dans le message de commit, indique la nouvelle version au début : `4.13.3 — Corriger …`.
+## Méthode de travail et optimisation du quota
+
+- Comprendre le résultat demandé avant d’agir. Consulter uniquement les fichiers pertinents, pas tout le dépôt systématiquement.
+- Réutiliser le code, les composants et les conventions existants. Privilégier la solution fiable la plus simple.
+- Ne pas modifier les fonctionnalités sans rapport avec la demande ni entreprendre de refonte non demandée.
+- Agir de façon autonome sur les étapes réversibles. Demander mon accord uniquement pour les décisions importantes, les actions risquées ou les ambiguïtés bloquantes.
+- Éviter les recherches redondantes, les longs plans pour les tâches simples et les sous-agents lorsqu’ils n’apportent pas de gain réel.
+- Adapter les tests au risque de la modification ; ne jamais supprimer les contrôles indispensables pour économiser du quota.
+- En cas d’échec, analyser la cause avant de réessayer. Ne pas répéter indéfiniment une commande qui échoue.
+- Ne jamais inventer un prix, une caractéristique, une source ou un résultat de test. Signaler les données non vérifiées et protéger les secrets.
+- Avant publication, examiner le diff, vérifier les régressions et respecter le versionnement du projet.
+- Terminer par un bilan concis : modifications, version, tests réellement réussis, limites et éventuels points d’attention. Ne pas reproduire inutilement le code.
 - La CI (`.github/workflows/ci.yml`) échoue si des fichiers du site ont changé sans que le numéro bouge.
 
 Farid tient un historique privé des versions sur son ordinateur (hors de ce dépôt public) :
