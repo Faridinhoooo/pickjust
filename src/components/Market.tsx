@@ -34,6 +34,6 @@ export function Drops({models}:{models:ModelSummary[]}){
  <div>{picks.map(({m,go,now,prev,last,day})=><Link className="drop-item" key={m.id} href={`/telephone/${m.id}?go=${go}#historique`}>
  <PhoneVisual visual={cardVisual(m.thumb,m.form_factor,m.brand_id,m.id)} alt={m.name} className="w-full h-full rounded-xl" bare stage/>
  <div><small>−{euros(prev-now)} le {dateFr(day)}</small><h3>{m.name}</h3><span>{go} Go · Neuf</span>
- <p><b>{euros(now)}</b> <s>{euros(prev)}</s></p><span>Relevé le {dateFr(last)}</span></div></Link>)}</div>
+ <p><b>{euros(now)}</b> <s>{euros(prev)}</s></p>{last!==day && <span>Relevé le {dateFr(last)}</span>}</div></Link>)}</div>
  </section>
 }

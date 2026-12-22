@@ -538,12 +538,12 @@ export default async function Page({ params, searchParams }: Params) {
             <p className="text-muted">{sel ? storageLabel(sel.storage_gb) : ""}{bestCond ? ` · ${bestCond === "neuf" ? "Neuf" : "Reconditionné"}` : ""}</p>
             {currentBest !== null && bestCond ? (
               <>
-                <p className="display text-5xl mt-1 tabular-nums">{euros(currentBest)}</p>
+                <p className="display text-[36px] sm:text-[40px] leading-tight mt-1 tabular-nums">{euros(currentBest)}</p>
                 <p className="text-sm text-muted mt-1">{tile(bestCond)[1]}</p>
               </>
             ) : heroDated ? (
               <div data-price-kind="date">
-                <p className="display text-4xl mt-1 tabular-nums">{euros(heroDated.amount)}</p>
+                <p className="display text-[30px] sm:text-[34px] leading-tight mt-1 tabular-nums">{euros(heroDated.amount)}</p>
                 <p className="text-sm text-muted mt-1">{DATED_LABELS.lastSeenDate(dateFr(heroDated.observedAt))} · {heroDated.condition === "neuf" ? "Neuf" : "Reconditionné"}</p>
                 <p className="text-sm font-semibold text-warn mt-0.5">{DATED_LABELS.verify}</p>
               </div>
@@ -551,13 +551,15 @@ export default async function Page({ params, searchParams }: Params) {
               <p className="display text-2xl mt-1 text-muted">Pas d&apos;offre vérifiée récente</p>
             )}
           </div>
-          <div className="mt-6 grid gap-3 max-w-lg">
+          <div className="pj-fiche-actions mt-6 grid gap-3 max-w-lg">
             {currentBest === null && !heroDated && <BuyingLink model={m} config={sel} today={today} />}
             <MoreSpecsButton target="offres" className="btn btn-primary min-h-[48px] w-full">{currentBest === null && !heroDated ? "Autres vendeurs et occasion" : "Voir les offres"} <IconNext /></MoreSpecsButton>
-            <Favorite id={id} name={m.name}/>
-            <CompareToggle id={id} name={m.name} visual={cardVisual(media, m.form_factor, m.brand_id, m.id)} animationSourceId={`compare-source-${m.id}`} className="text-base font-semibold px-4 py-2 min-h-[48px] border rounded-full w-full" />
+            <div className="pj-fiche-secondary grid grid-cols-2 gap-2">
+              <div className="min-w-0"><Favorite id={id} name={m.name}/></div>
+              <div className="min-w-0"><CompareToggle id={id} name={m.name} visual={cardVisual(media, m.form_factor, m.brand_id, m.id)} animationSourceId={`compare-source-${m.id}`} className="text-sm font-medium px-3 py-2 min-h-[48px] border rounded-xl w-full" /></div>
+            </div>
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="pj-fiche-utility mt-3 flex flex-wrap items-center gap-2">
             {sel && <PriceWatchButton configId={sel.id} modelId={id} name={m.name} storage={storageLabel(sel.storage_gb)} storageGb={sel.storage_gb} current={currentBest} />}
             <ShareButton title={`${m.name} sur GuidePhone`} text={v?.headline} />
           </div>
