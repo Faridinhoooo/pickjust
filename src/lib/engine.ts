@@ -1241,7 +1241,9 @@ export function topChoices(answers: Answers, models: CandidateModel[], today: Da
 
   // « Peu importe » : au moins un iPhone et au moins un Android parmi les choix, si c'est possible avec les MÊMES
   // critères (budget, état, exigences) : aucun critère n'est assoupli automatiquement.
-  if (answers.os === "any" && count >= 2) {
+  // En haut de gamme, « Peu importe » signifie priorité aux meilleurs scores : pas de place réservée à un OS.
+  const strictPremium = rangeMode(answers) === "haut-exige" || rangeMode(answers) === "haut-auto";
+  if (answers.os === "any" && count >= 2 && !strictPremium) {
     for (const sys of ["ios", "android"] as const) {
       if (out.some((c) => c.model.os === sys)) continue;
       const alt = ranked.find((x) => x.e.model.os === sys);

@@ -38,7 +38,7 @@ describe("note vidéo DXOMARK", () => {
     for (const m of d.mesures) {
       expect(m.video).toBeGreaterThanOrEqual(60);
       expect(m.video).toBeLessThanOrEqual(180);
-      expect(m.url).toMatch(/^https:\/\/www\.dxomark\.com\/smartphones\//);
+      expect(m.url).toMatch(/^https:\/\/www\.dxomark\.com\/(?:smartphones\/|[a-z0-9-]+-camera-test\/$)/);
     }
   });
 });

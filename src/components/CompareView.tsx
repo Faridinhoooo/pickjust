@@ -3,6 +3,7 @@ import { BuyingLink } from "@/components/BuyingLink";
 import { IconBack } from "@/components/Icons";
 import { evidence } from "@/lib/duelEvidence";
 import { Duel } from "./Duel";
+import { approvedReview } from "./ApprovedReview";
 import { auditFor, pressReviewsFor } from "@/lib/queries";
 import {CurrentPhone} from "@/components/StudioControls";
 import {allModels} from "@/lib/queries";
@@ -187,9 +188,9 @@ export function CompareView({ sp, heading = "Comparer", intro }: { sp: Record<st
         </p>
       )}
       <a href="#caracteristiques" className="inline-block underline mt-3">Aller aux caractéristiques ↓</a>
-      <Duel colors={COMPARE_COLORS} priority={answers?.priorities[0] ?? "general"} current={typeof sp.current==="string" ? sp.current : ""}
+      <Duel colors={COMPARE_COLORS} priority={answers?.priorities[0] ?? "general"} priorities={answers?.priorities} size={answers?.size} current={typeof sp.current==="string" ? sp.current : ""}
         phones={items.map(i=>({
-          id:i.m.id, name:i.m.name, release:i.m.release_date, evidence:evidence(i.m.id,i.specs.battery_mah), visual:cardVisual(i.thumb,i.m.form_factor,i.m.brand_id,i.m.id),
+          id:i.m.id, name:i.m.name, release:i.m.release_date, formFactor:i.m.form_factor, editorial:approvedReview(i.m.id), evidence:evidence(i.m.id,i.specs.battery_mah), visual:cardVisual(i.thumb,i.m.form_factor,i.m.brand_id,i.m.id),
           specs:{...i.specs, autonomy_h:i.measured.autonomy_h, charge_measured:i.measured.charge_measured ?? i.specs.charge_measured}, reviews:pressReviewsFor(i.m.id),
           months:securityDeadline(i.support,today).monthsLeft, monthsAtLeast:!!securityDeadline(i.support,today).atLeast, storage:i.sel?.storage_gb ?? null,
           price:i.ref ? offerTotal(i.ref) : null, condition:i.ref?.condition ?? null,

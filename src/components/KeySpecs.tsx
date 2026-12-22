@@ -1,11 +1,10 @@
 // « L'essentiel » d'un téléphone : puce, batterie, stockage et mémoire vive, avec des jauges situant le modèle
-// entre le moins et le plus performant des smartphones du catalogue (hors gaming). Plus une description factuelle.
+// entre le moins et le plus performant des smartphones du catalogue (hors gaming).
 import { CHIP_LEVELS, percentileBelow, position, type Scales } from "@/lib/scales";
-import { normalizeChip, SEGMENT_LABELS, type Segment } from "@/lib/chips";
+import { normalizeChip } from "@/lib/chips";
 import { storageLabel } from "@/lib/format";
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const dec = (v: number) => String(v).replace(".", ",");
 
 export function Gauge({ value, label, detail, from, to }: { value: number; label: string; detail: string; from: string; to: string }) {
   const pct = Math.round(value * 100);
@@ -19,37 +18,6 @@ export function Gauge({ value, label, detail, from, to }: { value: number; label
       <p className="text-xs mt-0.5">{detail}</p>
     </div>
   );
-}
-
-/** Description factuelle, uniquement à partir des données connues de la fiche. */
-export function describe(p: {
-  name: string; brand: string; form: string | null; segment: Segment | null; releaseLabel: string | null;
-  specs: Record<string, unknown>; storages: number[]; ram: number | null;
-}): string {
-  const s = p.specs;
-  const chip = normalizeChip(s.chip) ?? (typeof s.chip === "string" ? s.chip : null);
-  const score = num(s.chip_score), mah = num(s.battery_mah), inch = num(s.screen_in), hz = num(s.refresh_hz), w = num(s.charge_w);
-  const kind = p.form === "pliable" ? "pliable" : p.form === "clapet" ? "à clapet" : null;
-  const parts: string[] = [];
-  // Élision devant une voyelle (« L'iPhone », « d'Apple ») ; « le 11 mars 2026 » pour une date au jour près, sinon « en mars 2026 ».
-  const vowel = (x: string) => /^[aeiouyàâéèêîôû]/i.test(x);
-  const when = p.releaseLabel ? (/^\d{1,2}(?:er)? \S+ \d{4}$/.test(p.releaseLabel) ? `le ${p.releaseLabel}` : `en ${p.releaseLabel}`) : null;
-  parts.push(`${vowel(p.name) ? "L'" : "Le "}${p.name} est un smartphone${kind ? ` ${kind}` : ""}${p.segment ? ` ${SEGMENT_LABELS[p.segment].toLowerCase()}` : ""} ${vowel(p.brand) ? "d'" : "de "}${p.brand}${when ? `, sorti ${when}` : ""}.`);
-  const core = [
-    chip ? `la puce ${chip}${score !== null ? ` (indice de puissance ${score}/100)` : ""}` : null,
-    p.ram ? `${p.ram} Go de mémoire vive` : null,
-    (() => {
-      const st = [...new Set(p.storages.filter((x) => x > 0))].sort((x, y) => x - y);
-      if (!st.length) return null;
-      return st.length === 1 ? `${storageLabel(st[0])} de stockage` : `de ${storageLabel(st[0])} à ${storageLabel(st[st.length - 1])} de stockage`;
-    })(),
-  ].filter(Boolean);
-  if (core.length) parts.push(`Il embarque ${core.join(", ")}.`);
-  const screen = inch ? `un écran de ${dec(inch)}″${typeof s.screen_tech === "string" && s.screen_tech.length < 25 ? ` ${s.screen_tech}` : ""}${hz ? ` à ${hz} Hz` : ""}` : null;
-  const battery = mah ? `une batterie de ${mah.toLocaleString("fr-FR")} mAh${w ? ` rechargeable en ${w} W` : ""}` : null;
-  if (screen || battery) parts.push(`Il offre ${[screen, battery].filter(Boolean).join(" et ")}.`);
-  if (typeof s.cameras === "string") parts.push(`Photo : ${s.cameras}.`);
-  return parts.join(" ");
 }
 
 export function KeySpecs({ specs, ram, storages, selected, scales }: { specs: Record<string, unknown>; ram: number | null; storages: number[]; selected: number | null; scales: Scales }) {

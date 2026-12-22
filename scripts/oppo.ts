@@ -108,7 +108,15 @@ export function parseOppoSpecs(text: string, modelName: string) {
   }
   const vi = cells.findIndex((c, i) => i > Math.max(av, 0) && /^Vid[ée]o$/i.test(c));
   const vid = vi >= 0 ? cells.slice(vi + 1, vi + 3).find((c) => /\d{3,4}p|4K|8K/i.test(c)) : null;
-  if (vid) v.video = vid.replace(/^(Vid[ée]o|Cam[ée]ra arri[èe]re|Support[ée])\s*:\s*/i, "").replace(/\s*;\s*$/, "").trim();
+  const rearEnd = vi >= 0 && /^Arri[èe]re$/i.test(cells[vi + 1] ?? "")
+    ? cells.findIndex((c, i) => i > vi + 1 && /^Avant$/i.test(c)) : -1;
+  // Certaines fiches listent chaque résolution sur sa propre ligne (8K d'abord, puis 4K). Ne pas perdre les modes
+  // suivants, et ne jamais confondre une cadence de ralenti ou de caméra avant avec la capture arrière standard.
+  const normal = rearEnd > vi && rearEnd - vi <= 32
+    ? cells.slice(vi + 2, rearEnd).filter(c => /^(?:Vid[ée]o\s+)?(?:8K|4K|1080p|720p)\b/i.test(c) && !/ralenti|acc[ée]l[ée]r[ée]|timelapse|EIS|OIS|dolby vision/i.test(c))
+    : [];
+  const modes = [...new Set([vid, ...normal].filter((c): c is string => !!c))];
+  if (modes.length) v.video = modes.map(c => c.replace(/^(Vid[ée]o|Cam[ée]ra arri[èe]re|Support[ée])\s*:\s*/i, "").replace(/\s*;\s*$/, "").trim()).join(" ; ");
 
   const network = t.match(/R[ée]seau (?:cellulaire|celullaire) \|(.*?)\| (?:Connectivit[ée]|Wi-Fi)/i)?.[1] ?? "";
   if (/5G NR|5G ?: ?(?:SA|NSA|n\d)/i.test(network || t) || /\b5G\b/.test(modelName)) v.five_g = true;

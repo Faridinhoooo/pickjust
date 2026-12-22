@@ -18,6 +18,8 @@ import { usedLinks } from "@/lib/shop-links";
 import type { MediaRow, UsedMarketOption } from "@/lib/queries";
 import { concessions, explainChoices, le } from "@/lib/explain";
 import { reviewChoices } from "@/lib/review";
+import { approvedReview } from "@/components/ApprovedReview";
+import { buyerPoints } from "@/lib/buyerBrief";
 import { toParams, withPatch } from "@/lib/answers";
 import { PriceTag } from "@/components/PriceTag";
 import { DATED_LABELS } from "@/lib/dated-prices";
@@ -346,6 +348,8 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
           const href = ficheHref(c);
           const item = ex.items[i];
           const rv = reviews[i];
+          const editorial=approvedReview(c.model.id);
+          const buyerNotes=buyerPoints({id:c.model.id,name:c.model.name,release:c.model.release_date,specs:sp,formFactor:c.model.form_factor,condition:c.offer.condition,editorial},answers.priorities,answers.size);
           return (
             <PodiumCard key={c.model.id} count={choices.length} index={i} model={c.model} unranked={leads}>
                 <Link href={href} tabIndex={-1} aria-hidden className={`pj-product block mx-auto overflow-hidden rounded-2xl ${first ? "w-[166px] sm:w-[178px]" : "w-[144px]"} aspect-[4/5]`}>
@@ -368,6 +372,11 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                     </p>
                   )}
                   {rv.verdict && <p className={`pj-verdict ${first ? "text-[1.15rem]" : ""}`}>{rv.verdict}</p>}
+                  {editorial && buyerNotes.length>0 && <section className="grid gap-2 text-sm leading-relaxed rounded-xl border border-line bg-panel p-3" aria-label="Avis GuidePhone selon tes priorités" data-buyer-advice="true">
+                    <p className="font-bold">L’avis GuidePhone pour toi</p>
+                    {buyerNotes.map(point=><p key={point.label}><b>{point.label} :</b> {point.text}</p>)}
+                    <details className="text-xs text-muted"><summary className="cursor-pointer min-h-8">Sources et avis complet</summary><ul className="flex flex-wrap gap-x-3">{editorial.sources.map(source=><li key={source.url}><a className="underline inline-flex items-center min-h-11" href={source.url}>{source.name}</a></li>)}</ul><Link href={href} className="underline inline-flex items-center min-h-11">Lire l’avis complet</Link></details>
+                  </section>}
                   {rv.pros.length > 0 && (
                     <div>
                       <p className="pj-review-label">Ce qu&apos;on aime</p>
@@ -385,7 +394,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                       <div key={nt.key} className="pj-note">
                         <dt>{nt.label}</dt>
                         <dd className="pj-note-bar" aria-hidden><span style={{ width: `${(nt.value ?? 0) * 10}%` }} /></dd>
-                        <dd className="pj-note-val">{nt.value === null ? <span className="text-muted">{nt.estimate ? "non mesurée" : "non évalué"}</span> : <>{nt.value}<span className="text-muted">/10</span></>}</dd>
+                        <dd className="pj-note-val">{nt.value === null ? <span className="text-muted">{nt.key==="autonomie" ? "non notée" : nt.estimate ? "non mesurée" : "non évalué"}</span> : <>{nt.value}<span className="text-muted">/10</span></>}</dd>
                       </div>
                     ))}
                   </dl>
