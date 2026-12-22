@@ -8240,6 +8240,1049 @@ const reviews = new Map<string, Review>([
         }
       ]
     }
+  ],
+  [
+    "honor-magic9-pro-max",
+    {
+      "summary": "Un flagship 2026 conçu pour l’image et le multimédia grâce à sa collaboration ARRI et à sa grande batterie. À distinguer de la version Magic9 Pro.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Digital Camera World apprécie le capteur principal et le zoom, mais le grand-angle reste moins précis. PhoneArena relève également un écart de qualité entre les différents modules."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Digital Camera World apprécie les fonctions cinéma ARRI et la capture jusqu’en 4K 120 i/s, ARRI jusqu’à 60 i/s. PhoneArena souligne néanmoins des problèmes de qualité vidéo dans son essai : comparez les résultats, pas seulement la fiche."
+        },
+        {
+          "label": "Autonomie",
+          "text": "PhoneArena teste la version 8 000 mAh et mesure 28 h 50 de navigation. Digital Camera World indique 7 030 mAh pour la version européenne : ne pas transposer ce résultat sans vérifier la variante."
+        }
+      ],
+      "advice": "Vous filmez en réglant vos couleurs et en montant vos séquences ? Les modes ARRI sont un vrai argument. Si vous voulez plutôt filmer immédiatement sans réglage, comparez aux meilleurs vidéophones de 2026, notamment l’iPhone 18 Pro Max.",
+      "sources": [
+        {
+          "name": "PhoneArena",
+          "url": "https://www.phonearena.com/reviews/honor-magic-9-pro-max-review_id8097"
+        },
+        {
+          "name": "Digital Camera World",
+          "url": "https://www.digitalcameraworld.com/tech/android-phones/honor-magic-9-pro-max-review"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-e15",
+    {
+      "summary": "Un smartphone 4G premier prix de 2025 prévu pour les tâches basiques, avec un grand écran et des haut-parleurs stéréo.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "TechAdvisor trouve le capteur principal de 32 MP suffisant pour un appareil aussi peu coûteux. Il ne faut toutefois pas attendre la souplesse ou la précision d’un téléphone plus onéreux."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La fiche Motorola indique la Full HD à 30 i/s devant comme derrière. Il suffit pour partager un court souvenir ou se filmer en bonne lumière sans exiger la 4K."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 5 200 mAh tient 15 h 15 sous PCMark dans le test TechAdvisor. L’usage léger peut durer davantage ; la recharge est à comparer selon le bloc utilisé."
+        }
+      ],
+      "advice": "Un bon choix à très petit prix pour communiquer, écouter des contenus et naviguer légèrement. Ne le choisissez pas pour jouer ou faire du montage.",
+      "sources": [
+        {
+          "name": "TechAdvisor",
+          "url": "https://www.techadvisor.com/article/2823464/motorola-moto-e15-review.html"
+        },
+        {
+          "name": "PC-WELT",
+          "url": "https://www.pcwelt.de/article/3036583/motorola-moto-e15-test.html"
+        },
+        {
+          "name": "Motorola – fiche technique",
+          "url": "https://motorola-global-en-uk--uat.custhelp.com/app/answers/detail/a_id/184469"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g05",
+    {
+      "summary": "Un téléphone 4G de 2025 à prix minimal dont la durée de batterie est convaincante, avec un écran moins défini et de modestes performances.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "CHIP juge les photos diurnes utilisables, mais la caméra reste moyenne. Le capteur principal de 50 MP est adapté à la prise de vue simple, pas aux gros plans ou à la nuit."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il enregistre en Full HD à 30 i/s selon CHIP et Notebookcheck ; il suffit pour de petits souvenirs bien éclairés."
+        },
+        {
+          "label": "Autonomie",
+          "text": "CHIP obtient plus de 21 h d’utilisation continue avec 5 200 mAh. L’endurance est intéressante à son prix ; vérifiez l’usure en occasion."
+        }
+      ],
+      "advice": "À envisager si le budget est serré et la batterie essentielle. Vérifiez le suivi logiciel restant, car le modèle est déjà ancien.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Motorola-Moto-G05-smartphone-review-The-most-attractive-budget-phone-now-with-a-50-MP-camera.978351.0.html"
+        },
+        {
+          "name": "CHIP",
+          "url": "https://www.chip.de/test/Motorola-Moto-G05-im-Test_186025394.html"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g06",
+    {
+      "summary": "Un téléphone 4G économique de 2025 qui privilégie la simplicité, un grand écran lumineux et l’endurance, plutôt que la réactivité.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck obtient des clichés utilisables du capteur principal en bonne lumière ; en mode haute résolution il devient moins sensible. Les selfies ont un rendu un peu froid."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le modèle limite ses clips à la Full HD à 30 i/s à l’avant comme à l’arrière, ce qui correspond à un usage de souvenirs simples."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 5 200 mAh tient 16 h 42 en navigation Wi-Fi chez Notebookcheck. La recharge 10 W reste très lente."
+        }
+      ],
+      "advice": "À choisir à tarif très bas pour les tâches essentielles. Si la batterie est votre priorité, comparez le G06 Power ; pour plus de fluidité, envisagez un autre modèle.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Motorola-Moto-G06-smartphone-test-Large-discount-phone-with-a-premium-look.1164713.0.html"
+        },
+        {
+          "name": "TechAdvisor",
+          "url": "https://www.techadvisor.com/article/2940159/motorola-moto-g06-review.html"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g06-power",
+    {
+      "summary": "Une version abordable de 2025 axée sur la batterie, bien qu’elle ne domine pas tous les essais d’autonomie et reste peu puissante.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "TechAdvisor trouve le rendu du capteur principal naturel en lumière favorable, mais il manque de contraste et de détail dans les lieux sombres. Pas de zoom optique."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Les vidéos Full HD à 30 i/s conviennent à des clips simples lorsqu’il y a assez de lumière. Pas de mode 4K."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Avec 7 000 mAh, TechAdvisor trouve l’endurance remarquable en usage courant ; le Labo Fnac juge son résultat seulement correct dans son protocole plus exigeant. Ne pas confondre les scénarios."
+        }
+      ],
+      "advice": "À considérer si votre usage est léger et la batterie prioritaire. Comparez au G37 Power ou au Redmi 15 pour des mesures d’endurance mieux adaptées à votre usage.",
+      "sources": [
+        {
+          "name": "TechAdvisor",
+          "url": "https://www.techadvisor.com/article/2957377/motorola-moto-g06-power-review.html"
+        },
+        {
+          "name": "Labo Fnac",
+          "url": "https://leclaireur.fnac.com/test/672606-test-labo-du-motorola-moto-g06-power-ni-tres-performant-ni-tres-endurant-une-reference-entre-deux-eaux/"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g15",
+    {
+      "summary": "Un smartphone 4G économique de 2025 qui se distingue par la présence d’un grand-angle et une endurance correcte pour le prix.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck apprécie les images pour une consultation sur écran de téléphone, mais observe des zones sombres pauvres en détails. Le grand-angle donne un cadrage différent et les selfies restent modestes."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il filme en Full HD à 30 i/s et ne peut pas changer d’objectif pendant un enregistrement selon le laboratoire."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Les 5 200 mAh tiennent près de 17 h en Wi-Fi chez Notebookcheck et peuvent durer deux jours en usage normal. Charge 18 W."
+        }
+      ],
+      "advice": "À choisir pour un appareil simple et polyvalent à petit prix. Pour le jeu ou les vidéos 4K, comparez des modèles plus puissants.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/A-stylish-bargain-Motorola-Moto-G15-smartphone-review.997054.0.html"
+        },
+        {
+          "name": "TechAdvisor",
+          "url": "https://www.techadvisor.com/article/2602426/motorola-moto-g15-review.html"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g15-power",
+    {
+      "summary": "Un téléphone 4G abordable de 2025 conçu pour une réserve de batterie plutôt que des performances fluides et des fonctions photo avancées.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Android Planet trouve les photos du capteur principal de 50 MP correctes mais un peu ternes de jour. Le grand-angle de 5 MP se montre peu détaillé et parfois surexposé ; utile seulement pour gagner du recul."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Frandroid indique la Full HD à 30 i/s. Ce format est bon pour de petits clips bien éclairés, mais si vous voulez filmer en mouvement ou en haute définition, comparez un appareil mieux équipé."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Android Planet constate environ deux jours d’usage avec les 6 000 mAh et un matériel peu gourmand. Ce résultat était obtenu sur un exemplaire neuf."
+        }
+      ],
+      "advice": "Choisissez-le si vous voulez surtout éviter de recharger tous les soirs. Si vous basculez constamment entre les applications, sa lenteur risque de vous agacer : un Moto G plus puissant conviendra mieux.",
+      "sources": [
+        {
+          "name": "Android Planet",
+          "url": "https://www.androidplanet.nl/reviews/motorola-moto-g15-power-review/"
+        },
+        {
+          "name": "Tweakers",
+          "url": "https://tweakers.net/reviews/12924/motorola-moto-g-veel-telefoons-voor-weinig.html"
+        },
+        {
+          "name": "Frandroid – fiche technique",
+          "url": "https://www.frandroid.com/produits/smartphones/motorola/2445998-motorola-moto-g15-power"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g17",
+    {
+      "summary": "Une entrée de gamme 4G de 2026 dotée d’un écran Full HD mais qui reste modeste en réactivité et en captation vidéo.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Expert Reviews trouve les couleurs agréables et l’exposition généralement correcte, mais constate un manque de détails et du bruit dans les ciels. Le capteur 50 MP ne suffit pas à en faire un photophone."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La Full HD à 30 i/s à l’avant et à l’arrière donne des clips un peu saccadés avec peu de stabilisation dans l’essai."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Les 5 200 mAh obtiennent 21 h 59 dans le test de lecture vidéo d’Expert Reviews. L’endurance est correcte mais pas exceptionnelle pour le secteur."
+        }
+      ],
+      "advice": "À choisir à tarif très bas pour les tâches légères. Comparez au G56 ou G57 si vous avez besoin de plus de fluidité ou de meilleures vidéos.",
+      "sources": [
+        {
+          "name": "Expert Reviews",
+          "url": "https://www.expertreviews.co.uk/technology/phones/motorola-moto-g17-review"
+        },
+        {
+          "name": "Motorola",
+          "url": "https://motorola-global-en-uk--moli.custhelp.com/app/answers/detail/a_id/191003/~/specifications---moto-g17%2Fg17-power"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g17-power",
+    {
+      "summary": "Une déclinaison économique de 2026 qui mise surtout sur sa batterie et son design, plutôt que sur les performances.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "CHIP juge les photos du capteur principal correctes en journée, tandis que le grand-angle et le zoom perdent nettement en qualité. COMPUTER BILD apprécie les selfies."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La Full HD à 30 i/s est le maximum recensé par Frandroid. Un format suffisant pour de petits souvenirs ; pour les vidéos détaillées, les modèles 2K ou 4K sont plus adaptés."
+        },
+        {
+          "label": "Autonomie",
+          "text": "CHIP et COMPUTER BILD jugent l’endurance de la batterie de 6 000 mAh favorable, malgré des performances et un suivi logiciel modestes. La charge rapide est annoncée à 30 W."
+        }
+      ],
+      "advice": "À privilégier pour des usages simples et une bonne autonomie si le prix est très bas. Regardez le G37 Power pour davantage de réserve.",
+      "sources": [
+        {
+          "name": "COMPUTER BILD",
+          "url": "https://www.computerbild.de/artikel/Tests-Handy-Test-Motorola-Moto-G17-Power-Schick-aber-nicht-empfehlenswert-559d502-41012311.html"
+        },
+        {
+          "name": "CHIP",
+          "url": "https://www.chip.de/test-kaufberatung/handy-zubehoer/motorola-moto-g17-power-im-test_af6e7f53-056e-4e7f-997e-9ee17d4dcba8.html"
+        },
+        {
+          "name": "Frandroid – fiche technique",
+          "url": "https://www.frandroid.com/produits/smartphones/motorola/2960413-motorola-moto-g17-power"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g37",
+    {
+      "summary": "Un smartphone 5G économique de 2026 plutôt bien construit, mais qui abandonne certaines fonctions utiles du Moto G35.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck estime le rendu photo suffisant pour les besoins de base. Le grand-angle a disparu et les selfies ne supportent pas bien un agrandissement important."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le G37 a perdu la capture 4K de son prédécesseur G35. Pour les clips courants, les formats inférieurs suffisent, mais ce recul est important si vous filmez régulièrement."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 5 200 mAh obtient environ une heure de plus que le G35 dans le test Wi-Fi de Notebookcheck. La recharge 20 W dépasse deux heures dans ce même essai."
+        }
+      ],
+      "advice": "Intéressant à petit prix pour la 5G et la messagerie. Un G35 moins cher peut être plus complet, notamment pour l’écran et les possibilités vidéo.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/The-predecessor-might-actually-be-the-better-choice-Motorola-Moto-G37-Smartphone-Review.1355595.0.html"
+        },
+        {
+          "name": "TechAdvisor",
+          "url": "https://www.techadvisor.com/article/3166568/motorola-moto-g37-review.html"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g37-power",
+    {
+      "summary": "Une version du G37 pensée pour ceux qui restent plusieurs jours loin d’un chargeur, avec un écran et un bloc photo simplifiés.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "91mobiles regrette le grand-angle supprimé et les couleurs ternes dans certaines conditions. Le zoom numérique est à limiter aux cadrages modestes."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "L’essai Smartprix indique jusqu’en 2K à 30 i/s : assez pour de courtes séquences, mais sans la souplesse de la 4K. Vérifiez le mode selon la référence et préférez un appui stable."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Gadgets 360 mesure 22 h 24 sous PCMark avec 7 000 mAh ; 91mobiles relève trois jours dans son usage avec quelque dix heures de temps d’écran cumulé. La France annonce également 7 000 mAh."
+        }
+      ],
+      "advice": "À privilégier pour les déplacements prolongés et les appels. Pour un écran plus précis ou davantage de possibilités photo, comparez le G57 Power.",
+      "sources": [
+        {
+          "name": "Gadgets 360",
+          "url": "https://www.gadgets360.com/mobiles/reviews/moto-g37-power-review-11575932"
+        },
+        {
+          "name": "91mobiles",
+          "url": "https://www.91mobiles.com/reviews/moto-g37-power-review/"
+        },
+        {
+          "name": "Smartprix",
+          "url": "https://www.smartprix.com/bytes/moto-g37-power-5g-review-6-things-i-like-4-things-i-wish-were-better/"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g47",
+    {
+      "summary": "Un smartphone 5G de 2026 qui se distingue du G37 par son stockage plus rapide et son capteur de 108 MP, sans devenir un modèle premium.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck juge les clichés suffisants pour un usage courant, mais la netteté et l’exposition restent moyennes. Pas d’ultra grand-angle, ni véritable zoom optique."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Notebookcheck recense la vidéo 1 440p à 30 i/s. C’est utile pour des souvenirs simples, mais la définition de 108 MP en photo ne signifie pas que ce téléphone filme en 4K."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 5 200 mAh tient un peu moins de 18 h en navigation Wi-Fi chez Notebookcheck. La recharge 20 W prend jusqu’à environ deux heures."
+        }
+      ],
+      "advice": "À considérer en promotion si vous privilégiez les usages ordinaires. Pour la photo polyvalente ou un écran de haute définition, regardez un modèle mieux équipé.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Disappointment-at-full-price-but-worth-it-as-a-bargain-Motorola-Moto-G47-Smartphone-Review.1361348.0.html"
+        },
+        {
+          "name": "Motorola France",
+          "url": "https://www.motorola.com/fr/fr/p/phones/moto-g/47/pmipmjs44mz"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g57",
+    {
+      "summary": "Un smartphone 5G de 2025 à ne pas confondre avec le Power, pensé pour une utilisation quotidienne à prix modéré.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "GadgetGuy rappelle la présence d’un capteur principal Sony et d’un grand-angle, mais souligne l’absence de stabilisation optique. Il s’agit du G57 standard, pas du Power."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le modèle 5G de 5 200 mAh est documenté jusqu’en 2K à 30 i/s ou en Full HD 60 i/s. L’absence de stabilisation optique signalée par GadgetGuy invite à tenir le téléphone stable."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Motorola annonce 5 200 mAh et GadgetGuy estime qu’une journée est facilement possible en usage sans forte sollicitation. La version Power dispose de 7 000 mAh."
+        }
+      ],
+      "advice": "À choisir si le grand écran et la 5G vous suffisent. Pour une autonomie supérieure, le G57 Power est le modèle à comparer.",
+      "sources": [
+        {
+          "name": "GadgetGuy",
+          "url": "https://www.gadgetguy.com.au/motorola-moto-g57-review-a-step-backwards/"
+        },
+        {
+          "name": "Motorola",
+          "url": "https://motorolanews.com/motorola-unveils-the-motorola-edge-70-with-an-impossibly-thin-and-incredibly-tough-design-new-moto-g-devices-and-the-moto-buds-bass/"
+        },
+        {
+          "name": "JB Hi-Fi – fiche technique",
+          "url": "https://www.jbhifi.com.au/products/moto-g57-5g-128gb-fluidity-cyan"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-a6k",
+    {
+      "summary": "Un appareil 4G économique de 2026 qui privilégie la capacité de batterie et la simplicité, avec des compromis sur l’écran et les performances.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "ITC constate que les caméras restent basiques. Le capteur principal de 50 MP est adapté aux prises de vue ordinaires, le module monochrome ne remplace ni ultra grand-angle ni zoom optique."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La fiche France et ITC indiquent la Full HD à 30 i/s à l’avant comme à l’arrière. Pas de mode 4K pour les vidéos détaillées."
+        },
+        {
+          "label": "Autonomie",
+          "text": "ITC considère l’autonomie comme un point fort du modèle testé de 6 100 mAh ; la recharge reste relativement lente. L’endurance exacte dépend des usages."
+        }
+      ],
+      "advice": "À privilégier si la batterie et le budget importent plus que la photo et la fluidité. Pour des applications gourmandes, comparez une gamme supérieure.",
+      "sources": [
+        {
+          "name": "ITC",
+          "url": "https://itc.ua/articles/obzor-oppo-a6k-byudzhetnyj-smartfon-s-kompromyssamy/"
+        },
+        {
+          "name": "Oppo France",
+          "url": "https://www.oppo.com/fr/smartphones/series-a/a6k/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-a6x",
+    {
+      "summary": "Un modèle économique destiné aux tâches simples, distinct de la version 5G qui dispose d’une autre puce et d’un équipement photo différent.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le Labo Fnac juge le capteur principal étonnamment convaincant pour le segment. La version 4G française dispose d’un capteur de 13 MP très simple : pas de véritable zoom optique."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La fiche Oppo France annonce des clips jusqu’en Full HD à 30 i/s à l’avant et à l’arrière. Adapté aux souvenirs courants, pas à la 4K."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Le Labo Fnac mesure 16 h 45 dans son protocole sur le A6x, un résultat correct pour les usages simples."
+        }
+      ],
+      "advice": "À retenir pour les messages, appels et usages légers. Si la 5G ou la puissance est importante, comparez au A6x 5G et aux concurrents.",
+      "sources": [
+        {
+          "name": "Labo Fnac",
+          "url": "https://leclaireur.fnac.com/test/673074-test-labo-du-oppo-a6x-une-entree-de-gamme-propre-sur-elle/?origin=fa_labofnac_voirletest"
+        },
+        {
+          "name": "Oppo France",
+          "url": "https://www.oppo.com/fr/smartphones/series-a/a6x/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-a6x-5g",
+    {
+      "summary": "Une entrée de gamme 5G pour les usages quotidiens, à distinguer du A6x 4G et des appareils étrangers de capacité de batterie différente.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le site taïwanais SOGI trouve le module de 50 MP adapté aux souvenirs habituels, mais le traitement devient visible dans les forts contrastes et les scènes de nuit. Pas de zoom optique dédié."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Oppo France annonce la 1080p jusqu’à 60 i/s seulement hors version 4 Go de RAM et 30 i/s en façade. L’essai taïwanais souligne la nécessité de tenir le téléphone stable sans stabilisation optique."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie française est annoncée à 6 100 mAh, celle testée à Taïwan à 6 500 mAh. Les autonomies mesurées à l’étranger ne sont pas directement transposables."
+        }
+      ],
+      "advice": "À choisir pour la 5G et les usages simples si le prix est raisonnable. Vérifiez la variante de mémoire et de batterie avant achat.",
+      "sources": [
+        {
+          "name": "Oppo France",
+          "url": "https://www.oppo.com/fr/smartphones/series-a/a6x-5g/specs/"
+        },
+        {
+          "name": "SOGI",
+          "url": "https://www.sogi.com.tw/articles/reviews-oppo-a6x-5g/6268516"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-find-n6",
+    {
+      "summary": "Un pliant 2026 particulièrement abouti par son écran aux plis peu visibles, ses performances et le bloc photo. Frandroid indiquait qu’il n’était pas prévu pour le marché français à son essai.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid met en avant la configuration principale de 200 MP et le zoom optique 3x. Notebookcheck juge ces deux modules parmi les meilleurs du segment pliable ; grand-angle en retrait."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Les trois caméras arrière proposent la 4K à 60 i/s Dolby Vision, très intéressante pour la polyvalence sur un pliant. La stabilité et la constance restent à comparer avec les meilleurs vidéophones classiques."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid observe une journée entière avec la batterie 6 000 mAh et Notebookcheck mesure une charge complète en 50 min. L’écran interne plus utilisé réduit naturellement l’autonomie."
+        }
+      ],
+      "advice": "Choisissez-le pour travailler sur un grand écran pliable sans transporter de tablette, si la provenance et le SAV sont clairement garantis. Frandroid indiquait qu’il ne serait pas commercialisé officiellement en France à son essai.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/oppo/3031055_voici-pourquoi-il-ne-faut-pas-acheter-loppo-find-n6"
+        },
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Oppo-Find-N6-review-finally-crease-free.1318522.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "poco-c81-pro",
+    {
+      "summary": "Un smartphone premier prix de 2026 destiné aux usages essentiels, avec un grand écran et une batterie généreuse, mais un équipement photo simplifié.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Carisinyal relève un capteur principal de 13 MP convenable pour la journée, mais du bruit dès que la lumière baisse. Pas d’ultra grand-angle ou de macro véritable."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Les caméras avant et arrière sont limitées à la Full HD à 30 i/s selon l’essai et la fiche constructeur, sans 4K."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Le modèle testé de 6 000 mAh atteint 19 h 20 dans PCMark Battery 3.0. La recharge est modeste à 15 W ; vérifier le bloc compatible."
+        }
+      ],
+      "advice": "À envisager pour les appels, les messages et une journée loin du chargeur. Pour des photos riches en détails ou des jeux exigeants, comparez une gamme supérieure.",
+      "sources": [
+        {
+          "name": "Carisinyal",
+          "url": "https://carisinyal.com/review-poco-c81-pro/"
+        },
+        {
+          "name": "POCO",
+          "url": "https://www.po.co/global/product/poco-c81-pro/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "poco-c85",
+    {
+      "summary": "Un appareil premier prix de 2025 axé sur l’autonomie et les usages essentiels, à ne pas confondre avec son homonyme 5G.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "AnalisaTech et iXBT obtiennent des images correctes de jour avec le capteur de 50 MP, mais la netteté chute et du bruit apparaît la nuit. Pas de grand-angle ou de téléobjectif dédiés."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La fiche France annonce la Full HD à 30 i/s avant et arrière. Ce mode convient aux clips simples et aux visios, pas à une captation 4K."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Avec 6 000 mAh, AnalisaTech dépasse une journée en usage modéré, mais relève environ huit heures de temps d’écran en usage lourd avec vidéos et jeux. Charge annoncée à 33 W."
+        }
+      ],
+      "advice": "À choisir si le prix et la batterie priment sur la connectivité 5G ou la photographie. Comparez au Redmi 15C 4G qui vise des usages très proches.",
+      "sources": [
+        {
+          "name": "Xiaomi France",
+          "url": "https://www.mi.com/fr/product/poco-c85/specs/"
+        },
+        {
+          "name": "AnalisaTech",
+          "url": "https://analisatech.com.br/pococ85/"
+        },
+        {
+          "name": "iXBT",
+          "url": "https://www.ixbt.com/live/mobile/obzor-byudzhetnogo-smartfona-poco-c85-c-bolshim-ekranom-69-dyuyma-i-akkumulyatorom-na-6000-mah.html"
+        }
+      ]
+    }
+  ],
+  [
+    "poco-c95-pro",
+    {
+      "summary": "Un smartphone 4G économique de 2026 conçu pour l’endurance et les tâches simples. Les caractéristiques sont documentées, mais aucun essai indépendant complet du modèle exact n’a pu être confirmé.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Xiaomi indique un capteur principal de 50 MP et un module auxiliaire. L’équipement vise les souvenirs usuels ; la qualité nocturne ou la rapidité de mise au point ne sont pas établies par un test indépendant."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La fiche France indique une capture Full HD à 30 i/s à l’avant comme à l’arrière, sans 4K. La qualité réelle de stabilisation n’est pas vérifiée."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie annoncée de 7 500 mAh et la charge 45 W sont prometteuses à ce prix. Faute de mesures indépendantes, aucune durée d’utilisation précise n’est garantie."
+        }
+      ],
+      "advice": "Si vous cherchez surtout un téléphone abordable à recharger moins souvent, sa batterie de grande capacité mérite votre attention. Si vous voulez une autonomie réellement mesurée, le Redmi 17 dispose déjà d’un essai indépendant.",
+      "sources": [
+        {
+          "name": "Xiaomi France",
+          "url": "https://www.mi.com/fr/product/poco-c95-pro/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "realme-c100",
+    {
+      "summary": "Une entrée de gamme 5G de 2026 à la conception renforcée, axée sur l’endurance plus que la qualité de l’écran ou des caméras.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Les Numériques trouve les couleurs globalement fidèles de jour, mais relève une légère surexposition, des artefacts et des détails moins fins en bord d’image. Le bloc photo est très simple."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La Full HD à 30 i/s à l’avant comme à l’arrière suffit aux petites vidéos. Les Numériques la juge modeste, ce qui correspond à son segment."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La version 5G européenne de 6 600 mAh tient 20 h 15 en usage mixte viSer chez Les Numériques. Ne pas confondre avec la variante 4G étrangère de 8 000 mAh."
+        }
+      ],
+      "advice": "À considérer pour les déplacements, les appels et une longue durée sans prise. Pour un meilleur écran et davantage de possibilités photo, comparez au Redmi Note 15 5G.",
+      "sources": [
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/realme-c100-5g-p78374/test.html"
+        },
+        {
+          "name": "Realme Europe",
+          "url": "https://www.realme.com/eu/realme-c100-5g/specs"
+        }
+      ]
+    }
+  ],
+  [
+    "realme-note-50",
+    {
+      "summary": "Un modèle 4G premier prix de 2024 conçu pour la messagerie et les appels, avec un matériel simple et un écran de grande taille.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Canaltech obtient des clichés raisonnables dans les endroits bien éclairés. L’équipement est basique et ne vise pas le zoom ou la nuit."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le capteur arrière enregistre en Full HD à 30 i/s, mais Canaltech relève une stabilisation faible et des pertes de mise au point en mouvement. Le capteur avant est limité à 720p selon Realme."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie est de 5 000 mAh, mais Canaltech se dit déçu de l’autonomie dans son essai d’usage mixte. Ne pas déduire une durée garantie de la seule capacité."
+        }
+      ],
+      "advice": "À considérer uniquement pour un budget très réduit et des usages essentiels. Vérifiez l’état de batterie et les mises à jour restantes, notamment en occasion.",
+      "sources": [
+        {
+          "name": "Canaltech",
+          "url": "https://canaltech.com.br/produto/realme/note-50/analise/"
+        },
+        {
+          "name": "Realme France",
+          "url": "https://www.realme.com/fr/realme-note50/specs"
+        }
+      ]
+    }
+  ],
+  [
+    "redmi-15",
+    {
+      "summary": "Un appareil économique de 2025 axé sur l’autonomie et le grand écran, avec une puce différente de celle du Redmi 15 5G.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck trouve les couleurs assez naturelles en bonne lumière avec le capteur principal, mais les selfies peu détaillés et fortement accentués. Pas d’ultra grand-angle."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le modèle 4G se limite à la Full HD à 30 i/s, devant comme derrière. Il convient aux petits clips, pas au tournage professionnel."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 7 000 mAh est le point fort des essais Notebookcheck, qui place son autonomie parmi les meilleures pour un petit budget. La recharge est annoncée à 33 W."
+        }
+      ],
+      "advice": "Conseillé pour une grande réserve de batterie et un usage simple. Vérifiez le poids et la connectivité : si la 5G compte, choisissez plutôt le Redmi 15 5G.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Outstanding-battery-life-for-EUR150-Xiaomi-Redmi-15-4G-review.1212514.0.html"
+        },
+        {
+          "name": "Xiaomi Global",
+          "url": "https://www.mi.com/global/product/redmi-15/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "redmi-15c",
+    {
+      "summary": "Un appareil d’entrée de gamme de 2025 conçu pour un petit budget, un grand écran et une bonne autonomie, distinct du modèle 5G.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck juge le capteur principal adapté aux clichés simples plutôt qu’à la photographie spécialisée. Le bloc photo manque de cadrages variés et de détail en conditions difficiles."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il filme jusqu’en 1080p à 30 i/s, devant comme derrière. Pour des souvenirs plus ambitieux et la stabilisation en mouvement, envisagez une gamme supérieure."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 6 000 mAh est jugée très endurante par Notebookcheck et la charge 33 W constitue un atout à prix modéré."
+        }
+      ],
+      "advice": "Bon choix pour lire, appeler et regarder des vidéos à petit prix, à condition que la 4G vous suffise. Si vous photographiez souvent vos enfants en mouvement, préférez un modèle plus réactif.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Xiaomi-Redmi-15C-4G-smartphone-review-Ideal-second-phone-with-120-Hz-display-audio-jack.1147375.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "redmi-17",
+    {
+      "summary": "Une entrée de gamme grand format qui privilégie sa gigantesque batterie et un tarif contenu plutôt que la réactivité ou la 5G.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Stuff trouve le capteur principal utilisable pour les photos ordinaires, mais le rendu des selfies trop lumineux et peu fidèle. Le mode Pro peut aider à maîtriser certains réglages."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La fiche Xiaomi annonce 1080p à 30 i/s à l’avant et à l’arrière ; il s’agit d’un téléphone pour des séquences simples, sans ambition de vidéo 4K."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie 7 500 mAh tient largement la journée durant l’essai Stuff, avec une recharge complète en environ 1 h 20. Ce résultat porte sur le modèle 4G testé."
+        }
+      ],
+      "advice": "À privilégier si la batterie et le prix comptent plus que la fluidité ou les photos. Pour la 5G, comparez au Redmi 17 5G, dont la puce est différente.",
+      "sources": [
+        {
+          "name": "Stuff",
+          "url": "https://stuff.co.za/2026/10/20/xiaomi-redmi-17-4g-review-chunky-champ-4k/"
+        },
+        {
+          "name": "Xiaomi Global",
+          "url": "https://www.mi.com/global/product/redmi-17/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "redmi-a7-pro",
+    {
+      "summary": "Un grand smartphone 4G premier prix de 2026 dont la batterie et les fonctions essentielles sont plus importantes que les caméras.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Lowyat relève une qualité photo modeste, surtout lors des agrandissements. Le capteur principal est prévu pour les souvenirs simples, pas les prises de vue exigeantes."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Xiaomi France indique la Full HD à 30 i/s devant comme derrière. Ce modèle est adapté aux petites séquences et visios, pas à l’enregistrement 4K."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Lowyat a obtenu près de 28 heures de lecture vidéo continue, mais guère plus d’une journée avec un usage modéré à intense. Le partage de connexion consomme beaucoup et la recharge se révèle lente dans cet essai."
+        }
+      ],
+      "advice": "Intéressant pour un premier smartphone à budget minimal. Si vous privilégiez des photos détaillées ou une haute réactivité, comparez les Redmi Note.",
+      "sources": [
+        {
+          "name": "Lowyat",
+          "url": "https://www.lowyat.net/2026/389573/redmi-a7-pro-review/"
+        },
+        {
+          "name": "Xiaomi France",
+          "url": "https://www.mi.com/fr/product/redmi-a7-pro/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "redmi-note-15",
+    {
+      "summary": "Un smartphone économique de 2026 qui met l’accent sur un bel écran OLED et le streaming. Il ne faut pas lui attribuer les performances du Note 15 5G.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid juge le capteur principal adapté aux usages sans exigence particulière, mais l’équipement est très simple : le bloc ne permet pas de varier facilement les cadrages."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Xiaomi France annonce la Full HD jusqu’à 60 i/s sur le capteur arrière. Pas de mode 4K : adapté aux clips courants, pas aux vidéos demandant une forte définition."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Malgré 6 000 mAh, Frandroid mesure 12 h 51 sous PCMark, résultat correct mais moyen parmi les smartphones testés. La capacité ne fait donc pas tout."
+        }
+      ],
+      "advice": "Adapté à la lecture, les réseaux sociaux et les petits budgets. Si vous privilégiez l’autonomie ou la photo, comparez la version 5G et les Pro.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/xiaomi/2969643_jai-teste-un-smartphone-4g-en-2026-et-il-est-loin-detre-ridicule-xiaomi-redmi-note-15-4g"
+        },
+        {
+          "name": "PhoneArena",
+          "url": "https://www.phonearena.com/reviews/xiaomi-redmi-note-15-4g-review_id7820"
+        },
+        {
+          "name": "Xiaomi France",
+          "url": "https://www.mi.com/fr/product/redmi-note-15/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "redmi-note-15-pro",
+    {
+      "summary": "Un milieu de gamme de 2026 sans 5G, mais doté d’un bel écran, d’une forte autonomie et d’un capteur de 200 MP. À distinguer du 15 Pro 5G.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck obtient des clichés corrects en journée mais observe une perte de finesse et des couleurs un peu ternes. Le grand-angle de 8 MP est un complément modeste."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Xiaomi annonce une capture Full HD jusqu’à 60 i/s sur le capteur arrière. Notebookcheck juge ses séquences stabilisées correctes, mais relevait une cadence maximale de 30 i/s dans son essai ; pas de 4K."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Les 6 500 mAh donnent une autonomie supérieure à la moyenne : Notebookcheck relève 20,3 h de navigation Wi-Fi et une charge complète en 1 h 20 avec 45 W."
+        }
+      ],
+      "advice": "À considérer pour l’écran et la batterie, si la 4G suffit. Si les vidéos 4K et la puissance sont importantes, comparez le modèle 5G.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Xiaomi-Redmi-Note-15-Pro-smartphone-review-Pro-even-without-5G.1243402.0.html"
+        },
+        {
+          "name": "PhoneArena",
+          "url": "https://www.phonearena.com/reviews/redmi-note-15-pro-4g-review_id7813"
+        },
+        {
+          "name": "Xiaomi France",
+          "url": "https://www.mi.com/fr/product/redmi-note-15-pro/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "redmi-note-17",
+    {
+      "summary": "Une entrée de gamme 2026 spectaculaire par la taille de l’écran OLED et de la batterie, mais qui recule sur la photo et la rapidité face au Note 15 4G.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Smartzone trouve le capteur principal de 50 MP convenable en journée et pour les portraits, mais beaucoup plus faible en basse lumière que ses prédécesseurs. Les selfies manquent de définition."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le test observe des tremblements marqués en Full HD 30 i/s dès que la main bouge, devant comme derrière. Il vaut mieux filmer avec le capteur principal et un appui stable."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La version 4G testée de 7 700 mAh tient 26 h en PCMark à 60 Hz et 18 h 30 en réglage 120 Hz/adaptatif. Recharge 45 W."
+        }
+      ],
+      "advice": "À choisir si l’écran et les journées loin d’une prise sont essentiels. Pour la photo et la vidéo, un Note 15 4G moins cher ou une version 5G plus complète peut être préférable.",
+      "sources": [
+        {
+          "name": "Smartzone",
+          "url": "https://www.smartzone.de/xiaomi-redmi-note-17-4g-test/"
+        }
+      ]
+    }
+  ],
+  [
+    "samsung-galaxy-a07s",
+    {
+      "summary": "Un Samsung abordable 4G de 2026, prévu pour la messagerie et les usages classiques sans viser la puissance d’un modèle premium.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Allroundreview trouve les images agréables en extérieur avec suffisamment de lumière. Le capteur principal convient aux instantanés ; le zoom et les conditions difficiles restent limités."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture est limitée à 1080p à 30 i/s d’après le test, sans 60 i/s ni 4K. C’est suffisant pour de courts souvenirs bien éclairés."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Samsung annonce 5 000 mAh et la charge 25 W ; Allroundreview estime la capacité adaptée aux usages simples, sans mesure d’autonomie standardisée vérifiée."
+        }
+      ],
+      "advice": "À choisir à petit prix pour l’interface Samsung et les tâches légères. Comparez au Galaxy A08 pour plus de réserve, si les modèles sont vendus dans votre marché.",
+      "sources": [
+        {
+          "name": "Allroundreview",
+          "url": "https://www.allroundreview.com/samsung-galaxy-a07s-review-price-performance-camera-and-battery-life"
+        },
+        {
+          "name": "Samsung",
+          "url": "https://www.samsung.com/pk/smartphones/galaxy-a/galaxy-a07s-black-64gb-sm-a077fzkdpkd/"
+        }
+      ]
+    }
+  ],
+  [
+    "samsung-galaxy-a08",
+    {
+      "summary": "Un Samsung économique de 2026 qui améliore l’endurance et le confort multimédia face au A07, sans bouleverser la qualité photo.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "GadgetByte Nepal préfère parfois ses couleurs plus vives, mais compare favorablement le A07 en contre-jour et en finesse des détails. Le nouveau modèle n’est donc pas supérieur dans toutes les situations."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture Full HD à 30 i/s se montre agréable si l’on tient le téléphone immobile. Le test relève un cadrage plus large et de meilleures couleurs pour les selfies vidéo face au A07."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Les 6 000 mAh permettent environ un jour et demi à deux jours durant l’essai du modèle népalais. La puissance de recharge reste à 25 W."
+        }
+      ],
+      "advice": "À envisager pour un premier smartphone ou les appels et réseaux sociaux. Vérifiez la variante locale avant achat ; pour la photo de nuit, ciblez une gamme supérieure.",
+      "sources": [
+        {
+          "name": "GadgetByte Nepal",
+          "url": "https://www.gadgetbytenepal.com/samsung-galaxy-a08-review/"
+        },
+        {
+          "name": "Samsung",
+          "url": "https://www.samsung.com/bd/smartphones/galaxy-a/galaxy-a08-green-64gb-sm-a085fzgdbkd/"
+        }
+      ]
+    }
+  ],
+  [
+    "samsung-galaxy-a17",
+    {
+      "summary": "Un Samsung abordable de 2025 avec écran AMOLED et caméra stabilisée, mais dont la 4G et les modestes performances limitent l’intérêt pour les usages exigeants.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck apprécie la présence d’un capteur principal stabilisé et de plusieurs cadrages, rares à ce prix. L'ultra grand-angle et le macro ont une faible résolution."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture vidéo reste limitée en Full HD à 30 i/s. La stabilisation optique sur le capteur principal aide au quotidien, sans transformer le modèle en vidéophone 4K."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Le Labo Fnac mesure environ 12 h selon son protocole sur le A17 ; Notebookcheck juge l’endurance du modèle 4G moyenne face à ses concurrents. Sa batterie fait 5 000 mAh."
+        }
+      ],
+      "advice": "À considérer si vous appréciez l’interface et le suivi Samsung. Pour jouer, filmer en 4K ou maximiser l’autonomie, comparez des modèles mieux adaptés.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Samsung-Galaxy-A17-4G-smartphone-test-Unusually-well-equipped-budget-phone.1146414.0.html"
+        },
+        {
+          "name": "Labo Fnac",
+          "url": "https://leclaireur.fnac.com/test/658315-test-labo-du-samsung-galaxy-a17-une-entree-de-gamme-pleine-de-qualites/"
+        }
+      ]
+    }
+  ],
+  [
+    "samsung-galaxy-a18",
+    {
+      "summary": "Un Samsung de 2026 aux fondamentaux agréables, notamment écran OLED et suivi logiciel, mais dont la réactivité reste celle de l’entrée de gamme.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid juge le capteur principal acceptable de jour et observe une baisse du piqué la nuit. L’ultra grand-angle et les selfies sont surtout adaptés à un petit écran ou aux réseaux sociaux."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La Full HD à 30 i/s est le maximum indiqué. Frandroid juge la capture limitée, donc ne le choisissez pas si vous filmez fréquemment en haute qualité."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Avec 5 000 mAh, Frandroid obtient 13 h 30 sous PCMark à 250 nits et fréquence 60 Hz, un résultat satisfaisant pour un usage courant."
+        }
+      ],
+      "advice": "À retenir pour regarder des contenus, les messages et une longue durée de suivi. Comparez au A17 si le prix est sensiblement inférieur.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/samsung/3321293_test-du-samsung-galaxy-a18-4g-a-la-fois-plus-cher-et-moins-bien-que-son-predecesseur"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/samsung-galaxy-a18-p79115/test.html"
+        }
+      ]
+    }
   ]
 ]);
 
