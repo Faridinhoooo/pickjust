@@ -5100,6 +5100,1560 @@ const reviews = new Map<string, Review>([
         }
       ]
     }
+  ],
+  [
+    "honor-400-smart-5g",
+    {
+      "summary": "Une entrée de gamme 5G de 2025 conçue pour la durée loin du chargeur, moins pour la photo et le jeu exigeant.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Presse-citron trouve les performances photo modestes, ce qui correspond à un usage de souvenirs simples. Il ne faut pas confondre ce modèle 5G avec le 400 Smart 4G dont l’équipement photo diffère."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La Full HD est annoncée, sans 4K. Les séquences simples ou visios conviennent mieux à ce téléphone que les clips complexes ou les scènes sombres."
+        },
+        {
+          "label": "Autonomie",
+          "text": "DXOMARK mesure plus de quatre jours dans un scénario modéré d’environ quatre heures d’utilisation quotidienne avec 6 500 mAh. Recharge complète autour de 1 h 27 ; usage réel variable."
+        }
+      ],
+      "advice": "Très pertinent si vous voulez éviter les recharges sans augmenter votre budget. Pour les photos des enfants et les vidéos de vacances, envisagez une gamme supérieure.",
+      "sources": [
+        {
+          "name": "DXOMARK",
+          "url": "https://www.dxomark.com/honor-400-smart-5g-x7d-5g-battery-test/"
+        },
+        {
+          "name": "Presse-citron",
+          "url": "https://www.presse-citron.net/test-honor-400-smart-5g/"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-edge-60-neo",
+    {
+      "summary": "Un milieu de gamme compact de 2025 qui combine endurance, charge sans fil et un téléobjectif, des équipements peu répandus à ce niveau de prix.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck souligne la bonne qualité du zoom optique stabilisé 3x. Le grand-angle de 13 MP est en revanche moins détaillé, et dépasser 5x dégrade le résultat."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La 4K à 30 i/s sur le capteur principal convient à des séquences détaillées, sans offrir la souplesse de la 4K 60 i/s pour les mouvements rapides."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Les 5 000 mAh dépassent 24 h de navigation Wi-Fi chez Notebookcheck, un progrès net sur le 50 Neo. La charge filaire 68 W et sans fil 15 W sont pratiques."
+        }
+      ],
+      "advice": "Un choix intéressant si vous souhaitez un format compact avec du zoom et de la réserve ; pour le jeu intensif, comparez d’autres modèles plus puissants.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Stylish-bargain-smartphone-with-a-premium-feel-Motorola-Edge-60-Neo-review.1179325.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-edge-70-max",
+    {
+      "summary": "Le Max privilégie une énorme réserve d’énergie dans un appareil qui reste relativement maniable, sans tous les attributs photo d’un flagship.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le module de 50 MP offre des images nettes et correctement exposées en journée selon Notebookcheck. Pas de téléobjectif dédié et les détails du grand-angle sont moins convaincants."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le capteur filme jusqu’en 4K 60 i/s. Notebookcheck trouve les séquences nettes avec un son exploitable, ce qui le rend pertinent pour le quotidien."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 7 100 mAh approche 28 heures dans le test Wi-Fi de Notebookcheck. DXOMARK a également consacré un essai à l’endurance."
+        }
+      ],
+      "advice": "À choisir si votre priorité est la batterie et une vidéo polyvalente. Pour les portraits avec zoom optique ou la photo très lointaine, comparez l’Edge 70 Pro.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Motorola-Edge-70-Max-smartphone-review-Record-breaking-battery-life-and-flagship-features-at-a-low-price.1430009.0.html"
+        },
+        {
+          "name": "DXOMARK",
+          "url": "https://www.dxomark.com/motorola-edge-70-max-battery-test/"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-edge-70-pro",
+    {
+      "summary": "Un smartphone fin et polyvalent qui associe un équipement photo plus souple que celui du Max à une très bonne endurance.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck confirme des images détaillées dans différentes situations et un vrai zoom, utile pour cadrer des personnes ou des sujets éloignés. Un point fort de ce Motorola."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "En 4K à 60 i/s, le laboratoire relève une bonne continuité de la mise au point et des séquences réussies même dans des pièces moins éclairées."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Les 6 500 mAh du modèle testé tiennent 21 h 37 en navigation Wi-Fi. Le jeu soutenu peut entraîner chauffe et baisse de performance, malgré la bonne endurance courant."
+        }
+      ],
+      "advice": "À retenir pour une utilisation multimédia et photo polyvalente, si le format fin compte. Pour le jeu intensif durable, comparez les performances soutenues.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Slim-phone-with-powerful-cameras-and-long-battery-life-but-one-major-drawback-Motorola-Edge-70-Pro-smartphone-review.1342446.0.html"
+        },
+        {
+          "name": "PhoneArena",
+          "url": "https://www.phonearena.com/reviews/motorola-edge-70-pro-review_id7968"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g57-power",
+    {
+      "summary": "Un téléphone abordable axé sur les journées loin d’une prise, avec un équipement suffisant pour la navigation, la messagerie et les médias.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck juge le grand-angle utile pour les paysages, mais les détails se perdent en agrandissant. La caméra avant donne des selfies satisfaisants sans excellente gestion des contrastes."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le capteur principal de 50 MP enregistre jusqu’en 1 440p à 30 i/s. C’est une évolution bienvenue, mais cela ne le transforme pas en vidéophone 4K."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 7 000 mAh dépasse 20 h en Wi-Fi chez Notebookcheck ; le Redmi 15 5G fait légèrement mieux dans le même essai. La recharge 30 W prend jusqu’à 1 h 45."
+        }
+      ],
+      "advice": "Conseillé pour une forte autonomie sans grand budget. Comparez au Redmi 15 5G si la durée loin du chargeur est votre priorité absolue.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Huge-battery-and-sleek-design-Is-that-still-enough-against-Xiaomi-and-rivals-Motorola-Moto-G57-Power-review.1221966.0.html"
+        },
+        {
+          "name": "Root Nation",
+          "url": "https://root-nation.com/fr/gadgets-fr/smartphones-fr/fr-motorola-moto-g57-power-review/"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g67",
+    {
+      "summary": "Un smartphone économique agréable pour les médias grâce à son écran AMOLED lumineux, mais limité par des performances modestes.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck juge le capteur principal correct sans être remarquable, et les selfies plutôt réussis. L’ultra grand-angle donne du recul mais n’est pas destiné aux agrandissements exigeants."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Motorola et Notebookcheck indiquent le 2K à 30 i/s ou la Full HD à 60 i/s. Les Numériques recense la Full HD dans son essai. Dans tous les cas, pas de 4K."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Notebookcheck mesure plus de 20 heures en Wi-Fi avec la batterie de 5 200 mAh. La recharge est annoncée à 30 W."
+        }
+      ],
+      "advice": "Bon choix pour lire, regarder des vidéos et communiquer avec un budget serré. Si la réactivité et le jeu sont prioritaires, comparez les concurrents plus puissants.",
+      "sources": [
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/motorola-moto-g67-p77830/test.html"
+        },
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Remarkably-bright-with-strong-battery-life-but-short-on-power-Motorola-Moto-G67-smartphone-review.1275814.0.html"
+        },
+        {
+          "name": "Motorola",
+          "url": "https://motorola-global-en-uk--uat.custhelp.com/app/answers/detail/a_id/191005"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g77",
+    {
+      "summary": "Une proposition abordable à grand écran AMOLED particulièrement lumineux, avec de bons haut-parleurs et une autonomie tout à fait convaincante.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Expert Reviews apprécie le capteur de 108 MP en lumière favorable. Le grand-angle de 8 MP rend moins de détails et la puce modeste peut ralentir la prise de photos rapprochées."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "L’enregistrement atteint 1 440p plutôt que 4K. Pour les petits clips, c’est supérieur à la Full HD ; pour la création vidéo, Amateur Photographer relève cette limite."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Expert Reviews mesure 27 h 38 en lecture vidéo en boucle ; Notebookcheck mesure près de 20 h en Wi-Fi. Ce sont deux usages distincts, tous deux favorables."
+        }
+      ],
+      "advice": "Conseillé pour consommation multimédia et usage courant. Pour des photos en rafale, de la vidéo 4K et du jeu, un G86 ou un autre modèle plus puissant peut être préférable.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Motorola-Moto-G77-Smartphone-Review-The-brightest-mid-range-AMOLED-phone-is-elegant-and-slim.1239294.0.html"
+        },
+        {
+          "name": "Expert Reviews",
+          "url": "https://www.expertreviews.co.uk/technology/phones/motorola-moto-g77-review"
+        },
+        {
+          "name": "Amateur Photographer",
+          "url": "https://amateurphotographer.com/review/moto-g77-review/"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-moto-g87",
+    {
+      "summary": "Un Moto G doté d’un superbe écran et de fonctions photo intéressantes sur le papier, mais moins convaincant en puissance que son positionnement ne le suggère.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "TechAdvisor trouve le rendu nocturne peu artificiel mais peu détaillé. Notebookcheck juge le grand-angle seulement passable ; les selfies sortent mieux dans son essai."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Motorola annonce le 2K à 30 i/s ou la Full HD à 60 i/s sur la caméra principale. Le format 4K manque à l’appel : ne pas confondre les 200 MP photo avec la qualité vidéo."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 5 200 mAh et la recharge 30 W constituent une base solide ; Notebookcheck retient une endurance correcte, pas une raison de sacrifier toutes les autres performances."
+        }
+      ],
+      "advice": "À envisager si le bel écran et la consommation de médias priment. Pour les gros jeux et les vidéos 4K, comparez des concurrents à un prix similaire.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Maximum-brightness-AMOLED-but-brutal-performance-drops-Review-of-the-Motorola-Moto-G87-smartphone.1303083.0.html"
+        },
+        {
+          "name": "Tech Advisor",
+          "url": "https://www.techadvisor.com/article/3170687/motorola-moto-g87-review.html"
+        },
+        {
+          "name": "Motorola – fiche technique",
+          "url": "https://motorola-global-en-uk--uat.custhelp.com/app/answers/detail/a_id/192858"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-razr-70",
+    {
+      "summary": "Un pliant de poche à deux écrans agréables, conçu pour le confort quotidien davantage que les performances maximales.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid juge le capteur principal efficace en photo, les selfies réussis, mais l’ultra grand-angle de nuit manque de netteté. Le zoom numérique est à garder modéré."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le modèle enregistre en 4K à 30 i/s. Entrouvert, il aide à cadrer sans trépied, mais les prises de vue exigeantes restent le domaine des versions supérieures."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Malgré 4 800 mAh, Frandroid mesure seulement 10 h 22 sous PCMark à fréquence adaptative. La lecture vidéo en Wi-Fi se montre plus favorable dans le même test."
+        }
+      ],
+      "advice": "À choisir pour la compacité pliée, pas pour son rapport performance-prix. Si vous êtes loin d’une prise toute la journée, comparez son endurance à celle d’un smartphone classique.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/motorola/3102267_test-motorola-razr-70-ce-smartphone-pliant-seduit-davantage-par-sa-richesse-fonctionnelle-que-par-sa-fiche-technique"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/motorola-razr-70-p78189/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-razr-70-plus",
+    {
+      "summary": "Un pliant à clapet plus performant que le Razr 70, avec un grand écran externe pour utiliser le téléphone sans l’ouvrir.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "TechRadar apprécie particulièrement les portraits du module principal. La disparition du téléobjectif au profit d’un ultra grand-angle donne plus de recul, mais limite les portraits éloignés."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture jusqu’en 4K est intéressante pour réaliser des plans à l’aide du téléphone entrouvert. Notebookcheck précise que la 8K est réservée à l’Ultra."
+        },
+        {
+          "label": "Autonomie",
+          "text": "TechRadar obtient aisément une journée d’utilisation avec les 4 500 mAh, tandis que Notebookcheck juge l’endurance plus modeste comparée aux autres Razr. Le pliant peut aussi chauffer sous forte charge."
+        }
+      ],
+      "advice": "Choisissez ce modèle pour le format de poche et l’écran externe, pas pour battre les meilleurs téléphones classiques en autonomie ou zoom.",
+      "sources": [
+        {
+          "name": "TechRadar",
+          "url": "https://www.techradar.com/phones/motorola-phones/motorola-razr-plus-2026-review"
+        },
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/All-new-foldable-is-faster-sharper-and-more-stylish-Motorola-Razr-Plus-2026-Razr-70-Plus-Smartphone-Review.1367425.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-razr-70-ultra",
+    {
+      "summary": "Un clapet haut de gamme 2026 qui convainc particulièrement par son endurance améliorée, ses écrans et sa charnière, mais évolue peu face au 60 Ultra.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le module principal réussit les clichés usuels et les selfies avec l’écran externe. COMPUTER BILD regrette l’absence de vrai téléobjectif si l’on veut photographier de loin."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il peut filmer en 8K à 30 i/s ou en 4K à 60 i/s. La position entrouverte facilite les plans fixes et les selfies vidéo ; ces modes ne remplacent pas un zoom optique."
+        },
+        {
+          "label": "Autonomie",
+          "text": "COMPUTER BILD mesure 17 h 33 d’utilisation continue avec 5 000 mAh, supérieur à ses mesures sur le Galaxy Z Flip8. Notebookcheck confirme le progrès d’une génération à l’autre."
+        }
+      ],
+      "advice": "Excellent candidat pour qui veut un petit téléphone plié sans sacrifier trop d’autonomie. Comparez au Razr 60 Ultra si celui-ci est bien moins cher.",
+      "sources": [
+        {
+          "name": "Computer Bild",
+          "url": "https://www.computerbild.de/artikel/Tests-Handy-Motorola-Razr-70-Ultra-Der-flauschige-Dauerlaeufer-im-Test-5987096-42432643.html?sc_cid=10498153"
+        },
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Premium-foldable-barely-has-innovation-yet-still-impresses-Motorola-Razr-Ultra-2026-Razr-70-Ultra-smartphone-review.1353565.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-razr-fold",
+    {
+      "summary": "Ce pliable façon livre est un choix ambitieux pour la lecture, le travail sur grand écran et la réserve de batterie, avec un prix de flagship.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "DXOMARK apprécie les portraits et le détourage naturel. L’équipement est polyvalent pour un pliant, même si les scènes délicates n’égalent pas systématiquement les meilleurs téléphones photo classiques."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La 8K à 30 i/s et la 4K à 120 i/s sont disponibles. Les Numériques relève des surexpositions et une stabilisation parfois irrégulière ; ce n’est donc pas une garantie de vidéo parfaite."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Les Numériques mesure 32 h 11 dans son protocole mixte, dont 28 h 29 en utilisant l’écran ouvert. Une performance remarquable pour un pliant à grand écran à neuf."
+        }
+      ],
+      "advice": "À privilégier si vous utilisez le grand écran pour travailler ou visionner des contenus. Si vous voulez seulement une excellente caméra, un téléphone classique est souvent plus rationnel.",
+      "sources": [
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/motorola-razr-fold-p77721/test.html"
+        },
+        {
+          "name": "DXOMARK",
+          "url": "https://www.dxomark.com/motorola-razr-fold-camera-test/"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-signature",
+    {
+      "summary": "Un haut de gamme fin et léger, nettement plus polyvalent en photo que l’Edge 70 classique. À ne pas confondre avec le Signature 27.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid apprécie le système à trois modules et le véritable zoom 3x, utile pour le portrait et le gros plan. Il reste raisonnable de limiter le zoom numérique dans les scènes difficiles."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le modèle propose notamment la 8K à 30 i/s et la 4K à haute cadence. La polyvalence de cadrage est intéressante, sans présumer d’une supériorité sur les meilleurs vidéophones de 2026."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid mesure 12 h 48 sous PCMark à fréquence adaptative et un peu plus de 24 h en streaming Wi-Fi. Une endurance moyenne en usage mixte, plus favorable en lecture vidéo."
+        }
+      ],
+      "advice": "À retenir pour le design fin et la photo polyvalente. Si l’autonomie est le premier critère, le Signature 27 et d’autres modèles plus récents méritent d’être comparés.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/motorola/2985723_test-du-motorola-signature-on-a-trouve-la-recette-du-smartphone-ultra-fin-ideal"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/motorola-signature-p77718/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "motorola-signature-27",
+    {
+      "summary": "Un haut de gamme 2026 convaincant pour la photo de personnes, la vidéo et l’endurance, y compris si l’on ne souhaite pas choisir un Samsung ou un iPhone.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "DXOMARK apprécie les portraits naturels et le détail du téléobjectif entre 3x et 6x. À très grande distance ou dans une scène presque noire, les meilleurs spécialistes du zoom gardent de l’avance."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La mise au point et l’exposition s’adaptent bien aux changements de scène selon DXOMARK. Dans la pénombre, les déplacements font apparaître davantage de bruit et de flou."
+        },
+        {
+          "label": "Autonomie",
+          "text": "L’essai de Tom’s Guide mesure 23 h 25 en navigation web, un excellent résultat à neuf pour un appareil premium. La durée réelle dépendra des usages."
+        }
+      ],
+      "advice": "À envisager si les portraits, le multimédia et l’endurance comptent autant que la puissance. Pour le zoom très lointain, comparez les concurrents équipés d’optiques dédiées.",
+      "sources": [
+        {
+          "name": "DXOMARK",
+          "url": "https://www.dxomark.com/motorola-signature-27-camera-test/"
+        },
+        {
+          "name": "Tom’s Guide",
+          "url": "https://www.tomsguide.com/phones/motorola-phones/motorola-signature-27-review"
+        }
+      ]
+    }
+  ],
+  [
+    "nothing-phone-4b",
+    {
+      "summary": "Ce Nothing abordable conserve un design distinctif et une très bonne endurance. Pour la photo et la polyvalence, le Phone (4a) mérite d’être comparé.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Les essais trouvent le capteur principal satisfaisant de jour, mais moins convaincant en contre-jour et faible lumière. L’ultra grand-angle est peu détaillé et il n’existe pas de zoom optique."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "TechAdvisor juge les séquences 4K à 30 i/s fluides avec le capteur principal stabilisé. Ce mode est utile pour les souvenirs quotidiens, sans visée professionnelle."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La version européenne de 5 200 mAh affiche plus de 17 h au test PCMark de TechAdvisor ; ne pas lui attribuer la batterie de 6 000 mAh de la variante indienne."
+        }
+      ],
+      "advice": "Bon choix si vous aimez le design Nothing et souhaitez limiter les recharges. Si le (4a) coûte un montant similaire, comparez son zoom et ses performances avant de choisir.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Nice-affordable-but-holding-back-Nothing-Phone-4b-review.1400098.0.html"
+        },
+        {
+          "name": "TechAdvisor",
+          "url": "https://www.techadvisor.com/article/3217551/nothing-phone-4b-review.html"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-a5-pro-5g",
+    {
+      "summary": "Une entrée de gamme robuste de 2025 destinée aux déplacements, à la messagerie et aux longues journées plus qu’à la création de contenus.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "TechAdvisor trouve le zoom numérique très dégradé à son maximum et le traitement des selfies trop prononcé en réglage par défaut. Les clichés simples sont son usage principal."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La fiche française annonce des modes Full HD, sans 4K. Ce téléphone est donc plus à l’aise pour les petites séquences et visios que les films de voyage exigeants."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 5 800 mAh tient une journée complète de streaming, messagerie et audio dans le test TechAdvisor. Charge jusqu’à 45 W avec un équipement compatible."
+        }
+      ],
+      "advice": "À envisager si la robustesse et l’autonomie priment sur les détails photo et la finesse de l’écran. En occasion, vérifiez aussi la batterie.",
+      "sources": [
+        {
+          "name": "Absolute Geeks",
+          "url": "https://www.absolutegeeks.com/reviews/oppo-a5-pro-5g-review-supercharged-power-and-durability-in-a-mid-range-package/"
+        },
+        {
+          "name": "Tech Advisor",
+          "url": "https://www.techadvisor.com/article/2813170/oppo-a5-pro-5g-review.html"
+        },
+        {
+          "name": "Oppo France",
+          "url": "https://www.oppo.com/fr/smartphones/series-a/a5-pro-5g/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-a6-5g",
+    {
+      "summary": "Une entrée de gamme pour les journées chargées et la robustesse, dont les performances peuvent freiner même les tâches ordinaires.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le Labo Fnac juge les photos satisfaisantes pour son segment, sans en faire un appareil photo de voyage spécialisé."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La fiche France annonce la Full HD jusqu’à 60 i/s hors version 4 Go. Les clips simples sont son terrain de jeu ; pas de 4K indiquée."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Le Labo Fnac mesure plus de 22 h selon son protocole, une très bonne endurance à neuf. Le résultat réel change avec le réseau et les applications."
+        }
+      ],
+      "advice": "À privilégier pour les appels, déplacements et messages, si la lenteur occasionnelle ne vous gêne pas. Pour jongler régulièrement entre applications, comparez une gamme supérieure.",
+      "sources": [
+        {
+          "name": "Labo Fnac",
+          "url": "https://leclaireur.fnac.com/test/672609-test-labo-du-oppo-a6-5g-des-performances-insuffisantes-pour-un-usage-confortable/"
+        },
+        {
+          "name": "Oppo France",
+          "url": "https://www.oppo.com/fr/smartphones/series-a/a6-5g/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-a6-pro-5g",
+    {
+      "summary": "Un téléphone de 2025 orienté robustesse et autonomie, avec un écran OLED, mais une puissance modeste.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le Labo Fnac trouve le module principal satisfaisant pour les photos quotidiennes, tandis que le capteur secondaire est plus faible. Un photophone haut de gamme reste préférable de nuit."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture arrière Full HD à 60 i/s est suffisante pour partager des souvenirs. Pas de mode 4K annoncé : comparez un modèle supérieur si la vidéo est une priorité."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Le Labo Fnac mesure près de 18 h sous son protocole ; Geekit confirme la bonne endurance en usage ordinaire. Ne transposez pas les chiffres des variantes étrangères."
+        }
+      ],
+      "advice": "À privilégier pour les déplacements, les appels et l’écran plutôt que pour les jeux exigeants. L’essai du Labo Fnac invite à vérifier si la fluidité vous convient.",
+      "sources": [
+        {
+          "name": "Labo Fnac",
+          "url": "https://leclaireur.fnac.com/test/661549-test-labo-du-oppo-a6-pro-5g-un-smartphone-a-prix-doux-qui-rame-un-peu/?origin=fa_labofnac_voirletest"
+        },
+        {
+          "name": "Geekit",
+          "url": "https://www.geekit.fr/tests/smartphones/5775/oppo-a6-pro-5g-le-smartphone-increvable-qui-tient-deux-jours"
+        },
+        {
+          "name": "Oppo France",
+          "url": "https://www.oppo.com/fr/smartphones/series-a/a6-pro-5g/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-a7-pro-5g",
+    {
+      "summary": "Un milieu de gamme axé sur la robustesse, l’écran et les journées loin d’une prise, plutôt que sur la photographie ou les jeux exigeants.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Mobilsiden apprécie le capteur principal en bonne lumière et les selfies de groupe. Sans ultra grand-angle arrière, le cadrage des paysages ou des groupes est moins souple."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La fiche Oppo européenne annonce la Full HD et une option 2,5K à 30 i/s via mise à jour. Pas de mode 4K annoncé : adapté aux souvenirs simples, moins à la création vidéo ambitieuse."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Mobilsiden observe deux à trois jours d’usage mixte lors de son test de 2026. La charge filaire jusqu’à 80 W réduit le temps d’attente avec un chargeur compatible."
+        }
+      ],
+      "advice": "À privilégier si votre journée alterne appels, déplacements et navigation. Si les prises de vue de nuit ou le montage vidéo sont prioritaires, changez de gamme.",
+      "sources": [
+        {
+          "name": "Mobilsiden",
+          "url": "https://mobilsiden.dk/anmeldelser/mobiltelefon-test/oppo-test/test-af-oppo-a7-pro-svaer-at-slaa-til-under-4-000-kroner/"
+        },
+        {
+          "name": "Oppo Belgique",
+          "url": "https://www.oppo.com/befr/smartphones/series-a/a7-pro-5g/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-reno14",
+    {
+      "summary": "Un milieu de gamme de 2025 polyvalent particulièrement intéressant pour son zoom et la vidéo, mais dont la grosse batterie n’est pas aussi endurante qu’espéré.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid salue le capteur principal détaillé, riche en couleurs et convaincant le soir, ainsi que l’intérêt du zoom dédié. Le grand-angle secondaire offre moins de latitude."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "FoneArena confirme la 4K à 60 i/s à l’avant comme à l’arrière, la stabilisation et plusieurs modes HDR. Une vraie souplesse de capture à ce niveau de gamme à sa sortie."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid juge les 6 000 mAh décevants en multimédia et en jeu, avec un peu plus d’une journée d’usage mixte. La recharge 80 W récupère 50 % en environ 20 minutes."
+        }
+      ],
+      "advice": "Intéressant pour photo et vidéo si vous ne cherchez pas l’autonomie maximum. En occasion, vérifiez particulièrement la batterie et comparez au Reno 15.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/oppo/2787425_test-de-loppo-reno-14-5g-un-smartphone-polyvalent-solide-et-pas-sans-defauts"
+        },
+        {
+          "name": "FoneArena",
+          "url": "https://www.fonearena.com/blog/457380/oppo-reno-14-review.html"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-reno14-f",
+    {
+      "summary": "Un milieu de gamme de 2025 équilibré dont l’endurance est plus attractive que les fonctions photo avancées.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "TechNave trouve le capteur principal compétent en bonne lumière avec des couleurs vives et des contrastes bien gérés. Il n’a pas le téléobjectif du Reno 14 classique."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La 4K à 30 i/s arrière permet des clips détaillés, la façade se limite à la Full HD à 30 i/s. TechNave précise que l’ultra grand-angle ne filme pas."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Le Labo Fnac mesure plus de 18 h selon son protocole ; TechNave confirme une journée confortable avec 6 000 mAh, davantage en usage léger."
+        }
+      ],
+      "advice": "À choisir pour un appareil endurant de tous les jours. Pour les portraits éloignés et le tournage plus flexible, le Reno 14 standard est mieux équipé.",
+      "sources": [
+        {
+          "name": "Labo Fnac",
+          "url": "https://leclaireur.fnac.com/test/659355-test-labo-du-oppo-reno14-f-5g-un-milieu-de-gamme-presque-parfait/"
+        },
+        {
+          "name": "TechNave",
+          "url": "https://technave.com/gadget/OPPO-Reno14-F-review-Beautiful-phone-but-minimal-upgrades-43569.html"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-reno14-fs-5g",
+    {
+      "summary": "Un milieu de gamme équilibré de 2025 avec un écran agréable et une endurance appréciable, moins spécialisé dans le zoom que le Reno 14 classique.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le Labo Fnac relève une bonne qualité optique des modules principaux. Le FS convient aux photos du quotidien, mais ne propose pas le téléobjectif du Reno 14."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture arrière 4K à 30 i/s ou Full HD à 60 i/s est utile pour des souvenirs et des contenus simples. Les créateurs qui filment souvent apprécieront de comparer les modes plus avancés."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Le Labo Fnac obtient plus de 17 h selon son test, un résultat favorable. La durée sur un appareil reconditionné dépendra de l’état de sa batterie."
+        }
+      ],
+      "advice": "Adapté à la photo courante et aux longs déplacements. Pour davantage de cadrages et des vidéos plus ambitieuses, le Reno 14 classique mérite d’être comparé.",
+      "sources": [
+        {
+          "name": "Labo Fnac",
+          "url": "https://leclaireur.fnac.com/test/664716-test-labo-du-oppo-reno14-fs-5g-un-milieu-de-gamme-tres-performant/"
+        },
+        {
+          "name": "Journal du Geek",
+          "url": "https://www.journaldugeek.com/test/test-oppo-reno14-fs-5g-quelles-evolutions-si-tot-apres-son-predecesseur/"
+        },
+        {
+          "name": "Oppo France",
+          "url": "https://www.oppo.com/fr/smartphones/series-reno/reno14-fs-5g/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-reno15",
+    {
+      "summary": "Un milieu de gamme équilibré de 2026 qui associe autonomie et véritable zoom, à comparer au Reno 16 avant de payer plus.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Hardware Upgrade confirme le téléobjectif optique 3,5x, utile pour les portraits et les sujets distants. L’ultra grand-angle de 8 MP est moins précis, principalement sur les bords."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "L’essai Hardware Upgrade apprécie les séquences 4K stabilisées avec la caméra frontale, jusqu’à 60 i/s, pratiques pour les vlogs. Le zoom optique offre aussi davantage de cadrages en photo."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La version européenne décrite par Hardware Upgrade dispose de 6 500 mAh et de la charge 80 W. 91mobiles mesure plus de 17 h dans PCMark sur le modèle de même capacité."
+        }
+      ],
+      "advice": "À considérer si vous cherchez une bonne endurance et du zoom sans viser les appareils photo les plus chers. Le Reno 16 améliore surtout le grand-angle.",
+      "sources": [
+        {
+          "name": "91mobiles",
+          "url": "https://www.91mobiles.com/reviews/oppo-reno-15-review/"
+        },
+        {
+          "name": "Hardware Upgrade",
+          "url": "https://www.hwupgrade.it/news/telefonia/provati-reno15-e-reno15-fs-analisi-completa-della-nuova-fascia-media-di-oppo_149804.html"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-reno15-f",
+    {
+      "summary": "Un modèle orienté réseaux sociaux et autonomie, notamment intéressant pour les selfies et la prise de vue courante.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Megabites apprécie les détails des visages et les couleurs de peau en lumière favorable. L’équipement ne comporte pas le téléobjectif optique des Reno 15 et Pro."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le test philippin obtient des séquences 4K à 30 i/s à l’avant et à l’arrière avec une stabilisation correcte. Chaque variante doit être comparée selon ses modes disponibles."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La version internationale testée possède 7 000 mAh, mais le modèle européen est annoncé à 6 500 mAh. Les autonomies mesurées à l’étranger ne sont pas directement transposables."
+        }
+      ],
+      "advice": "Adapté aux photos de groupe, aux réseaux sociaux et à la navigation ; pour les sujets éloignés, le Reno 15 standard a l’avantage du zoom optique.",
+      "sources": [
+        {
+          "name": "Megabites",
+          "url": "https://www.megabites.com.ph/review-oppo-reno15-f-5g-refining-a-good-mid-range-phone-to-be-better/"
+        },
+        {
+          "name": "Oppo Belgique",
+          "url": "https://www.oppo.com/befr/smartphones/series-reno/reno15-f/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-reno15-fs",
+    {
+      "summary": "Le FS est une alternative plus abordable au Reno 15 qui conserve le confort au quotidien et surtout une très bonne endurance.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Hardware Upgrade relève que le capteur principal et le grand-angle sont utiles au quotidien. Le macro de 2 MP n’a pas la polyvalence du zoom optique du Reno 15."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "L’essai italien apprécie la caméra frontale avec autofocus et sa vidéo 4K stabilisée électroniquement. Le Reno 15 standard offre davantage de marge avec la 4K à 60 i/s frontale."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie européenne de 6 500 mAh dépasse confortablement une journée intense selon Hardware Upgrade. Le FS se distingue dans leur classement et se recharge jusqu’à 80 W."
+        }
+      ],
+      "advice": "Choisissez le FS si le prix et la batterie priment sur les portraits au téléobjectif. Pour le jeu et les prises de vue à distance, le Reno 15 est plus complet.",
+      "sources": [
+        {
+          "name": "Hardware Upgrade",
+          "url": "https://www.hwupgrade.it/news/telefonia/provati-reno15-e-reno15-fs-analisi-completa-della-nuova-fascia-media-di-oppo_149804.html"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-reno15-pro",
+    {
+      "summary": "Un modèle compact de milieu de gamme supérieur qui privilégie la polyvalence photo et l’autonomie plutôt que les fonctions haut de gamme exhaustives.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck apprécie le capteur principal 200 MP et le zoom optique, mais relève parfois des reflets et un grand-angle moins net sur les bords."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le module principal filme en 4K 60 i/s avec une stabilisation jugée efficace par Notebookcheck. Cela en fait un compagnon intéressant pour des clips détaillés au quotidien."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La version française est annoncée à 6 200 mAh ; 01net mesure environ 61 minutes pour la charge complète. La variante de Notebookcheck est différente (6 500 mAh), donc son endurance ne peut être transposée directement."
+        }
+      ],
+      "advice": "À retenir pour la compacité, les portraits et les vidéos. Si la recharge sans fil ou les gros jeux comptent davantage, regardez aussi les flagships en promotion.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Polished-looks-powerhouse-battery-a-few-trade-offs-Oppo-Reno15-Pro-5G-review.1259708.0.html"
+        },
+        {
+          "name": "Oppo France",
+          "url": "https://www.oppo.com/fr/smartphones/series-reno/reno15-pro/specs/"
+        },
+        {
+          "name": "01net",
+          "url": "https://www.01net.com/tests/test-oppo-reno-15-pro-avis.html"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-reno16",
+    {
+      "summary": "Un modèle compact et endurant au positionnement tarifaire ambitieux. Son meilleur ultra grand-angle le distingue surtout du Reno 15.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid apprécie le nouveau module ultra grand-angle de 50 MP et les clichés diurnes détaillés du capteur principal et du zoom 3,5x. Le zoom numérique et l’ultra grand-angle peinent davantage la nuit."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La 4K est disponible à l’avant comme à l’arrière, avec une compensation limitée de l’inclinaison de l’horizon qui facilite les plans en déplacement."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie européenne de 6 000 mAh obtient 18 h 45 sous PCMark chez Frandroid. En usage courant, deux jours sont possibles selon le test ; recharge complète mesurée en environ une heure."
+        }
+      ],
+      "advice": "Intéressant si vous voulez un téléphone maniable avec un vrai zoom et une bonne autonomie. Pour du jeu exigeant ou si le Reno 15 est bien moins cher, comparez les alternatives.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/oppo/3182267_test-de-loppo-reno-16-250-euros-de-plus-que-le-reno-15-pour-des-evolutions-minimes"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-reno16-f",
+    {
+      "summary": "Un milieu de gamme pensé pour l’usage quotidien, les selfies et l’endurance, plutôt que pour maximiser la puissance de jeu.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Les deux essais apprécient le nouveau téléobjectif 3,5x stabilisé et les couleurs agréables du capteur principal. Le grand-angle de 8 MP est nettement moins détaillé, surtout en faible lumière."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "YugaTech obtient des plans stables dans le mode Ultra Steady jusqu’en 4K à 30 i/s, mais note une perte de netteté en zoomant dans ce mode. La fiche de la variante exacte doit être vérifiée."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Oppo annonce 6 500 mAh et la recharge 45 W en France. L’essai australien de même capacité obtient près de deux jours d’usage courant ; le modèle philippin à 7 000 mAh a des résultats distincts."
+        }
+      ],
+      "advice": "Vérifiez la capacité et la référence exacte du modèle vendu en France. Ce Reno est adapté au quotidien, mais les jeux exigeants justifient un appareil plus puissant.",
+      "sources": [
+        {
+          "name": "YugaTech",
+          "url": "https://www.yugatech.com/gadget-reviews/oppo-reno16-f-review/"
+        },
+        {
+          "name": "CyberShack",
+          "url": "https://cybershack.com.au/phones/oppo-reno16-f-review/"
+        },
+        {
+          "name": "Oppo France",
+          "url": "https://www.oppo.com/fr/smartphones/series-reno/reno16-f/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-reno16-fs",
+    {
+      "summary": "Un milieu de gamme qui fait de la photo et de l’endurance ses priorités, au prix d’une puissance modeste pour sa catégorie.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck obtient des clichés détaillés et une bonne gestion des contrastes en lumière favorable. Le zoom numérique reste exploitable de jour, mais la qualité décline dans l’obscurité."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Oppo annonce une capture 4K à 30 i/s sur le modèle FS. Un choix suffisant pour les souvenirs courants ; les mesures disponibles ne permettent pas de le placer au niveau des meilleurs en vidéo de nuit."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 6 500 mAh tient 23 h 21 en navigation Wi-Fi chez Notebookcheck. La recharge 45 W complète prend moins de deux heures."
+        }
+      ],
+      "advice": "Choisissez-le pour les photos quotidiennes et les déplacements prolongés si son tarif est raisonnable. Pour le jeu intensif, un POCO de série X Pro pourra être plus adapté.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Camera-star-with-performance-issues-Oppo-Reno-16-FS-smartphone-review.1407300.0.html"
+        },
+        {
+          "name": "Oppo UK",
+          "url": "https://www.oppo.com/uk/smartphones/series-reno/reno16-fs/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "oppo-reno16-pro",
+    {
+      "summary": "Un smartphone compact convaincant en photo, mais dont l’endurance et les performances méritent d’être comparées aux meilleurs de sa gamme.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid apprécie le système 200 MP principal, les portraits et le téléobjectif 3,5x. Les quatre caméras offrent une vraie souplesse de cadrage y compris pour les selfies."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il filme en 4K à 60 i/s à l’arrière comme à l’avant, un atout pour les créateurs qui alternent plans face caméra et scènes filmées."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid relève seulement 8 h 47 dans PCMark en fréquence adaptative et 11 h 55 à 60 Hz. Notebookcheck juge son endurance favorable selon son protocole ; sans les confondre, le premier essai invite à la prudence."
+        }
+      ],
+      "advice": "À privilégier pour le format maniable et la photo polyvalente. Si l’autonomie passe avant l’image, comparez le Reno 16 standard et les concurrents plus endurants.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/oppo/3141109_test-oppo-reno-16-pro-3d-ia-fonctions-fun-et-teleobjectif-comptent-parmi-les-atouts-de-ce-smartphone-haut-de-gamme"
+        },
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Oppo-Reno-16-Pro-review-Compact-premium-smartphone-with-200-MP-camera-and-huge-battery.1382957.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "poco-f9-pro",
+    {
+      "summary": "Un smartphone rapide et endurant, qui réserve les meilleures performances graphiques et la partie sonore au F9 Ultra.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck salue le niveau de détail en journée, mais relève des couleurs peu fidèles et une qualité moindre de nuit. Le téléobjectif 2,5x est utile pour cadrer un portrait."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le capteur principal filme en 4K à 60 i/s et la caméra avant en 4K à 30 i/s. La résolution est intéressante, sans garantir la constance des couleurs des meilleurs vidéophones."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Le modèle testé embarque 6 330 mAh et a été rechargé de 0 à 100 % en environ 50 minutes. L’endurance est bonne, mais inférieure à celle du F9 Ultra dans le même laboratoire."
+        }
+      ],
+      "advice": "Bon choix pour une utilisation rapide et polyvalente si son prix est sensiblement inférieur à celui de l’Ultra. Pour la photo naturelle, comparez aussi des modèles spécialisés.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Almost-an-ultra-but-not-quite-Xiaomi-Poco-F9-Pro-review.1448179.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "poco-f9-ultra",
+    {
+      "summary": "Un flagship 2026 avant tout destiné aux amateurs de puissance, de grand écran, de son et de très longue autonomie. Le bloc photo n’est pas sa seule raison d’être.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck constate que le capteur principal de 200 MP n’améliore pas tous les clichés face au F8 Ultra. Le zoom optique 5x donne en revanche plus de souplesse à distance."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il filme en 8K à 30 i/s ou en 4K à 60 i/s. Smartzone apprécie la mise au point plus stable que sur le F9 Pro et le rendu même à contre-jour. Il reste à comparer aux vidéophones spécialisés pour la nuit."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 8 050 mAh du modèle testé offre une endurance exceptionnelle ; recharge complète mesurée en 53 min. Le jeu soutenu peut toutefois faire sensiblement chauffer l’appareil."
+        }
+      ],
+      "advice": "Très pertinent pour les longs trajets, le jeu et les médias si son gabarit et son prix conviennent. Préférez un photophone dédié si les prises de vue difficiles sont votre priorité.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Poco-F9-Ultra-Review-The-battery-giant-with-high-end-ambitions.1413644.0.html"
+        },
+        {
+          "name": "PhoneArena",
+          "url": "https://www.phonearena.com/reviews/poco-f9-ultra-review_id8022"
+        },
+        {
+          "name": "Smartzone",
+          "url": "https://www.smartzone.de/poco-f9-ultra-test/"
+        }
+      ]
+    }
+  ],
+  [
+    "poco-m8",
+    {
+      "summary": "Un milieu de gamme fin et abordable aux qualités utiles : écran lumineux, batterie endurante et performances correctes pour les applications ordinaires.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "YugaTech obtient de bonnes photos et selfies sous un éclairage favorable. Le capteur auxiliaire ne remplace ni ultra grand-angle ni téléobjectif, limitant les cadrages variés."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "En 4K à 30 i/s à l’arrière, le test relève des secousses lorsque l’on filme à main levée. Un appui fixe convient mieux pour les contenus longs."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 5 520 mAh tient 20 h 40 sous PCMark selon YugaTech ; Notebookcheck juge aussi son autonomie supérieure à la moyenne."
+        }
+      ],
+      "advice": "Très pertinent en promotion pour les contenus, messages et déplacements. Le M8 Pro ajoute un vrai grand-angle et une réserve encore supérieure.",
+      "sources": [
+        {
+          "name": "YugaTech",
+          "url": "https://www.yugatech.com/gadget-reviews/poco-m8-5g-review/"
+        },
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Battery-and-display-are-better-but-the-Samsung-Galaxy-A36-remains-our-favorite-Xiaomi-Poco-M8-5G-review.1230385.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "poco-m8-pro",
+    {
+      "summary": "Un grand smartphone de milieu de gamme aux solides performances quotidiennes, surtout séduisant par son écran, l’endurance et la recharge rapide.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Les tests obtiennent de bonnes images avec le capteur principal en lumière favorable. TechAdvisor relève du bruit en baisse de lumière et un ultra grand-angle de qualité inférieure."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La 4K à 30 i/s permet des clips détaillés selon Notebookcheck. La caméra frontale est plus modeste ; pour des vidéos très exigeantes de nuit, comparez un modèle spécialisé."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 6 500 mAh tient 23 h 30 en navigation Wi-Fi chez Notebookcheck. L’usage modéré peut dépasser deux jours ; la charge annoncée atteint 100 W."
+        }
+      ],
+      "advice": "Une bonne option pour écran, autonomie et usage polyvalent. Si vous privilégiez les photos de nuit ou le zoom, le choix dépendra davantage du bloc caméra que de la taille de batterie.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/This-mid-range-smartphone-often-makes-Samsung-Co-look-old-Xiaomi-Poco-M8-Pro-5G-review.1227137.0.html"
+        },
+        {
+          "name": "Tech Advisor",
+          "url": "https://www.techadvisor.com/article/3066025/xiaomi-poco-m8-pro-review.html"
+        }
+      ]
+    }
+  ],
+  [
+    "poco-x8",
+    {
+      "summary": "Un milieu de gamme 2026 pensé pour rester longtemps hors chargeur, avec un bel écran, mais un équipement photo volontairement simple.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le capteur principal stabilisé convient aux clichés du quotidien ; Notebookcheck observe une nette dégradation quand la lumière baisse. Ce X8 n’a pas d’ultra grand-angle."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le modèle testé se limite à la Full HD à 30 i/s. En voyage, les séquences courtes et bien éclairées seront plus adaptées que les plans exigeants de nuit ou en mouvement."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 8 340 mAh du modèle testé offre une autonomie très supérieure à de nombreux concurrents de son prix dans le protocole de Notebookcheck."
+        }
+      ],
+      "advice": "À choisir pour l’écran et l’autonomie à prix contenu. Si vous filmez beaucoup en vacances ou jouez en 3D exigeante, regardez plutôt les versions Pro ou un concurrent mieux équipé.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Xiaomi-Poco-X8-smartphone-review-Probably-the-best-phone-deal-of-2026-for-battery-life-and-display.1426213.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "poco-x8s",
+    {
+      "summary": "Le X8s vise un public différent des X8 Pro : il tient mieux en main et mise sur l’endurance et un vrai téléobjectif plutôt que la puissance graphique.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Smartzone relève de bons détails de jour et des portraits convaincants grâce au module 2,5x. Le grand-angle de 8 MP perd en netteté sur les bords, surtout la nuit."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "En 4K à 30 i/s, le test relève des pompages de mise au point et une stabilisation insuffisante sur le capteur principal en mouvement. Le téléobjectif s’en sort mieux lors de cet essai."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Les 6 330 mAh du modèle testé tiennent plus de 24 h sous PCMark à 60 Hz. La recharge complète a pris 46 min avec le chargeur 100 W."
+        }
+      ],
+      "advice": "Choisissez-le pour un format compact avec du zoom et de la réserve. Préférez un X8 Pro pour le jeu, ou un modèle vidéo mieux stabilisé si vous filmez souvent en marchant.",
+      "sources": [
+        {
+          "name": "Smartzone",
+          "url": "https://www.smartzone.de/poco-x8s-test/"
+        }
+      ]
+    }
+  ],
+  [
+    "realme-12-plus-5g",
+    {
+      "summary": "Un milieu de gamme de 2024 au design soigné et à la bonne autonomie à neuf, intéressant aujourd’hui surtout si le prix est sensiblement réduit.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid apprécie le capteur principal en conditions faciles, mais critique les résultats du grand-angle et de nuit. Il ne faut pas attendre le zoom du 12 Pro+."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Android Central confirme la capture 4K à 30 i/s, sans stabilisation dans ce mode. Pour les prises en mouvement, préférez des modes plus stables et un support si nécessaire."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Frandroid mesure 13 h 21 sous son protocole 2024, un résultat alors favorable. En seconde main, l’usure de la batterie et la durée de mises à jour restantes comptent davantage."
+        }
+      ],
+      "advice": "À envisager si son tarif est très intéressant et la batterie en bon état. Avec un budget proche, comparez des milieux de gamme plus récents pour les mises à jour.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/2039784_test-realme-12-5g-tout-ce-qui-brille-nest-pas-dor"
+        },
+        {
+          "name": "Android Central",
+          "url": "https://www.androidcentral.com/phones/realme-12-plus-5g-review"
+        }
+      ]
+    }
+  ],
+  [
+    "realme-14-5g",
+    {
+      "summary": "Un milieu de gamme de 2025 pensé pour le jeu accessible et l’endurance, en sacrifiant une partie de la polyvalence photo.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "01net juge la photo en retrait face aux meilleurs de sa catégorie. Le capteur principal peut convenir aux scènes éclairées, mais aucun zoom optique ou ultra grand-angle ne complète l’équipement."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il enregistre en 4K à 30 i/s ; Pinoy Techno Guide relève que la stabilisation vidéo est limitée à 1080p. Privilégiez ce dernier mode si vous filmez en marchant."
+        },
+        {
+          "label": "Autonomie",
+          "text": "01net mesure 16 h 55 en usage mixte avec 6 000 mAh ; jusqu’à deux jours avec modération, plutôt une journée en usage gaming régulier. Charge complète mesurée en 1 h 17."
+        }
+      ],
+      "advice": "Bon candidat pour jouer avec un budget raisonnable et limiter les recharges. Si vous privilégiez les photos de voyage et l’ultra grand-angle, regardez un modèle plus polyvalent.",
+      "sources": [
+        {
+          "name": "01net",
+          "url": "https://www.01net.com/tests/test-realme-14-smartphone.html"
+        },
+        {
+          "name": "Pinoy Techno Guide",
+          "url": "https://www.pinoytechnoguide.com/reviews/realme-14-5g"
+        }
+      ]
+    }
+  ],
+  [
+    "realme-16-5g",
+    {
+      "summary": "Un appareil relativement compact dont la principale promesse est l’endurance ; le bloc photo reste plus simple que celui du 16 Pro.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le Labo Fnac relève des clichés parfois très réussis, avec des couleurs inégales. Sans téléobjectif ni ultra grand-angle, la souplesse de cadrage reste limitée ; les selfies sont une priorité de conception."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La fiche française annonce des séquences Full HD, y compris un mode cinéma stabilisé à 30 i/s. Pas de 4K indiquée : privilégiez les clips ordinaires."
+        },
+        {
+          "label": "Autonomie",
+          "text": "L’analyse du Labo Fnac confirme la très bonne autonomie. La batterie annoncée en France est de 6 550 mAh ; ne pas lui attribuer la capacité des autres marchés."
+        }
+      ],
+      "advice": "Une proposition pertinente pour les utilisateurs qui apprécient la simplicité et veulent moins recharger. Pour des souvenirs plus ambitieux, comparez un modèle avec ultra grand-angle et 4K.",
+      "sources": [
+        {
+          "name": "Labo Fnac",
+          "url": "https://leclaireur.fnac.com/test/681538-test-labo-du-realme-16-5g-un-smartphone-ambitieux-dote-dune-formidable-autonomie/"
+        },
+        {
+          "name": "Realme France",
+          "url": "https://www.realme.com/fr/realme-16-5g/specs"
+        }
+      ]
+    }
+  ],
+  [
+    "realme-16-pro-5g",
+    {
+      "summary": "Un milieu de gamme 2026 convaincant pour la photo principale, l’écran et les journées loin d’une prise, moins spécialisé dans le jeu.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid apprécie la polyvalence du capteur principal 200 MP, notamment les cadrages recadrés dans le capteur. Il ne faut toutefois pas attendre la souplesse d’un téléobjectif optique dédié."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il filme en 4K HDR à 30 i/s selon Frandroid avec cadrage variable. La définition est adaptée à des souvenirs détaillés, mais les 60 i/s en 4K des modèles plus ambitieux manquent."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 6 500 mAh autorise deux jours d’usage courant selon Frandroid ; le Labo Fnac mesure près de 22 h selon son protocole. La recharge 45 W est plus modeste."
+        }
+      ],
+      "advice": "Très intéressant pour un utilisateur qui privilégie la batterie, les photos et l’écran. Pour les longues focales ou davantage de puissance, comparez notamment le 16 Pro+.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/realme/2983241_test-realme-16-pro-endurant-et-bourre-de-fonctions-originales-ce-smartphone-de-milieu-de-gamme-a-de-quoi-convaincre"
+        },
+        {
+          "name": "Labo Fnac",
+          "url": "https://leclaireur.fnac.com/test/679694-test-labo-du-realme-16-pro-5g-une-autonomie-remarquable-pour-un-smartphone-abordable/?origin=fa_labofnac_voirletest"
+        }
+      ]
+    }
+  ],
+  [
+    "realme-16-pro-plus-5g",
+    {
+      "summary": "Un milieu de gamme supérieur très endurant et doté d’un vrai téléobjectif, plus polyvalent que le 16 Pro standard.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid apprécie le capteur principal et le zoom 3,5x même lorsque la lumière baisse. L’ultra grand-angle nocturne et les grossissements au-delà de 7x montrent les limites du système."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La 4K jusqu’à 60 i/s à l’arrière comme à l’avant apporte de la souplesse pour filmer un voyage ou des contenus face caméra. Les très hauts zooms restent à réserver aux bonnes conditions."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Avec ses 7 000 mAh, il fait partie des appareils particulièrement endurants testés par Frandroid en 2026 ; Les Numériques confirme la bonne autonomie."
+        }
+      ],
+      "advice": "Très pertinent si l’on cherche un grand écran, de la réserve et de bons portraits sans payer un flagship. Si le jeu exigeant est prioritaire, comparez un modèle à puce plus puissante.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/realme/3027871_test-realme-16-pro-plus"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/realme-16-pro-p77981/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "redmi-15-5g",
+    {
+      "summary": "Un grand écran et une batterie particulièrement endurante pour le segment abordable de 2025. Les performances sont calibrées pour les usages simples.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid juge les résultats photo honorables pour le prix. Le seul véritable capteur arrière limite les cadrages et la qualité de nuit par rapport aux modèles mieux équipés."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La capture Full HD à 30 i/s permet les souvenirs du quotidien, mais le Redmi ne vise pas le tournage de vidéos complexes ou la stabilisation haut de gamme."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Avec 7 000 mAh, Frandroid observe jusqu’à deux jours en usage courant et Notebookcheck confirme la grande endurance. La recharge 33 W prend du temps pour cette capacité."
+        }
+      ],
+      "advice": "À privilégier si le grand écran et l’autonomie comptent plus que la photo et la puissance. En reconditionné, vérifiez la capacité résiduelle de la batterie.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/xiaomi/2816537_test-du-xiaomi-redmi-15-la-meilleure-autonmie-pour-200-euros"
+        },
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Xiaomi-Redmi-15-5G-smartphone-review-A-hot-candidate-for-the-runtime-throne.1144382.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "redmi-15c-5g",
+    {
+      "summary": "Une entrée de gamme 5G adaptée à la messagerie et au multimédia simple, dont les points forts sont l’autonomie et le prix plutôt que les détails photo.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck apprécie les couleurs du capteur principal mais relève une netteté inégale. Il n’est pas destiné aux gros plans lointains ni aux souvenirs exigeants en faible lumière."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le modèle 5G filme en Full HD à 30 i/s. Notebookcheck note que l’exposition et la mise au point réagissent lentement aux changements de scène."
+        },
+        {
+          "label": "Autonomie",
+          "text": "La batterie de 6 000 mAh tient 18 h 35 en Wi-Fi dans le test de Notebookcheck. Une bonne marge pour les usages légers."
+        }
+      ],
+      "advice": "Un choix économique pour communiquer et naviguer sans recharger trop souvent. Si la capture des enfants en mouvement compte, regardez un appareil mieux équipé.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Up-to-speed-with-5G-Xiaomi-Redmi-15C-5G-keeps-the-classic-headphone-jack.1126350.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "redmi-17-5g",
+    {
+      "summary": "Un grand smartphone économique dont la batterie est le principal argument, avec des compromis perceptibles sur la fluidité et la photo.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Le capteur unique de 50 MP donne des souvenirs acceptables sous un bon éclairage. Notebookcheck note des hautes lumières écrêtées, des détails perdus et de faibles résultats dans l’obscurité."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Les clips se limitent à 1080p à 30 i/s et peuvent manquer de lumière et de précision. Ce n’est pas un téléphone conçu pour filmer régulièrement en haute qualité."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Avec 7 500 mAh, l’exemplaire testé a tenu 25 h 44 en navigation Wi-Fi chez Notebookcheck. La recharge de cette grosse batterie est moins rapide que ne le suggère sa capacité."
+        }
+      ],
+      "advice": "Intéressant pour les appels, les messages et une longue journée sans prise, si le poids et la réactivité modeste ne vous gênent pas. Évitez-le pour la photo de nuit.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Xiaomi-Redmi-17-5G-smartphone-review-The-affordable-mobile-phone-with-a-monster-battery.1436146.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "redmi-17c-5g",
+    {
+      "summary": "Un téléphone d’entrée de gamme 2026 adapté aux tâches ordinaires et aux petits budgets, mais nettement moins séduisant pour les prises de vue.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Gadgets 360 relève des couleurs tirant vers le vert, des ombres peu lisibles et du bruit marqué dès que la lumière baisse. Les selfies de jour sont plus convenables."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le test indien constate des clips Full HD à 30 i/s très sensibles aux mouvements de la main. Le détail baisse encore en faible lumière."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Le modèle indien à 6 000 mAh, capacité aussi annoncée en France, a dépassé 27 heures sous PCMark dans cet essai. La durée réelle et la recharge peuvent varier selon les appareils."
+        }
+      ],
+      "advice": "À retenir pour communiquer, naviguer et regarder des contenus avec une bonne réserve. Si les photos des enfants ou les vidéos de vacances sont importantes, prévoyez un budget supérieur.",
+      "sources": [
+        {
+          "name": "Gadgets 360",
+          "url": "https://www.gadgets360.com/mobiles/reviews/xiaomi-redmi-17c-review-12293325"
+        },
+        {
+          "name": "Xiaomi France",
+          "url": "https://www.mi.com/fr/product/redmi-17c-5g/specs/"
+        }
+      ]
+    }
+  ],
+  [
+    "samsung-galaxy-z-flip7-fe",
+    {
+      "summary": "Un clapet plus accessible que le Flip7 standard, proche du Flip6 sur plusieurs points, avec des compromis sur l’équipement et les performances.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Les Numériques apprécie les photos détaillées de jour et les couleurs fidèles. Le bruit augmente la nuit ; le double module extérieur est préférable à la caméra interne pour les selfies."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il filme en 4K à 60 i/s à l’arrière et à 30 i/s sur le capteur interne. Pour les plans en mouvement, utilisez plutôt le module principal doté de stabilisation optique."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Les Numériques observe une amélioration de l’autonomie sur le Flip6 malgré des batteries de même capacité, 4 000 mAh. Les grands smartphones classiques restent mieux adaptés aux journées très intenses."
+        }
+      ],
+      "advice": "À choisir si le plaisir du format pliable prime sur le rapport caractéristiques-prix. Comparez au prix du Flip6 et aux Razr avant l’achat.",
+      "sources": [
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/samsung-galaxy-z-flip-7-fe-p76855/test.html"
+        },
+        {
+          "name": "Alza",
+          "url": "https://m.alza.de/samsung-galaxy-z-flip7-fe-test"
+        }
+      ]
+    }
+  ],
+  [
+    "sony-xperia-1-vii",
+    {
+      "summary": "Un haut de gamme 2025 destiné surtout aux passionnés de contrôle manuel, moins convaincant si l’on veut une photo automatique toujours réussie.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid déplore des résultats automatiques inconstants, notamment en basse lumière et au téléobjectif, malgré la richesse des réglages manuels. Les utilisateurs avertis pourront davantage exploiter son matériel."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "La 4K à 120 i/s et les outils manuels offrent un vrai intérêt créatif. Frandroid relève toutefois une chauffe importante en montage vidéo ou jeu soutenu et une interface exigeante."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Les 5 000 mAh permettent une journée complète avec de la marge dans l’essai de Frandroid, jusqu’à deux jours en usage modéré. Cette mesure concerne un appareil neuf de 2025."
+        }
+      ],
+      "advice": "À retenir pour un photographe qui aime intervenir sur les réglages. Pour filmer ou photographier immédiatement sans ajustements, comparez plutôt les iPhone Pro ou Galaxy équivalents.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/sony/2828237_test-sony-xperia-1-vii"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/sony-xperia-1-vii-p76622/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "sony-xperia-1-viii",
+    {
+      "summary": "Un flagship pensé pour les amateurs de photo naturelle et de réglages créatifs, avec des compromis en autonomie et une expérience différente des smartphones très automatisés.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Frandroid apprécie la philosophie de rendu naturel et l’évolution du téléobjectif. Ce Sony convient particulièrement à ceux qui veulent maîtriser leur image au lieu de privilégier le traitement algorithmique."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Les trois caméras arrière filment en 4K HDR jusqu’à 120 i/s. Frandroid apprécie la stabilisation en marchant, mais elle se désactive à cette cadence et les changements d’objectif présentent de légères saccades."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Les 5 000 mAh offrent 13 h 37 au test PCMark de Frandroid. En usage courant, une journée est possible ; une utilisation photo ou vidéo intensive peut nécessiter un appoint."
+        }
+      ],
+      "advice": "À choisir pour le contrôle créatif, le rendu naturel et les cadences élevées. Pour filmer sans réglage ou gagner plusieurs heures d’autonomie, comparez les concurrents premium.",
+      "sources": [
+        {
+          "name": "Frandroid",
+          "url": "https://www.frandroid.com/marques/sony/3161579_test-du-sony-xperia-1-viii-le-roi-de-la-photo-a-lancienne-est-de-retour-et-il-bouscule-enfin-ses-codes"
+        },
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/sony-xperia-1-viii-p78262/test.html"
+        }
+      ]
+    }
+  ],
+  [
+    "sony-xperia-10-vii",
+    {
+      "summary": "Un compact de 2025 qui conserve les atouts Sony, prise casque et extension microSD, avec une endurance agréable pour sa taille.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Les Numériques apprécie les portraits et les selfies plutôt détaillés, mais relève l’impact du traitement nocturne sur le piqué. Le zoom ne remplace pas un téléobjectif dédié."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Il filme en 4K à 30 i/s stabilisée optiquement avec le capteur principal, tandis que la caméra frontale se limite à la Full HD à 30 i/s sans stabilisation."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Les 5 000 mAh offrent une bonne autonomie selon Les Numériques et Notebookcheck, qui apprécie particulièrement le résultat pour un compact. En occasion, vérifiez l’usure réelle."
+        }
+      ],
+      "advice": "À choisir pour un téléphone maniable avec écouteurs filaires et carte mémoire. Pour la photo automatique nocturne ou le jeu, comparez les concurrents plus spécialisés.",
+      "sources": [
+        {
+          "name": "Les Numériques",
+          "url": "https://www.lesnumeriques.com/telephone-portable/sony-xperia-10-vii-p77118/test.html"
+        },
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Small-light-smartphone-changes-identity-Sony-Xperia-10-VII-review.1189984.0.html"
+        }
+      ]
+    }
+  ],
+  [
+    "sony-xperia-10-viii",
+    {
+      "summary": "Un smartphone compact de milieu de gamme 2026 atypique grâce à sa prise casque et sa carte microSD. Il faut apprécier ces avantages pour justifier son tarif.",
+      "sections": [
+        {
+          "label": "Photo",
+          "text": "Notebookcheck retrouve le système du 10 VII : le capteur principal peut produire des images correctes de nuit avec une pose longue. Le grand-angle perd en netteté sur les bords ; zoom numérique exclusivement."
+        },
+        {
+          "label": "Capture vidéo",
+          "text": "Le capteur principal permet d’enregistrer en Ultra HD à 30 i/s selon Notebookcheck ; la caméra avant reste en HD ou Full HD à 30 i/s. Une configuration adaptée aux clips courants."
+        },
+        {
+          "label": "Autonomie",
+          "text": "Notebookcheck mesure 19,8 h en navigation Wi-Fi à luminosité fixée, un bon résultat mais inférieur à celui du Xperia 10 VII dans le même test. Recharge complète en 69 min."
+        }
+      ],
+      "advice": "À considérer pour le format maniable et les fonctions audio/stockage rares, plutôt que pour les meilleures performances ou une autonomie record.",
+      "sources": [
+        {
+          "name": "Notebookcheck",
+          "url": "https://www.notebookcheck.net/Sony-s-mid-range-lineup-remains-unique-and-is-getting-expensive-Sony-Xperia-10-VIII-Review.1408419.0.html"
+        },
+        {
+          "name": "CHIP",
+          "url": "https://www.chip.de/test-kaufberatung/handy-zubehoer/sony-xperia-10-viii-im-test_a7aadfac-77f2-4f96-8193-98d6877d6ab0.html"
+        }
+      ]
+    }
   ]
 ]);
 
