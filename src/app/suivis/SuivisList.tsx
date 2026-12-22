@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { readWatches, useWatches, writeWatches } from "@/components/PriceWatch";
 
-type Best = { amount: number; kind: string; seller: string; url: string };
-type Prices = Record<string, { neuf?: Best; reconditionne?: Best }>;
+import {watchPriceStatus, type WatchPrices} from "@/lib/price-watch";
+type Prices = Record<string, WatchPrices>;
 
 const fmt = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")} €`;
 
@@ -34,8 +34,7 @@ export function SuivisList({ rel }: { rel: string }) {
       <ul className="mt-6 grid gap-3">
         {list.map((w) => {
           const p = prices?.[w.configId];
-          const best = [p?.neuf, p?.reconditionne].filter((x): x is Best => !!x).sort((a, b) => a.amount - b.amount)[0] ?? null;
-          const reached = best !== null && best.amount <= w.target;
+          const {confirmed:best, unconfirmed, reached} = watchPriceStatus(p,w.target);
           return (
             <li key={w.configId} className={`bg-panel rounded-3xl p-5 border ${reached ? "border-ok" : "border-transparent"}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -45,10 +44,11 @@ export function SuivisList({ rel }: { rel: string }) {
                 <span className="text-sm text-muted">Cible : <strong className="text-text tabular-nums">{fmt(w.target)}</strong></span>
               </div>
               <p className="mt-2 text-sm">
-                {prices === null && !failed ? "Prix actuel en cours de chargement…"
-                  : best === null ? "Aucune offre vérifiée en ce moment pour cette capacité."
-                  : reached ? <span className="text-ok font-semibold">Prix cible atteint : {fmt(best.amount)} chez {best.seller}</span>
-                  : <>Meilleur prix actuel : <strong className="tabular-nums">{fmt(best.amount)}</strong> chez {best.seller}, encore {fmt(Math.round((best.amount - w.target) * 100) / 100)} au-dessus de ta cible.</>}
+                {failed ? "Prix actuel indisponible : vérifie de nouveau plus tard." : prices === null ? "Prix actuel en cours de chargement…"
+                  : best === null ? (unconfirmed ? <>Prix affiché : <strong>{fmt(unconfirmed.amount)}</strong> chez {unconfirmed.seller} · frais à vérifier. Cible non confirmée.</> : "Aucune offre vérifiée en ce moment pour cette capacité.")
+                  : reached ? <span className="text-ok font-semibold">Prix cible atteint : {fmt(best.amount)} frais inclus chez {best.seller}</span>
+                  : <>Meilleur total confirmé : <strong className="tabular-nums">{fmt(best.amount)}</strong> chez {best.seller}, encore {fmt(Math.round((best.amount - w.target) * 100) / 100)} au-dessus de ta cible.</>}
+                {best && unconfirmed && unconfirmed.amount < best.amount && <span className="block text-muted mt-1">Autre prix affiché à {fmt(unconfirmed.amount)}, livraison à vérifier.</span>}
               </p>
               <div className="flex flex-wrap gap-3 mt-3 text-sm">
                 {reached && best && <a href={best.url} target="_blank" rel={rel} className="btn btn-primary min-h-[40px]">Voir l&apos;offre <IconExternal /><span className="sr-only"> (nouvel onglet)</span></a>}

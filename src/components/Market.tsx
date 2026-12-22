@@ -1,4 +1,4 @@
-import {loadHistory,isStale,stats,type Series,MIN_HISTORY_DAYS} from "@/lib/price-history";
+import {loadHistory,isStale,stats,type Series,MIN_HISTORY_DAYS,historyReadiness} from "@/lib/price-history";
 import {euros,dateFr} from "@/lib/format";
 import type {ModelSummary} from "@/lib/queries";
 import Link from "next/link";
@@ -10,11 +10,12 @@ export function PriceSignal({series}:{series:Series}){
  const prev=series.points.at(-2);
  const diff=prev?Math.round((s.current-prev[1])*100)/100:0;
  const stable=s.highest===s.lowest;
- const label=stable?"Prix stable":s.atLowest?"Au plus bas du suivi":s.current===s.highest?"Au plus haut du suivi":"Entre le minimum et le maximum";
+ const readiness=historyReadiness(s.days);
+ const label=stable?"Aucune variation relevée":s.atLowest?"Au plus bas du suivi":s.current===s.highest?"Au plus haut du suivi":"Entre le minimum et le maximum";
  return <div className="pj-signal">
- {isStale(s.last)?<strong>Relevé ancien</strong>:s.days>=MIN_HISTORY_DAYS?<strong>{label}</strong>:<strong>Suivi en cours · {s.days} j sur {MIN_HISTORY_DAYS}</strong>}
+ {isStale(s.last)?<strong>Relevé ancien</strong>:readiness==="suffisant"?<strong>{label}</strong>:<strong>{readiness==="premier"?"Premier relevé":"Historique en cours"}</strong>}
  {prev&&<p>{diff<0?"Baisse":"Hausse"} de {euros(Math.abs(diff))} le {dateFr(series.points[series.points.length-1][0])} par rapport au prix précédent.</p>}
- <div><span>Minimum <b>{euros(s.lowest)}</b></span><span>Maximum <b>{euros(s.highest)}</b></span></div>
+ {s.days>=MIN_HISTORY_DAYS && s.lowest!==s.highest && <div><span>Minimum <b>{euros(s.lowest)}</b></span><span>Maximum <b>{euros(s.highest)}</b></span></div>}
  </div>
 }
 export function Drops({models}:{models:ModelSummary[]}){

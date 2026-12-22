@@ -1,5 +1,5 @@
 import {PriceSignal} from "./Market";
-// Historique des prix relevés pour une capacité : courbe en escalier (le prix reste identique entre deux relevés)
+// Historique des prix relevés pour une capacité : courbe des prix relevés (les segments indiquent le dernier prix enregistré)
 // et repères « plus bas relevé ». Rien n'est extrapolé : sans relevé, pas de courbe.
 import { isStale, MIN_HISTORY_DAYS, stats, type Series } from "@/lib/price-history";
 import { dateFr, euros } from "@/lib/format";
@@ -31,11 +31,10 @@ export function PriceHistory({ series, storage }: { series: Partial<Record<"neuf
   const conds = (["neuf", "reconditionne"] as const).filter((c) => series[c]);
   if (!conds.length) return null;
   return (
-    <section aria-labelledby="historique" className="mt-12 scroll-mt-24">
+    <section aria-labelledby="historique" className="pj-price-history mt-12 scroll-mt-24">
       <h2 id="historique" className="display text-2xl sm:text-3xl">Historique des prix <span className="text-red">· {storage}</span></h2>
       <p className="text-sm text-muted mt-1 max-w-3xl">
-        Prix le plus bas relevé chaque jour chez les vendeurs suivis par GuidePhone (frais inclus quand ils sont publiés).
-        Entre deux points, le prix n&apos;a pas changé.
+        Meilleur prix relevé chez les vendeurs suivis, frais inclus quand ils sont connus. Les prix peuvent varier entre les relevés.
       </p>
       <div className="grid md:grid-cols-2 gap-4 mt-4">
         {conds.map((c) => {
@@ -46,10 +45,10 @@ export function PriceHistory({ series, storage }: { series: Partial<Record<"neuf
           return (
             <div key={c} className="bg-panel rounded-3xl p-5">
               <p className="text-[11px] uppercase tracking-wider text-muted font-bold">{COND[c]}</p>
-              <p className="text-2xl font-extrabold tabular-nums mt-1">{euros(st.current)}</p>
+              <p className="text-2xl font-semibold tabular-nums mt-1">{euros(st.current)}</p>
               <PriceSignal series={s}/>
               {stale && (
-                <p className="text-sm text-warn mt-1">Dernier prix relevé le {dateFr(st.last)} : ce n&apos;est pas un prix actuel.</p>
+                <p className="text-sm text-warn mt-1">Ce prix n&apos;est plus actuel.</p>
               )}
               {s.points.length > 1 || st.days > 0 ? <Chart s={s} label={`Prix ${COND[c].toLowerCase()}`} /> : null}
               {enough ? (
@@ -63,7 +62,7 @@ export function PriceHistory({ series, storage }: { series: Partial<Record<"neuf
                 )
               ) : (
                 <p className="text-sm text-muted mt-2">
-                  Suivi commencé le {dateFr(st.since)}. Le repère « plus bas prix » s&apos;affichera après {MIN_HISTORY_DAYS} jours de relevés.
+                  {st.days>0 && `Depuis le ${dateFr(st.since)}. `} Tendances disponibles après {MIN_HISTORY_DAYS} jours entre le premier et le dernier relevé.
                 </p>
               )}
               <p className="text-xs text-muted mt-1">Dernier relevé le {dateFr(st.last)}.</p>

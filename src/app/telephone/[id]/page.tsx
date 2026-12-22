@@ -294,6 +294,11 @@ export default async function Page({ params, searchParams }: Params) {
   };
   const priceNew = amountOf("neuf"), priceRefurb = amountOf("reconditionne");
   const currentBest = priceNew !== null || priceRefurb !== null ? Math.min(priceNew ?? Infinity, priceRefurb ?? Infinity) : null;
+  const confirmedAmounts = (["neuf", "reconditionne"] as const).flatMap(cond => {
+    const o = bestBy(offers, cond, today).best;
+    return o ? [priceStatus(o).amount] : [];
+  });
+  const currentConfirmed = confirmedAmounts.length ? Math.min(...confirmedAmounts) : null;
   // Prix daté (≤ 30 jours) montré en tête quand aucune offre n'est vérifiée : jamais utilisé pour le suivi ni les alertes.
   const heroDated = currentBest === null && sel ? (datedFor(sel.id, "neuf", today) ?? datedFor(sel.id, "reconditionne", today)) : null;
   const v = verdict({
@@ -559,7 +564,7 @@ export default async function Page({ params, searchParams }: Params) {
             </div>
           </div>
           <div className="pj-fiche-utility mt-3 flex flex-wrap items-center gap-2">
-            {sel && <PriceWatchButton configId={sel.id} modelId={id} name={m.name} storage={storageLabel(sel.storage_gb)} storageGb={sel.storage_gb} current={currentBest} />}
+            {sel && <PriceWatchButton configId={sel.id} modelId={id} name={m.name} storage={storageLabel(sel.storage_gb)} storageGb={sel.storage_gb} current={currentBest} currentConfirmed={currentConfirmed} />}
             <ShareButton title={`${m.name} sur GuidePhone`} text={review?.summary ?? v?.headline} />
           </div>
           {/^import/.test(audit?.fr_kind ?? "") && (
@@ -586,7 +591,7 @@ export default async function Page({ params, searchParams }: Params) {
       />
       {/* Puce sans mesure publiée : aucun argument de puissance tiré d'une estimation. */}
       <Advice pros={(v?.buyIf ?? []).filter((x) => !(cm?.estimated && chipName && x.includes(chipName)))} cons={v?.avoidIf ?? []} flaws={testFlaws(id)} hasDetailedReview={!!review} />
-      {(review || evidence.length>0 || notes.length>0) && <section className="pj-card mt-6 p-6 space-y-3">
+      {(review || evidence.length>0 || notes.length>0) && <section className="pj-card pj-editorial mt-6 p-5 sm:p-7 space-y-3">
         <h2 className="display text-2xl">L’avis GuidePhone</h2>
         {review ? <ReviewText review={review} /> : <>
           <p>{strengths.length ? "À privilégier pour "+strengths.map(a=>a==="video"?"la vidéo":a==="photo"?"la photo":"l’autonomie").join(" et ")+"."

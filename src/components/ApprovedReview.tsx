@@ -4,16 +4,16 @@ export { approvedReview } from "@/lib/approvedReviews";
 export function ReviewText({ review }: { review: Review }) {
   return (
     <>
-      <p>{review.summary}</p>
-      <dl className="space-y-3">
+      <p className="pj-editorial-lead">{review.summary}</p>
+      <dl className="pj-editorial-sections">
         {review.sections.map(({ label, text }) => (
           <div key={label} id={label==="Autonomie" ? "avis-autonomie" : undefined}>
-            <dt className="font-semibold">{label}</dt>
+            <dt>{label}</dt>
             <dd>{text}</dd>
           </div>
         ))}
       </dl>
-      <p className="text-sm text-muted">{review.advice}</p>
+      <p className="pj-editorial-conseil">{review.advice}</p>
       <details>
         <summary className="cursor-pointer py-2 text-sm">Sources de l’avis GuidePhone</summary>
         <ul className="flex flex-wrap gap-x-4 text-sm">
