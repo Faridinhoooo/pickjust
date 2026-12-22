@@ -3,6 +3,7 @@
 import { IconNext } from "@/components/Icons";
 import { JumpTo } from "./JumpTo";
 import type { ReactNode } from "react";
+import { adviceDisplay } from "@/lib/adviceDisplay";
 
 const PATHS = {
   chip: <><rect x="5" y="5" width="14" height="14" rx="2" /><rect x="9" y="9" width="6" height="6" /><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3" /></>,
@@ -167,9 +168,10 @@ export function Battery({ tests, testsListed, capacity, charge, cycles, energyCl
   );
 }
 
-/** « L'avis GUIDEPHONE » : points forts et points à considérer, seulement ceux que les données justifient. */
-export function Advice({ pros, cons, flaws = [] }: { pros: string[]; cons: string[]; flaws?: { texte: string; sources: { source: string; url: string }[] }[] }) {
-  if (!pros.length && !cons.length && !flaws.length) return null;
+/** Repères rapides : les points clés réellement documentés, distincts de l'avis détaillé. */
+export function Advice({ pros, cons, flaws = [], hasDetailedReview = false }: { pros: string[]; cons: string[]; flaws?: { texte: string; sources: { source: string; url: string }[] }[]; hasDetailedReview?: boolean }) {
+  const { visible, showPros, showCons } = adviceDisplay(pros.length, cons.length, flaws.length, hasDetailedReview);
+  if (!visible) return null;
   const col = (title: string, list: string[], empty: string, extra?: { texte: string; sources: { source: string; url: string }[] }[]) => (
     <div className="pj-card !transform-none p-5">
       <h3 className="font-bold text-lg">{title}</h3>
@@ -182,10 +184,10 @@ export function Advice({ pros, cons, flaws = [] }: { pros: string[]; cons: strin
   );
   return (
     <section aria-labelledby="avis" className="mt-12">
-      <h2 id="avis" className="display text-2xl sm:text-3xl">L&apos;avis GuidePhone</h2>
-      <div className="mt-5 grid md:grid-cols-2 gap-3 sm:gap-4">
-        {col("Points forts", pros, "Atouts encore insuffisamment documentés : consulte les caractéristiques détaillées.")}
-        {col("À considérer", cons, "Limites encore insuffisamment documentées : vérifie les tests publiés et les caractéristiques détaillées avant d'acheter.", flaws)}
+      <h2 id="avis" className="display text-2xl sm:text-3xl">À retenir</h2>
+      <div className={`mt-5 grid gap-3 sm:gap-4${showPros && showCons ? " md:grid-cols-2" : ""}`}>
+        {showPros && col("Points forts", pros, "Atouts encore insuffisamment documentés : consulte les caractéristiques détaillées.")}
+        {showCons && col("À considérer", cons, "Limites encore insuffisamment documentées : vérifie les tests publiés et les caractéristiques détaillées avant d'acheter.", flaws)}
       </div>
     </section>
   );
