@@ -9,6 +9,13 @@
 - Ne jamais inventer un prix, une caractéristique, une source ou un résultat de test. Signaler les données non vérifiées et protéger les secrets.
 - Adapter la profondeur des tests au risque, sans supprimer les contrôles indispensables. Consulter les résultats existants pour éviter les vérifications identiques inutiles.
 
+## Avis éditoriaux GuidePhone
+
+- Rédiger une synthèse originale fondée sur des essais professionnels du modèle et de la variante exacts. Consulter Frandroid en priorité, puis Les Numériques, Notebookcheck ou d’autres testeurs/laboratoires indépendants pertinents. En cas de divergence éditoriale, privilégier Frandroid si son essai correspond au modèle et à l’usage, sans masquer les limites ou les différences de protocole des autres sources.
+- Structurer l’avis avec un résumé concret, des rubriques photo, capture vidéo et autonomie lorsque ces usages sont documentés, un conseil d’achat adapté et les liens directs des sources utilisées. Ne pas recopier les articles, inventer un constat ni prétendre avoir testé l’appareil.
+- Situer les mesures dans l’année et les conditions du test ; pour l’occasion ou le reconditionné, distinguer l’autonomie à neuf de l’état réel de la batterie. Ne pas transformer une mesure historique en promesse actuelle.
+- Conserver les notes, les verdicts de la synthèse des tests, les critères du moteur et les prix existants. La priorité éditoriale ne modifie pas leur calcul. Traiter les modèles par lots vérifiés et faire valider les nouveaux avis par Farid avant publication.
+
 ## Contrôle avant publication
 
 ### Socle obligatoire
