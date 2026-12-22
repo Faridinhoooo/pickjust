@@ -5,13 +5,15 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { PhoneVisual } from "@/components/PhoneVisual";
 import type { Visual } from "@/lib/visual";
+import { localPhoto } from "@/lib/photo-path";
+import { repairCompareMeta, type CompareMeta } from "@/lib/compareMeta";
 
 const KEY = "cadran-comparer";
 const META = "cadran-comparer-meta";
 const EVT = "cadran-comparer-change";
 const MAX = 3;
 
-type Meta = Record<string, { name: string; visual?: Visual }>;
+type Meta = CompareMeta;
 
 function readIds(): string[] {
   try {
@@ -50,7 +52,7 @@ function useSelection() {
   return state;
 }
 
-function toggle(id: string, name: string, visual?: Visual) {
+function toggle(id: string, name: string, visual: Visual) {
   const ids = readIds();
   const meta = readMeta();
   if (ids.includes(id)) return write(ids.filter((x) => x !== id));
@@ -67,13 +69,25 @@ const flying = new Set<string>();
  * Animation d'ajout : une copie de la vignette du téléphone ([data-fly] de la carte) est « aspirée » par la barre VS :
  * elle se soulève, s'étire en filant vers la barre, rétrécit jusqu'à disparaître, puis la barre « avale » (événement GULP).
  */
-function suck(src: HTMLElement | null | undefined, id: string) {
+function suck(src: HTMLElement | null | undefined, id: string, flightVisual?: Visual) {
   let finished = false;
   const done = () => { if (finished) return; finished = true; flying.delete(id); window.dispatchEvent(new CustomEvent(GULP, { detail: id })); };
-  if (!src) return done();
+  if (!src || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
   flying.add(id);
   const from = src.getBoundingClientRect();
-  const clone = src.cloneNode(true) as HTMLElement;
+  // Sur une fiche, la galerie peut être une maquette 3D : faire voler la vignette du catalogue, pas son canvas.
+  const clone = flightVisual ? document.createElement("img") : src.cloneNode(true) as HTMLElement;
+  if (flightVisual && clone instanceof HTMLImageElement) {
+    clone.alt = "";
+    clone.src = flightVisual.type === "photo" ? localPhoto(flightVisual.src, "s") ?? flightVisual.src : flightVisual.src;
+    clone.onerror = () => {
+      if (flightVisual.type === "photo" && clone.getAttribute("src") !== flightVisual.src && clone.getAttribute("src") !== flightVisual.fallback) clone.src = flightVisual.src;
+      else if (flightVisual.type === "photo" && clone.getAttribute("src") !== flightVisual.fallback) clone.src = flightVisual.fallback;
+      else clone.onerror = null;
+    };
+    clone.style.objectFit = "contain";
+    if (flightVisual.type === "illustration" && flightVisual.tint) clone.style.filter = flightVisual.tint;
+  }
   Object.assign(clone.style, { position: "fixed", left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`,
     margin: "0", zIndex: "60", pointerEvents: "none", borderRadius: "14px", overflow: "hidden", transformOrigin: "50% 50%",
     boxShadow: "0 24px 50px -12px rgba(0,0,0,.6)", willChange: "transform, opacity" });
@@ -100,14 +114,23 @@ function suck(src: HTMLElement | null | undefined, id: string) {
 /**
  * Bouton d'ajout au comparateur. `round` : pastille « + » posée sur les cartes du catalogue (devient ✓ une fois ajouté).
  */
-export function CompareToggle({ id, name, visual, className, round = false }: { id: string; name: string; visual?: Visual; className?: string; round?: boolean }) {
+export function CompareToggle({ id, name, visual, className, round = false, animationSourceId }: { id: string; name: string; visual: Visual; className?: string; round?: boolean; animationSourceId?: string }) {
   const { ids } = useSelection();
   const on = ids.includes(id);
+  useEffect(() => {
+    if (!on) return;
+    const stored = readIds();
+    const repaired = repairCompareMeta(stored, readMeta(), id, name, visual);
+    if (repaired) write(stored, repaired);
+  }, [on, id, name, visual]);
   const full = !on && ids.length >= MAX;
   const [pop, setPop] = useState(0);
   const click = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const src = e.currentTarget.closest("li, article, section")?.querySelector<HTMLElement>("[data-fly]");
-    if (!on && !full) suck(src, id); // marque le téléphone « en vol » avant que la barre ne l'affiche
+    const source = animationSourceId ? document.getElementById(animationSourceId) : null;
+    const rect = source?.getBoundingClientRect();
+    const inView = rect && rect.width > 0 && rect.height > 0 && rect.top < innerHeight && rect.bottom > 0;
+    const src = animationSourceId ? (source && inView ? source : e.currentTarget) : e.currentTarget.closest("li, article, section")?.querySelector<HTMLElement>("[data-fly]");
+    if (!on && !full) suck(src, id, animationSourceId ? visual : undefined); // marque le téléphone « en vol » avant que la barre ne l'affiche
     toggle(id, name, visual);
     setPop((n) => n + 1);
   };

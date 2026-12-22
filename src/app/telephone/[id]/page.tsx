@@ -40,6 +40,7 @@ import { segmentOf } from "@/lib/chips";
 import { Crumbs } from "@/components/ui";
 import { SpecSheet, type SpecLine } from "@/components/SpecSheet";
 import { CompareToggle, CompareTray } from "@/components/CompareTray";
+import { cardVisual } from "@/lib/visual";
 import { MARKET_WINDOW_DAYS } from "@/lib/market";
 import { offerRel, siteConfig } from "@/lib/site-config";
 import { buildFaq } from "@/lib/faq";
@@ -554,7 +555,7 @@ export default async function Page({ params, searchParams }: Params) {
             {currentBest === null && !heroDated && <BuyingLink model={m} config={sel} today={today} />}
             <MoreSpecsButton target="offres" className="btn btn-primary min-h-[48px] w-full">{currentBest === null && !heroDated ? "Autres vendeurs et occasion" : "Voir les offres"} <IconNext /></MoreSpecsButton>
             <Favorite id={id} name={m.name}/>
-            <CompareToggle id={id} name={m.name} className="text-base font-semibold px-4 py-2 min-h-[48px] border rounded-full w-full" />
+            <CompareToggle id={id} name={m.name} visual={cardVisual(media, m.form_factor, m.brand_id, m.id)} animationSourceId={`compare-source-${m.id}`} className="text-base font-semibold px-4 py-2 min-h-[48px] border rounded-full w-full" />
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {sel && <PriceWatchButton configId={sel.id} modelId={id} name={m.name} storage={storageLabel(sel.storage_gb)} storageGb={sel.storage_gb} current={currentBest} />}
@@ -582,7 +583,7 @@ export default async function Page({ params, searchParams }: Params) {
         eprelHours={eprelH ? hoursLabel(eprelH) : null}
       />
       {/* Puce sans mesure publiée : aucun argument de puissance tiré d'une estimation. */}
-      <Advice pros={(v?.buyIf ?? []).filter((x) => !(cm?.estimated && chipName && x.includes(chipName)))} cons={v?.avoidIf ?? []} flaws={testFlaws(id)} />
+      <Advice pros={(v?.buyIf ?? []).filter((x) => !(cm?.estimated && chipName && x.includes(chipName)))} cons={v?.avoidIf ?? []} flaws={testFlaws(id)} hasDetailedReview={!!review} />
       {(review || evidence.length>0 || notes.length>0) && <section className="pj-card mt-6 p-6 space-y-3">
         <h2 className="display text-2xl">L’avis GuidePhone</h2>
         {review ? <ReviewText review={review} /> : <>

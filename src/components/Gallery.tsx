@@ -74,7 +74,7 @@ export function Gallery({ name, media, form, mock, brandId, seed }: { name: stri
   }
 
   const photo = (
-      <div data-gallery={cur?.provider==="Icecat" && mode!=="3d" ? "studio":"other"} className="relative aspect-[4/3] sm:aspect-square bg-transparent grid place-items-center overflow-hidden cut">
+      <div id={seed ? `compare-source-${seed}` : undefined} data-gallery={cur?.provider==="Icecat" && mode!=="3d" ? "studio":"other"} className="relative aspect-[4/3] sm:aspect-square bg-transparent grid place-items-center overflow-hidden cut">
         {mode === "3d" && model3d ? (
           createElement("model-viewer", {
             src: model3d.url,
