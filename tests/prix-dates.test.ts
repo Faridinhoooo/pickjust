@@ -145,11 +145,11 @@ describe("Fraîcheur : bornes exactes", () => {
     expect(freshness(ago(30), T)).toBe("date");
     expect(freshness(ago(30, 1), T)).toBe("historique");
   });
-  it("file de renouvellement : < 15 j rien ; 15 à < 20 j à renouveler ; ≥ 20 j prioritaire ; > 30 j hors délai", () => {
-    expect(renewLevel(ago(14, 1439), T)).toBe("aucun");
-    expect(renewLevel(ago(15), T)).toBe("a_renouveler");
-    expect(renewLevel(ago(19, 1439), T)).toBe("a_renouveler");
-    expect(renewLevel(ago(20), T)).toBe("prioritaire");
+  it("file de renouvellement : < 48 h rien ; 48 à < 72 h à renouveler ; ≥ 72 h prioritaire ; > 30 j hors délai", () => {
+    expect(renewLevel(ago(1, 1439), T)).toBe("aucun");
+    expect(renewLevel(ago(2), T)).toBe("a_renouveler");
+    expect(renewLevel(ago(2, 1439), T)).toBe("a_renouveler");
+    expect(renewLevel(ago(3), T)).toBe("prioritaire");
     expect(renewLevel(ago(30, 1), T)).toBe("hors_delai");
   });
 });

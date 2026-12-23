@@ -1,5 +1,6 @@
-import { catalogPrice, datedCatalogVariant, inPriceBand } from "@/lib/catalog-price";
-import { phoneVariantHref } from "@/lib/compareMeta";
+import { catalogCardPrices, catalogPrice, datedCatalogVariant, inPriceBand, primaryCatalogPrice } from "@/lib/catalog-price";
+import { phoneVariantHref, validCompareVariant } from "@/lib/compareMeta";
+import { LAST_KNOWN_LABELS } from "@/lib/last-known-price";
 import {Favorites,Favorite} from "@/components/StudioControls";
 import { OFFER_MAX_AGE_DAYS } from "@/lib/engine";
 import type { Metadata } from "next";
@@ -329,16 +330,17 @@ const SUB = "text-xs text-text/70";
 function Card({ m, offerState, inRange = false, eager = false }: { m: ModelSummary; offerState?: string; inRange?: boolean; eager?: boolean }) {
   const fam = placeModel(m).family;
   const launch = launchRangeLabel(m.id, approvedReview(m.id)?.summary);
-  const prices = [
-    offerState !== "reconditionne" && m.minNew !== null ? { l: "Neuf", p: m.minNew, k: m.newKind, cls: "border-text/25" } : null,
-    offerState !== "neuf" && m.minRefurb !== null ? { l: "Reconditionné", p: m.minRefurb, k: m.refurbKind, cls: "border-ok/50" } : null,
-  ].filter(Boolean) as { l: string; p: number; k: string | null; cls: string }[];
+  const prices = catalogCardPrices(m, offerState);
   const datedVariant = prices.length ? undefined : datedCatalogVariant(m);
+  const historical=prices.length||m.dated?null:m.historical;
+  const historicalVariant=historical && (historical.condition==="neuf"||historical.condition==="reconditionne") && m.storages.includes(historical.storageGb)
+    ? validCompareVariant({storageGb:historical.storageGb,condition:historical.condition}) : undefined;
+  const primaryVariant = primaryCatalogPrice(prices)?.variant ?? datedVariant ?? historicalVariant;
   const score = typeof m.specs.chip_score === "number" ? m.specs.chip_score : null;
   const visual = cardVisual(m.thumb, m.form_factor, m.brand_id, m.id);
   return (
     <li data-brand={m.brand_id} className="card-link group relative bg-panel border border-line rounded-2xl p-3 flex gap-3 hover:border-text/30 transition-colors">
-      <div className="absolute top-3 right-3 z-10"><CompareToggle round id={m.id} name={m.name} visual={visual} variant={datedVariant} /></div>
+      <div className="absolute top-3 right-3 z-10"><CompareToggle round id={m.id} name={m.name} visual={visual} variant={primaryVariant} /></div>
       <div className="absolute bottom-2 right-2 z-10"><Favorite compact id={m.id} name={m.name}/></div>
         <div className="relative shrink-0 w-[92px] self-center">
         <div data-fly className={`w-[92px] h-[124px] ${visual.type === "photo" ? "rounded-xl overflow-hidden" : ""}`}>
@@ -354,7 +356,7 @@ function Card({ m, offerState, inRange = false, eager = false }: { m: ModelSumma
           </p>
         )}
         <h4 className="font-semibold text-base leading-tight -mt-0.5 pr-9">
-          <Link href={phoneVariantHref(m.id, datedVariant)} className="after:absolute after:inset-0 group-hover:text-red focus-visible:outline-none">{m.name}</Link>
+          <Link href={phoneVariantHref(m.id, primaryVariant)} className="after:absolute after:inset-0 group-hover:text-red focus-visible:outline-none">{m.name}</Link>
         </h4>
         <p className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 pr-10 ${SUB}`}>
           <span>{shortRelease(m.release_date)}</span>
@@ -365,16 +367,22 @@ function Card({ m, offerState, inRange = false, eager = false }: { m: ModelSumma
         {prices.length ? (
           <ul className="flex flex-wrap gap-1.5 mt-0.5">
             {prices.map((b) => (
-              <li key={b.l} className={`inline-flex max-w-full flex-wrap items-baseline gap-x-1.5 border rounded-md px-1.5 py-0.5 ${b.cls}`} title={b.k === "total" ? "frais inclus" : b.k === "depart" ? "prix de départ" : "hors frais, livraison à vérifier"}>
-                <span className="text-xs text-muted font-semibold">{b.l}</span>
-                <span className="text-sm font-extrabold tabular-nums whitespace-nowrap text-[color:var(--pj-blue)]">{euros(b.p)}</span>
-                {b.k !== "total" && <span className="text-[11px] text-warn font-semibold">{b.k === "depart" ? "dès" : "hors frais"}</span>}
+              <li key={b.condition} className="max-w-full">
+                <Link href={phoneVariantHref(m.id, b.variant)} className={`relative z-[1] inline-flex max-w-full min-h-[44px] flex-wrap content-center items-baseline gap-x-1.5 border rounded-md px-1.5 py-1 hover:underline ${b.condition === "neuf" ? "border-text/25" : "border-ok/50"}`} title={b.kind === "total" ? "frais inclus" : b.kind === "depart" ? "prix de départ" : "hors frais, livraison à vérifier"}>
+                  <span className="text-xs text-muted font-semibold">{b.condition === "neuf" ? "Neuf" : "Reconditionné"}{b.variant && ` · ${storageLabel(b.variant.storageGb)}`}</span>
+                  <span className="text-sm font-extrabold tabular-nums whitespace-nowrap text-[color:var(--pj-blue)]">{euros(b.amount)}</span>
+                  {b.kind !== "total" && <span className="text-[11px] text-warn font-semibold">{b.kind === "depart" ? "dès" : "hors frais"}</span>}
+                </Link>
               </li>
             ))}
           </ul>
         ) : (
           m.dated ? (
             <p className={`${SUB} mt-0.5`} data-price-kind="date">Dernier prix relevé le {dateFr(m.dated.observedAt)}{datedVariant && <> · {storageLabel(datedVariant.storageGb)} · {datedVariant.condition === "neuf" ? "Neuf" : "Reconditionné"}</>} · <span className="tabular-nums font-semibold">{euros(m.dated.amount)}</span> · <span className="text-warn font-semibold">Prix et disponibilité à vérifier</span></p>
+          ) : historical && historicalVariant ? (
+            <p className={`${SUB} mt-0.5`} data-price-kind="historique">
+              {LAST_KNOWN_LABELS.lastSeen(dateFr(historical.observedAt))} · {storageLabel(historical.storageGb)} · {historical.condition === "neuf" ? "Neuf" : "Reconditionné"} · <span className="tabular-nums font-semibold">{euros(historical.amount)}</span>{historical.kind === "hors_frais" && " hors frais à confirmer"} · <span className="text-warn font-semibold">{LAST_KNOWN_LABELS.status(historical.status)} (historique)</span>
+            </p>
           ) : (
             <p className={`${SUB} mt-0.5`}>{m.priceNote?.kind === "rupture" ? `En rupture chez ${m.priceNote.seller}` : m.priceNote?.kind === "depart" ? "Prix « à partir de » à vérifier" : "Prix inconnu"}</p>
           )

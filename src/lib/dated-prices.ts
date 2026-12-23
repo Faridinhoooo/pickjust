@@ -17,10 +17,10 @@ import type { Condition } from "./engine";
 export const DATED_RULES = {
   /** Un relevé de plus de 3 jours n'est plus une offre actuelle (même borne que isFresh). */
   verifiedMaxDays: 3,
-  /** À partir de 15 jours : le relevé entre dans la file de renouvellement. */
-  renewFromDays: 15,
-  /** À partir de 20 jours : renouvellement prioritaire. */
-  renewUrgentFromDays: 20,
+  /** À partir de 48 heures : le relevé entre dans la file de renouvellement. */
+  renewFromDays: 2,
+  /** À partir de 72 heures : renouvellement prioritaire. */
+  renewUrgentFromDays: 3,
   /** Jusqu'à 30 jours inclus : montant daté affichable et admissible au podium (à vérifier). Au-delà : historique. */
   displayMaxDays: 30,
 } as const;
@@ -69,6 +69,8 @@ export interface PriceObservation {
   proof: string;
   /** Variante contrôlée (capacité et état certains) ; « incertaine » = jamais au podium. */
   variantCheck: "ok" | "incertaine";
+  /** Projection locale seulement : variante exacte au constat, mais lien retiré plus tard. Jamais une offre. */
+  archivedReference?: { invalidatedAt: string };
   lot?: string | null;
 }
 
@@ -123,7 +125,7 @@ export function freshness(observedAt: string, today: Date): Freshness {
   return "historique";
 }
 
-/** Niveau de renouvellement : 15 jours → à renouveler, 20 jours → prioritaire, au-delà de 30 → hors délai. */
+/** Niveau de renouvellement : 48 h → à renouveler, 72 h → prioritaire, au-delà de 30 → hors délai. */
 export function renewLevel(observedAt: string, today: Date): RenewLevel {
   const age = ageDays(observedAt, today);
   if (age > DATED_RULES.displayMaxDays) return "hors_delai";

@@ -1,5 +1,6 @@
 import "server-only";
 import { latestDated, type DatedPrice, type PriceObservation } from "./dated-prices";
+import { lastKnownPrice, type LastKnownPrice } from "./last-known-price";
 /** La base ne contient que des relevés de sources approuvées (scripts/prix/charger.ts) : tous admis ici. */
 const DATED_ALL: ReadonlySet<string> = { has: () => true } as unknown as ReadonlySet<string>;
 import { videoSources } from "./galaxy";
@@ -8,7 +9,8 @@ import { getDb } from "./db";
 import { excludedBrands, excludedSql, isExcludedBrand } from "./brand-policy";
 import { cardVisual } from "./visual";
 import { priceStatus, type PriceKind } from "./price";
-import { catalogPolicy, pricedModelSql, publishedModelSql, reliableOfferSql } from "./catalog-policy";
+import { preferCatalogOffer, type CatalogOffer } from "./catalog-price";
+import { catalogPolicy, publishedModelSql, reliableOfferSql } from "./catalog-policy";
 import fs from "node:fs";
 import path from "node:path";
 import { modelSlug } from "./text";
@@ -296,13 +298,63 @@ export function usedMarketOptions(budget: number, today: Date, filter: (o: UsedM
 
 /** Tous les modèles qui ont au moins une offre (les seuls recommandables), prêts pour le moteur. */
 /** Relevés de prix conservés par variante (prix datés). Table absente d'une base ancienne : aucun relevé. */
-function observationsByConfig(): Map<string, PriceObservation[]> {
+function observationsByConfig(modelId?:string): Map<string, PriceObservation[]> {
   const out = new Map<string, PriceObservation[]>();
   try {
-    for (const r of rows<{ config_id: string; data: string }>("SELECT config_id, data FROM price_observations")) {
+    for (const r of rows<{ config_id: string; data: string }>(`SELECT config_id, data FROM price_observations${modelId?" WHERE model_id=?":""}`,...(modelId?[modelId]:[]))) {
       out.set(r.config_id, [...(out.get(r.config_id) ?? []), JSON.parse(r.data) as PriceObservation]);
     }
   } catch { /* base sans relevés conservés */ }
+  return out;
+}
+
+/** Repères historiques : registre approuvé + anciennes offres exactes des sources déjà approuvées.
+ * Ne jamais requalifier l'âge, l'offre ou les frais ; ce flux ne sert qu'à l'affichage.
+ */
+function lastKnownObservationsByConfig(modelId?:string): Map<string, PriceObservation[]> {
+  const out=observationsByConfig(modelId);
+  const registry=JSON.parse(fs.readFileSync(path.join(process.cwd(),"data","sources","sources-prix.json"),"utf8")) as {sources:{id:string;reuse:string}[]};
+  const approved=new Set(registry.sources.filter(s=>s.reuse==="approuvee").map(s=>s.id));
+  const sources=["apple-store-fr","apple-refurb-fr","samsung-fr","google-store-fr","xiaomi-fr","manuel"];
+  const list=rows<{id:string;config_id:string;model_id:string;storage_gb:number;condition:"neuf"|"reconditionne";seller:string;platform:string|null;url:string;price:number;shipping:number|null;mandatory_fees:number|null;stock:PriceObservation["stock"];available:number;checked_at:string;source:string;grade:string|null}>(`
+    SELECT o.id,o.config_id,c.model_id,c.storage_gb,o.condition,o.seller,o.platform,o.url,o.price,o.shipping,o.mandatory_fees,
+      o.stock,o.available,o.checked_at,o.source,o.grade FROM offers o JOIN configs c ON c.id=o.config_id
+    WHERE o.source IN (${sources.map(()=>"?").join(",")}) AND o.is_test=0 AND o.is_demo=0 AND o.variant_check='ok'
+      AND o.capacity_status='confirmee' AND c.storage_gb>0 AND o.condition IN ('neuf','reconditionne')
+      AND o.market='FR' AND COALESCE(o.currency,'EUR')='EUR' AND o.price_conditions IS NULL${modelId?" AND c.model_id=?":""}`,...sources,...(modelId?[modelId]:[]));
+  for(const o of list){
+    // L'ancien format manuel contient uniquement ce revendeur explicitement approuvé.
+    const sourceId=o.source==="manuel"&&o.seller.trim().toLowerCase()==="electro dépôt"&&/^https:\/\/(?:www\.)?electrodepot\.fr\//.test(o.url)
+      ?"manuel-electro-depot":o.source;
+    if(!approved.has(sourceId))continue;
+    const obs:PriceObservation={id:`ancien:${o.id}`,modelId:o.model_id,storageGb:o.storage_gb,condition:o.condition,seller:o.seller,platform:o.platform,grade:o.grade,
+      url:o.url,country:"FR",currency:"EUR",price:o.price,shipping:o.shipping,mandatoryFees:o.mandatory_fees,
+      stock:o.stock,offerType:"comptant",observedAt:o.checked_at,importedAt:o.checked_at,method:o.source==="manuel"?"manuel":"collecteur",
+      sourceId,proof:"Dernier prix de cette variante précédemment vérifiée dans le catalogue.",variantCheck:"ok"};
+    out.set(o.config_id,[...(out.get(o.config_id)??[]),obs]);
+  }
+  return out;
+}
+
+/** Une seule lecture des relevés d'un modèle, réutilisée sur sa fiche pour chaque capacité/état. */
+export function lastKnownPricesForModel(id:string,today=new Date()):{latest:LastKnownPrice|null;find:(configId:string,condition?:"neuf"|"reconditionne")=>LastKnownPrice|null}{
+  const lists=lastKnownObservationsByConfig(id);
+  const retail=(list:PriceObservation[])=>list.filter(o=>o.condition==="neuf"||o.condition==="reconditionne");
+  const latest=lastKnownPrice(retail([...lists.values()].flat()),today,DATED_ALL);
+  return {latest,find:(configId,condition)=>{
+    const list=retail(lists.get(configId)??[]);
+    return lastKnownPrice(condition?list.filter(o=>o.condition===condition):list,today,DATED_ALL);
+  }};
+}
+
+function lastKnownByModel(today=new Date()):Map<string,LastKnownPrice>{
+  const grouped=new Map<string,PriceObservation[]>();
+  for(const list of lastKnownObservationsByConfig().values())for(const o of list){
+    if(o.condition!=="neuf"&&o.condition!=="reconditionne")continue;
+    const group=grouped.get(o.modelId)??[];group.push(o);grouped.set(o.modelId,group);
+  }
+  const out=new Map<string,LastKnownPrice>();
+  for(const [id,list] of grouped){const p=lastKnownPrice(list,today,DATED_ALL);if(p)out.set(id,p);}
   return out;
 }
 
@@ -360,6 +412,9 @@ export interface ModelSummary extends ModelRow {
   /** Statut de frais de ces prix : « total » (frais inclus) ou « hors_frais » / « depart ». */
   newKind: PriceKind | null;
   refurbKind: PriceKind | null;
+  /** Capacité de l’offre exacte ayant produit chacun de ces montants. */
+  newStorageGb: number | null;
+  refurbStorageGb: number | null;
   security_end: string | null;
   security_end_precision: string | null;
   security_end_confirmed: number;
@@ -375,6 +430,8 @@ export interface ModelSummary extends ModelRow {
   priceNote: { kind: "rupture" | "depart" | "ancien"; price: number; seller: string } | null;
   /** Sans offre du jour : dernier prix relevé admissible (> 3 j, ≤ 30 j), à vérifier. Jamais un prix actuel. */
   dated?: DatedPrice | null;
+  /** Montant historique indicatif affichable si aucun prix actuel ou daté admissible ne subsiste. */
+  historical?: LastKnownPrice | null;
 }
 
 /** Données légères pour le catalogue (une requête par table, pas par modèle). */
@@ -383,17 +440,15 @@ export function catalogSummaries(): ModelSummary[] {
   const net = new Map(rows<{ model_id: string; net5g: string }>("SELECT model_id, net5g FROM catalog_audit").map((r) => [r.model_id, r.net5g]));
   // Prix le plus bas par état, présenté comme partout ailleurs (src/lib/price.ts) : coût total si les frais sont connus,
   // sinon prix affiché « hors frais ». À montant égal, une offre frais inclus passe devant.
-  type Best = { amount: number; kind: PriceKind };
-  const prices = new Map<string, { neuf: Best | null; reco: Best | null }>();
-  for (const r of rows<{ model_id: string; condition: string; price: number; mandatory_fees: number | null; shipping: number | null; capacity_status: string }>(
-    `SELECT c.model_id, o.condition, o.price, o.mandatory_fees, o.shipping, o.capacity_status FROM offers o
+  const prices = new Map<string, { neuf: CatalogOffer | null; reco: CatalogOffer | null }>();
+  for (const r of rows<{ model_id: string; storage_gb: number; condition: string; price: number; mandatory_fees: number | null; shipping: number | null; capacity_status: string }>(
+    `SELECT c.model_id, c.storage_gb, o.condition, o.price, o.mandatory_fees, o.shipping, o.capacity_status FROM offers o
       JOIN configs c ON c.id=o.config_id WHERE ${reliableOfferSql(catalogPolicy())}`)) {
     if (r.condition !== "neuf" && r.condition !== "reconditionne") continue;
     const p = priceStatus(r);
     const e = prices.get(r.model_id) ?? { neuf: null, reco: null };
     const k = r.condition === "neuf" ? "neuf" : "reco";
-    const cur = e[k];
-    if (!cur || p.amount < cur.amount || (p.amount === cur.amount && p.kind === "total")) e[k] = { amount: p.amount, kind: p.kind };
+    e[k] = preferCatalogOffer(e[k], { amount:p.amount, kind:p.kind, storageGb:r.storage_gb });
     prices.set(r.model_id, e);
   }
   const sup = new Map(rows<{ model_id: string; security_end: string | null; security_end_precision: string | null; security_end_confirmed: number; level: string }>(
@@ -432,12 +487,15 @@ export function catalogSummaries(): ModelSummary[] {
   for (const c of rows<{ model_id: string; storage_gb: number }>("SELECT model_id, storage_gb FROM configs ORDER BY storage_gb")) {
     storages.set(c.model_id, [...(storages.get(c.model_id) ?? []), c.storage_gb]);
   }
-  const datedMap = datedByModel();
+  const today=new Date();
+  const datedMap = datedByModel(today);
+  const knownMap = lastKnownByModel(today);
   return allModels().map((m) => {
     const s = sup.get(m.id);
     return {
       ...m, thumb: thumbs.get(m.id) ?? null, net5g: net.get(m.id) === "oui" ? "oui" : net.get(m.id) === "non" ? "non" : null, minNew: prices.get(m.id)?.neuf?.amount ?? null, minRefurb: prices.get(m.id)?.reco?.amount ?? null,
       newKind: prices.get(m.id)?.neuf?.kind ?? null, refurbKind: prices.get(m.id)?.reco?.kind ?? null,
+      newStorageGb: prices.get(m.id)?.neuf?.storageGb ?? null, refurbStorageGb: prices.get(m.id)?.reco?.storageGb ?? null,
       security_end: s?.security_end ?? null, security_end_precision: s?.security_end_precision ?? null, security_end_confirmed: s?.security_end_confirmed ?? 0,
       specs: specs.get(m.id) ?? {}, storages: storages.get(m.id) ?? [],
       officialSpecs: official.has(m.id), supportLevel: s?.level ?? null,
@@ -445,6 +503,7 @@ export function catalogSummaries(): ModelSummary[] {
       staleOffers: fresh.has(m.id) ? 0 : staleCount.get(m.id) ?? 0,
       priceNote: prices.has(m.id) ? null : notes.get(m.id) ?? null,
       dated: prices.has(m.id) ? null : datedMap.get(m.id) ?? null,
+      historical: prices.has(m.id) || datedMap.has(m.id) ? null : knownMap.get(m.id) ?? null,
     };
   });
 }
@@ -452,31 +511,39 @@ export function catalogSummaries(): ModelSummary[] {
 export function coverage() {
   const policy = catalogPolicy();
   const now = new Date();
+  const publicModels = `m.is_test=0 AND ${excludedSql("m.brand_id")} AND ${publishedModelSql(policy, now)}`;
+  const currentPrice = `EXISTS (SELECT 1 FROM offers o JOIN configs c ON c.id=o.config_id WHERE c.model_id=m.id
+    AND o.condition IN ('neuf','reconditionne') AND ${reliableOfferSql(policy,now)})`;
   const byBrand = rows<{ brand: string; brand_id: string; n: number; confirmed: number; with_specs: number; with_official: number; with_media: number; with_offers: number }>(`
     SELECT b.name brand, b.id brand_id, COUNT(m.id) n, SUM(m.fr_status='confirme') confirmed,
       SUM(EXISTS(SELECT 1 FROM specs s WHERE s.model_id=m.id AND s.level IN ('officiel','autorise'))) with_official,
       SUM(EXISTS(SELECT 1 FROM specs s WHERE s.model_id=m.id)) with_specs,
-      SUM(EXISTS(SELECT 1 FROM media d WHERE d.model_id=m.id)) with_media,
-      SUM(EXISTS(SELECT 1 FROM offers o JOIN configs c ON c.id=o.config_id WHERE c.model_id=m.id AND o.available=1)) with_offers
-    FROM brands b LEFT JOIN models m ON m.brand_id=b.id AND m.is_test=0 WHERE ${excludedSql("b.id")} GROUP BY b.id ORDER BY n DESC`);
+      SUM(EXISTS(SELECT 1 FROM media d WHERE d.model_id=m.id AND d.kind='photo')) with_media,
+      SUM(${currentPrice}) with_offers
+    FROM brands b JOIN models m ON m.brand_id=b.id WHERE ${publicModels} GROUP BY b.id ORDER BY n DESC`);
   const bySeries = rows<{ brand: string; series: string; n: number }>(`SELECT b.name brand, s.name series, COUNT(m.id) n FROM models m
-    JOIN brands b ON b.id=m.brand_id JOIN series s ON s.id=m.series_id WHERE m.is_test=0 AND ${excludedSql("m.brand_id")} GROUP BY s.id ORDER BY b.name, s.name`);
-  const byYear = rows<{ year: string; n: number }>(`SELECT COALESCE(substr(release_date,1,4),'inconnue') year, COUNT(*) n FROM models m
-    WHERE is_test=0 AND ${excludedSql("m.brand_id")} GROUP BY year ORDER BY year`);
+    JOIN brands b ON b.id=m.brand_id JOIN series s ON s.id=m.series_id WHERE ${publicModels} GROUP BY s.id ORDER BY b.name, s.name`);
+  const byYear = rows<{ year: string; n: number }>(`SELECT COALESCE(substr(release_date,1,4),'inconnue') year, COUNT(m.id) n FROM models m
+    WHERE ${publicModels} GROUP BY year ORDER BY year`);
   const runs = rows<{ source: string; finished_at: string | null; status: string; added: number; updated: number; notes: string | null }>(`
     SELECT r.source, r.finished_at, r.status, r.added, r.updated, r.notes FROM import_runs r
     WHERE r.id = (SELECT MAX(id) FROM import_runs r2 WHERE r2.source=r.source) ORDER BY r.finished_at DESC`);
   const totals = row<{ models: number; published: number; priced: number; offers: number; recentOffers: number; media: number; officialSpecs: number; officialSupport: number; editorialSpecs: number }>(`SELECT
-    (SELECT COUNT(DISTINCT model_id) FROM specs WHERE level IN ('officiel','autorise')) officialSpecs,
-    (SELECT COUNT(*) FROM support WHERE level IN ('officiel','autorise')) officialSupport,
-    (SELECT COUNT(DISTINCT model_id) FROM specs WHERE level='editorial' AND key<>'chip_tier' AND model_id NOT IN (SELECT model_id FROM specs WHERE level IN ('officiel','autorise'))) editorialSpecs,
+    (SELECT COUNT(*) FROM models m WHERE ${publicModels} AND EXISTS (SELECT 1 FROM specs s WHERE s.model_id=m.id AND s.level IN ('officiel','autorise'))) officialSpecs,
+    (SELECT COUNT(*) FROM models m WHERE ${publicModels} AND EXISTS (SELECT 1 FROM support s WHERE s.model_id=m.id AND s.level IN ('officiel','autorise'))) officialSupport,
+    (SELECT COUNT(*) FROM models m WHERE ${publicModels} AND EXISTS (SELECT 1 FROM specs s WHERE s.model_id=m.id AND s.level='editorial' AND s.key<>'chip_tier') AND NOT EXISTS (SELECT 1 FROM specs s WHERE s.model_id=m.id AND s.level IN ('officiel','autorise'))) editorialSpecs,
     (SELECT COUNT(*) FROM models m WHERE is_test=0 AND ${excludedSql("m.brand_id")}) models,
-    (SELECT COUNT(*) FROM models m WHERE is_test=0 AND ${excludedSql("m.brand_id")} AND ${publishedModelSql(policy, now)}) published,
-    (SELECT COUNT(*) FROM models m WHERE is_test=0 AND ${excludedSql("m.brand_id")} AND ${publishedModelSql(policy, now)} AND ${pricedModelSql(policy, now)}) priced,
+    (SELECT COUNT(*) FROM models m WHERE ${publicModels}) published,
+    (SELECT COUNT(*) FROM models m WHERE ${publicModels} AND ${currentPrice}) priced,
     (SELECT COUNT(*) FROM offers WHERE available=1 AND is_test=0) offers,
-    (SELECT COUNT(*) FROM offers o WHERE ${reliableOfferSql(catalogPolicy())}) recentOffers,
-    (SELECT COUNT(DISTINCT model_id) FROM media) media`)!;
-  return { byBrand, bySeries, byYear, runs, totals };
+    (SELECT COUNT(*) FROM offers o JOIN configs c ON c.id=o.config_id JOIN models m ON m.id=c.model_id WHERE ${publicModels} AND o.condition IN ('neuf','reconditionne') AND ${reliableOfferSql(policy,now)}) recentOffers,
+    (SELECT COUNT(*) FROM models m WHERE ${publicModels} AND EXISTS (SELECT 1 FROM media d WHERE d.model_id=m.id AND d.kind='photo')) media`)!;
+  const nonActuels = rows<{id: string}>(`SELECT m.id FROM models m WHERE ${publicModels} AND NOT ${currentPrice}`);
+  const datedMap=datedByModel(now);
+  const dated=nonActuels.filter(m=>datedMap.has(m.id)).length;
+  const knownMap=lastKnownByModel(now);
+  const historical=nonActuels.filter(m=>!datedMap.has(m.id)&&knownMap.has(m.id)).length;
+  return { byBrand, bySeries, byYear, runs, totals: { ...totals, dated, historical, noPrice: nonActuels.length-dated-historical } };
 }
 
 export function lastUpdate(): string | null {
@@ -499,7 +566,7 @@ export function redmiInventoryStatus() {
   const inv = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "sources", "redmi-fr.json"), "utf8")) as {
     sources: string[]; models: { tag: string; name: string; family: string; year: number | null }[]; to_check: { name: string; reason: string }[];
   };
-  const ids = new Set(rows<{ id: string }>("SELECT id FROM models WHERE brand_id='redmi' AND is_test=0").map((r) => r.id));
+  const ids = new Set(rows<{ id: string }>(`SELECT m.id FROM models m WHERE m.brand_id='redmi' AND m.is_test=0 AND ${publishedModelSql()}`).map((r) => r.id));
   const families = ["REDMI", "REDMI Note", "REDMI A", "REDMI C"];
   const years = [...new Set(inv.models.map((m) => (m.year === null ? "non publiée" : String(m.year))))].sort();
   return {

@@ -68,7 +68,8 @@ export function loadObservationsIntoDb(db: DatabaseSync, root: string, today = n
     if (!approved.has(raw.sourceId) || !hasModel.get(raw.modelId)) { skipped++; continue; }
     const cutoff = retired.get(raw.url);
     const o: PriceObservation = cutoff !== undefined && Date.parse(raw.observedAt) <= cutoff
-      ? { ...raw, variantCheck: "incertaine", proof: raw.proof + " | Fiche retirée, lien non vérifiable." }
+      ? { ...raw, variantCheck: "incertaine", proof: raw.proof + " | Fiche retirée, lien non vérifiable.",
+        ...(raw.variantCheck === "ok" ? { archivedReference: { invalidatedAt: new Date(cutoff).toISOString() } } : {}) }
       : withManualShipping(raw, policies[raw.sourceId]);
     if (raw.method === "manuel" && raw.shipping === null) syncShipping.run(o.shipping, "releve:" + o.id, o.shipping);
     const configId = `${o.modelId}-${o.storageGb}`;

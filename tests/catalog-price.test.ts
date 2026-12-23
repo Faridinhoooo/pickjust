@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catalogPrice, datedCatalogVariant, inPriceBand } from "../src/lib/catalog-price";
+import { catalogCardPrices, catalogPrice, datedCatalogVariant, inPriceBand, lowerUnconfirmedPrice, preferCatalogOffer, primaryCatalogPrice, type CatalogOffer } from "../src/lib/catalog-price";
 import { phoneVariantHref } from "../src/lib/compareMeta";
 
 describe("Prix du catalogue", () => {
@@ -32,5 +32,25 @@ describe("Variante du prix daté au catalogue", () => {
     expect(datedCatalogVariant({ ...m, dated: { configId: "apple-iphone-12-mini-1024", condition: "reconditionne" } })).toBeUndefined();
     expect(datedCatalogVariant({ ...m, storages: [0], dated: { configId: "apple-iphone-12-mini-0", condition: "neuf" } })).toBeUndefined();
     expect(datedCatalogVariant({ ...m, dated: { configId: "other-128", condition: "neuf" } })).toBeUndefined();
+  });
+});
+
+describe("Prix actif et variante exacte", () => {
+  const m = {minNew:349.69,newKind:"hors_frais" as const,newStorageGb:256,minRefurb:299,refurbKind:"total" as const,refurbStorageGb:128};
+  it("ouvre chaque état avec sa propre capacité, même si les deux prix sont affichés", () => {
+    const prices = catalogCardPrices(m);
+    expect(prices.map(p=>phoneVariantHref("galaxy-a36",p.variant))).toEqual([
+      "/telephone/galaxy-a36?go=256&etat=neuf","/telephone/galaxy-a36?go=128&etat=reconditionne"
+    ]);
+    expect(primaryCatalogPrice(prices)?.variant).toEqual({storageGb:128,condition:"reconditionne"});
+    expect(primaryCatalogPrice(catalogCardPrices(m,"neuf"))?.variant).toEqual({storageGb:256,condition:"neuf"});
+  });
+  it("ne change pas le montant retenu et départage un montant identique par les frais confirmés", () => {
+    const a: CatalogOffer = {amount:688.48,kind:"hors_frais",storageGb:256};
+    const b: CatalogOffer = {amount:1119,kind:"total",storageGb:256};
+    expect(preferCatalogOffer(a,b)).toBe(a);
+    expect(preferCatalogOffer(a,{...b,amount:a.amount}).kind).toBe("total");
+    expect(lowerUnconfirmedPrice(b,[a],p=>p.amount)).toBe(a);
+    expect(lowerUnconfirmedPrice(a,[b],p=>p.amount)).toBeUndefined();
   });
 });

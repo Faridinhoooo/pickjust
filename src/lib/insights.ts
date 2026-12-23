@@ -8,6 +8,7 @@
 
 import { segmentOf } from "./chips";
 import { untilPhrase, type Deadline } from "./support";
+import type { CatalogCardPrice } from "./catalog-price";
 import type { PressReviews } from "./reviews";
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -146,6 +147,7 @@ export interface AltCandidate {
   form_factor: string | null;
   /** Prix le plus bas relevé (neuf, sinon reconditionné), null si aucun. */
   price: number | null;
+  priceOffer?: CatalogCardPrice;
   specs: Record<string, unknown>;
 }
 

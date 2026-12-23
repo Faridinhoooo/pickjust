@@ -1,7 +1,8 @@
 import { SIMBYE_CODE } from "@/lib/esim";
 import { IconNext } from "@/components/Icons";
 import { segmentOf } from "@/lib/chips";
-import { catalogPrice, inPriceBand } from "@/lib/catalog-price";
+import { catalogCardPrices, catalogPrice, inPriceBand, primaryCatalogPrice } from "@/lib/catalog-price";
+import { phoneVariantHref } from "@/lib/compareMeta";
 import {Drops} from "@/components/Market";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -11,7 +12,7 @@ import { VoiceSearch } from "@/components/VoiceSearch";
 import { FrenchFlag } from "@/components/Logo";
 import { PhotoFrame } from "@/components/ui";
 import { brandAliases, brands, catalogSummaries, lastUpdate, type ModelSummary } from "@/lib/queries";
-import { dateTimeFr, euros } from "@/lib/format";
+import { dateTimeFr, euros, storageLabel } from "@/lib/format";
 import { cardVisual } from "@/lib/visual";
 import { GUIDE_RANGES } from "@/lib/budget-guide";
 
@@ -136,12 +137,14 @@ export default function Home() {
                 </div>
                 <p className="text-sm text-muted mt-1">{r.hint}</p>
                 <div className="range-pics grid grid-cols-3 gap-2 mt-6">
-                  {r.picks.length ? r.picks.map((m) => (
-                    <div key={m.id} className="relative"><Link href={"/telephone/"+m.id} className="block text-center hover:underline">
+                  {r.picks.length ? r.picks.map((m) => {
+                    const price = primaryCatalogPrice(catalogCardPrices(m));
+                    return <div key={m.id} className="relative"><Link href={phoneVariantHref(m.id, price?.variant)} className="block text-center hover:underline">
                       <PhotoFrame media={m.thumb} alt={m.name} brandId={m.brand_id} seed={m.id} form={m.form_factor} className="pj-stage aspect-[100/136] rounded-2xl" />
-                      <p className="mt-2 text-xs text-muted text-center leading-snug break-words">{m.name}</p><span className="text-xs font-semibold">{Number.isFinite(lowest(m)) ? "Dès "+euros(lowest(m)) : "Prix à vérifier"}</span></Link>
-                    </div>
-                  )) : <p className="col-span-3 py-8 text-center text-sm text-muted">Aucun prix vérifié dans cette gamme pour l’instant.</p>}
+                      <p className="mt-2 text-xs text-muted text-center leading-snug break-words">{m.name}</p><span className="text-xs font-semibold">{price ? "Dès "+euros(price.amount) : "Prix à vérifier"}</span>
+                      {price && <span className="block text-xs text-muted leading-snug break-words">{price.variant && `${storageLabel(price.variant.storageGb)} · `}{price.condition === "neuf" ? "Neuf" : "Reconditionné"}{price.kind !== "total" ? " · hors frais" : ""}</span>}</Link>
+                    </div>;
+                  }) : <p className="col-span-3 py-8 text-center text-sm text-muted">Aucun prix vérifié dans cette gamme pour l’instant.</p>}
                 </div>
                 {r.others.length > 0 && <p className="mt-4 text-xs text-muted">Autres marques · {r.others.join(", ")}</p>}
                 {r.picks.some(m=>!Number.isFinite(lowest(m))) && <p className="mt-3 text-xs text-muted">Sans tarif, la gamme est estimée selon la puce. Le budget reste à vérifier.</p>}

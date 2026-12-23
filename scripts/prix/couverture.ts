@@ -81,7 +81,7 @@ for (const s of summaries) {
       }
       const sellers = new Set([...fresh.map((o) => o.seller), ...condObs.filter((o) => freshness(o.observedAt, today) !== "historique").map((o) => o.seller)]).size;
       const latestObs = condObs.map((o) => o.observedAt).sort().pop();
-      variants.push({ configId: cfgId, storage: Number(cfgId.slice(s.id.length + 1)), condition: cond, status, amount, observedAt, sellers, renew: status === "actuel" ? "aucun" : latestObs ? renewLevel(latestObs, today) : "aucun_releve" });
+      variants.push({ configId: cfgId, storage: Number(cfgId.slice(s.id.length + 1)), condition: cond, status, amount, observedAt, sellers, renew: latestObs ? renewLevel(latestObs, today) : "aucun_releve" });
     }
   }
   const status = variants.length ? variants.map((v) => v.status).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))[0] : "inconnu";
