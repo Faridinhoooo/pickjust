@@ -1223,11 +1223,11 @@ body { letter-spacing: -0.011em; }
   /* Choix de gamme : seul élément renvoyé à la ligne, aussi compact que le champ budget. */
   .pj-quiz .pj-quiz-top:has(.pj-quiz-range) { flex-wrap: wrap; row-gap: 6px; }
   .pj-quiz .pj-quiz-range { font-size: 13px; gap: 6px; }
-  .pj-quiz .pj-quiz-range select { min-height: 0; padding-top: 5px; padding-bottom: 5px; }
+  .pj-quiz .pj-quiz-range select { min-height: 44px; font-size: 16px; padding-top: 5px; padding-bottom: 5px; }
   .pj-quiz .pj-quiz-top > p { font-size: 13px; }
   .pj-quiz .pj-quiz-budget { gap: 6px; font-size: 13px; }
   .pj-quiz .pj-quiz-budget .pj-long { display: none; }
-  .pj-quiz .pj-quiz-budget input { width: 5.75rem; padding-top: 5px; padding-bottom: 5px; }
+  .pj-quiz .pj-quiz-budget input { width: 5.75rem; min-height: 44px; font-size: 16px; padding-top: 5px; padding-bottom: 5px; }
   .pj-quiz .pj-quiz-bar { height: 4px; margin-bottom: 16px; }
   .premium main .pj-quiz h1.display { font-size: 26px; line-height: 1.15; margin-bottom: 4px; }
   .pj-quiz .pj-quiz-hint { font-size: 15px; line-height: 1.35; margin-bottom: 12px; }
@@ -1375,6 +1375,17 @@ body { letter-spacing: -0.011em; }
 @keyframes pj-ask-in {from{transform:translateY(4px)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.pj-budget-ask{animation:none}}
 @media (max-width:640px){.pj-budget-ask{padding:16px 16px 18px;border-radius:18px;margin-bottom:22px}.pj-budget-ask-field input{font-size:1.75rem}.pj-budget-ask-quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.pj-budget-ask-quick button{padding:0;font-size:13px}}
+@media (max-width:639px) {
+  .pj-budget-ask { gap:4px; padding:12px 14px 14px; border-radius:18px; margin-bottom:18px; }
+  .pj-budget-ask-title { font-size:18px; }
+  .pj-budget-ask-hint { line-height:1.4; }
+  .pj-budget-ask-field { margin-top:6px; }
+  .pj-budget-ask-field input { min-height:54px; font-size:24px; font-weight:600; line-height:1.25; padding:8px 36px 8px 12px; border-radius:13px; }
+  .pj-budget-ask-field input::placeholder { color:var(--muted); opacity:1; }
+  .pj-budget-ask-field > span { right:14px; font-size:18px; font-weight:600; }
+  .pj-budget-ask-quick { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin-top:6px; }
+  .pj-budget-ask-quick button { min-height:44px; padding:0; font-size:13px; }
+}
 
 /* Résultats pour un enfant ou un proche âgé : ce que le classement a favorisé, et ce qui a compté pour chaque modèle. */
 .pj-forwho {margin-top:14px;padding:16px 18px;border-radius:18px;background:var(--panel);border:1px solid var(--line);color:var(--text)}
