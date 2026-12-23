@@ -636,9 +636,14 @@ export default async function Page({ params, searchParams }: Params) {
       />
       <Performance chip={typeof specs.chip === "string" ? specs.chip : null} tier={tier} estimated={!!cm?.estimated} />
       {supported && <Link href="/esim" className="pj-fiche-esim block mt-6 rounded-2xl border border-line bg-panel p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <span className="text-sm font-semibold">Compatible eSIM</span>
-          <span className="text-xs text-muted">Simbye · Partenaire affilié</span>
+        <div className="flex items-center gap-3">
+          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-[#111318] text-white">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" focusable="false"><path d="M5 3h10l4 4v14H5z M9 11h6v6H9z" /></svg>
+          </span>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+            <span className="text-base font-semibold">Compatible eSIM</span>
+            <span className="text-xs text-muted">Simbye · Partenaire affilié</span>
+          </div>
         </div>
         <p className="mt-2 text-sm text-muted">Voyage : −15 % avec le code <strong className="text-text">{SIMBYE_CODE}</strong>. Vérifie la référence avant ton départ.</p>
         <span className="pj-fiche-esim-link mt-3 inline-flex items-center gap-1 text-sm font-semibold">Comparer les forfaits <IconNext /></span>

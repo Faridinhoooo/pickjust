@@ -156,7 +156,7 @@ const reviews = new Map<string, Review>([
           "text": "En 2021, l’appareil a traversé une journée de tests soutenue de 9 h à minuit, puis attendu la matinée suivante avant une recharge chez Frandroid. Les Numériques confirment le progrès par rapport au 12."
         }
       ],
-      "advice": "À prix et état de batterie proches, c’est un choix plus rassurant que l’iPhone 12 pour un usage quotidien sans recharge intermédiaire.",
+      "advice": "À prix et état de batterie proches, l’iPhone 13 est plus rassurant que l’iPhone 12 pour un usage quotidien sans recharge intermédiaire.",
       "sources": [
         {
           "name": "Frandroid",
@@ -218,7 +218,7 @@ const reviews = new Map<string, Review>([
           "text": "Dans son essai de 2021, Frandroid a dépassé un jour et demi d’usage soutenu, avec plus de huit heures d’écran, avant d’atteindre 20 % de batterie. Filmer en 4K consomme davantage."
         }
       ],
-      "advice": "Choisis-le plutôt que le 13 si tu exploites réellement le zoom, la macro ou l’écran 120 Hz. Vérifie la batterie et privilégie assez de stockage pour tes vidéos.",
+      "advice": "Privilégie l’iPhone 13 Pro plutôt que l’iPhone 13 classique si tu veux un zoom optique, la photo macro ou un écran plus fluide (120 Hz). En reconditionné, vérifie l’état de la batterie ; pour filmer, prévois assez de stockage.",
       "sources": [
         {
           "name": "Frandroid",
@@ -249,7 +249,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a vidé la batterie de son exemplaire neuf en 28 heures d’utilisation particulièrement intense en 2021. Avec un rythme plus modéré, plus de deux jours étaient possibles. La recharge reste lente."
         }
       ],
-      "advice": "Évite de choisir le Pro Max uniquement pour sa photo : le 13 Pro offre les mêmes capacités photographiques dans un format plus compact. En reconditionné, la batterie doit être en bon état pour profiter de son principal intérêt.",
+      "advice": "Ne choisis pas l’iPhone 13 Pro Max uniquement pour sa photo : l’iPhone 13 Pro offre les mêmes capacités photographiques dans un format plus compact. En reconditionné, vérifie l’état de la batterie pour profiter de son endurance.",
       "sources": [
         {
           "name": "Frandroid",
@@ -315,7 +315,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a relevé 13 h 41 sur son protocole automatisé en 2024, mais seulement 4 h à 4 h 30 d’écran lors d’un usage quotidien au Wi-Fi. Le jeu soutenu accentuait la chauffe et la décharge. La charge filaire reste à 25 W."
         }
       ],
-      "advice": "Ne le choisis pas uniquement parce qu’il est plus récent que le S23. Pour des jeux longs ou des vidéos nocturnes, compare les résultats de la version européenne exacte.",
+      "advice": "Ne choisis pas le Galaxy S24 uniquement parce qu’il est plus récent que le Galaxy S23. Pour des jeux longs ou des vidéos nocturnes, compare les résultats de la variante européenne exacte de chaque modèle.",
       "sources": [
         {
           "name": "Frandroid",
@@ -385,7 +385,7 @@ const reviews = new Map<string, Review>([
           "text": "Le test de Frandroid en 2024 a mesuré 12 h 24 pour passer de 100 à 10 % sur son protocole avec l’écran à 120 Hz. Une journée ordinaire est réaliste sur l’exemplaire testé, mais la charge 18 W est lente."
         }
       ],
-      "advice": "Si le prix du Pixel 8 est proche, compare les deux plutôt que de présumer que le 8a est forcément le meilleur choix économique.",
+      "advice": "À prix proche, compare le Google Pixel 8a au Google Pixel 8 : le Pixel 8a n’est pas forcément le meilleur choix économique.",
       "sources": [
         {
           "name": "Frandroid",
@@ -420,7 +420,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a pu tenir presque deux jours avec un usage léger. Les Numériques relève également une endurance solide, mais une recharge complète d’environ 1 h 30. Les résultats d’un appareil usé seront différents."
         }
       ],
-      "advice": "Si tu as déjà un iPhone 13, le gain est souvent modeste. Vérifie la batterie et accepte l’écran 60 Hz.",
+      "advice": "Si tu as déjà un iPhone 13, le gain avec l’iPhone 14 est souvent modeste. Vérifie la batterie et accepte l’écran 60 Hz.",
       "sources": [
         {
           "name": "Frandroid",
@@ -451,7 +451,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a dépassé deux journées en usage modéré. Les Numériques confirme sa très bonne endurance et mesure une recharge d’environ 1 h 40. Une belle marge à condition que l’accumulateur soit sain."
         }
       ],
-      "advice": "Idéal si tu recherches surtout un grand écran et de l’endurance, pas le zoom des modèles Pro.",
+      "advice": "Idéal si tu recherches surtout un grand écran et de l’endurance, plutôt que le zoom des iPhone 14 Pro et iPhone 14 Pro Max.",
       "sources": [
         {
           "name": "Frandroid",
@@ -482,7 +482,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid retrouve une endurance proche du 13 Pro, sans progrès notable ; Les Numériques a mesuré environ 1 h 30 pour la charge complète. Le bénéfice dépend de la santé de la batterie."
         }
       ],
-      "advice": "Pour filmer et photographier plus librement que sur le 14 standard, sans le poids du Pro Max.",
+      "advice": "Privilégie l’iPhone 14 Pro pour filmer et photographier plus librement que sur l’iPhone 14 classique, sans le poids de l’iPhone 14 Pro Max.",
       "sources": [
         {
           "name": "Frandroid",
@@ -544,7 +544,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a apprécié l’endurance en usage léger, mais les jeux et benchmarks ont fait chuter la jauge plus rapidement. Les Numériques a mesuré 18 h de lecture vidéo, moins que sur le 14."
         }
       ],
-      "advice": "Si la photo et l’USB-C sont tes priorités, c’est un bon compromis. Pour davantage d’autonomie, regarde le 15 Plus.",
+      "advice": "Si la photo et l’USB-C sont tes priorités, l’iPhone 15 est un bon compromis. Pour davantage d’autonomie, regarde l’iPhone 15 Plus.",
       "sources": [
         {
           "name": "Frandroid",
@@ -575,7 +575,7 @@ const reviews = new Map<string, Review>([
           "text": "Les Numériques apprécie l’endurance de ce grand format, mais mesure environ 1 h 30 pour le plein. Il est intéressant pour ceux qui privilégient la durée d’utilisation plutôt que la recharge éclair."
         }
       ],
-      "advice": "Pour des journées longues et le multimédia, c’est une alternative au Pro Max si tu n’as pas besoin de zoom optique.",
+      "advice": "Pour les journées longues et le multimédia, l’iPhone 15 Plus est une alternative à l’iPhone 15 Pro Max si tu n’as pas besoin de zoom optique.",
       "sources": [
         {
           "name": "Les Numériques",
@@ -606,7 +606,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid conseille de prévoir une recharge quotidienne ; Les Numériques mesure approximativement 1 h 30 pour un plein. Usage intensif et batterie vieillissante réduisent la marge."
         }
       ],
-      "advice": "Pour les prises de vue créatives sans le format Max. Si tu filmes en haute définition, prévois assez de stockage.",
+      "advice": "L’iPhone 15 Pro convient aux prises de vue créatives sans le format de l’iPhone 15 Pro Max. Si tu filmes en haute définition, prévois assez de stockage.",
       "sources": [
         {
           "name": "Frandroid",
@@ -637,7 +637,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a obtenu environ une journée et demie en usage courant. La recharge est relativement lente : si tu filmes beaucoup, une batterie saine est particulièrement importante."
         }
       ],
-      "advice": "Si ton usage est surtout lecture et autonomie plutôt que zoom ou vidéo avancée, le 15 Plus mérite d’être comparé.",
+      "advice": "Si ton usage est surtout la lecture et l’autonomie plutôt que le zoom ou la vidéo avancée, compare l’iPhone 15 Pro Max à l’iPhone 15 Plus.",
       "sources": [
         {
           "name": "Frandroid",
@@ -668,7 +668,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid considère qu’une journée est réaliste à condition de modérer les usages gourmands. Il ne faut pas attendre un modèle spécialisé dans les records d’endurance."
         }
       ],
-      "advice": "À privilégier si tu veux la simplicité et la puissance iOS sans prendre le Pro. Si batterie et écran plus grand comptent, regarde le 16 Plus.",
+      "advice": "Privilégie l’iPhone 16 si tu veux la simplicité et la puissance iOS sans prendre l’iPhone 16 Pro. Si la batterie et un écran plus grand comptent, regarde l’iPhone 16 Plus.",
       "sources": [
         {
           "name": "Frandroid",
@@ -699,7 +699,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a mesuré 11 h 42 d’utilisation continue dans son test, de quoi traverser une grosse journée, mais moins que certains concurrents. La charge filaire reste modeste."
         }
       ],
-      "advice": "Privilégie-le au 16 compact pour le confort multimédia et la durée d’utilisation, ou le Pro Max si tu souhaites davantage de zoom et un écran 120 Hz.",
+      "advice": "Privilégie l’iPhone 16 Plus plutôt que l’iPhone 16 compact pour le confort multimédia et la durée d’utilisation. Si tu veux aussi davantage de zoom et un écran 120 Hz, regarde l’iPhone 16 Pro Max.",
       "sources": [
         {
           "name": "Frandroid",
@@ -730,7 +730,7 @@ const reviews = new Map<string, Review>([
           "text": "Les Numériques a mesuré 26 h 45 en streaming vidéo dans son protocole, presque trois heures de plus que le 15 Pro. La charge reste plus lente que sur de nombreux Android."
         }
       ],
-      "advice": "À choisir pour la photo et la vidéo dans un format moins imposant. Le 15 Pro reste pertinent si le zoom 5x ne t’est pas utile.",
+      "advice": "L’iPhone 16 Pro est à choisir pour la photo et la vidéo dans un format moins imposant. L’iPhone 15 Pro reste pertinent si le zoom 5x ne t’est pas utile.",
       "sources": [
         {
           "name": "Frandroid",
@@ -792,7 +792,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a passé facilement une journée même avec des usages gourmands. Clubic rapporte un jour et demi sur son usage, et environ 1 h 30 pour la recharge."
         }
       ],
-      "advice": "Pour entrer dans l’univers iPhone et privilégier l’endurance, il est intéressant. Pour davantage de cadrages photo, compare au 16.",
+      "advice": "L’iPhone 16e est intéressant si tu souhaites entrer dans l’univers iPhone et privilégier l’endurance. Pour davantage de cadrages photo, compare-le à l’iPhone 16 classique.",
       "sources": [
         {
           "name": "Frandroid",
@@ -823,7 +823,7 @@ const reviews = new Map<string, Review>([
           "text": "Les Numériques estime qu’une journée et demie est possible en usage équilibré. Frandroid confirme une bonne endurance générale, mais les jeux 3D font fondre la batterie plus rapidement."
         }
       ],
-      "advice": "À privilégier si tu veux l’expérience iPhone complète sans fonctions professionnelles de zoom ou de vidéo. Le 17 Pro est plus intéressant pour de longues sessions exigeantes.",
+      "advice": "Privilégie l’iPhone 17 si tu veux l’expérience iPhone sans fonctions professionnelles de zoom ou de vidéo. L’iPhone 17 Pro est plus intéressant pour de longues sessions exigeantes.",
       "sources": [
         {
           "name": "Frandroid",
@@ -854,7 +854,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a peiné à finir une journée sans recharge en usage varié et les tâches gourmandes épuisent vite la batterie. Les Numériques a obtenu un résultat plus favorable en usage simulé, mais inférieur à celui du 17. Une journée raisonnable reste possible."
         }
       ],
-      "advice": "Ne le privilégie pas pour les longues sorties ou les jeux. Le 17 standard est un choix plus polyvalent si la finesse n’est pas ta priorité.",
+      "advice": "Ne privilégie pas l’iPhone 17 Air pour les longues sorties ou les jeux. L’iPhone 17 classique est plus polyvalent si la finesse n’est pas ta priorité.",
       "sources": [
         {
           "name": "Frandroid",
@@ -916,7 +916,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid rapporte parfois plus de 50 % en fin de journée modérée et encore 26 % après plus de sept heures d’écran. L’usage exact et la variante influent sur les résultats."
         }
       ],
-      "advice": "Si tu veux la meilleure marge de batterie dans cette famille et apprécies les grands écrans, préfère le Max ; le 17 Pro conserve les atouts photo dans un format plus maniable.",
+      "advice": "Si tu privilégies la batterie et les grands écrans, préfère l’iPhone 17 Pro Max. L’iPhone 17 Pro conserve les atouts photo dans un format plus maniable.",
       "sources": [
         {
           "name": "Frandroid",
@@ -947,7 +947,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid termine une journée modérée avec environ 30 % de réserve. Les Numériques confirme une journée confortable ; le jeu et les prises de vue nombreuses réduisent naturellement l’autonomie."
         }
       ],
-      "advice": "Intéressant si la batterie et l’iOS accessible priment sur les possibilités photo. Si tu photographies beaucoup, compare avec le 17.",
+      "advice": "L’iPhone 17e est intéressant si la batterie et l’iOS accessible priment sur la photo. Si tu photographies beaucoup, compare-le à l’iPhone 17 classique.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1044,7 +1044,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid relevait encore 23 à 28 % en fin de journée avec quatre à cinq heures d’écran, mais le partage de connexion a épuisé rapidement la batterie. Les Numériques a mesuré 1 h 44 pour la recharge."
         }
       ],
-      "advice": "Pour une utilisation photo quotidienne, il reste séduisant si la batterie est en bon état. Pour des zooms, préfère le Pixel 7 Pro.",
+      "advice": "Le Google Pixel 7 reste séduisant pour la photo quotidienne si la batterie est en bon état. Pour des zooms, préfère le Google Pixel 7 Pro.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1172,7 +1172,7 @@ const reviews = new Map<string, Review>([
           "text": "Les tests convergent sur une journée possible, sans autonomie exceptionnelle dans les usages gourmands. Les Numériques a mesuré environ 1 h 39 de recharge complète."
         }
       ],
-      "advice": "Si tu prends surtout des photos au quotidien, c’est un bon compromis. Pour photographier des sujets éloignés, regarde les Pro.",
+      "advice": "Le Google Pixel 9 est un bon compromis pour les photos du quotidien. Pour les sujets éloignés, regarde le Google Pixel 9 Pro ou le Google Pixel 9 Pro XL.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1203,7 +1203,7 @@ const reviews = new Map<string, Review>([
           "text": "Le test Frandroid souligne une journée et un peu plus avec un usage raisonnable, moins en jeu. Les Numériques mesure une recharge complète d’environ 1 h 27."
         }
       ],
-      "advice": "Si le zoom est important et que tu veux un téléphone maniable, le 9 Pro est intéressant ; si l’autonomie passe avant, regarde le XL.",
+      "advice": "Si le zoom est important et que tu veux un téléphone maniable, le Google Pixel 9 Pro est intéressant ; si l’autonomie passe avant, regarde le Google Pixel 9 Pro XL.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1265,7 +1265,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a relevé environ 13 h 50 d’usage continu simulé, mieux que ses prédécesseurs. Les Numériques confirme une journée confortable sans en faire le plus endurant du haut de gamme."
         }
       ],
-      "advice": "À privilégier si tu aimes les grands écrans et le zoom. Le 9 Pro reprend la photo dans un format plus compact, mais avec moins de marge de batterie.",
+      "advice": "Le Google Pixel 9 Pro XL est à privilégier si tu aimes les grands écrans et le zoom. Le Google Pixel 9 Pro reprend la photo dans un format plus compact, mais avec moins de marge de batterie.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1327,7 +1327,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a apprécié le progrès de consommation notamment en streaming. Les Numériques est plus réservé sur l’endurance et a mesuré 1 h 46 pour une recharge complète ; une journée chargée peut nécessiter un appoint."
         }
       ],
-      "advice": "Idéal si le zoom manquait sur ton ancien Pixel. Pour la photo nocturne exigeante ou les usages créatifs, compare avec le Pro.",
+      "advice": "Le Google Pixel 10 est idéal si le zoom manquait sur ton ancien Pixel. Pour la photo nocturne exigeante ou les usages créatifs, compare-le au Google Pixel 10 Pro.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1358,7 +1358,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid tient une journée normale, mais invite à surveiller la batterie en cas de GPS ou de photo intensive. La charge magnétique simplifie les appoints, sans accélérer fortement la charge filaire."
         }
       ],
-      "advice": "Si tu souhaites une photo haut de gamme sans très grand téléphone, c’est une bonne option. Pour plus de confort de lecture et de marge de batterie, regarde le XL.",
+      "advice": "Le Google Pixel 10 Pro est une bonne option pour la photo haut de gamme sans très grand téléphone. Pour plus de confort de lecture et de marge de batterie, regarde le Google Pixel 10 Pro XL.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1451,7 +1451,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a mesuré 17 h 56 au test PCMark en 60 Hz, contre 15 h 09 en mode dynamique. Les Numériques a obtenu 1 h 39 de recharge complète, soit un progrès sur son prédécesseur."
         }
       ],
-      "advice": "Si tu as déjà le 9a en bon état, le gain est modeste. Pour le zoom, mieux vaut comparer avec le Pixel 10.",
+      "advice": "Si tu as déjà le Google Pixel 9a en bon état, le gain avec le Google Pixel 10a est modeste. Pour le zoom, mieux vaut comparer avec le Google Pixel 10.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1548,7 +1548,7 @@ const reviews = new Map<string, Review>([
           "text": "En usage intensif, Frandroid a souvent approché 20 % dès le début de soirée et constaté de la chauffe. Les Numériques a trouvé l’endurance plus acceptable en laboratoire. Prudence en occasion."
         }
       ],
-      "advice": "Pour un petit Samsung plus endurant, compare avec le S23. Contrôle particulièrement l’état de la batterie.",
+      "advice": "Pour un petit Samsung plus endurant, compare le Galaxy S22 au Galaxy S23. Contrôle particulièrement l’état de la batterie en occasion.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1579,7 +1579,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid arrive à une journée entière en usage modéré. Les Numériques a mesuré 58 minutes pour la recharge avec un bloc 45 W, sans gain notable face à un bloc 25 W."
         }
       ],
-      "advice": "Le S23+ mérite d’être considéré si tu recherches une meilleure endurance et des performances plus stables.",
+      "advice": "Si tu souhaites une meilleure endurance et des performances plus stables que sur le Galaxy S22+, compare-le au Galaxy S23+.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1641,7 +1641,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid juge l’autonomie satisfaisante, mais inférieure à ce qu’on attend de la famille S23. Pour des journées chargées, mieux vaut anticiper une recharge."
         }
       ],
-      "advice": "Si le prix est proche de celui du Galaxy S23, compare les deux : ce dernier est plus compact et plus économe.",
+      "advice": "À prix proche, compare le Galaxy S23 FE au Galaxy S23 : le Galaxy S23 est plus compact et plus économe.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1672,7 +1672,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a obtenu 29 h d’utilisation avant d’atteindre 22 %, avec plus de cinq heures d’écran. Les Numériques confirme une endurance supérieure au S22+ ; la charge 45 W complète prend environ une heure."
         }
       ],
-      "advice": "Si tu privilégies la batterie et le grand écran plutôt que le zoom 10x, compare-le au S23 Ultra.",
+      "advice": "Le Galaxy S23+ est à comparer au Galaxy S23 Ultra si tu privilégies la batterie et le grand écran plutôt que le zoom 10x.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1734,7 +1734,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a relevé 15 à 18 h en usage mixte et environ 10 h en usage très intensif ; la charge 25 W complète a pris un peu plus de 1 h 15."
         }
       ],
-      "advice": "Si tu souhaites une expérience Samsung complète à un prix plus accessible, il est intéressant ; compare le S24 compact si le format compte.",
+      "advice": "Le Galaxy S24 FE est intéressant pour une expérience Samsung complète à un prix plus accessible. Compare-le au Galaxy S24 si le format compact compte.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1765,7 +1765,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid arrive jusqu’à une journée et demie sans jeu exigeant. Les Numériques a mesuré 1 h 06 pour une recharge complète à 45 W."
         }
       ],
-      "advice": "Si ton besoin principal est un grand écran équilibré, le Plus est intéressant ; pour les jeux les plus lourds ou le zoom, regarde l’Ultra.",
+      "advice": "Le Galaxy S24+ est intéressant pour un grand écran équilibré ; pour les jeux les plus lourds ou le zoom, regarde le Galaxy S24 Ultra.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1796,7 +1796,7 @@ const reviews = new Map<string, Review>([
           "text": "Les Numériques a mesuré 20 h 18 d’usage simulé avant extinction ; Frandroid relève moins que le S23 Ultra sur son protocole, mais une très bonne endurance quotidienne. La charge plafonne à 45 W."
         }
       ],
-      "advice": "Si tu veux surtout la puissance, le zoom et le S Pen, il reste pertinent ; ne change pas uniquement pour gagner de la batterie sur le S23 Ultra.",
+      "advice": "Le Galaxy S24 Ultra reste pertinent pour la puissance, le zoom et le S Pen. Si tu possèdes déjà un Galaxy S23 Ultra, ne passe pas au Galaxy S24 Ultra uniquement dans l’espoir de gagner en autonomie.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1827,7 +1827,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a obtenu une journée sans inquiétude, tandis que Les Numériques a constaté une nette amélioration en laboratoire sur le S24. La charge filaire reste à 25 W."
         }
       ],
-      "advice": "Pour une puissance premium avec un format compact, c’est une solution équilibrée ; pour une plus grande batterie, regarde le Plus.",
+      "advice": "Le Galaxy S25 est une solution équilibrée pour une puissance premium avec un format compact. Pour une plus grande batterie, regarde le Galaxy S25+.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1858,7 +1858,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid constate qu’il peine à terminer une journée normale à cause de sa petite batterie. Pour une utilisation intensive loin d’une prise, ce compromis peut peser lourd."
         }
       ],
-      "advice": "Ne le choisis pas uniquement parce qu’il est un haut de gamme : le S25 Plus est préférable si tu privilégies l’autonomie ou le zoom.",
+      "advice": "Ne choisis pas le Galaxy S25 Edge uniquement parce que c’est un haut de gamme : le Galaxy S25+ est préférable si tu privilégies l’autonomie ou le zoom.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1889,7 +1889,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid estime une bonne endurance pour le streaming mais a constaté une baisse de 13 % après 30 minutes de Fortnite. Les Numériques a mesuré 1 h 23 pour le plein avec un adaptateur compatible 45 W."
         }
       ],
-      "advice": "Si le zoom et un grand écran sont importants sans passer au prix du S25 Ultra, compare ce FE avec les autres Galaxy de la gamme.",
+      "advice": "Si le zoom et le grand écran comptent sans passer au prix du Galaxy S25 Ultra, compare le Galaxy S25 FE aux autres Galaxy S25.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1920,7 +1920,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a décroché une journée avec un usage intensif mélangeant jeu, photo et streaming. Le grand écran et le processeur puissants sollicitent la batterie ; elle n’est pas inépuisable."
         }
       ],
-      "advice": "Si tu veux surtout un grand écran rapide, c’est une alternative plus simple que l’Ultra. Pour le zoom et la macro, l’Ultra est mieux équipé.",
+      "advice": "Le Galaxy S25+ est une alternative plus simple au Galaxy S25 Ultra si tu veux surtout un grand écran rapide. Pour le zoom et la macro, le Galaxy S25 Ultra est mieux équipé.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1951,7 +1951,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid termine ses journées intensives avec de la marge ; Les Numériques mesure 24 h 21 en usage simulé. Avec un chargeur approprié, le test Frandroid a obtenu 70 % en 30 minutes."
         }
       ],
-      "advice": "Son zoom et son écran conviennent très bien à un usage ambitieux, mais ne change pas de S24 Ultra si les différences photo ne t’intéressent pas.",
+      "advice": "Le Galaxy S25 Ultra convient très bien à un usage ambitieux grâce à son zoom et son écran. Si tu as déjà un Galaxy S24 Ultra, ne le remplace pas si les différences photo ne t’intéressent pas.",
       "sources": [
         {
           "name": "Frandroid",
@@ -1982,7 +1982,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a obtenu une journée et demie en usage varié et parfois deux jours plus calmes. La variante française à tiroir SIM dispose d’une batterie légèrement différente de la version eSIM étrangère."
         }
       ],
-      "advice": "Très pertinent si la vidéo est prioritaire et que tu veux éviter le grand format Max ; si tu prends surtout des photos au téléobjectif, compare les meilleurs Android.",
+      "advice": "L’iPhone 18 Pro est très pertinent si la vidéo est prioritaire et que tu veux éviter le grand format de l’iPhone 18 Pro Max. Si tu prends surtout des photos au téléobjectif, compare les meilleurs Android.",
       "sources": [
         {
           "name": "Frandroid",
@@ -2048,7 +2048,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a dépassé deux jours avec un usage modéré en utilisant le téléphone ouvert aussi souvent que possible ; une utilisation plus soutenue ramène l’endurance à une journée. Les Numériques a mesuré 26 h 20 en usage simulé écran ouvert."
         }
       ],
-      "advice": "À choisir pour le format pliable, pas pour avoir le meilleur photophone Apple. Compare le prix au Pro Max selon tes priorités.",
+      "advice": "Choisis l’iPhone Duo pour le format pliable, pas pour avoir le meilleur photophone Apple. Compare son prix à celui de l’iPhone 18 Pro Max selon tes priorités.",
       "sources": [
         {
           "name": "Frandroid",
@@ -2079,7 +2079,7 @@ const reviews = new Map<string, Review>([
           "text": "Les Numériques constate une autonomie en progrès, sans atteindre les meilleurs modèles de la catégorie. Le plein prend environ 1 h 31 ; la recharge magnétique est compatible 25 W."
         }
       ],
-      "advice": "Si tu as déjà le Pixel 10, vérifie que les progrès photo et d’endurance justifient le changement. Pour du gaming prolongé, compare les concurrents plus puissants.",
+      "advice": "Si tu as déjà le Google Pixel 10, vérifie que les progrès photo et d’endurance du Google Pixel 11 justifient le changement. Pour du gaming prolongé, compare les concurrents plus puissants.",
       "sources": [
         {
           "name": "Frandroid",
@@ -2141,7 +2141,7 @@ const reviews = new Map<string, Review>([
           "text": "Les Numériques a mesuré 14 h 21 en usage continu sur l’écran intérieur et 15 h 05 sur l’extérieur uniquement. La charge filaire complète demande 1 h 38."
         }
       ],
-      "advice": "À privilégier si le format pliable apporte une vraie valeur pour tes usages. Pour photo et vidéo, compare aussi les Pixel 11 Pro classiques.",
+      "advice": "Choisis le Google Pixel 11 Pro Fold si le format pliable apporte une vraie valeur à tes usages. Pour la photo et la vidéo, compare aussi le Google Pixel 11 Pro et le Google Pixel 11 Pro XL.",
       "sources": [
         {
           "name": "Les Numériques",
@@ -2296,7 +2296,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid mesure 23 h 13 sur PCMark jusqu’à 20 % et observe seulement 14 % consommés après six heures de lecture Netflix en Wi-Fi. Une vraie référence de sa génération pour l’endurance."
         }
       ],
-      "advice": "Excellent si la batterie et les performances passent en premier ; pour les portraits à distance, regarde le 15 équipé d’un téléobjectif.",
+      "advice": "Le OnePlus 15R est excellent si la batterie et les performances passent en premier ; pour les portraits à distance, regarde le OnePlus 15, équipé d’un téléobjectif.",
       "sources": [
         {
           "name": "Frandroid",
@@ -2358,7 +2358,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a mesuré 20 h 12 sur PCMark avec rafraîchissement variable et 250 nits, et extrapole deux à trois jours selon l’intensité d’utilisation. Ce résultat ne vaut pas pour des heures de jeu en continu."
         }
       ],
-      "advice": "Si la photo et l’endurance sont prioritaires, compare-le au Find X10 Pro Max et aux autres premium selon leur encombrement.",
+      "advice": "Si la photo et l’endurance sont prioritaires, compare l’OPPO Find X10 à l’OPPO Find X10 Pro Max et aux autres premium selon leur encombrement.",
       "sources": [
         {
           "name": "Frandroid",
@@ -2513,7 +2513,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a constaté une nette amélioration par rapport à la génération antérieure grâce à la batterie 5520 mAh. Les mesures dépendent notamment du rafraîchissement et de l’intensité d’utilisation."
         }
       ],
-      "advice": "Si tu compares les Redmi Note 15 et 17 5G, regarde les compromis photo : le nouveau modèle ne gagne pas sur tous les tableaux.",
+      "advice": "Compare le Redmi Note 15 5G au Redmi Note 17 5G pour les compromis photo : le Redmi Note 17 5G, plus récent, ne gagne pas sur tous les tableaux.",
       "sources": [
         {
           "name": "Frandroid",
@@ -2544,7 +2544,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid mesure 14 h 18 sur PCMark et 17 h 59 à 60 Hz. Les Numériques apprécie également l’endurance : une grosse journée est réaliste à condition de modérer les usages gourmands."
         }
       ],
-      "advice": "À comparer au Note 17 Pro 5G : si tu filmes souvent, la 4K peut justifier de préférer cette génération plus ancienne.",
+      "advice": "Compare le Redmi Note 15 Pro 5G au Redmi Note 17 Pro 5G : si tu filmes souvent, la 4K peut justifier de préférer le Redmi Note 15 Pro 5G, plus ancien.",
       "sources": [
         {
           "name": "Frandroid",
@@ -2575,7 +2575,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a mesuré 15 h 30 sur PCMark en mode dynamique et 19 h 17 en 60 Hz à 250 nits, en progrès sur le Pro. Le résultat varie donc selon les réglages de l’écran."
         }
       ],
-      "advice": "Si la batterie et les portraits de jour font partie de tes priorités, compare-le au Pro standard selon le tarif.",
+      "advice": "Si la batterie et les portraits de jour font partie de tes priorités, compare le Redmi Note 15 Pro+ 5G au Redmi Note 15 Pro 5G selon le tarif.",
       "sources": [
         {
           "name": "Frandroid",
@@ -2606,7 +2606,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid obtient 16 h sur PCMark, moins que le Note 15 5G malgré une batterie 7700 mAh. Les Numériques trouve l’endurance légèrement meilleure sur son protocole, mais l’augmentation de capacité ne suffit pas à révolutionner l’usage."
         }
       ],
-      "advice": "Pour messages et navigation simple, il remplit son rôle. Si la photo est importante, compare le Note 15 5G, dont l’équipement est plus complet.",
+      "advice": "Le Redmi Note 17 5G remplit son rôle pour les messages et la navigation simple. Si la photo est importante, compare-le au Redmi Note 15 5G, dont l’équipement est plus complet.",
       "sources": [
         {
           "name": "Frandroid",
@@ -2637,7 +2637,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a mesuré 18 h 36 sur PCMark à 250 nits en rafraîchissement variable, jusqu’à 20 %, un résultat très solide. La charge filaire est compatible 67 W avec un adaptateur approprié."
         }
       ],
-      "advice": "Si tu privilégies l’endurance et un grand écran plutôt que la vidéo haute définition, il est cohérent. Sinon, regarde aussi le Note 15 Pro 5G.",
+      "advice": "Le Redmi Note 17 Pro 5G est cohérent si tu privilégies l’endurance et un grand écran plutôt que la vidéo haute définition. Sinon, regarde aussi le Redmi Note 15 Pro 5G.",
       "sources": [
         {
           "name": "Frandroid",
@@ -2796,7 +2796,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid estime possible jusqu’à une journée et demie avec peu d’usages gourmands. Les Numériques se montre plus prudent et mesure 1 h 18 pour un plein avec un adaptateur 25 W."
         }
       ],
-      "advice": "À considérer pour les usages simples. Si tu prends beaucoup de photos, compare l’A37 et les alternatives de milieu de gamme.",
+      "advice": "Le Galaxy A27 5G convient aux usages simples. Si tu prends beaucoup de photos, compare-le au Galaxy A37 5G et aux alternatives de milieu de gamme.",
       "sources": [
         {
           "name": "Frandroid",
@@ -2920,7 +2920,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a mesuré 11 h 27 sur PCMark avec rafraîchissement adaptatif et considère le résultat moyen face aux concurrents 2026. Les Numériques a une appréciation plus positive de son endurance."
         }
       ],
-      "advice": "Si le tarif de l’A56 est beaucoup plus bas, ses capacités proches en photo et batterie méritent réflexion. L’A57 s’apprécie surtout pour son design et ses performances.",
+      "advice": "Si le Galaxy A56 5G coûte beaucoup moins cher que le Galaxy A57 5G, ses capacités proches en photo et batterie méritent réflexion. Le Galaxy A57 5G s’apprécie surtout pour son design et ses performances.",
       "sources": [
         {
           "name": "Frandroid",
@@ -2951,7 +2951,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid atteint une journée complète, mais mesure 12 h 18 sur PCMark, plutôt en retrait du marché 2026. Le retour à une prise reste nécessaire pour les journées gourmandes."
         }
       ],
-      "advice": "À considérer si le petit format et le zoom comptent. Compare au S25 si la différence de prix est importante.",
+      "advice": "Le Galaxy S26 est à considérer si le petit format et le zoom comptent. Compare-le au Galaxy S25 si la différence de prix est importante.",
       "sources": [
         {
           "name": "Frandroid",
@@ -2986,7 +2986,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid juge son autonomie en retrait de concurrents mieux dotés en batterie. Les Numériques souligne aussi que le Xiaomi 17T Pro tient davantage loin d’une prise."
         }
       ],
-      "advice": "À choisir pour l’expérience Samsung si son prix est intéressant ; compare le S26 ou les concurrents si tu privilégies photo et autonomie.",
+      "advice": "Choisis le Galaxy S26 FE pour l’expérience Samsung si son prix est intéressant ; compare-le au Galaxy S26 ou à ses concurrents si tu privilégies photo et autonomie.",
       "sources": [
         {
           "name": "Frandroid",
@@ -3017,7 +3017,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid indique une journée et un peu plus avec un usage modéré, mais pas deux jours. Un film Netflix de 2 h 30 a consommé 11 % dans ses conditions de test."
         }
       ],
-      "advice": "Si tes priorités sont la lecture, les séries et la maniabilité d’un grand modèle, compare au S26 Ultra pour déterminer si son équipement photo supplémentaire vaut le coup.",
+      "advice": "Si tu privilégies la lecture, les séries et la maniabilité d’un grand modèle, compare le Galaxy S26+ au Galaxy S26 Ultra : son équipement photo supplémentaire justifie-t-il le surcoût ?",
       "sources": [
         {
           "name": "Frandroid",
@@ -3048,7 +3048,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a mesuré 15 h 36 sur PCMark jusqu’à 20 %, avec l’écran à 250 nits. Une grosse journée est réaliste ; la charge progresse, mais certains concurrents à grande batterie restent plus endurants."
         }
       ],
-      "advice": "Si tu veux un grand Android polyvalent avec S Pen et zoom, il est excellent. Si filmer est ton premier critère, compare aussi les iPhone 18 Pro.",
+      "advice": "Le Galaxy S26 Ultra est excellent pour un grand Android polyvalent avec S Pen et zoom. Si filmer est ton premier critère, compare-le aussi à l’iPhone 18 Pro et à l’iPhone 18 Pro Max.",
       "sources": [
         {
           "name": "Frandroid",
@@ -3176,7 +3176,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid juge l’autonomie rassurante pour une journée active, sans être particulièrement élevée. Les Numériques apprécie le passage de 25 à 45 W en recharge filaire."
         }
       ],
-      "advice": "Si tu désires une tablette de poche pour lire et écrire, son format est pertinent. Pour photographier de loin, compare le Fold 8 Ultra ou un monobloc premium.",
+      "advice": "Le Galaxy Z Fold8 est pertinent pour lire et écrire sur une tablette de poche. Pour photographier de loin, compare-le au Galaxy Z Fold8 Ultra ou à un smartphone premium classique.",
       "sources": [
         {
           "name": "Frandroid",
@@ -3207,7 +3207,7 @@ const reviews = new Map<string, Review>([
           "text": "Les Numériques juge l’endurance solide et mesure environ 56 minutes pour le plein avec un adaptateur compatible 45 W, plus rapide que le Fold 7."
         }
       ],
-      "advice": "Si tu as déjà un Fold 7, les progrès ne justifient pas forcément le tarif. L’Ultra s’adresse surtout à ceux qui exploitent vraiment le grand écran.",
+      "advice": "Si tu as déjà un Galaxy Z Fold7, les progrès du Galaxy Z Fold8 Ultra ne justifient pas forcément son tarif. Le Galaxy Z Fold8 Ultra s’adresse surtout à ceux qui exploitent vraiment le grand écran.",
       "sources": [
         {
           "name": "Frandroid",
@@ -3300,7 +3300,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a mesuré 12 h 23 sur PCMark en mode adaptatif à 250 nits et 16 h 07 en 60 Hz. Les Numériques estime la journée possible, sans la marge du 15T Pro."
         }
       ],
-      "advice": "Si tu souhaites un vrai zoom pour les portraits sans choisir le Pro, c’est un compromis intéressant. Pour une plus grande portée, regarde le Pro.",
+      "advice": "Le Xiaomi 15T est un compromis intéressant si tu veux un vrai zoom pour les portraits sans choisir le Xiaomi 15T Pro. Pour une plus grande portée, regarde le Xiaomi 15T Pro.",
       "sources": [
         {
           "name": "Frandroid",
@@ -3393,7 +3393,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a obtenu 16 h 33 sur PCMark en rafraîchissement variable à 250 nits, et Les Numériques 22 h 09 selon son propre protocole. Ce sont de solides résultats sur la variante testée."
         }
       ],
-      "advice": "Pour le zoom, les portraits et les photos ambitieuses, il est très bien placé. Si tu filmes davantage que tu ne photographies, compare les iPhone 18 Pro.",
+      "advice": "Le Xiaomi 17 Ultra est bien placé pour le zoom, les portraits et les photos ambitieuses. Si tu filmes davantage que tu ne photographies, compare-le à l’iPhone 18 Pro et à l’iPhone 18 Pro Max.",
       "sources": [
         {
           "name": "Frandroid",
@@ -3432,7 +3432,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a dépassé une journée et demie, sans atteindre les appareils les plus endurants. Les Numériques a mesuré 18 h 41 en usage simulé et juge cette autonomie plus ordinaire."
         }
       ],
-      "advice": "Compare au 15T Pro si les prix sont similaires : son zoom 5x et ses performances peuvent en faire une excellente alternative.",
+      "advice": "À prix proche, compare le Xiaomi 17T au Xiaomi 15T Pro, qui offre lui aussi un zoom 5x et de solides performances.",
       "sources": [
         {
           "name": "Frandroid",
@@ -3463,7 +3463,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a mesuré 23 h 09 sur PCMark à 60 Hz contre environ 18 h 30 en dynamique. Il est donc endurant, mais les différents modes d’écran influent fortement sur l’autonomie."
         }
       ],
-      "advice": "Pour la photo à distance et les vidéos, compare-le au 17T si tu ne veux pas payer plus pour ses performances supplémentaires.",
+      "advice": "Pour la photo à distance et les vidéos, compare le Xiaomi 17T Pro au Xiaomi 17T si tu ne souhaites pas payer le supplément pour les performances du Xiaomi 17T Pro.",
       "sources": [
         {
           "name": "Frandroid",
@@ -3494,7 +3494,7 @@ const reviews = new Map<string, Review>([
           "text": "Les Numériques a mesuré 21 h 58 en usage simulé avec la variante internationale de 6000 mAh. Les tests de la version chinoise de capacité supérieure ne sont pas directement comparables."
         }
       ],
-      "advice": "À privilégier si tu veux un format plus compact et des cadrages photo polyvalents ; compare au Pro Max si l’autonomie passe avant, en vérifiant la variante française.",
+      "advice": "Le Xiaomi 18 Pro est à privilégier pour un format plus compact et des cadrages photo polyvalents. Compare-le au Xiaomi 18 Pro Max si l’autonomie passe avant, en vérifiant la variante française.",
       "sources": [
         {
           "name": "Frandroid",
@@ -3618,7 +3618,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a obtenu un peu plus de 15 h sur PCMark jusqu’à 20 %, à 250 nits, et seulement 7 % consommés pour un film de 2 h 30. Les Numériques apprécie également l’endurance."
         }
       ],
-      "advice": "Intéressant si la finesse et la batterie priment. Compare le 600 Pro si tu veux un vrai zoom à distance.",
+      "advice": "Le HONOR 600 est intéressant si la finesse et la batterie priment. Compare-le au HONOR 600 Pro si tu veux un vrai zoom à distance.",
       "sources": [
         {
           "name": "Frandroid",
@@ -3649,7 +3649,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid mesure près de 16 h 30 sur PCMark en rafraîchissement variable et environ 20 h en 60 Hz. Les Numériques a obtenu un plein en 50 minutes avec un adaptateur compatible."
         }
       ],
-      "advice": "Si tu veux une batterie confortable et un vrai zoom sans choisir un Magic premium, compare le surcoût au 600 classique selon tes usages.",
+      "advice": "Si tu veux une batterie confortable et un vrai zoom sans choisir un Magic premium, compare le surcoût du HONOR 600 Pro au HONOR 600 classique selon tes usages.",
       "sources": [
         {
           "name": "Frandroid",
@@ -3804,7 +3804,7 @@ const reviews = new Map<string, Review>([
           "text": "Notebookcheck souligne une bonne endurance et une batterie généreuse, même si le modèle Pro possède une capacité supérieure. La batterie et les possibilités de recharge varient selon le marché."
         }
       ],
-      "advice": "Si tes priorités sont le zoom et un prix contenu, il mérite d’être comparé au Edge 60 Fusion, qui n’a pas de téléobjectif dédié.",
+      "advice": "Si tu privilégies le zoom et un prix contenu, compare le Motorola Edge 60 au Motorola Edge 60 Fusion, qui n’a pas de téléobjectif dédié.",
       "sources": [
         {
           "name": "Notebookcheck",
@@ -3835,7 +3835,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid n’a consommé que 8 % pour 2 h 30 de Netflix à 250 nits et a dépassé la journée et demie en usage mixte. Les Numériques a mesuré 20 h 36 sur son protocole."
         }
       ],
-      "advice": "Si tu privilégies la vidéo en streaming, l’autonomie et le confort, il est convaincant. Pour les photos au zoom, compare le Edge 60 standard.",
+      "advice": "Le Motorola Edge 60 Fusion est convaincant pour la vidéo en streaming, l’autonomie et le confort. Pour les photos au zoom, compare le Motorola Edge 60 classique.",
       "sources": [
         {
           "name": "Frandroid",
@@ -3928,7 +3928,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a mesuré 10 h 32 sur PCMark en mode adaptatif à 250 nits, et 11 h 08 en mode efficacité. La variante Power est à considérer si l’endurance est ton premier critère."
         }
       ],
-      "advice": "Pour le confort multimédia et les photos du quotidien, c’est un compromis cohérent ; compare le G86 Power si tu souhaites une batterie beaucoup plus généreuse.",
+      "advice": "Le Motorola Moto G86 5G est un compromis cohérent pour le confort multimédia et les photos du quotidien ; compare-le au Motorola Moto G86 Power 5G si tu souhaites plus de batterie.",
       "sources": [
         {
           "name": "Frandroid",
@@ -4021,7 +4021,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid passe une journée sans difficulté et davantage en usage modéré ; le plein prend un peu plus d’une heure. C’est une autonomie correcte pour des usages mixtes."
         }
       ],
-      "advice": "Si tu veux un vrai zoom à budget contenu, il mérite d’être comparé au 4a Pro, notamment si les différences de prix sont importantes.",
+      "advice": "Le Nothing Phone (4a) mérite d’être comparé au Nothing Phone (4a) Pro si tu veux un vrai zoom à budget contenu, notamment si l’écart de prix est important.",
       "sources": [
         {
           "name": "Frandroid",
@@ -4052,7 +4052,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a mesuré 16 h 29 sur PCMark jusqu’à 20 % et une charge de 18 à 100 % en 55 minutes. Les Numériques mesure 24 h 27 en usage simulé, proche de deux jours légers."
         }
       ],
-      "advice": "Si tu veux une bonne batterie et un vrai téléobjectif dans cette gamme, le 4a Pro est l’une des options particulièrement intéressantes.",
+      "advice": "Le Nothing Phone (4a) Pro est une option particulièrement intéressante si tu veux une bonne batterie et un vrai téléobjectif dans cette gamme.",
       "sources": [
         {
           "name": "Frandroid",
@@ -4114,7 +4114,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a mesuré 16 h 20 sur PCMark jusqu’à 20 %, et estimé 33 h de streaming à 60 Hz et 300 nits. Ces résultats illustrent l’excellente endurance en usage approprié."
         }
       ],
-      "advice": "Pertinent pour les longues sorties, les jeux et la vidéo courante, en particulier si son prix est très inférieur à celui du OnePlus 13.",
+      "advice": "Le OnePlus 13R est pertinent pour les longues sorties, les jeux et la vidéo courante, surtout si son prix est très inférieur à celui du OnePlus 13.",
       "sources": [
         {
           "name": "Frandroid",
@@ -4331,7 +4331,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid obtient jusqu’à 17 h en usage classique sur une batterie 6000 mAh, et une bonne journée de travail. Les jeux exigeants diminuent nettement cette marge."
         }
       ],
-      "advice": "C’est une option pour jouer à budget contenu ; si le zoom compte autant que la puissance, compare le F7 Ultra ou le F8 Pro.",
+      "advice": "Le POCO F7 Pro est une option pour jouer à budget contenu. Si le zoom compte autant que la puissance, compare-le au POCO F7 Ultra ou au POCO F8 Pro.",
       "sources": [
         {
           "name": "Frandroid",
@@ -4362,7 +4362,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid mesure 13 h 12 sur son test PCMark, résultat moyen pour sa catégorie. Sa recharge rapide aide à compenser cette limite, mais n’équivaut pas à une batterie plus durable en déplacement."
         }
       ],
-      "advice": "Pour la puissance et le vrai téléobjectif, il est plus polyvalent que le F7 Pro ; pour l’endurance avant tout, regarde aussi d’autres POCO.",
+      "advice": "Le POCO F7 Ultra est plus polyvalent que le POCO F7 Pro pour la puissance et le vrai téléobjectif. Pour l’endurance avant tout, regarde aussi d’autres POCO.",
       "sources": [
         {
           "name": "Frandroid",
@@ -4393,7 +4393,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a obtenu une grosse journée et demie en usage soutenu et jusqu’à deux journées modérées. Une recharge 100 W compatible permet de récupérer rapidement de la marge."
         }
       ],
-      "advice": "Excellent si tu privilégies gaming et batterie mais veux aussi un vrai zoom pour les portraits. L’Ultra affine encore la photo à distance.",
+      "advice": "Le POCO F8 Pro est excellent si tu privilégies le jeu et la batterie mais veux aussi un vrai zoom pour les portraits. Le POCO F8 Ultra affine encore la photo à distance.",
       "sources": [
         {
           "name": "Frandroid",
@@ -4552,7 +4552,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid confirme une excellente endurance grâce aux 7000 mAh ; Les Mobiles rapporte deux jours modérés ou une journée et demie intensive et une recharge très rapide dans son essai."
         }
       ],
-      "advice": "Si tes priorités sont le jeu, la batterie et regarder du contenu, c’est un bon compromis. Compare au GT 7 si tu veux également un téléobjectif.",
+      "advice": "Le realme GT 7T est un bon compromis pour le jeu, la batterie et les contenus. Compare-le au realme GT 7 si tu veux aussi un téléobjectif.",
       "sources": [
         {
           "name": "Frandroid",
@@ -4649,7 +4649,7 @@ const reviews = new Map<string, Review>([
           "text": "Les deux tests soulignent une autonomie pratique dans sa catégorie. La batterie 5000 mAh n’est toutefois pas une garantie de durée sur un appareil reconditionné ou ancien."
         }
       ],
-      "advice": "À considérer pour les appels, les messages et une utilisation raisonnable. Pour filmer plus régulièrement, un A25 ou un autre modèle stabilisé apporte davantage.",
+      "advice": "Le Galaxy A15 5G convient aux appels, aux messages et à une utilisation raisonnable. Pour filmer plus régulièrement, un Galaxy A25 5G ou un autre modèle stabilisé apporte davantage.",
       "sources": [
         {
           "name": "Les Numériques",
@@ -4680,7 +4680,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a relevé environ 20 h en usage normal et 12 à 16 h intensives. La recharge complète 25 W a pris entre 1 h 45 et 1 h 50 lors du test. L’état d’une batterie ancienne change ce résultat."
         }
       ],
-      "advice": "Si le budget et la simplicité passent avant tout, c’est un choix cohérent. Compare à l’A17 5G pour son principal stabilisé.",
+      "advice": "Le Galaxy A16 5G est cohérent si le budget et la simplicité passent avant tout. Compare-le au Galaxy A17 5G pour son capteur principal stabilisé.",
       "sources": [
         {
           "name": "Frandroid",
@@ -4773,7 +4773,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid estime une journée et demie sans problème en usage varié et jusqu’à deux plus calmes. Les Numériques mesure 18 h 15 en usage simulé, mieux que l’A33."
         }
       ],
-      "advice": "En occasion, privilégie un appareil à batterie saine ; compare avec l’A35 et l’A55 si les prix sont proches.",
+      "advice": "En occasion, privilégie un Galaxy A34 5G à batterie saine ; compare-le au Galaxy A35 5G et au Galaxy A55 5G si les prix sont proches.",
       "sources": [
         {
           "name": "Frandroid",
@@ -4804,7 +4804,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid estime environ une journée et demie en usage mixte ; Les Numériques mesure 15 h 21 selon son protocole et 1 h 26 pour un plein. Ces mesures décrivent des appareils neufs en 2024."
         }
       ],
-      "advice": "Intéressant si la photo du quotidien et le budget importent. Pour une plus grande autonomie, regarde aussi l’A55 ou des générations récentes.",
+      "advice": "Le Galaxy A35 5G est intéressant si la photo du quotidien et le budget importent. Pour une plus grande autonomie, regarde le Galaxy A55 5G ou des générations récentes.",
       "sources": [
         {
           "name": "Frandroid",
@@ -4835,7 +4835,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid juge réaliste environ une journée et demie avec usage prudent. Les Numériques a obtenu 16 h 43 en usage simulé, moins que certains prédécesseurs. L’état réel de la batterie est déterminant aujourd’hui."
         }
       ],
-      "advice": "Vérifie la capacité de batterie en reconditionné, et compare un A54 ou A55 si le prix est proche.",
+      "advice": "Vérifie la capacité de batterie du Galaxy A53 5G en reconditionné. Compare-le au Galaxy A54 5G ou au Galaxy A55 5G si les prix sont proches.",
       "sources": [
         {
           "name": "Frandroid",
@@ -4866,7 +4866,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid mesure 12 h 49 sur ViSer jusqu’à 10 %. Les Numériques a relevé 16 h 18 jusqu’à extinction selon sa méthode ; une vraie journée est possible sur un exemplaire sain, sans marge exceptionnelle."
         }
       ],
-      "advice": "Si tu le trouves en bon état, il reste cohérent pour la photo courante. Le A55 offre davantage d’endurance sur plusieurs tests.",
+      "advice": "Si le Galaxy A54 5G est en bon état, il reste cohérent pour la photo courante. Le Galaxy A55 5G offre davantage d’endurance sur plusieurs tests.",
       "sources": [
         {
           "name": "Frandroid",
@@ -4990,7 +4990,7 @@ const reviews = new Map<string, Review>([
           "text": "Les Numériques juge l’endurance confortable sur le modèle de 5000 mAh. La charge filaire 67 W est rapide, mais il n’y a pas de recharge sans fil et le bloc dédié est vendu séparément."
         }
       ],
-      "advice": "Pour un budget raisonnable et des usages mixtes, il est cohérent. Si tu recherches davantage de puissance ou une recharge plus rapide, compare le Pro.",
+      "advice": "Le Xiaomi 14T est cohérent pour un budget raisonnable et des usages mixtes. Pour davantage de puissance ou une recharge plus rapide, compare-le au Xiaomi 14T Pro.",
       "sources": [
         {
           "name": "Frandroid",
@@ -5021,7 +5021,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a mesuré 12 h 59 sur SmartViser et un plein en moins de 50 minutes avec un bloc 67 W. La charge maximale compatible 120 W est plus rapide ; Les Numériques confirme une journée confortable sans en faire un record."
         }
       ],
-      "advice": "Si tu privilégies la puissance et la rapidité de recharge, il mérite d’être comparé au 14T. En occasion, vérifie la batterie.",
+      "advice": "Le Xiaomi 14T Pro mérite d’être comparé au Xiaomi 14T si tu privilégies la puissance et la rapidité de recharge. En occasion, vérifie la batterie.",
       "sources": [
         {
           "name": "Frandroid",
@@ -5052,7 +5052,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid a atteint deux jours avec un usage modéré sur la batterie internationale 5240 mAh. Les Numériques rapporte une journée confortable sans record, et 47 minutes pour le plein avec le chargeur dédié."
         }
       ],
-      "advice": "Si tu veux un compact polyvalent et une recharge très rapide, il est intéressant. Compare le 15 Ultra si le zoom longue distance est important.",
+      "advice": "Le Xiaomi 15 est intéressant si tu veux un compact polyvalent et une recharge très rapide. Compare-le au Xiaomi 15 Ultra si le zoom longue distance est important.",
       "sources": [
         {
           "name": "Frandroid",
@@ -5172,7 +5172,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie de 7 100 mAh approche 28 heures dans le test Wi-Fi de Notebookcheck. DXOMARK a également consacré un essai à l’endurance."
         }
       ],
-      "advice": "À choisir si votre priorité est la batterie et une vidéo polyvalente. Pour les portraits avec zoom optique ou la photo très lointaine, comparez l’Edge 70 Pro.",
+      "advice": "Choisissez le Motorola Edge 70 Max pour la batterie et une vidéo polyvalente. Pour les portraits avec zoom optique ou la photo très lointaine, comparez-le au Motorola Edge 70 Pro.",
       "sources": [
         {
           "name": "Notebookcheck",
@@ -5234,7 +5234,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie de 7 000 mAh dépasse 20 h en Wi-Fi chez Notebookcheck ; le Redmi 15 5G fait légèrement mieux dans le même essai. La recharge 30 W prend jusqu’à 1 h 45."
         }
       ],
-      "advice": "Conseillé pour une forte autonomie sans grand budget. Comparez au Redmi 15 5G si la durée loin du chargeur est votre priorité absolue.",
+      "advice": "Le Motorola Moto G57 Power est conseillé pour une forte autonomie sans grand budget. Comparez-le au Redmi 15 5G si la durée loin du chargeur est votre priorité absolue.",
       "sources": [
         {
           "name": "Notebookcheck",
@@ -5300,7 +5300,7 @@ const reviews = new Map<string, Review>([
           "text": "Expert Reviews mesure 27 h 38 en lecture vidéo en boucle ; Notebookcheck mesure près de 20 h en Wi-Fi. Ce sont deux usages distincts, tous deux favorables."
         }
       ],
-      "advice": "Conseillé pour consommation multimédia et usage courant. Pour des photos en rafale, de la vidéo 4K et du jeu, un G86 ou un autre modèle plus puissant peut être préférable.",
+      "advice": "Le Motorola Moto G77 est conseillé pour le multimédia et l’usage courant. Pour des photos en rafale, de la vidéo 4K et du jeu, le Motorola Moto G86 5G ou un autre modèle plus puissant peut être préférable.",
       "sources": [
         {
           "name": "Notebookcheck",
@@ -5432,7 +5432,7 @@ const reviews = new Map<string, Review>([
           "text": "COMPUTER BILD mesure 17 h 33 d’utilisation continue avec 5 000 mAh, supérieur à ses mesures sur le Galaxy Z Flip8. Notebookcheck confirme le progrès d’une génération à l’autre."
         }
       ],
-      "advice": "Excellent candidat pour qui veut un petit téléphone plié sans sacrifier trop d’autonomie. Comparez au Razr 60 Ultra si celui-ci est bien moins cher.",
+      "advice": "Le Motorola Razr 70 Ultra est un excellent candidat pour un petit téléphone plié sans sacrifier trop d’autonomie. Comparez-le au Motorola Razr 60 Ultra si celui-ci coûte bien moins cher.",
       "sources": [
         {
           "name": "Computer Bild",
@@ -5494,7 +5494,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid mesure 12 h 48 sous PCMark à fréquence adaptative et un peu plus de 24 h en streaming Wi-Fi. Une endurance moyenne en usage mixte, plus favorable en lecture vidéo."
         }
       ],
-      "advice": "À retenir pour le design fin et la photo polyvalente. Si l’autonomie est le premier critère, le Signature 27 et d’autres modèles plus récents méritent d’être comparés.",
+      "advice": "Le Motorola Signature est à retenir pour le design fin et la photo polyvalente. Si l’autonomie passe en premier, le Motorola Signature 27 et d’autres modèles plus récents méritent d’être comparés.",
       "sources": [
         {
           "name": "Frandroid",
@@ -5556,7 +5556,7 @@ const reviews = new Map<string, Review>([
           "text": "La version européenne de 5 200 mAh affiche plus de 17 h au test PCMark de TechAdvisor ; ne pas lui attribuer la batterie de 6 000 mAh de la variante indienne."
         }
       ],
-      "advice": "Bon choix si vous aimez le design Nothing et souhaitez limiter les recharges. Si le (4a) coûte un montant similaire, comparez son zoom et ses performances avant de choisir.",
+      "advice": "Le Nothing Phone (4b) est un bon choix si vous aimez le design Nothing et souhaitez limiter les recharges. Si le Nothing Phone (4a) coûte un montant similaire, comparez son zoom et ses performances avant de choisir.",
       "sources": [
         {
           "name": "Notebookcheck",
@@ -5719,7 +5719,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid juge les 6 000 mAh décevants en multimédia et en jeu, avec un peu plus d’une journée d’usage mixte. La recharge 80 W récupère 50 % en environ 20 minutes."
         }
       ],
-      "advice": "Intéressant pour photo et vidéo si vous ne cherchez pas l’autonomie maximum. En occasion, vérifiez particulièrement la batterie et comparez au Reno 15.",
+      "advice": "L’OPPO Reno 14 est intéressant pour la photo et la vidéo si vous ne cherchez pas l’autonomie maximum. En occasion, vérifiez la batterie ; pour l’endurance, comparez-le à l’OPPO Reno 15.",
       "sources": [
         {
           "name": "Frandroid",
@@ -5750,7 +5750,7 @@ const reviews = new Map<string, Review>([
           "text": "Le Labo Fnac mesure plus de 18 h selon son protocole ; TechNave confirme une journée confortable avec 6 000 mAh, davantage en usage léger."
         }
       ],
-      "advice": "À choisir pour un appareil endurant de tous les jours. Pour les portraits éloignés et le tournage plus flexible, le Reno 14 standard est mieux équipé.",
+      "advice": "L’OPPO Reno 14 F est un appareil endurant de tous les jours. Pour les portraits éloignés et le tournage plus flexible, l’OPPO Reno 14 classique est mieux équipé.",
       "sources": [
         {
           "name": "Labo Fnac",
@@ -5781,7 +5781,7 @@ const reviews = new Map<string, Review>([
           "text": "Le Labo Fnac obtient plus de 17 h selon son test, un résultat favorable. La durée sur un appareil reconditionné dépendra de l’état de sa batterie."
         }
       ],
-      "advice": "Adapté à la photo courante et aux longs déplacements. Pour davantage de cadrages et des vidéos plus ambitieuses, le Reno 14 classique mérite d’être comparé.",
+      "advice": "L’OPPO Reno 14 FS 5G est adapté à la photo courante et aux longs déplacements. Pour davantage de cadrages et des vidéos plus ambitieuses, comparez-le à l’OPPO Reno 14 classique.",
       "sources": [
         {
           "name": "Labo Fnac",
@@ -5816,7 +5816,7 @@ const reviews = new Map<string, Review>([
           "text": "La version européenne décrite par Hardware Upgrade dispose de 6 500 mAh et de la charge 80 W. 91mobiles mesure plus de 17 h dans PCMark sur le modèle de même capacité."
         }
       ],
-      "advice": "À considérer si vous cherchez une bonne endurance et du zoom sans viser les appareils photo les plus chers. Le Reno 16 améliore surtout le grand-angle.",
+      "advice": "L’OPPO Reno 15 est à considérer pour une bonne endurance et du zoom sans viser les appareils photo les plus chers. L’OPPO Reno 16 améliore surtout le grand-angle.",
       "sources": [
         {
           "name": "91mobiles",
@@ -5847,7 +5847,7 @@ const reviews = new Map<string, Review>([
           "text": "La version internationale testée possède 7 000 mAh, mais le modèle européen est annoncé à 6 500 mAh. Les autonomies mesurées à l’étranger ne sont pas directement transposables."
         }
       ],
-      "advice": "Adapté aux photos de groupe, aux réseaux sociaux et à la navigation ; pour les sujets éloignés, le Reno 15 standard a l’avantage du zoom optique.",
+      "advice": "L’OPPO Reno 15 F est adapté aux photos de groupe, aux réseaux sociaux et à la navigation. Pour les sujets éloignés, l’OPPO Reno 15 classique a l’avantage du zoom optique.",
       "sources": [
         {
           "name": "Megabites",
@@ -5878,7 +5878,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie européenne de 6 500 mAh dépasse confortablement une journée intense selon Hardware Upgrade. Le FS se distingue dans leur classement et se recharge jusqu’à 80 W."
         }
       ],
-      "advice": "Choisissez le FS si le prix et la batterie priment sur les portraits au téléobjectif. Pour le jeu et les prises de vue à distance, le Reno 15 est plus complet.",
+      "advice": "Choisissez l’OPPO Reno 15 FS si le prix et la batterie priment sur les portraits au téléobjectif. Pour le jeu et les prises de vue à distance, l’OPPO Reno 15 est plus complet.",
       "sources": [
         {
           "name": "Hardware Upgrade",
@@ -5940,7 +5940,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie européenne de 6 000 mAh obtient 18 h 45 sous PCMark chez Frandroid. En usage courant, deux jours sont possibles selon le test ; recharge complète mesurée en environ une heure."
         }
       ],
-      "advice": "Intéressant si vous voulez un téléphone maniable avec un vrai zoom et une bonne autonomie. Pour du jeu exigeant ou si le Reno 15 est bien moins cher, comparez les alternatives.",
+      "advice": "L’OPPO Reno 16 est intéressant pour un téléphone maniable avec un vrai zoom et une bonne autonomie. Pour du jeu exigeant ou si l’OPPO Reno 15 coûte bien moins cher, comparez les alternatives.",
       "sources": [
         {
           "name": "Frandroid",
@@ -6033,7 +6033,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid relève seulement 8 h 47 dans PCMark en fréquence adaptative et 11 h 55 à 60 Hz. Notebookcheck juge son endurance favorable selon son protocole ; sans les confondre, le premier essai invite à la prudence."
         }
       ],
-      "advice": "À privilégier pour le format maniable et la photo polyvalente. Si l’autonomie passe avant l’image, comparez le Reno 16 standard et les concurrents plus endurants.",
+      "advice": "L’OPPO Reno 16 Pro est à privilégier pour le format maniable et la photo polyvalente. Si l’autonomie passe avant l’image, comparez-le à l’OPPO Reno 16 classique et aux concurrents plus endurants.",
       "sources": [
         {
           "name": "Frandroid",
@@ -6064,7 +6064,7 @@ const reviews = new Map<string, Review>([
           "text": "Le modèle testé embarque 6 330 mAh et a été rechargé de 0 à 100 % en environ 50 minutes. L’endurance est bonne, mais inférieure à celle du F9 Ultra dans le même laboratoire."
         }
       ],
-      "advice": "Bon choix pour une utilisation rapide et polyvalente si son prix est sensiblement inférieur à celui de l’Ultra. Pour la photo naturelle, comparez aussi des modèles spécialisés.",
+      "advice": "Le POCO F9 Pro est un bon choix pour une utilisation rapide et polyvalente s’il est sensiblement moins cher que le POCO F9 Ultra. Pour la photo naturelle, comparez aussi des modèles spécialisés.",
       "sources": [
         {
           "name": "Notebookcheck",
@@ -6126,7 +6126,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie de 5 520 mAh tient 20 h 40 sous PCMark selon YugaTech ; Notebookcheck juge aussi son autonomie supérieure à la moyenne."
         }
       ],
-      "advice": "Très pertinent en promotion pour les contenus, messages et déplacements. Le M8 Pro ajoute un vrai grand-angle et une réserve encore supérieure.",
+      "advice": "Le POCO M8 est très pertinent en promotion pour les contenus, messages et déplacements. Le POCO M8 Pro ajoute un vrai grand-angle et une réserve encore supérieure.",
       "sources": [
         {
           "name": "YugaTech",
@@ -6188,7 +6188,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie de 8 340 mAh du modèle testé offre une autonomie très supérieure à de nombreux concurrents de son prix dans le protocole de Notebookcheck."
         }
       ],
-      "advice": "À choisir pour l’écran et l’autonomie à prix contenu. Si vous filmez beaucoup en vacances ou jouez en 3D exigeante, regardez plutôt les versions Pro ou un concurrent mieux équipé.",
+      "advice": "Le POCO X8 est à choisir pour l’écran et l’autonomie à prix contenu. Si vous filmez beaucoup en vacances ou jouez en 3D exigeante, regardez plutôt le POCO X8 Pro, le POCO X8 Pro Max ou un concurrent mieux équipé.",
       "sources": [
         {
           "name": "Notebookcheck",
@@ -6215,7 +6215,7 @@ const reviews = new Map<string, Review>([
           "text": "Les 6 330 mAh du modèle testé tiennent plus de 24 h sous PCMark à 60 Hz. La recharge complète a pris 46 min avec le chargeur 100 W."
         }
       ],
-      "advice": "Choisissez-le pour un format compact avec du zoom et de la réserve. Préférez un X8 Pro pour le jeu, ou un modèle vidéo mieux stabilisé si vous filmez souvent en marchant.",
+      "advice": "Choisissez le POCO X8s pour un format compact avec du zoom et de la réserve. Préférez un POCO X8 Pro pour le jeu, ou un modèle vidéo mieux stabilisé si vous filmez souvent en marchant.",
       "sources": [
         {
           "name": "Smartzone",
@@ -6335,7 +6335,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie de 6 500 mAh autorise deux jours d’usage courant selon Frandroid ; le Labo Fnac mesure près de 22 h selon son protocole. La recharge 45 W est plus modeste."
         }
       ],
-      "advice": "Très intéressant pour un utilisateur qui privilégie la batterie, les photos et l’écran. Pour les longues focales ou davantage de puissance, comparez notamment le 16 Pro+.",
+      "advice": "Le realme 16 Pro 5G est très intéressant si vous privilégiez la batterie, les photos et l’écran. Pour les longues focales ou davantage de puissance, comparez-le au realme 16 Pro+ 5G.",
       "sources": [
         {
           "name": "Frandroid",
@@ -6513,7 +6513,7 @@ const reviews = new Map<string, Review>([
           "text": "Les Numériques observe une amélioration de l’autonomie sur le Flip6 malgré des batteries de même capacité, 4 000 mAh. Les grands smartphones classiques restent mieux adaptés aux journées très intenses."
         }
       ],
-      "advice": "À choisir si le plaisir du format pliable prime sur le rapport caractéristiques-prix. Comparez au prix du Flip6 et aux Razr avant l’achat.",
+      "advice": "Choisissez le Galaxy Z Flip7 FE si le format pliable prime sur le rapport caractéristiques-prix. Comparez son prix au Galaxy Z Flip6 et aux Motorola Razr avant l’achat.",
       "sources": [
         {
           "name": "Les Numériques",
@@ -6827,7 +6827,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie de 5 000 mAh offre une autonomie jugée simplement correcte par le Labo Fnac. Recharge filaire 68 W et sans fil 15 W selon Notebookcheck."
         }
       ],
-      "advice": "À retenir pour l’écran, la finition et les photos du quotidien. Si vous privilégiez l’endurance, le 60 Pro ou le 70 Max sont plus récents et méritent comparaison.",
+      "advice": "Le Motorola Edge 50 se distingue par l’écran, la finition et les photos du quotidien. Pour l’endurance, le Motorola Edge 60 Pro et le Motorola Edge 70 Max plus récents méritent comparaison.",
       "sources": [
         {
           "name": "Labo Fnac",
@@ -6889,7 +6889,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie de 4 310 mAh offre une endurance jugée moyenne par Frandroid. En revanche la charge 68 W facilite les petits appoints."
         }
       ],
-      "advice": "À envisager si le format compact et le zoom comptent ; comparez au 60 Neo pour la batterie. En occasion, vérifiez l’usure réelle.",
+      "advice": "Le Motorola Edge 50 Neo est à envisager pour le format compact et le zoom ; comparez-le au Motorola Edge 60 Neo pour la batterie. En occasion, vérifiez l’usure réelle.",
       "sources": [
         {
           "name": "Frandroid",
@@ -6951,7 +6951,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie de 5 000 mAh tient 16 h 42 en navigation Wi-Fi chez Notebookcheck. La recharge est modeste à 18 W."
         }
       ],
-      "advice": "Pertinent à petit prix pour communiquer, naviguer et filmer occasionnellement. Comparez au G56 si vous voulez plus de fluidité au quotidien.",
+      "advice": "Le Motorola Moto G35 5G est pertinent à petit prix pour communiquer, naviguer et filmer occasionnellement. Comparez-le au Motorola Moto G56 5G pour plus de fluidité au quotidien.",
       "sources": [
         {
           "name": "Notebookcheck",
@@ -7044,7 +7044,7 @@ const reviews = new Map<string, Review>([
           "text": "91mobiles mesure un peu plus de 9 h sous PCMark avec 4 500 mAh et 46 minutes pour passer de 20 à 100 % ; l’endurance est l’un des compromis du clapet."
         }
       ],
-      "advice": "À choisir pour le format et le plaisir d’utilisation. Si vous avez besoin d’une grosse journée sans prise, regardez le Razr Ultra ou un smartphone classique.",
+      "advice": "Le Motorola Razr 60 est à choisir pour le format et le plaisir d’utilisation. Pour une grosse journée sans prise, regardez le Motorola Razr 60 Ultra ou un smartphone classique.",
       "sources": [
         {
           "name": "91mobiles",
@@ -7075,7 +7075,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid constate une endurance supérieure au Razr 50 Ultra et aux autres clapets de son essai 2025, grâce aux 4 700 mAh. La recharge passe à 68 W."
         }
       ],
-      "advice": "À choisir pour le confort pliable et la réserve d’énergie. Si le prix suffit à acheter une nouvelle génération, comparez au Razr 70 Ultra.",
+      "advice": "Le Motorola Razr 60 Ultra est à choisir pour le confort pliable et la réserve d’énergie. Si le prix suffit à acheter une nouvelle génération, comparez-le au Motorola Razr 70 Ultra.",
       "sources": [
         {
           "name": "Frandroid",
@@ -7106,7 +7106,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid juge l’autonomie perfectible malgré la batterie de 5 000 mAh. Elle dépend de l’usage, et l’état de la batterie est à vérifier en reconditionné."
         }
       ],
-      "advice": "Bon choix si vous aimez le design Nothing et souhaitez un zoom à prix modéré. Pour des portraits plus éloignés, regardez le 3a Pro.",
+      "advice": "Le Nothing Phone (3a) est un bon choix pour le design Nothing et un zoom à prix modéré. Pour des portraits plus éloignés, regardez le Nothing Phone (3a) Pro.",
       "sources": [
         {
           "name": "Frandroid",
@@ -7137,7 +7137,7 @@ const reviews = new Map<string, Review>([
           "text": "Gadgets 360 mesure 18 h 21 sous PCMark avec 5 000 mAh et 1 h 10 pour une recharge complète avec un chargeur compatible."
         }
       ],
-      "advice": "À choisir si l’expérience Nothing vous attire à petit prix. Si les portraits et le zoom vous importent, le 3a est plus complet.",
+      "advice": "Le Nothing Phone (3a) Lite est à choisir pour l’expérience Nothing à petit prix. Si les portraits et le zoom importent, le Nothing Phone (3a) est plus complet.",
       "sources": [
         {
           "name": "Gadgets 360",
@@ -7172,7 +7172,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie de 5 000 mAh est identique à celle du 3a standard ; Frandroid la trouve suffisante pour l’usage quotidien, sans faire de l’autonomie un argument aussi important que la photo. Vérifiez l’état en reconditionné."
         }
       ],
-      "advice": "À retenir pour les portraits et le zoom à prix contenu, si le bloc photo plus imposant ne vous gêne pas. Sinon, le 3a est plus économique.",
+      "advice": "Le Nothing Phone (3a) Pro est à retenir pour les portraits et le zoom à prix contenu, si le bloc photo plus imposant ne vous gêne pas. Sinon, le Nothing Phone (3a) est plus économique.",
       "sources": [
         {
           "name": "Frandroid",
@@ -7273,7 +7273,7 @@ const reviews = new Map<string, Review>([
           "text": "Le modèle testé de 5 600 mAh tient une journée chargée selon Root Nation, avec photos, vidéos et réseaux sociaux. La recharge 80 W limite le temps passé près d’une prise."
         }
       ],
-      "advice": "À choisir si l’on veut une bonne polyvalence sans atteindre le prix du Pro. Pour le zoom optique et les portraits plus éloignés, le Reno 13 Pro est plus adapté.",
+      "advice": "L’OPPO Reno 13 est à choisir pour une bonne polyvalence sans atteindre le prix de l’OPPO Reno 13 Pro. Pour le zoom optique et les portraits plus éloignés, l’OPPO Reno 13 Pro est plus adapté.",
       "sources": [
         {
           "name": "Root Nation",
@@ -7331,7 +7331,7 @@ const reviews = new Map<string, Review>([
           "text": "Le Labo Fnac mesure 14 h 25, résultat correct mais moins impressionnant que les meilleurs milieux de gamme testés. Sur un modèle d’occasion, vérifiez l’état de batterie."
         }
       ],
-      "advice": "Bon choix si le stockage, l’écran et les photos quotidiennes comptent. Comparez au Reno 14 FS si vous privilégiez l’autonomie.",
+      "advice": "L’OPPO Reno 13 FS 5G est un bon choix si le stockage, l’écran et les photos quotidiennes comptent. Comparez-le à l’OPPO Reno 14 FS 5G si vous privilégiez l’autonomie.",
       "sources": [
         {
           "name": "Labo Fnac",
@@ -7397,7 +7397,7 @@ const reviews = new Map<string, Review>([
           "text": "Les 5 110 mAh permettent une journée même intensive selon Notebookcheck et Frandroid souligne une bonne durée d’usage. Recharge 45 W avec un bloc compatible."
         }
       ],
-      "advice": "À considérer pour l’écran, la navigation et un peu de jeu. Pour les gros jeux, le X7 Pro est plus puissant ; pour la photo nocturne, comparez un modèle spécialisé.",
+      "advice": "Le POCO X7 est à considérer pour l’écran, la navigation et un peu de jeu. Pour les gros jeux, le POCO X7 Pro est plus puissant ; pour la photo nocturne, comparez un modèle spécialisé.",
       "sources": [
         {
           "name": "Frandroid",
@@ -7490,7 +7490,7 @@ const reviews = new Map<string, Review>([
           "text": "Le Labo Fnac mesure environ 18 h selon son protocole. Avec son autonomie à neuf, une utilisation modérée peut s’étendre sur deux jours ; la batterie d’occasion doit être contrôlée."
         }
       ],
-      "advice": "À envisager pour l’écran et les journées loin d’une prise. Pour les portraits avec zoom optique, le 14 Pro+ est plus adapté.",
+      "advice": "Le realme 14 Pro 5G est à envisager pour l’écran et les journées loin d’une prise. Pour les portraits avec zoom optique, le realme 14 Pro+ 5G est plus adapté.",
       "sources": [
         {
           "name": "Labo Fnac",
@@ -7653,7 +7653,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid obtient 17 à 18 h d’usage classique et 12 à 15 h en intensif lors de son essai à neuf, avec 5 500 mAh."
         }
       ],
-      "advice": "À choisir si la 4G et des tâches simples vous suffisent. Pour davantage de cadrages photo, comparez le Note 14 5G ou le Pro.",
+      "advice": "Le Redmi Note 14 4G est à choisir si la 4G et les tâches simples vous suffisent. Pour davantage de cadrages photo, comparez le Redmi Note 14 5G et les Redmi Note 14 Pro, en distinguant leurs variantes.",
       "sources": [
         {
           "name": "Frandroid",
@@ -7684,7 +7684,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid mesure 12 h 11 sous PCMark à luminosité fixée et estime environ 18 h de streaming Wi-Fi. La batterie de 5 110 mAh se distingue davantage dans ce dernier usage."
         }
       ],
-      "advice": "À choisir pour une expérience équilibrée et la 5G à petit prix. Comparez au Pro 5G si la 4K et davantage de polyvalence photo vous importent.",
+      "advice": "Le Redmi Note 14 5G offre une expérience équilibrée et la 5G à petit prix. Comparez-le au Redmi Note 14 Pro 5G si la 4K et davantage de polyvalence photo vous importent.",
       "sources": [
         {
           "name": "Frandroid",
@@ -7715,7 +7715,7 @@ const reviews = new Map<string, Review>([
           "text": "01net mesure 12 h 20 en usage mixte malgré 5 500 mAh, et 1 h 19 de recharge avec un équipement compatible 45 W."
         }
       ],
-      "advice": "À considérer si l’écran et les photos du quotidien comptent sans besoin de 5G. Ne payez pas un surcoût important face au Pro 5G.",
+      "advice": "Le Redmi Note 14 Pro 4G est à considérer si l’écran et les photos du quotidien comptent sans besoin de 5G. Ne surpayez pas cette version 4G par rapport au Redmi Note 14 Pro 5G.",
       "sources": [
         {
           "name": "Notebookcheck",
@@ -7816,7 +7816,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid juge favorable l’autonomie de la batterie de 5 000 mAh. La recharge 25 W nécessite un bloc compatible ; vérifiez l’état en occasion."
         }
       ],
-      "advice": "À choisir seulement pour un budget restreint et des attentes modestes. Si la photo et la fluidité sont importantes, comparez au Galaxy A16/A17.",
+      "advice": "Le Galaxy A05s convient à un budget restreint et à des attentes modestes. Si la photo et la fluidité sont importantes, compare les Galaxy A16 et Galaxy A17 dans leurs variantes exactes.",
       "sources": [
         {
           "name": "Frandroid",
@@ -7940,7 +7940,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie de 5 000 mAh et la recharge 25 W sont adaptées aux usages simples. Le Labo Fnac retient l’autonomie comme un point favorable, mais les performances restent modestes."
         }
       ],
-      "advice": "Recommandé pour messagerie et lecture si vous n’avez pas besoin de 5G. Comparez au Galaxy A17 ou à un Redmi équivalent si vous souhaitez davantage de fluidité.",
+      "advice": "Le Galaxy A16 4G est recommandé pour la messagerie et la lecture si vous n’avez pas besoin de 5G. Comparez au Galaxy A17 4G ou à un Redmi équivalent si vous souhaitez davantage de fluidité.",
       "sources": [
         {
           "name": "Notebookcheck",
@@ -8064,7 +8064,7 @@ const reviews = new Map<string, Review>([
           "text": "Frandroid juge les 3 700 mAh un peu justes après une journée relativement active. La batterie d’un exemplaire de 2023 peut avoir perdu de la capacité."
         }
       ],
-      "advice": "À considérer uniquement si vous appréciez vraiment le clapet et si son prix est intéressant. Comparez au Flip6 pour l’autonomie et le capteur principal.",
+      "advice": "Le Galaxy Z Flip5 est à considérer uniquement si vous appréciez vraiment le clapet et si son prix est intéressant. Comparez-le au Galaxy Z Flip6 pour l’autonomie et le capteur principal.",
       "sources": [
         {
           "name": "Frandroid",
@@ -8351,7 +8351,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie de 5 200 mAh tient 16 h 42 en navigation Wi-Fi chez Notebookcheck. La recharge 10 W reste très lente."
         }
       ],
-      "advice": "À choisir à tarif très bas pour les tâches essentielles. Si la batterie est votre priorité, comparez le G06 Power ; pour plus de fluidité, envisagez un autre modèle.",
+      "advice": "Le Motorola Moto G06 est adapté aux tâches essentielles à tarif très bas. Si la batterie est votre priorité, comparez-le au Motorola Moto G06 Power ; pour plus de fluidité, envisagez un autre modèle.",
       "sources": [
         {
           "name": "Notebookcheck",
@@ -8382,7 +8382,7 @@ const reviews = new Map<string, Review>([
           "text": "Avec 7 000 mAh, TechAdvisor trouve l’endurance remarquable en usage courant ; le Labo Fnac juge son résultat seulement correct dans son protocole plus exigeant. Ne pas confondre les scénarios."
         }
       ],
-      "advice": "À considérer si votre usage est léger et la batterie prioritaire. Comparez au G37 Power ou au Redmi 15 pour des mesures d’endurance mieux adaptées à votre usage.",
+      "advice": "Le Motorola Moto G06 Power convient si votre usage est léger et la batterie prioritaire. Comparez-le au Motorola Moto G37 Power ou au Redmi 15 4G pour des mesures d’endurance adaptées à votre usage.",
       "sources": [
         {
           "name": "TechAdvisor",
@@ -8479,7 +8479,7 @@ const reviews = new Map<string, Review>([
           "text": "Les 5 200 mAh obtiennent 21 h 59 dans le test de lecture vidéo d’Expert Reviews. L’endurance est correcte mais pas exceptionnelle pour le secteur."
         }
       ],
-      "advice": "À choisir à tarif très bas pour les tâches légères. Comparez au G56 ou G57 si vous avez besoin de plus de fluidité ou de meilleures vidéos.",
+      "advice": "Le Motorola Moto G17 est adapté aux tâches légères à tarif très bas. Comparez-le au Motorola Moto G56 5G ou au Motorola Moto G57 pour plus de fluidité ou de meilleures vidéos.",
       "sources": [
         {
           "name": "Expert Reviews",
@@ -8510,7 +8510,7 @@ const reviews = new Map<string, Review>([
           "text": "CHIP et COMPUTER BILD jugent l’endurance de la batterie de 6 000 mAh favorable, malgré des performances et un suivi logiciel modestes. La charge rapide est annoncée à 30 W."
         }
       ],
-      "advice": "À privilégier pour des usages simples et une bonne autonomie si le prix est très bas. Regardez le G37 Power pour davantage de réserve.",
+      "advice": "Le Motorola Moto G17 Power est à privilégier pour des usages simples et une bonne autonomie si le prix est très bas. Regardez le Motorola Moto G37 Power pour davantage de réserve.",
       "sources": [
         {
           "name": "COMPUTER BILD",
@@ -8545,7 +8545,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie de 5 200 mAh obtient environ une heure de plus que le G35 dans le test Wi-Fi de Notebookcheck. La recharge 20 W dépasse deux heures dans ce même essai."
         }
       ],
-      "advice": "Intéressant à petit prix pour la 5G et la messagerie. Un G35 moins cher peut être plus complet, notamment pour l’écran et les possibilités vidéo.",
+      "advice": "Le Motorola Moto G37 est intéressant à petit prix pour la 5G et la messagerie. Un Motorola Moto G35 5G moins cher peut être plus complet, notamment pour l’écran et les possibilités vidéo.",
       "sources": [
         {
           "name": "Notebookcheck",
@@ -8576,7 +8576,7 @@ const reviews = new Map<string, Review>([
           "text": "Gadgets 360 mesure 22 h 24 sous PCMark avec 7 000 mAh ; 91mobiles relève trois jours dans son usage avec quelque dix heures de temps d’écran cumulé. La France annonce également 7 000 mAh."
         }
       ],
-      "advice": "À privilégier pour les déplacements prolongés et les appels. Pour un écran plus précis ou davantage de possibilités photo, comparez le G57 Power.",
+      "advice": "Le Motorola Moto G37 Power est à privilégier pour les déplacements prolongés et les appels. Pour un écran plus précis ou davantage de possibilités photo, comparez-le au Motorola Moto G57 Power.",
       "sources": [
         {
           "name": "Gadgets 360",
@@ -8642,7 +8642,7 @@ const reviews = new Map<string, Review>([
           "text": "Motorola annonce 5 200 mAh et GadgetGuy estime qu’une journée est facilement possible en usage sans forte sollicitation. La version Power dispose de 7 000 mAh."
         }
       ],
-      "advice": "À choisir si le grand écran et la 5G vous suffisent. Pour une autonomie supérieure, le G57 Power est le modèle à comparer.",
+      "advice": "Le Motorola Moto G57 est à choisir si le grand écran et la 5G vous suffisent. Pour une autonomie supérieure, comparez-le au Motorola Moto G57 Power.",
       "sources": [
         {
           "name": "GadgetGuy",
@@ -8708,7 +8708,7 @@ const reviews = new Map<string, Review>([
           "text": "Le Labo Fnac mesure 16 h 45 dans son protocole sur le A6x, un résultat correct pour les usages simples."
         }
       ],
-      "advice": "À retenir pour les messages, appels et usages légers. Si la 5G ou la puissance est importante, comparez au A6x 5G et aux concurrents.",
+      "advice": "L’OPPO A6x est à retenir pour les messages, appels et usages légers. Si la 5G ou la puissance est importante, comparez-le à l’OPPO A6x 5G et aux concurrents.",
       "sources": [
         {
           "name": "Labo Fnac",
@@ -8832,7 +8832,7 @@ const reviews = new Map<string, Review>([
           "text": "Avec 6 000 mAh, AnalisaTech dépasse une journée en usage modéré, mais relève environ huit heures de temps d’écran en usage lourd avec vidéos et jeux. Charge annoncée à 33 W."
         }
       ],
-      "advice": "À choisir si le prix et la batterie priment sur la connectivité 5G ou la photographie. Comparez au Redmi 15C 4G qui vise des usages très proches.",
+      "advice": "Choisissez le POCO C85 si le prix et la batterie priment sur la connectivité 5G ou la photographie. Comparez-le au Redmi 15C 4G, qui vise des usages très proches.",
       "sources": [
         {
           "name": "Xiaomi France",
@@ -8867,7 +8867,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie annoncée de 7 500 mAh et la charge 45 W sont prometteuses à ce prix. Faute de mesures indépendantes, aucune durée d’utilisation précise n’est garantie."
         }
       ],
-      "advice": "Si vous cherchez surtout un téléphone abordable à recharger moins souvent, sa batterie de grande capacité mérite votre attention. Si vous voulez une autonomie réellement mesurée, le Redmi 17 dispose déjà d’un essai indépendant.",
+      "advice": "Si vous cherchez surtout un téléphone abordable à recharger moins souvent, la batterie de grande capacité du POCO C95 Pro mérite votre attention. Si vous voulez une autonomie réellement mesurée, le Redmi 17 4G dispose déjà d’un essai indépendant.",
       "sources": [
         {
           "name": "Xiaomi France",
@@ -8894,7 +8894,7 @@ const reviews = new Map<string, Review>([
           "text": "La version 5G européenne de 6 600 mAh tient 20 h 15 en usage mixte viSer chez Les Numériques. Ne pas confondre avec la variante 4G étrangère de 8 000 mAh."
         }
       ],
-      "advice": "À considérer pour les déplacements, les appels et une longue durée sans prise. Pour un meilleur écran et davantage de possibilités photo, comparez au Redmi Note 15 5G.",
+      "advice": "Le realme C100 convient aux déplacements, aux appels et aux longues durées sans prise. Pour un meilleur écran et davantage de possibilités photo, comparez-le au Redmi Note 15 5G.",
       "sources": [
         {
           "name": "Les Numériques",
@@ -8956,7 +8956,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie de 7 000 mAh est le point fort des essais Notebookcheck, qui place son autonomie parmi les meilleures pour un petit budget. La recharge est annoncée à 33 W."
         }
       ],
-      "advice": "Conseillé pour une grande réserve de batterie et un usage simple. Vérifiez le poids et la connectivité : si la 5G compte, choisissez plutôt le Redmi 15 5G.",
+      "advice": "Le Redmi 15 4G est conseillé pour une grande réserve de batterie et un usage simple. Vérifiez le poids et la connectivité : si la 5G compte, choisissez plutôt le Redmi 15 5G.",
       "sources": [
         {
           "name": "Notebookcheck",
@@ -9014,7 +9014,7 @@ const reviews = new Map<string, Review>([
           "text": "La batterie 7 500 mAh tient largement la journée durant l’essai Stuff, avec une recharge complète en environ 1 h 20. Ce résultat porte sur le modèle 4G testé."
         }
       ],
-      "advice": "À privilégier si la batterie et le prix comptent plus que la fluidité ou les photos. Pour la 5G, comparez au Redmi 17 5G, dont la puce est différente.",
+      "advice": "Le Redmi 17 4G est à privilégier si la batterie et le prix comptent plus que la fluidité ou les photos. Pour la 5G, comparez-le au Redmi 17 5G, dont la puce est différente.",
       "sources": [
         {
           "name": "Stuff",
@@ -9076,7 +9076,7 @@ const reviews = new Map<string, Review>([
           "text": "Malgré 6 000 mAh, Frandroid mesure 12 h 51 sous PCMark, résultat correct mais moyen parmi les smartphones testés. La capacité ne fait donc pas tout."
         }
       ],
-      "advice": "Adapté à la lecture, les réseaux sociaux et les petits budgets. Si vous privilégiez l’autonomie ou la photo, comparez la version 5G et les Pro.",
+      "advice": "Le Redmi Note 15 4G est adapté à la lecture, aux réseaux sociaux et aux petits budgets. Si vous privilégiez l’autonomie ou la photo, comparez-le au Redmi Note 15 5G et aux Redmi Note 15 Pro en distinguant leurs variantes.",
       "sources": [
         {
           "name": "Frandroid",
@@ -9111,7 +9111,7 @@ const reviews = new Map<string, Review>([
           "text": "Les 6 500 mAh donnent une autonomie supérieure à la moyenne : Notebookcheck relève 20,3 h de navigation Wi-Fi et une charge complète en 1 h 20 avec 45 W."
         }
       ],
-      "advice": "À considérer pour l’écran et la batterie, si la 4G suffit. Si les vidéos 4K et la puissance sont importantes, comparez le modèle 5G.",
+      "advice": "Le Redmi Note 15 Pro 4G est à considérer pour l’écran et la batterie, si la 4G suffit. Si les vidéos 4K et la puissance sont importantes, comparez-le au Redmi Note 15 Pro 5G.",
       "sources": [
         {
           "name": "Notebookcheck",
@@ -9146,7 +9146,7 @@ const reviews = new Map<string, Review>([
           "text": "La version 4G testée de 7 700 mAh tient 26 h en PCMark à 60 Hz et 18 h 30 en réglage 120 Hz/adaptatif. Recharge 45 W."
         }
       ],
-      "advice": "À choisir si l’écran et les journées loin d’une prise sont essentiels. Pour la photo et la vidéo, un Note 15 4G moins cher ou une version 5G plus complète peut être préférable.",
+      "advice": "Le Redmi Note 17 4G est à choisir si l’écran et les journées loin d’une prise sont essentiels. Pour la photo et la vidéo, un Redmi Note 15 4G moins cher ou une version 5G mieux équipée peut être préférable.",
       "sources": [
         {
           "name": "Smartzone",
@@ -9173,7 +9173,7 @@ const reviews = new Map<string, Review>([
           "text": "Samsung annonce 5 000 mAh et la charge 25 W ; Allroundreview estime la capacité adaptée aux usages simples, sans mesure d’autonomie standardisée vérifiée."
         }
       ],
-      "advice": "À choisir à petit prix pour l’interface Samsung et les tâches légères. Comparez au Galaxy A08 pour plus de réserve, si les modèles sont vendus dans votre marché.",
+      "advice": "Le Galaxy A07s est à choisir à petit prix pour l’interface Samsung et les tâches légères. Comparez-le au Galaxy A08 pour plus de réserve, si les modèles sont vendus dans votre marché.",
       "sources": [
         {
           "name": "Allroundreview",
@@ -9266,7 +9266,7 @@ const reviews = new Map<string, Review>([
           "text": "Avec 5 000 mAh, Frandroid obtient 13 h 30 sous PCMark à 250 nits et fréquence 60 Hz, un résultat satisfaisant pour un usage courant."
         }
       ],
-      "advice": "À retenir pour regarder des contenus, les messages et une longue durée de suivi. Comparez au A17 si le prix est sensiblement inférieur.",
+      "advice": "Le Galaxy A18 4G convient aux contenus, aux messages et à une longue durée de suivi. Comparez-le au Galaxy A17 4G si ce dernier coûte sensiblement moins cher.",
       "sources": [
         {
           "name": "Frandroid",
