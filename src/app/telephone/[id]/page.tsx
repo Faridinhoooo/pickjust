@@ -608,20 +608,9 @@ export default async function Page({ params, searchParams }: Params) {
         </div>
       </div>
 
-      <Glance items={glance} />
-      <Performance chip={typeof specs.chip === "string" ? specs.chip : null} tier={tier} estimated={!!cm?.estimated} />
-      <Battery
-        tests={null}
-        testsListed={testsListed}
-        editorialAutonomy={review?.sections.find(section=>section.label==="Autonomie")?.text}
-        capacity={num(specs.battery_mah) ? `${fr(num(specs.battery_mah)!)} mAh` : null}
-        charge={num(specs.charge_w) ? `${fr(num(specs.charge_w)!)} W` : null}
-        cycles={num(specs.eu_battery_cycles) ? `${fr(num(specs.eu_battery_cycles)!)} cycles` : null}
-        energyClass={typeof specs.eu_energy_class === "string" ? `Classe ${specs.eu_energy_class}` : null}
-        eprelHours={eprelH ? hoursLabel(eprelH) : null}
-      />
       {/* Puce sans mesure publiée : aucun argument de puissance tiré d'une estimation. */}
       <Advice pros={(v?.buyIf ?? []).filter((x) => !(cm?.estimated && chipName && x.includes(chipName)))} cons={v?.avoidIf ?? []} flaws={testFlaws(id)} hasDetailedReview={!!review} />
+      <Glance items={glance} />
       {(review || evidence.length>0 || notes.length>0) && <section className="pj-card pj-editorial mt-6 p-5 sm:p-7 space-y-3">
         <h2 className="display text-2xl">L’avis GuidePhone</h2>
         {review ? <ReviewText review={review} /> : <>
@@ -634,11 +623,25 @@ export default async function Page({ params, searchParams }: Params) {
           {evidence.map(a=><p key={a} className="mt-2 text-sm">{aspectPhrase(a,press[a]!.verdict)} · {press[a]!.sources.map(r=><a key={r.url} href={r.url} className="underline mr-2">{r.source}</a>)}</p>)}
         </details>
       </section>}
-      {supported && <Link href="/esim" className="block mt-5 rounded-3xl bg-gradient-to-br from-slate-950 to-indigo-900 text-white p-6">
-        <span className="text-xs text-blue-200">Offre partenaire · Simbye</span>
-        <strong className="block text-xl my-2">Ce modèle accepte l’eSIM</strong>
-        Vérifie la référence avant ton départ. −15 % sur les eSIM avec le code {SIMBYE_CODE}.
-        <span className="block mt-3 font-semibold">Comparer les forfaits de voyage <IconNext /></span>
+      <div className="mt-4 empty:hidden"><VideoBoundary fallback={null}><TestVideos model={id} /></VideoBoundary></div>
+      <Battery
+        tests={null}
+        testsListed={testsListed}
+        editorialAutonomy={review?.sections.find(section=>section.label==="Autonomie")?.text}
+        capacity={num(specs.battery_mah) ? `${fr(num(specs.battery_mah)!)} mAh` : null}
+        charge={num(specs.charge_w) ? `${fr(num(specs.charge_w)!)} W` : null}
+        cycles={num(specs.eu_battery_cycles) ? `${fr(num(specs.eu_battery_cycles)!)} cycles` : null}
+        energyClass={typeof specs.eu_energy_class === "string" ? `Classe ${specs.eu_energy_class}` : null}
+        eprelHours={eprelH ? hoursLabel(eprelH) : null}
+      />
+      <Performance chip={typeof specs.chip === "string" ? specs.chip : null} tier={tier} estimated={!!cm?.estimated} />
+      {supported && <Link href="/esim" className="pj-fiche-esim block mt-6 rounded-2xl border border-line bg-panel p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span className="text-sm font-semibold">Compatible eSIM</span>
+          <span className="text-xs text-muted">Simbye · Partenaire affilié</span>
+        </div>
+        <p className="mt-2 text-sm text-muted">Voyage : −15 % avec le code <strong className="text-text">{SIMBYE_CODE}</strong>. Vérifie la référence avant ton départ.</p>
+        <span className="pj-fiche-esim-link mt-3 inline-flex items-center gap-1 text-sm font-semibold">Comparer les forfaits <IconNext /></span>
       </Link>}
       <Indices scores={[]} />
       {sel && <PriceHistory series={history} storage={storageLabel(sel.storage_gb)} />}
@@ -669,7 +672,6 @@ export default async function Page({ params, searchParams }: Params) {
         <Fold id="video" title="Filmer au quotidien">
           <VideoDetails data={phoneEvidence(m.id, undefined)} />
         </Fold>
-        <VideoBoundary fallback={null}><TestVideos model={id} /></VideoBoundary>
         <Fold id="tests" title="Avis des tests publiés">
           <p className="text-sm text-muted">Résumé par GuidePhone des tests de la presse spécialisée (au moins deux tests pour un verdict). Un avis n&apos;est pas une mesure.</p>
           {testsBody}

@@ -163,17 +163,21 @@ export default function Home() {
       </section>
 
       {/* ——— Méthode ——— */}
-      <section aria-labelledby="comment" className="mx-auto max-w-6xl px-5 sm:px-8 pt-16 sm:pt-24">
-        <div className="pj-tile-dark pj-reveal px-6 sm:px-12 py-14 sm:py-20 [container-type:inline-size]">
-          <h2 id="comment" className="display text-[min(12cqi,4.5rem)] mt-2">Comment sont choisis les téléphones ?</h2>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed">On compare les offres selon ton budget et tes priorités, puis on t’explique pourquoi on retient jusqu’à trois modèles. Aucun vendeur ne paie pour être mieux placé.</p>
-          <p className="mt-4"><Link className="underline" href="/couverture">Sources et dates des prix</Link> · <Link className="underline" href="/classement">Méthode de classement</Link></p>
-          <Link href="/trouver" className="btn btn-primary mt-10">Trouver mon smartphone</Link>
+      <section aria-labelledby="comment" className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="pj-home-method rounded-2xl border border-line bg-panel p-5 sm:p-7">
+          <div className="min-w-0">
+            <h2 id="comment" className="display text-xl sm:text-2xl">Des choix indépendants</h2>
+            <p className="mt-2 text-sm sm:text-base text-muted">On compare les offres selon ton budget et tes priorités. Aucun vendeur ne paie pour être mieux placé.</p>
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+            <Link className="min-h-11 inline-flex items-center gap-1 underline underline-offset-4" href="/couverture">Sources et dates des prix <IconNext /></Link>
+            <Link className="min-h-11 inline-flex items-center gap-1 underline underline-offset-4" href="/classement">Méthode de classement <IconNext /></Link>
+          </div>
         </div>
       </section>
 
       {/* ——— Par marque ——— */}
-      <section aria-labelledby="marques" className="pj-band mt-16 sm:mt-24 mx-auto max-w-6xl px-5 sm:px-8 pt-16 sm:pt-24 pb-16 sm:pb-24">
+      <section aria-labelledby="marques" className="pj-band mt-10 sm:mt-16 mx-auto max-w-6xl px-5 sm:px-8 pt-10 sm:pt-16 pb-10 sm:pb-16">
         <h2 id="marques" className="display text-4xl sm:text-6xl mt-2">Explorer les {brandTiles.length} marques</h2>
         {/* Smartphone : grille de rangées uniformes. */}
         <ul className="grid grid-cols-2 gap-3 mt-8 sm:hidden">
