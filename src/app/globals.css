@@ -1536,7 +1536,7 @@ body { letter-spacing: -0.011em; }
 .pj-editorial-sections > div { padding:13px 0;border-top:1px solid var(--line);scroll-margin-top:84px; }
 .pj-editorial-sections dt { font-family:var(--font-display);font-size:15px;font-weight:650;color:var(--text);letter-spacing:-.015em;margin-bottom:4px; }
 .pj-editorial-sections dd { font-size:15.5px;line-height:1.65;color:var(--text);text-wrap:pretty; }
-.pj-editorial-conseil { max-width:82ch;border-left:2px solid var(--pj-blue);padding:9px 0 9px 13px;color:var(--muted);font-size:15px;line-height:1.6; }
+.pj-editorial-sections .pj-editorial-conseil dt { color:var(--pj-ink); }
 @media (max-width:640px) { .pj-editorial-lead{font-size:16px}.pj-editorial-sections dd{font-size:15px}.pj-advice-list{gap:10px} }
 
 /* Questionnaire : trois choix essentiels, le détail reste facultatif et accessible. */
