@@ -103,7 +103,6 @@ export default function Home() {
           <span>
             <span className="simbye-promo-label">Simbye · Partenaire affilié</span>
             <span className="block font-semibold">eSIM de voyage · Code <strong>{SIMBYE_CODE}</strong></span>
-            <span className="simbye-promo-label">GuidePhone peut recevoir une commission.</span>
           </span>
           <span aria-hidden="true" className="simbye-promo-arrow"><IconNext /></span>
         </Link>

@@ -32,7 +32,10 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <div className="mx-auto max-w-6xl px-5 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted">
-          <p>© {new Date().getFullYear()} GuidePhone · Les prix peuvent changer chez le vendeur : vérifie toujours le montant final avant de payer.</p>
+          <div className="space-y-2">
+            <p>© {new Date().getFullYear()} GuidePhone · Les prix peuvent changer chez le vendeur : vérifie toujours le montant final avant de payer.</p>
+            <p>Partenaire affilié eSIM : GuidePhone peut percevoir une commission via un lien ou le code Simbye, sans incidence sur le classement. <Link href="/mentions-legales#remuneration" className="underline underline-offset-2 hover:text-text">En savoir plus</Link>.</p>
+          </div>
           <div className="flex items-center justify-between gap-4 shrink-0">
             <span className="tabular-nums" title={process.env.NEXT_PUBLIC_SITE_COMMIT ? `Code de mise en ligne : ${process.env.NEXT_PUBLIC_SITE_COMMIT}` : undefined}>
               Version {process.env.NEXT_PUBLIC_SITE_VERSION}
