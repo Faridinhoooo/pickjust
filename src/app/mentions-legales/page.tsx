@@ -52,7 +52,7 @@ export default function Page() {
           citées appartiennent à leurs titulaires.
         </p>
       </section>
-      <section>
+      <section id="remuneration">
         <h2>Rémunération et indépendance</h2>
         <p>
           {c.affiliate
