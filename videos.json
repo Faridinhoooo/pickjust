@@ -1,1 +1,320 @@
-{"version":1,"models":{"apple-iphone-12-pro-max":[{"id":"r_50cZ_i6v4","channel":"Nicolas Barbet","manual":true,"checked":"2026-12-23","commercial":"Mentions commerciales non vérifiées"}],"apple-iphone-13":[{"id":"HmBNG753T4g","channel":"Phonandroid","manual":true,"checked":"2026-12-23","commercial":"Mentions commerciales non vérifiées"}],"apple-iphone-13-mini":[{"id":"G1AdA53S5NA","channel":"iBordelais","manual":true,"checked":"2026-12-23","commercial":"Mentions commerciales non vérifiées"}],"apple-iphone-13-pro":[{"id":"d3KwmTdrAhA","channel":"TheiCollection","manual":true,"checked":"2026-12-23","commercial":"Sponsor déclaré : Marshall"}],"apple-iphone-13-pro-max":[{"id":"Xs1o28bqGgE","channel":"Nightech","manual":true,"checked":"2026-12-23","commercial":"Sponsor déclaré : ESR"}],"apple-iphone-14":[{"id":"YKZZVH40TJA","channel":"Phonandroid","manual":true,"checked":"2026-12-23","commercial":"Mentions commerciales non vérifiées"}],"apple-iphone-14-plus":[{"id":"7jVv0PMxusY","channel":"TheiCollection","manual":true,"checked":"2026-12-23","commercial":"Sponsor déclaré : RhinoShield"}],"apple-iphone-14-pro-max":[{"id":"kJQ7z6s8kTo","channel":"Monsieur GRrr","manual":true,"checked":"2026-12-23","commercial":"Sponsor déclaré : RhinoShield"}],"apple-iphone-15-plus":[{"id":"Ssj0yO-5AkM","channel":"Thomas Carreyre","manual":true,"checked":"2026-12-23","commercial":"Mentions commerciales non vérifiées"}],"apple-iphone-17e":[{"id":"BWXh-dgwEdI","channel":"Nowtech","manual":true,"checked":"2026-12-23","commercial":"Mentions commerciales non vérifiées"}],"apple-iphone-18-pro":[{"id":"tNKVsBbdl-Y","channel":"Frandroid","manual":true,"checked":"2026-12-23","commercial":"Partenaire déclaré : Back Market"}],"apple-iphone-17-pro":[{"id":"Gp3oBqJDsU4","channel":"Frandroid","manual":true,"checked":"2026-12-23","commercial":"Déclare ne pas être rémunéré par le fabricant"}],"apple-iphone-17-pro-max":[{"id":"dbpq1hpPi6k","channel":"Numerama","manual":true,"checked":"2026-12-23","commercial":"Mentions commerciales non vérifiées"}],"apple-iphone-17":[{"id":"nUw02fAh-YY","channel":"STEVEN","manual":true,"checked":"2026-12-23","commercial":"Liens affiliés déclarés"}],"apple-iphone-16-pro-max":[{"id":"ugJyWbFDrkw","channel":"Brandon Le Proktor","manual":true,"checked":"2026-12-23","commercial":"Mentions commerciales non vérifiées"}],"apple-iphone-16":[{"id":"CA37HD_3Ivw","channel":"Mac4Ever","manual":true,"checked":"2026-12-23","commercial":"Mentions commerciales non vérifiées"}],"apple-iphone-duo":[{"id":"S7lGMvFGzLE","channel":"TheiCollection","manual":true,"checked":"2026-12-23","commercial":"Mentions commerciales non vérifiées"}]}}
+{
+  "version": 1,
+  "models": {
+    "apple-iphone-12-pro-max": [
+      {
+        "id": "r_50cZ_i6v4",
+        "channel": "Nicolas Barbet",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "apple-iphone-13": [
+      {
+        "id": "HmBNG753T4g",
+        "channel": "Phonandroid",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "apple-iphone-13-mini": [
+      {
+        "id": "G1AdA53S5NA",
+        "channel": "iBordelais",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "apple-iphone-13-pro": [
+      {
+        "id": "d3KwmTdrAhA",
+        "channel": "TheiCollection",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Sponsor déclaré : Marshall"
+      }
+    ],
+    "apple-iphone-13-pro-max": [
+      {
+        "id": "Xs1o28bqGgE",
+        "channel": "Nightech",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Sponsor déclaré : ESR"
+      }
+    ],
+    "apple-iphone-14": [
+      {
+        "id": "YKZZVH40TJA",
+        "channel": "Phonandroid",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "apple-iphone-14-plus": [
+      {
+        "id": "7jVv0PMxusY",
+        "channel": "TheiCollection",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Sponsor déclaré : RhinoShield"
+      }
+    ],
+    "apple-iphone-14-pro-max": [
+      {
+        "id": "kJQ7z6s8kTo",
+        "channel": "Monsieur GRrr",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Sponsor déclaré : RhinoShield"
+      }
+    ],
+    "apple-iphone-15-plus": [
+      {
+        "id": "Ssj0yO-5AkM",
+        "channel": "Thomas Carreyre",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "apple-iphone-17e": [
+      {
+        "id": "BWXh-dgwEdI",
+        "channel": "Nowtech",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "apple-iphone-18-pro": [
+      {
+        "id": "tNKVsBbdl-Y",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Partenaire déclaré : Back Market"
+      }
+    ],
+    "apple-iphone-17-pro": [
+      {
+        "id": "Gp3oBqJDsU4",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Déclare ne pas être rémunéré par le fabricant"
+      }
+    ],
+    "apple-iphone-17-pro-max": [
+      {
+        "id": "dbpq1hpPi6k",
+        "channel": "Numerama",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "apple-iphone-17": [
+      {
+        "id": "nUw02fAh-YY",
+        "channel": "STEVEN",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Liens affiliés déclarés"
+      }
+    ],
+    "apple-iphone-16-pro-max": [
+      {
+        "id": "ugJyWbFDrkw",
+        "channel": "Brandon Le Proktor",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "apple-iphone-16": [
+      {
+        "id": "CA37HD_3Ivw",
+        "channel": "Mac4Ever",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "apple-iphone-duo": [
+      {
+        "id": "S7lGMvFGzLE",
+        "channel": "TheiCollection",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-s26-ultra": [
+      {
+        "id": "56cScRjEUDY",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Partenaire déclaré : Back Market"
+      }
+    ],
+    "samsung-galaxy-s26": [
+      {
+        "id": "t2kVytycyoQ",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Partenaire déclaré : Back Market"
+      }
+    ],
+    "samsung-galaxy-s25-ultra": [
+      {
+        "id": "-9FXTcL56D4",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Partenaire déclaré : pCloud"
+      }
+    ],
+    "samsung-galaxy-s24-ultra": [
+      {
+        "id": "HMFxnuWM5z4",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Partenaire déclaré : CASETiFY"
+      }
+    ],
+    "samsung-galaxy-s23-ultra": [
+      {
+        "id": "M9kgOqTYE7w",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-a56-5g": [
+      {
+        "id": "z90WiupYRwQ",
+        "channel": "Monsieur GRrr",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Sponsor déclaré : Dreame"
+      }
+    ],
+    "google-pixel-9a": [
+      {
+        "id": "sWz4qqcvstE",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "google-pixel-10-pro": [
+      {
+        "id": "77mOPKa_LZ4",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Non sponsorisé par le constructeur (selon la chaîne)"
+      }
+    ],
+    "google-pixel-9-pro": [
+      {
+        "id": "Ilrl4drTAdY",
+        "channel": "Numerama",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "google-pixel-8a": [
+      {
+        "id": "-n6_g23liSU",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "google-pixel-8-pro": [
+      {
+        "id": "WJS8a0i6Q-Y",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "oppo-find-x9-pro": [
+      {
+        "id": "OWlv4dtUswU",
+        "channel": "01net",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "nothing-phone-3": [
+      {
+        "id": "03VIZDGVmhU",
+        "channel": "STEVEN",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Sponsor déclaré : Incogni · Liens affiliés déclarés"
+      }
+    ],
+    "poco-f7-ultra": [
+      {
+        "id": "NMfyHnzUpE4",
+        "channel": "Aboz Review",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "oneplus-13": [
+      {
+        "id": "fZfmjS5ZDcY",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "xiaomi-15-ultra": [
+      {
+        "id": "KbN9tndYNwA",
+        "channel": "Monsieur GRrr",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "xiaomi-15": [
+      {
+        "id": "fb7j_sHXs1s",
+        "channel": "Monsieur GRrr",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "nothing-phone-3a": [
+      {
+        "id": "-gvI1ku1jL0",
+        "channel": "Aboz Review",
+        "manual": true,
+        "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ]
+  }
+}
