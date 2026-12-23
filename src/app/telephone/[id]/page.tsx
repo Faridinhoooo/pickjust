@@ -611,6 +611,7 @@ export default async function Page({ params, searchParams }: Params) {
       {/* Puce sans mesure publiée : aucun argument de puissance tiré d'une estimation. */}
       <Advice pros={(v?.buyIf ?? []).filter((x) => !(cm?.estimated && chipName && x.includes(chipName)))} cons={v?.avoidIf ?? []} flaws={testFlaws(id)} hasDetailedReview={!!review} />
       <Glance items={glance} />
+      <div className="mt-4 empty:hidden"><VideoBoundary fallback={null}><TestVideos model={id} /></VideoBoundary></div>
       {(review || evidence.length>0 || notes.length>0) && <section className="pj-card pj-editorial mt-6 p-5 sm:p-7 space-y-3">
         <h2 className="display text-2xl">L’avis GuidePhone</h2>
         {review ? <ReviewText review={review} /> : <>
@@ -623,7 +624,6 @@ export default async function Page({ params, searchParams }: Params) {
           {evidence.map(a=><p key={a} className="mt-2 text-sm">{aspectPhrase(a,press[a]!.verdict)} · {press[a]!.sources.map(r=><a key={r.url} href={r.url} className="underline mr-2">{r.source}</a>)}</p>)}
         </details>
       </section>}
-      <div className="mt-4 empty:hidden"><VideoBoundary fallback={null}><TestVideos model={id} /></VideoBoundary></div>
       <Battery
         tests={null}
         testsListed={testsListed}

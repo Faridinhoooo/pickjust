@@ -12,8 +12,11 @@ export function ReviewText({ review }: { review: Review }) {
             <dd>{text}</dd>
           </div>
         ))}
+        <div className="pj-editorial-conseil">
+          <dt>Notre conseil</dt>
+          <dd>{review.advice}</dd>
+        </div>
       </dl>
-      <p className="pj-editorial-conseil">{review.advice}</p>
       <details>
         <summary className="cursor-pointer py-2 text-sm">Sources de l’avis GuidePhone</summary>
         <ul className="flex flex-wrap gap-x-4 text-sm">

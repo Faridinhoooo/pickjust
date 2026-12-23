@@ -42,6 +42,27 @@ export function makeMatcher(catalog: CatalogName[]) {
     const storageGb = st ? Number(st[1]) * (st[2] === "to" ? 1024 : 1) : null;
     const t = ` ${norm(title).replace(COLORS, " ").replace(/\b\d+\s*(go|to|mo)\b/g, " ").replace(/\s+/g, " ").trim()} `;
     const has5g = /\b5g\b/.test(t), has4g = /\b4g\b/.test(t);
+    // SE est une famille de trois générations, pas une variante unique. La 3e (2022)
+    // doit être prouvée par l'année, la génération ou le numéro Apple officiel.
+    // https://support.apple.com/fr-fr/108044 (A2595, A2782–A2785).
+    const se2022 = entries.find(e => e.c.id === "apple-iphone-se-2022");
+    const appleSE = /\biphone se(?:[123])?\b/.test(t);
+    const se3Code = /\b(?:a2595|a278[2345])\b/.test(t);
+    if (se2022 && (appleSE || (se3Code && /\bapple\b/.test(t)))) {
+      const noMatch = (ambigu: string): Match => ({ modelId: null, storageGb, condition, ambigu });
+      const namedOtherPhone = /\biphone (?!se(?:[123])?\b)(?:\d+|air|duo|x[rs]?|11|12|13|14|15|16|17|18)\b/.test(t);
+      if (namedOtherPhone || /\b(?:coque|housse|etui|protection|film|verre|ecran|chargeur|cable|accessoire|pack|lot|pieces|piece|vitre)\b/.test(t) || / \+ /.test(raw))
+        return noMatch("accessoire, lot ou plusieurs modèles possibles");
+      const wrongGeneration = /\b(?:2016|2020|a1723|a1662|a1724|a2275|a2298|a2296)\b/.test(t)
+        || /\bse ?[12]\b|\b(?:1re|1ere|1st|2e|2eme|2nd) (?:generation|gen)\b|\bgen(?:eration)? [12]\b/.test(t);
+      if (wrongGeneration || (has4g && !has5g)) return noMatch("génération ou réseau iPhone SE contradictoire");
+      const se3 = /\b2022\b|\bse ?3\b|\b(?:3e|3eme|3rd) (?:generation|gen)\b|\bgen(?:eration)? 3\b/.test(t) || se3Code;
+      if (!se3) return noMatch("génération iPhone SE non prouvée");
+      const capacities = [...raw.matchAll(/(\d+)\s*(go|to)\b/g)].map(m => Number(m[1]) * (m[2] === "to" ? 1024 : 1));
+      if (!storageGb) return noMatch("capacité absente");
+      if (![64,128,256].includes(storageGb) || new Set(capacities).size !== 1) return noMatch("capacité iPhone SE incompatible ou ambiguë");
+      return { modelId: se2022.c.id, storageGb, condition, ambigu: null };
+    }
     const brandOk = (c: CatalogName) => t.includes(` ${norm(c.brand)} `) || (c.brand === "REDMI" && t.includes(" xiaomi ")) || (c.brand === "POCO" && t.includes(" xiaomi ")) || t.includes(" iphone ") && c.brand === "Apple";
     // Meilleur nom : le plus long contenu dans l'intitulé, suivi d'une fin de mot (évite « s25 » dans « s25 ultra »).
     let best: { c: CatalogName; len: number; g5: boolean }[] = [];

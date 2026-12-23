@@ -905,12 +905,9 @@ ol:has(.compare-art [data-display=generic])+.compare-note{display:block;margin:1
 
 .pj-duel select{background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:24px;padding:8px 12px;min-height:44px;max-width:100%;font-size:14px}
 .pj-duel .pj-edge{color:#167344}
-.pj-duel .pj-advice{background:#eff7f2}
 [data-theme=dark] .pj-duel .pj-edge{color:#79dda6}
-[data-theme=dark] .pj-duel .pj-advice{background:#183229}
 @media(prefers-color-scheme:dark){
   :root:not([data-theme=light]) .pj-duel .pj-edge{color:#79dda6}
-  :root:not([data-theme=light]) .pj-duel .pj-advice{background:#183229}
 }
 
 /* Actions communes aux pages du site. */
@@ -964,8 +961,9 @@ ol:has(.compare-art [data-display=generic])+.compare-note{display:block;margin:1
 :root[data-theme="dark"] { --cmp-violet: #b2a9de; }
 
 /* Comparateur : distinguer le niveau d’avantage du modèle concerné. */
-.pj-duel {--pj-ink:#10633e;--pj-tint:#e7f6ec;--pj-wash:#f2f8f4}
-[data-theme=dark] .pj-duel {--pj-ink:#86e4b1;--pj-tint:#163c2e;--pj-wash:#132a22}
+/* Signature éditoriale commune aux comparaisons et aux fiches, indépendante du verdict. */
+.pj-duel,.pj-editorial {--pj-ink:#10633e;--pj-tint:#e7f6ec;--pj-wash:#f2f8f4}
+[data-theme=dark] :is(.pj-duel,.pj-editorial) {--pj-ink:#86e4b1;--pj-tint:#163c2e;--pj-wash:#132a22}
 /* Chaque critère : titre et modèle qui fait mieux, jauge d'écart, puis l'explication et les avis presse. */
 .pj-criterion {padding:24px 0;border-top:1px solid var(--line)}
 .pj-criterion-heading,.pj-duel .pj-advice h3 {display:flex;align-items:baseline}
@@ -1531,14 +1529,14 @@ body { letter-spacing: -0.011em; }
 .pj-advice-list strong { font-weight:600;color:var(--text); }
 .pj-advice-source { display:block;font-size:12.5px;line-height:1.4;margin-top:3px; }
 .pj-advice-more { margin-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted); }
-.pj-editorial { border-radius:20px;border:1px solid var(--line);background:var(--panel); }
-.pj-editorial h2 { font-size:clamp(23px,2.1vw,28px);font-weight:600;letter-spacing:-.02em; }
+.premium .pj-editorial,.premium .pj-editorial:hover { border-radius:20px;border:1px solid color-mix(in srgb,var(--pj-ink) 15%,transparent);background:var(--pj-wash);color:var(--text); }
+.pj-editorial h2 { font-size:clamp(23px,2.1vw,28px);font-weight:600;letter-spacing:-.02em;color:var(--pj-ink); }
 .pj-editorial-lead { max-width:76ch;font-size:17px;font-weight:500;line-height:1.6;color:var(--text); }
 .pj-editorial-sections { max-width:82ch;display:grid;gap:0; }
 .pj-editorial-sections > div { padding:13px 0;border-top:1px solid var(--line);scroll-margin-top:84px; }
 .pj-editorial-sections dt { font-family:var(--font-display);font-size:15px;font-weight:650;color:var(--text);letter-spacing:-.015em;margin-bottom:4px; }
 .pj-editorial-sections dd { font-size:15.5px;line-height:1.65;color:var(--text);text-wrap:pretty; }
-.pj-editorial-conseil { max-width:82ch;border-left:2px solid var(--pj-blue);padding:9px 0 9px 13px;color:var(--muted);font-size:15px;line-height:1.6; }
+.pj-editorial-sections .pj-editorial-conseil dt { color:var(--pj-ink); }
 @media (max-width:640px) { .pj-editorial-lead{font-size:16px}.pj-editorial-sections dd{font-size:15px}.pj-advice-list{gap:10px} }
 
 /* Questionnaire : trois choix essentiels, le détail reste facultatif et accessible. */
