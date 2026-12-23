@@ -373,11 +373,6 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                     </p>
                   )}
                   {rv.verdict && <p className={`pj-verdict ${first ? "text-[1.15rem]" : ""}`}>{rv.verdict}</p>}
-                  {editorial && buyerNotes.length>0 && <section className="grid gap-2 text-sm leading-relaxed rounded-xl border border-line bg-panel p-3" aria-label="Avis GuidePhone selon tes priorités" data-buyer-advice="true">
-                    <p className="font-bold">L’avis GuidePhone pour toi</p>
-                    {buyerNotes.map(point=><p key={point.label}><b>{point.label} :</b> {point.text}</p>)}
-                    <details className="text-xs text-muted"><summary className="cursor-pointer min-h-8">Sources et avis complet</summary><ul className="flex flex-wrap gap-x-3">{editorial.sources.map(source=><li key={source.url}><a className="underline inline-flex items-center min-h-11" href={source.url}>{source.name}</a></li>)}</ul><Link href={href} className="underline inline-flex items-center min-h-11">Lire l’avis complet</Link></details>
-                  </section>}
                   {rv.pros.length > 0 && (
                     <div>
                       <p className="pj-review-label">Ce qu&apos;on aime</p>
@@ -390,16 +385,6 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                       <p className="text-sm text-muted">Les données disponibles ne font ressortir aucun point faible pour tes critères.</p>
                     )}
                   </div>
-                  <dl className="pj-notes" aria-label="Notes sur 10">
-                    {rv.notes.map((nt) => (
-                      <div key={nt.key} className="pj-note">
-                        <dt>{nt.label}</dt>
-                        <dd className="pj-note-bar" aria-hidden><span style={{ width: `${(nt.value ?? 0) * 10}%` }} /></dd>
-                        <dd className="pj-note-val">{nt.value === null ? <span className="text-muted">{nt.key==="autonomie" ? "non notée" : nt.estimate ? "non mesurée" : "non évalué"}</span> : <>{nt.value}<span className="text-muted">/10</span></>}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  {rv.photoContext && <p className="text-sm text-muted">{rv.photoContext}</p>}
                 </div>
 
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
@@ -410,9 +395,14 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                 </div>
               <details className="group mt-auto border-t border-line pt-3">
                 <summary className="cursor-pointer list-none min-h-[44px] flex items-center justify-between text-sm font-semibold text-muted hover:text-text">
-                  Voir les détails <span aria-hidden className="pj-chev group-open:rotate-180"><IconDown /></span>
+                  Avis, notes et détails <span aria-hidden className="pj-chev group-open:rotate-180"><IconDown /></span>
                 </summary>
                 <div className="pj-detail">
+                  {editorial && buyerNotes.length>0 && <section className="grid gap-2 text-sm leading-relaxed rounded-xl border border-line bg-panel p-3" aria-label="Avis GuidePhone selon tes priorités" data-buyer-advice="true">
+                    <p className="font-bold">L’avis GuidePhone pour toi</p>
+                    {buyerNotes.map(point=><p key={point.label}><b>{point.label} :</b> {point.text}</p>)}
+                    <details className="text-xs text-muted"><summary className="cursor-pointer min-h-8">Sources et avis complet</summary><ul className="flex flex-wrap gap-x-3">{editorial.sources.map(source=><li key={source.url}><a className="underline inline-flex items-center min-h-11" href={source.url}>{source.name}</a></li>)}</ul><Link href={href} className="underline inline-flex items-center min-h-11">Lire l’avis complet</Link></details>
+                  </section>}
                   <section className="pj-detail-block" aria-label="Pourquoi ce classement">
                     <h4>{first ? "Pourquoi il est N°1" : item.versus ? "Ce qu'il fait mieux que le N°1" : `Pourquoi il est N°${i + 1}`}</h4>
                     {item.lead && <p className="pj-detail-lead">{item.lead}</p>}
@@ -436,6 +426,19 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                       </section>
                     );
                   })()}
+                  <section className="pj-detail-block" aria-label="Notes sur 10">
+                    <h4>Notes selon tes priorités</h4>
+                    <dl className="pj-notes" aria-label="Notes sur 10">
+                      {rv.notes.map((nt) => (
+                        <div key={nt.key} className="pj-note">
+                          <dt>{nt.label}</dt>
+                          <dd className="pj-note-bar" aria-hidden><span style={{ width: `${(nt.value ?? 0) * 10}%` }} /></dd>
+                          <dd className="pj-note-val">{nt.value === null ? <span className="text-muted">{nt.key==="autonomie" ? "non notée" : nt.estimate ? "non mesurée" : "non évalué"}</span> : <>{nt.value}<span className="text-muted">/10</span></>}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    {rv.photoContext && <p className="text-sm text-muted">{rv.photoContext}</p>}
+                  </section>
                   <section className="pj-detail-block">
                     <h4>En chiffres</h4>
                     <dl className="pj-detail-specs">

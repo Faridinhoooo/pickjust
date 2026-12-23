@@ -175,7 +175,7 @@ export function Battery({ tests, testsListed, capacity, charge, cycles, energyCl
 export function Advice({ pros, cons, flaws = [], hasDetailedReview = false }: { pros: string[]; cons: string[]; flaws?: { texte: string; sources: { source: string; url: string }[] }[]; hasDetailedReview?: boolean }) {
   const { visible, showPros, showCons } = adviceDisplay(pros.length, cons.length, flaws.length, hasDetailedReview);
   if (!visible) return null;
-  const col = (title: string, list: string[], empty: string, extra?: { texte: string; sources: { source: string; url: string }[] }[]) => {
+  const col = (tone: "positive" | "caution", title: string, list: string[], empty: string, extra?: { texte: string; sources: { source: string; url: string }[] }[]) => {
     const items = [
       ...list.map((x) => {
         const sep = x.indexOf(": ");
@@ -183,11 +183,19 @@ export function Advice({ pros, cons, flaws = [], hasDetailedReview = false }: { 
       }),
       ...(extra ?? []).map(f => <li key={f.texte}>{f.texte}{" "}<span className="pj-advice-source">(relevé par {f.sources.map((s, k) => <span key={s.url}>{k ? ", " : ""}<a className="underline" href={s.url} target="_blank" rel="noopener noreferrer">{s.source}</a></span>)})</span></li>)
     ];
-    return <div className="pj-card pj-advice-card !transform-none p-5 sm:p-6">
-      <h3 className="pj-advice-card-title">{title}</h3>
+    const limit = tone === "positive" ? 3 : 2;
+    return <div data-tone={tone} className="pj-card pj-advice-card !transform-none p-5 sm:p-6">
+      <h3 className="pj-advice-card-title">
+        <span className="pj-advice-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            {tone === "positive" ? <path d="m3.5 8 3 3 6-6" /> : <><path d="M8 3.5v5" /><circle cx="8" cy="11.5" r=".75" fill="currentColor" stroke="none" /></>}
+          </svg>
+        </span>
+        {title}
+      </h3>
       {items.length ? <>
-        <ul className="pj-advice-list">{items.slice(0, 3)}</ul>
-        {items.length > 3 && <details className="pj-advice-more"><summary className="cursor-pointer min-h-11 flex items-center">Autres points à considérer ({items.length - 3})</summary><ul className="pj-advice-list">{items.slice(3)}</ul></details>}
+        <ul className="pj-advice-list">{items.slice(0, limit)}</ul>
+        {items.length > limit && <details className="pj-advice-more"><summary className="cursor-pointer min-h-11 flex items-center">Afficher la suite ({items.length - limit})<span className="sr-only"> · {title}</span></summary><ul className="pj-advice-list">{items.slice(limit)}</ul></details>}
       </> : <p className="mt-3 text-sm text-muted">{empty}</p>}
     </div>;
   };
@@ -195,8 +203,8 @@ export function Advice({ pros, cons, flaws = [], hasDetailedReview = false }: { 
     <section aria-labelledby="avis" className="mt-12 pj-fiche-advice">
       <h2 id="avis" className="display text-2xl sm:text-3xl">À retenir</h2>
       <div className={`mt-5 grid gap-3 sm:gap-4${showPros && showCons ? " md:grid-cols-2" : ""}`}>
-        {showPros && col("Points forts", pros, "Atouts encore insuffisamment documentés : consulte les caractéristiques détaillées.")}
-        {showCons && col("À considérer", cons, "Limites encore insuffisamment documentées : vérifie les tests publiés et les caractéristiques détaillées avant d'acheter.", flaws)}
+        {showPros && col("positive", "Points forts", pros, "Atouts encore insuffisamment documentés : consulte les caractéristiques détaillées.")}
+        {showCons && col("caution", "À considérer", cons, "Limites encore insuffisamment documentées : vérifie les tests publiés et les caractéristiques détaillées avant d'acheter.", flaws)}
       </div>
     </section>
   );
