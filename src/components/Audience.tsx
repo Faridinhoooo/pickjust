@@ -2,6 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
+import { audienceCampaign, campaignLandingLocation } from "@/lib/audienceCampaign";
 
 const measurement=process.env.NEXT_PUBLIC_GA_ID ?? "G-519HRMRPVY";
 const key=measurement?"pj-audience-v2":"pj-audience-v1";
@@ -19,11 +20,12 @@ function GoogleVisits(){
       // eslint-disable-next-line prefer-rest-params -- format officiel gtag
       if(args.length) w.dataLayer!.push(arguments);
     }
-    const page_location=location.origin+path;
+    const campaign=started?{}:audienceCampaign(location.search);
+    const page_location=campaignLandingLocation(location.origin+path,campaign);
     if(!started){
       started=true;
       tag("js",new Date());
-      tag("config",measurement,{send_page_view:false,page_location,allow_google_signals:false,
+      tag("config",measurement,{send_page_view:false,page_location,...campaign,allow_google_signals:false,
         allow_ad_personalization_signals:false,cookie_expires:15552000,cookie_update:false});
       const script=document.createElement("script");
       script.async=true;
@@ -32,7 +34,7 @@ function GoogleVisits(){
     }
     if(previous!==path){
       previous=path;
-      tag("event","page_view",{page_location,page_referrer:document.referrer.split(/[?#]/)[0]});
+      tag("event","page_view",{page_location,...campaign,page_referrer:document.referrer.split(/[?#]/)[0]});
     }
   },[path]);
   return null;
