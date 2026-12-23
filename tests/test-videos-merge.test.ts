@@ -1,0 +1,20 @@
+import {describe, expect, it} from 'vitest';
+import {combinedVideosFor, videosFor} from '../src/lib/test-videos';
+const now=Date.parse('2026-12-23T12:00:00Z');
+const phone='apple-iphone-13';
+const row=(id:string,channel:string,extra:Record<string,unknown>={})=>({id,channel,checked:'2026-12-23',manual:false,...extra});
+const feed=(rows:unknown[],model=phone)=>({version:1,models:{[model]:rows}});
+const a=row('abcdefghijk','Frandroid');
+const b=row('12345678901','Nowtech',{manual:true,commercial:'Sponsor déclaré : Marshall'});
+const c=row('CCCCCCCCCCC','Numerama');
+const d=row('DDDDDDDDDDD','Jojol');
+describe('sélection vidéo indépendante',()=>{
+ it('conserve les vidéos automatiques sans seconde source',()=>expect(combinedVideosFor(feed([a]),null,phone,now)).toEqual([a]));
+ it('conserve le lot manuel sans collecte automatique',()=>expect(combinedVideosFor(null,feed([b]),phone,now)).toEqual([b]));
+ it('fusionne, conserve le sponsor explicite et limite à 3',()=>expect(combinedVideosFor(feed([a,c,d]),feed([b]),phone,now)).toEqual([b,a,c]));
+ it('évite le doublon en préservant la déclaration manuelle',()=>expect(combinedVideosFor(feed([row(b.id,b.channel)]),feed([b]),phone,now)).toEqual([b]));
+ it('évite deux vidéos de la même chaîne',()=>expect(combinedVideosFor(feed([row('AAAABBBBCCC',' NOWTECH '),a]),feed([b]),phone,now)).toEqual([b,a]));
+ it('refuse la liste manuelle non déclarée ou non vérifiée',()=>expect(combinedVideosFor(null,feed([a,row('AAAABBBBCCC','Autre',{manual:true}),row('00000000000','Autre',{manual:true,commercial:'x'.repeat(101)})]),phone,now)).toEqual([]));
+ it('ignore autres modèles, dates expirées et mauvais identifiants',()=>expect(combinedVideosFor(feed([a],'other'),feed([row('invalid','Nowtech',{manual:true,commercial:'Mentions commerciales non vérifiées'}),{...b,checked:'2026-11-01'}]),phone,now)).toEqual([]));
+ it('conserve la compatibilité avec le flux actuel',()=>expect(videosFor(feed([a]),phone,now)).toEqual([a]));
+});
