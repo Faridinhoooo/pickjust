@@ -26,6 +26,10 @@
 .presets button:hover{border-color:var(--blue)}
 .presets button[aria-pressed=true],.grid a{background:var(--ink);color:var(--on-ink)}
 .presets button:not([aria-pressed]){margin-left:auto;border-color:transparent;color:var(--blue)}
+.dataPresets{align-items:center;margin-top:12px}
+.dataPresets>span{font-size:13px;font-weight:600;color:var(--muted);margin-right:3px}
+.dataPresets button{min-height:44px}
+@media(max-width:620px){.dataPresets>span{flex-basis:100%}.dataPresets{gap:6px}}
 .results{margin:28px 3% 46px}
 .notice{display:flex;align-items:flex-start;gap:14px;background:color-mix(in srgb,var(--blue) 8%,var(--page));padding:20px 24px;border-radius:18px}
 .notice>div:first-child{border:1.8px solid;border-radius:50%;height:22px;width:22px;line-height:19px;color:var(--blue);text-align:center;flex:none;margin-top:2px;font-weight:bold}

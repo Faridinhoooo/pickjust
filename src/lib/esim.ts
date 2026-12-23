@@ -58,6 +58,11 @@ export function filterOffers(offers:Offer[], c:Criteria) {
     .sort((a,b)=>a.priceCents-b.priceCents || b.days-a.days || a.provider.localeCompare(b.provider,"fr"));
 }
 
+/** Volumes minimum en accès direct, uniquement lorsqu'un forfait répond déjà aux autres filtres. */
+export function dataQuickChoices(offers:Offer[], c:Omit<Criteria,"minGB">):number[] {
+  const available=filterOffers(offers,{...c,minGB:0});
+  return [10,20,30,40,50].filter(n=>available.some(o=>o.dataGB==="unlimited"||o.dataGB>=n));
+}
 export function simbyePrice(cents:number) {
   return Math.round(cents*85/100);
 }

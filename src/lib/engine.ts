@@ -893,6 +893,21 @@ function joinFr(parts: string[]) {
   return parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} et ${parts[parts.length - 1]}`;
 }
 
+/** Même explication quand aucun avantage d'équipement précis n'est cité : distingue mesure, avis et absence de données. */
+function photoEvidenceSentence(e: Entry, answers: Answers, today: Date): string {
+  const d = !answers.preferZoom ? dxomarkPhoto(e.model) : null;
+  if (d) return d.twin
+    ? "Le classement photo utilise le test DXOMARK d'un modèle jumeau doté du même matériel, pas une mesure directe de ce téléphone."
+    : "Le classement s'appuie sur le rendu photo mesuré par DXOMARK.";
+  const review = e.model.reviews?.photo;
+  if (quality("photo", e, answers, today).value === null) return review
+    ? "Des avis photo sont disponibles, mais les caractéristiques nécessaires pour comparer ce critère manquent."
+    : "Les données disponibles ne permettent pas de comparer ce critère photo.";
+  return review
+    ? "Le classement photo tient compte des caractéristiques disponibles et des avis des tests publiés."
+    : "Le classement photo s'appuie sur les caractéristiques disponibles, sans avantage d'équipement particulier confirmé.";
+}
+
 export function decisiveSentence(p: Priority, e: Entry, answers: Answers, today: Date): string {
   const s = e.model.specs;
   switch (p) {
@@ -900,7 +915,7 @@ export function decisiveSentence(p: Priority, e: Entry, answers: Answers, today:
       const f = photoFeatures(s);
       return f.length
         ? `Pour tes photos, il réunit ${joinFr(f)}. Ce sont des caractéristiques annoncées par le fabricant, pas un test indépendant.`
-        : "Les caractéristiques photo de ce modèle ne sont pas renseignées : ce point n'a pas pu être comparé.";
+        : photoEvidenceSentence(e, answers, today);
     }
     case "autonomie": {
       const m = num(e.model.measured.autonomy_h);
@@ -1073,11 +1088,9 @@ export function whyOneLiner(e: Entry, answers: Answers, rankIndex: number, today
     case "jeux":
       return typeof s.chip === "string" ? `Il ressort pour les jeux grâce à sa puce ${s.chip}.` : fallback;
     case "photo": {
-      const z = num(s.optical_zoom);
-      const f = [z && z > 1 ? `un téléobjectif ${z}x` : null, s.ois === true ? "une stabilisation optique" : null].filter(Boolean);
-      if (f.length) return `Il ressort pour la photo avec ${f.join(" et ")} (caractéristiques annoncées).`;
-      if (e.model.reviews?.photo) return "Le classement tient compte des avis photo de plusieurs tests indépendants.";
-      return fallback;
+      const f = photoFeatures(s);
+      if (f.length) return `Il ressort pour la photo avec ${joinFr(f)} (caractéristiques annoncées).`;
+      return photoEvidenceSentence(e, answers, today);
     }
     case "longevite": {
       const d = securityDeadline(e.model.support, today);
