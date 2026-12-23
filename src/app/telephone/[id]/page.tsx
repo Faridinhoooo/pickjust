@@ -39,6 +39,7 @@ import { MoreSpecsButton } from "@/components/MoreSpecsButton";
 import { Crumbs } from "@/components/ui";
 import { SpecSheet, type SpecLine } from "@/components/SpecSheet";
 import { CompareToggle, CompareTray } from "@/components/CompareTray";
+import { validCompareVariant } from "@/lib/compareMeta";
 import { cardVisual } from "@/lib/visual";
 import { MARKET_WINDOW_DAYS } from "@/lib/market";
 import { offerRel, siteConfig } from "@/lib/site-config";
@@ -72,7 +73,7 @@ const fr = (n: number) => n.toLocaleString("fr-FR");
 
 export const dynamic = "force-dynamic";
 
-type Params = { params: Promise<{ id: string }>; searchParams: Promise<{ go?: string }> };
+type Params = { params: Promise<{ id: string }>; searchParams: Promise<{ go?: string; etat?: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const id = (await params).id;
@@ -240,7 +241,8 @@ function OfferBlock({ title, offers, cond, today, dated = null }: { title: strin
 
 export default async function Page({ params, searchParams }: Params) {
   const { id } = await params;
-  const { go } = await searchParams;
+  const { go, etat } = await searchParams;
+  const requestedCondition = etat === "neuf" || etat === "reconditionne" ? etat : null;
   const m = getModel(id);
   if (!m) notFound();
   const today = new Date();
@@ -300,7 +302,10 @@ export default async function Page({ params, searchParams }: Params) {
   });
   const currentConfirmed = confirmedAmounts.length ? Math.min(...confirmedAmounts) : null;
   // Prix daté (≤ 30 jours) montré en tête quand aucune offre n'est vérifiée : jamais utilisé pour le suivi ni les alertes.
-  const heroDated = currentBest === null && sel ? (datedFor(sel.id, "neuf", today) ?? datedFor(sel.id, "reconditionne", today)) : null;
+  const heroDated = currentBest === null && sel ? (
+    (requestedCondition ? datedFor(sel.id, requestedCondition, today) : null)
+    ?? datedFor(sel.id, "neuf", today) ?? datedFor(sel.id, "reconditionne", today)
+  ) : null;
   const v = verdict({
     specs, measured, security: sec, reviews: press, ram: sel?.ram_gb ?? (typeof specs.ram_gb === "number" ? specs.ram_gb : null),
     imported: /^import/.test(audit?.fr_kind ?? ""),
@@ -519,6 +524,11 @@ export default async function Page({ params, searchParams }: Params) {
     { icon: "shield", target: "suivi", row: "Correctifs de sécurité", label: "Sécurité", value: secValue, note: sec.state === "en_cours" && sec.remainingLabel ? `Correctifs encore ${sec.remainingLabel}` : sec.ongoing ? sec.ongoing.short : sec.announcedYears ? `${String(sec.announcedYears).replace(".", ",")} ans annoncés` : "Fin de support à documenter", muted: sec.state !== "en_cours" && !sec.ongoing },
   ];
   const bestCond: "neuf" | "reconditionne" | null = priceNew !== null && (priceRefurb === null || priceNew <= priceRefurb) ? "neuf" : priceRefurb !== null ? "reconditionne" : null;
+  const compareCondition = bestCond ?? heroDated?.condition;
+  const compareVariant = sel ? validCompareVariant({
+    storageGb: sel.storage_gb,
+    ...(compareCondition === "neuf" || compareCondition === "reconditionne" ? { condition: compareCondition } : {}),
+  }) : undefined;
   const lead = phoneIntroduction({ id, name: m.name, brand: m.brand_name, form: m.form_factor, releaseLabel: m.release_date ? rel.date : null, specs, summary: review?.summary });
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 pb-28">
@@ -560,7 +570,7 @@ export default async function Page({ params, searchParams }: Params) {
             <MoreSpecsButton target="offres" className="btn btn-primary min-h-[48px] w-full">{currentBest === null && !heroDated ? "Autres vendeurs et occasion" : "Voir les offres"} <IconNext /></MoreSpecsButton>
             <div className="pj-fiche-secondary grid grid-cols-2 gap-2">
               <div className="min-w-0"><Favorite id={id} name={m.name}/></div>
-              <div className="min-w-0"><CompareToggle id={id} name={m.name} visual={cardVisual(media, m.form_factor, m.brand_id, m.id)} animationSourceId={`compare-source-${m.id}`} className="text-sm font-medium px-3 py-2 min-h-[48px] border rounded-xl w-full" /></div>
+              <div className="min-w-0"><CompareToggle id={id} name={m.name} visual={cardVisual(media, m.form_factor, m.brand_id, m.id)} variant={compareVariant} animationSourceId={`compare-source-${m.id}`} className="text-sm font-medium px-3 py-2 min-h-[48px] border rounded-xl w-full" /></div>
             </div>
           </div>
           <div className="pj-fiche-utility mt-3 flex flex-wrap items-center gap-2">

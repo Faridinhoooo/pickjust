@@ -37,7 +37,7 @@ export function DatedPriceTag({ c, size = "lg" }: { c: Choice; size?: "lg" | "xl
 }
 
 /** Nombre de prix vérifiés, de totaux non confirmés (livraison inconnue) et de prix datés, près du titre. */
-function PriceKinds({ choices }: { choices: Choice[] }) {
+function PriceKinds({ choices, confirmedOfferCount }: { choices: Choice[]; confirmedOfferCount: number }) {
   const dated = choices.filter((c) => c.kind === "date").length;
   const frais = choices.filter((c) => c.kind !== "date" && c.total === null).length;
   if (!dated && !frais) return null;
@@ -47,11 +47,12 @@ function PriceKinds({ choices }: { choices: Choice[] }) {
     frais ? `${frais} livraison${frais > 1 ? "s" : ""} à vérifier` : null,
     dated ? `${dated} prix daté${dated > 1 ? "s" : ""} à confirmer` : null,
   ].filter(Boolean).join(" · ");
-  const lead = ok === 0 ? (frais ? "Aucun total vérifié aujourd'hui." : `${DATED_LABELS.noneToday}.`) : null;
+  const lead = ok === 0 ? (frais ? "Aucun total vérifié aujourd'hui parmi ces choix." : `${DATED_LABELS.noneToday} parmi ces choix.`) : null;
   return (
     <p role="note" className="mt-2 text-sm" data-price-counts={`${ok}/${frais}/${dated}`}>
       {lead && <span className="font-semibold">{lead} </span>}<span className="font-semibold">{parts}.</span>{" "}
       <span className="text-muted">{ok === 0 && choices.some((c) => c.datedLead) ? "Pistes sans total comparable : aucune n'est désignée comme la moins chère." : [frais ? "Livraison à vérifier : le total n'est pas confirmé, le budget n'est pas garanti." : null, dated ? "Un prix relevé à une date passée peut avoir changé : vérifie-le chez le vendeur." : null].filter(Boolean).join(" ")}</span>{" "}
+      {ok === 0 && confirmedOfferCount > 0 && <span className="text-muted">Dans le détail des résultats : {confirmedOfferCount} offre{confirmedOfferCount > 1 ? "s" : ""} aux frais inclus.</span>}
     </p>
   );
 }
@@ -298,7 +299,7 @@ export function SavingsList({ savings, reference, answers }: { savings: Choice[]
   );
 }
 
-export function ChoicesSection({ choices, answers, scales, thumbs, today, notice, savings = [], widened }: { choices: Choice[]; answers: Answers; scales: Scales; thumbs: Map<string, MediaRow>; today: Date; notice?: string; savings?: Choice[]; widened?: React.ReactNode }) {
+export function ChoicesSection({ choices, answers, scales, thumbs, today, notice, savings = [], widened, confirmedOfferCount = 0 }: { choices: Choice[]; answers: Answers; scales: Scales; thumbs: Map<string, MediaRow>; today: Date; notice?: string; savings?: Choice[]; widened?: React.ReactNode; confirmedOfferCount?: number }) {
   const lowest=Math.min(...choices.map(c=>c.kind==="date"?Infinity:c.total??Infinity));
   const leads = choices.length > 0 && choices.every((c) => c.datedLead);
   const ex = explainChoices(choices, answers, today);
@@ -482,7 +483,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
         {ex.shared && <p className="mt-3 text-sm text-muted"><span className="font-semibold text-text">Point commun :</span> {ex.shared}</p>}
         <ForWhoNote choices={choices} answers={answers} />
         <GamingAdvice a={answers} models={choices.map(c => c.model)} />
-        <div className="mt-3"><PriceKinds choices={choices} /></div>
+        <div className="mt-3"><PriceKinds choices={choices} confirmedOfferCount={confirmedOfferCount} /></div>
       </div>
       <SavingsList savings={savings} reference={choices[0]} answers={answers} />
       <p className="text-xs text-muted">

@@ -51,12 +51,12 @@ it("retrouve le grand-angle malgré les intitulés abrégés en production",()=>
   expect(r.rows.find(row=>row.title.includes("objectif principal"))?.win).toBe(b.name);
 });
 
-it("réserve le poids au choix explicite de la prise en main",()=>{
+it("mentionne un écart de poids important dans la synthèse, sans perdre le détail de prise en main",()=>{
   const a=phone("a"), b=phone("b");
   a.specs={weight_g:155};
   b.specs={weight_g:215};
   for(const change of [true,false]){
-    expect(summary(a,b,"general",change).advice).not.toMatch(/léger|poids|pèse|prise en main/);
+    expect(summary(a,b,"general",change).advice).toContain("60 g de moins");
     const hand=summary(a,b,"une_main",change);
     expect(hand.rows[0].title).toBe("Prise en main");
     expect(hand.advice).toContain("léger");

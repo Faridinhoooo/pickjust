@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { destinations, filterOffers, publishable, searchCountries, type Provider } from "../src/lib/esim";
+import { destinations, filterOffers, publishable, searchCountries, simbyePrice, dataQuickChoices, type Provider } from "../src/lib/esim";
 
 // Bornes synthétiques réservées aux tests, jamais importées par le site.
 const now=Date.UTC(2026,0,1);
@@ -26,6 +26,24 @@ describe("eSIM de voyage",()=>{
     for(const patch of [{verified:false},{checkedAt:time(-72*3600000)},{checkedAt:time(1)},{url:"https://example.invalid.test/"},{url:"http://example.invalid/"},{dataGB:0},{priceCents:0},{countries:["ZZ"]}]){
       expect(publishable([{...provider,plans:[{...provider.plans[0],...patch}]}],now)).toEqual([]);
     }
+  });
+  it("ne met en avant que les volumes minimum réellement disponibles selon le pays et les autres filtres",()=>{
+    const offers=publishable([{...provider,plans:[
+      {...provider.plans[0],id:"small",countries:["MA"],priceCents:500,dataGB:3,days:7},
+      {...provider.plans[0],id:"big",countries:["MA"],priceCents:2500,dataGB:30,days:15},
+      {...provider.plans[0],id:"unlimited",countries:["JP"],priceCents:3000,dataGB:"unlimited",days:30},
+    ]}],now);
+    expect(dataQuickChoices(offers,{country:"MA",maxEUR:0,minDays:7})).toEqual([10,20,30]);
+    expect(dataQuickChoices(offers,{country:"MA",maxEUR:11,minDays:7})).toEqual([]);
+    expect(dataQuickChoices(offers,{country:"MA",maxEUR:0,minDays:30})).toEqual([]);
+    expect(dataQuickChoices(offers,{country:"JP",maxEUR:0,minDays:7})).toEqual([10,20,30,40,50]);
+  });
+  it("filtre le budget avant remise, même si le tarif avec le code est inférieur",()=>{
+    const offers=publishable([{...provider,name:"Simbye",plans:[{...provider.plans[0],countries:["MA"],priceCents:1195,dataGB:5,days:30}]}],now);
+    expect(simbyePrice(offers[0].priceCents)).toBe(1016);
+    const c={country:"MA",maxEUR:11,minGB:5,minDays:7};
+    expect(filterOffers(offers,c)).toEqual([]);
+    expect(filterOffers(offers,{...c,maxEUR:12})).toHaveLength(1);
   });
   it("combine les critères et les fournisseurs par prix croissant",()=>{
     const offers=publishable([{...provider,name:"b",plans:[{...provider.plans[0],dataGB:"unlimited",priceCents:2}]},provider],now);

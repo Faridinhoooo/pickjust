@@ -39,7 +39,7 @@ function PickCard({ p, rank, today, answers }: { p: Recommendation; rank: number
   const market = answers.conditions.includes("occasion") ? marketFor(p.config.id, today) : null;
   const first = rank === 0;
   return (
-    <article className={`bg-panel border ${first ? "border-red" : "border-line"} cut p-5 sm:p-7`} aria-labelledby={`pick-${rank}`}>
+    <article className={`min-w-0 bg-panel border ${first ? "border-red" : "border-line"} cut p-5 sm:p-7`} aria-labelledby={`pick-${rank}`}>
       <p className="tag mb-4"><span className="text-ok"><IconCheck /> Frais inclus</span></p>
       <div className="grid sm:grid-cols-[auto_1fr] gap-5 sm:gap-7">
         <Thumb media={thumbs.get(p.model.id) ?? null} alt={p.model.name} brandId={p.model.brand_id} seed={p.model.id} form={p.model.form_factor} size={first ? 168 : 120} refurb={p.offer.condition === "reconditionne"} />
@@ -83,7 +83,7 @@ function PickCard({ p, rank, today, answers }: { p: Recommendation; rank: number
       </section>
 
       <div className="mt-6 flex flex-wrap gap-3">
-        <a href={p.offer.url} target="_blank" rel={offerRel()} className="btn btn-primary">
+        <a href={p.offer.url} target="_blank" rel={offerRel()} className="btn btn-primary max-[380px]:whitespace-normal">
           Voir l&apos;offre chez {p.offer.seller}<span className="sr-only"> (nouvel onglet)</span>
         </a>
         <Link href={`/telephone/${p.model.id}?go=${p.config.storage_gb}`} className="btn btn-ghost">Fiche complète</Link>
@@ -136,7 +136,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <a href="#reponses" className="btn btn-ghost min-h-[44px] text-sm">Modifier mes réponses</a>
         </div>
       </div>}
-      {choices.length > 0 && <ChoicesSection choices={choices} answers={widened?.answers ?? answers} scales={scales()} thumbs={thumbnails()} today={today} notice={notice} savings={savings}
+      {choices.length > 0 && <ChoicesSection choices={choices} answers={widened?.answers ?? answers} scales={scales()} thumbs={thumbnails()} today={today} notice={notice} savings={savings} confirmedOfferCount={!widened && result.status === "ok" ? result.funnel.confirmee : 0}
         widened={widened && <WidenedNote answers={answers} widened={widened} brandName={(id) => brandNames.get(id) ?? id} />} />}
       {noPremium && (
         <section aria-labelledby="aucun-haut" className="rounded-3xl bg-panel border border-line p-6 grid gap-3">
@@ -154,14 +154,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     <div className="mt-12 grid lg:grid-cols-[340px_1fr] gap-8 items-start">
       <AnswerEditor key={toParams(answers).toString()} initial={answers} brandNames={brandNames} />
 
-      <div className="grid gap-8 min-w-0 order-1 lg:order-none">
+      <div className="grid grid-cols-1 gap-8 min-w-0 order-1 lg:order-none">
         {result.status === "ok" ? (
-          <details className="group bg-panel/40 border border-line" open={choices.length === 0}>
+          <details className="group min-w-0 bg-panel/40 border border-line" open={choices.length === 0}>
             <summary className="cursor-pointer px-5 py-4 font-bold min-h-[52px] flex items-center justify-between gap-3">
               <span>Voir le détail et toutes les offres ({result.funnel.confirmee + result.funnel.a_verifier})</span>
               <span aria-hidden className="text-red group-open:rotate-180 transition-transform">▾</span>
             </summary>
-            <div className="grid gap-8 p-4 sm:p-5 pt-0">
+            <div className="grid grid-cols-1 gap-8 p-4 sm:p-5 pt-0">
             <p className="text-muted">
               {result.admissibleModels} modèle{result.admissibleModels > 1 ? "s" : ""} distinct{result.admissibleModels > 1 ? "s" : ""} pour tes critères ·{" "}
               {result.funnel.confirmee} offre{result.funnel.confirmee > 1 ? "s" : ""} frais inclus · {result.funnel.a_verifier} offre
@@ -169,7 +169,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               {answers.priorities[1] ? `, puis ${PRIORITY_LABELS[answers.priorities[1]]}` : ""}.
             </p>
             {result.picks.length > 0 && (
-              <section aria-labelledby="confirmees" className="grid gap-6">
+              <section aria-labelledby="confirmees" className="grid grid-cols-1 gap-6 min-w-0">
                 <h2 id="confirmees" className="display text-2xl sm:text-3xl">
                   Dans ton budget, <span className="text-red">frais inclus</span>
                 </h2>
@@ -184,7 +184,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               </section>
             )}
             {result.toVerify.length > 0 && (
-              <section aria-labelledby="averifier" className="grid gap-4">
+              <section aria-labelledby="averifier" className="grid grid-cols-1 gap-4 min-w-0">
                 <h2 id="averifier" className="display text-2xl sm:text-3xl">
                   {result.picks.length ? (
                     <>
@@ -200,7 +200,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                   Leur prix affiché respecte ton plafond, mais le vendeur ne publie pas tous ses frais (livraison calculée au panier, par exemple). Vérifie le
                   total chez le vendeur avant d&apos;acheter.
                 </p>
-                <ul className="grid md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-4">
+                <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-4">
                   {result.toVerify.map((v) => (
                     <VerifyOfferCard key={v.offer.id} v={v} />
                   ))}
@@ -234,8 +234,8 @@ function VerifyOfferCard({ v }: { v: VerifyCard }) {
   const thumbs = thumbnails();
   const capacity = v.config.storage_gb === 0 ? "Capacité à choisir chez le vendeur (prix de départ affiché)" : storageLabel(v.config.storage_gb);
   return (
-    <li className="bg-panel rounded-3xl hover:border-text/30 transition-colors flex flex-col">
-      <div className="grid grid-cols-[104px_1fr] gap-4 p-4">
+    <li className="min-w-0 bg-panel rounded-3xl hover:border-text/30 transition-colors flex flex-col">
+      <div className="grid grid-cols-[104px_minmax(0,1fr)] max-[380px]:grid-cols-1 gap-4 p-4">
         <Thumb media={thumbs.get(v.model.id) ?? null} alt={v.model.name} brandId={v.model.brand_id} seed={v.model.id} form={v.model.form_factor} size={104} refurb={v.offer.condition === "reconditionne"} />
         <div className="min-w-0">
           <h3 className="font-extrabold text-xl leading-tight">
@@ -260,7 +260,7 @@ function VerifyOfferCard({ v }: { v: VerifyCard }) {
           Source : {sourceLabel((v.offer as { source?: string }).source)} · prix relevé le {dateTimeFr(v.offer.checked_at)}
           {v.offer.variant_check === "ok" ? " · prix et capacité retrouvés sur la page du vendeur" : ""}
         </p>
-        <a href={v.offer.url} target="_blank" rel={offerRel()} className="btn btn-ghost mt-auto min-h-[48px] text-sm">
+        <a href={v.offer.url} target="_blank" rel={offerRel()} className="btn btn-ghost mt-auto min-h-[48px] text-sm max-[380px]:whitespace-normal">
           Vérifier chez {v.offer.seller} <IconExternal /><span className="sr-only"> {v.offer.seller}, nouvel onglet</span>
         </a>
       </div>

@@ -1,4 +1,4 @@
-import { destinations, hiddenDestinations, type Provider } from "./esim";
+import { destinations, hiddenDestinations, type Plan, type Provider } from "./esim";
 
 // CSV Awin Google. Les champs product_detail contiennent eux-mêmes des virgules et guillemets.
 function fields(line:string){
@@ -59,24 +59,47 @@ export function parseSimbye(csv:string,checkedAt:string):Provider {
   return provider;
 }
 
-export interface SimbyeVariant { id:number; sku:string; price:number }
+export interface SimbyeVariant { id:number; sku:string; price:number; title:string; available:boolean }
+export type SimbyePlanKey = Pick<Plan, "id" | "priceCents" | "dataGB" | "days">;
+
+/** Le libellé de la variante doit confirmer le volume et la validité, jamais le prix seul. */
+function matchesPlan(v:SimbyeVariant,plan:SimbyePlanKey):boolean{
+  if(!Number.isSafeInteger(v.id)||v.id<=0||v.available!==true||v.price!==plan.priceCents||typeof v.title!=="string")return false;
+  const title=v.title.trim();
+  if(plan.dataGB==="unlimited"){
+    const m=/^Unlimited\s+(\d+)\s*Days?$/i.exec(title);
+    return !!m&&Number(m[1])===plan.days;
+  }
+  const m=/(?:^|\s)(\d+)\s*GB\s+(?:·\s*)?(\d+)\s*Days?$/i.exec(title);
+  return !!m&&Number(m[1])===plan.dataGB&&Number(m[2])===plan.days;
+}
 
 /**
- * Lien direct vers le forfait choisi : la page produit Simbye regroupe tous les volumes d'un pays ;
- * « ?variant= » ouvre le bon. Ajouté seulement si la référence (SKU) et le prix du flux correspondent.
+ * Ouvre la variante exacte du produit Simbye, en conservant le lien affilié Awin.
+ * Les références Awin et Shopify diffèrent parfois (notamment les forfaits régionaux).
+ * Sans SKU identique, n'accepte qu'une variante fixe unique de ce même produit,
+ * avec volume, durée, prix et disponibilité concordants. Un forfait illimité
+ * comporte aussi des conditions de débit : sans SKU identique, on ne le déduit pas.
+ * Aucun lien générique ni forfait par défaut si la variante ne peut être confirmée.
  */
-export function withVariant(url:string,offerId:string,variants:SimbyeVariant[],priceCents:number):string{
-  const awin=new URL(url);
+export function withVariant(url:string,plan:SimbyePlanKey,variants:SimbyeVariant[]):string|null{
+  let awin:URL;
+  try{awin=new URL(url)}catch{return null}
+  if(awin.origin!=="https://www.awin1.com"||awin.pathname!=="/cread.php"||
+     awin.searchParams.get("awinmid")!=="107814"||awin.searchParams.get("awinaffid")!=="3184271")return null;
   const ued=awin.searchParams.get("ued")??"";
   const handle=/^https:\/\/simbye\.com\/products\/([a-z0-9-]+)$/.exec(ued)?.[1];
-  if(!handle||!offerId.startsWith(handle+"-"))return url;
-  const sku=offerId.slice(handle.length+1);
-  const v=variants.find(x=>x.sku===sku&&x.price===priceCents&&Number.isSafeInteger(x.id)&&x.id>0);
-  if(!v)return url;
-  awin.searchParams.set("ued",ued+"?variant="+v.id);
+  if(!handle||!plan.id.startsWith(handle+"-"))return null;
+  const sku=plan.id.slice(handle.length+1);
+  const exact=variants.filter(v=>v.sku===sku);
+  // Un SKU connu mais incohérent ne doit jamais être remplacé par un autre.
+  const candidates=exact.length?exact:plan.dataGB==="unlimited"?[]:variants.filter(v=>matchesPlan(v,plan));
+  if(candidates.length!==1||!matchesPlan(candidates[0],plan))return null;
+  awin.searchParams.set("ued",ued+"?variant="+candidates[0].id);
   return awin.href;
 }
 
 export function simbyeHandle(url:string):string|null{
-  return /^https:\/\/simbye\.com\/products\/([a-z0-9-]+)$/.exec(new URL(url).searchParams.get("ued")??"")?.[1]??null;
+  try{return /^https:\/\/simbye\.com\/products\/([a-z0-9-]+)$/.exec(new URL(url).searchParams.get("ued")??"")?.[1]??null}
+  catch{return null}
 }

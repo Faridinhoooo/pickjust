@@ -897,12 +897,21 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
           const mine=sensorGaps.filter(g=>row.side==="a"?g.x>g.y:g.y>g.x);
           return mine.length?joinList(mine.map(g=>(g.k==="selfie"?"une ":"un ")+sensorNames[g.k]+" un peu plus défini"+(g.k==="selfie"?"e":"")+" ("+Math.max(g.x,g.y)+" Mpx contre "+Math.min(g.x,g.y)+")")):null;
         }
+        case "une_main": {
+          // Un avantage de prise en main doit aussi figurer dans la synthèse s’il est important.
+          // Ne pas déclarer un gagnant lorsqu’un appareil est plus étroit mais plus lourd.
+          const grams = wa !== null && wb !== null && weightSide === side ? Math.abs(wa-wb) : 0;
+          const millimeters = xa !== null && xb !== null && widthSide === side ? Math.abs(xa-xb) : 0;
+          return grams >= 20
+            ? (millimeters >= 4 ? "un format plus compact et léger" : "une prise en main plus légère") + " ("+grams+" g de moins)"
+            : millimeters >= 4 ? "un format moins large ("+millimeters.toLocaleString("fr-FR",{maximumFractionDigits:1})+" mm de moins)" : null;
+        }
         case "prix": return "un prix plus bas";
         case "jeux": return rows.some(r=>r.key==="power" && r.side)?null:"plus de puissance en jeu";
         default: return null;
       }
     };
-    const order=["photo","mainPhoto","video","power","fluidite","autonomie","charge","soleil","zoom","nuit","longevite","defilement","contraste","lenses","frontale","capteurs","jeux","prix"];
+    const order=["photo","mainPhoto","video","power","fluidite","autonomie","charge","soleil","zoom","nuit","longevite","defilement","contraste","lenses","frontale","capteurs","jeux","prix","une_main"];
     const strong=(key:string)=>key==="charge" ? Math.max(qa??0,qb??0)>=Math.min(qa??0,qb??0)*2 && Math.max(qa??0,qb??0)>=65
       : key==="soleil" ? Math.max(na??0,nb??0)>=2500 && Math.min(na??0,nb??0)<=1800 : false;
     const weight=(key:string)=>strong(key)?2.5:key==="charge"?4.5:order.indexOf(key);

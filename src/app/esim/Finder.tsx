@@ -2,7 +2,7 @@
 
 import { IconExternal } from "@/components/Icons";
 import { useState } from "react";
-import { SIMBYE_CODE, simbyePrice, travelGB, destinations, searchCountries, filterOffers, type Offer } from "@/lib/esim";
+import { SIMBYE_CODE, simbyePrice, travelGB, destinations, searchCountries, filterOffers, dataQuickChoices, type Offer } from "@/lib/esim";
 import s from "./travel.module.css";
 
 import Globe from "./Globe";
@@ -33,6 +33,7 @@ export default function Finder({offers,initial="",children}:{offers:Offer[];init
   const incomplete=!!query.trim()&&!selected;
   const matches=filterOffers(offers,{country:selected?.code??"",maxEUR:Number(budget),minGB:estimate||Number(gb),minDays:estimate?duration:Number(days)});
   const results=estimate&&!expanded?matches.slice(0,3):matches;
+  const dataChoices=estimate||incomplete?[]:dataQuickChoices(offers,{country:selected?.code??"",maxEUR:Number(budget),minDays:Number(days)});
   const pick=(name:string)=>{setExpanded(false);setQuery(name);setOpen(false);setActive(0)};
   const reset=()=>{setDaily(0);setTrip("7");pick("");setBudget("");setGB("");setDays("")};
   return <>
@@ -71,11 +72,11 @@ export default function Finder({offers,initial="",children}:{offers:Offer[];init
             {!options.length&&<li role="presentation">Aucun pays trouvé</li>}
           </ul>}
         </div>
-        <label>Budget maximal
+        <label>Budget maximal avant remise
           <span className={s.input}><input type="number" placeholder="Sans limite" min="0" step="0.01" inputMode="decimal" value={budget} onChange={e=>setBudget(Number(e.target.value)<0?"":e.target.value)}/>€</span>
         </label>
         <label>{estimate?estimate+" Go minimum":"Données minimum"}
-          <select hidden={!!estimate} value={gb} disabled={!!estimate} onChange={e=>setGB(e.target.value)}><option value="">Tous volumes</option>{[1,3,5,10,20,50].map(n=><option key={n} value={n}>{n} Go</option>)}<option value="Infinity">Illimitées</option></select>
+          <select hidden={!!estimate} value={gb} disabled={!!estimate} onChange={e=>setGB(e.target.value)}><option value="">Tous volumes</option>{[1,3,5,10,20,30,40,50].map(n=><option key={n} value={n}>{n} Go</option>)}<option value="Infinity">Illimitées</option></select>
         </label>
         <label>{estimate?duration+" j minimum":"Validité minimum"}
           <select hidden={!!estimate} value={days} disabled={!!estimate} onChange={e=>setDays(e.target.value)}><option value="">Toute durée</option>{[1,3,7,10,14,15,21,30,60,90].map(n=><option key={n} value={n}>{n} jour{n>1?"s":""}</option>)}</select>
@@ -87,6 +88,10 @@ export default function Finder({offers,initial="",children}:{offers:Offer[];init
       })}
         {(query||gb||days||budget||daily > 0)&&<button onClick={reset}>Réinitialiser</button>}
       </div>
+      {dataChoices.length>0&&<div className={`${s.presets} ${s.dataPresets}`} role="group" aria-label="Volumes de données en accès rapide">
+        <span>Données · accès rapide</span>
+        {dataChoices.map(n=><button type="button" key={n} aria-label={n+" Go et plus"} aria-pressed={Number(gb)===n} onClick={()=>{setExpanded(false);setGB(Number(gb)===n?"":String(n))}}>{n} Go +</button>)}
+      </div>}
       <details className="mt-5 border-t border-current/15 pt-4">
         <summary className="cursor-pointer font-semibold">Combien de Go prévoir pour mon voyage ?</summary>
         <div className="grid gap-4 sm:grid-cols-2 mt-4">
@@ -116,7 +121,7 @@ export default function Finder({offers,initial="",children}:{offers:Offer[];init
       </div>:!selected?<div className={s.notice}><div aria-hidden="true"><IconExternal /></div><div>
         <h2>{new Set(offers.flatMap(o=>o.countries)).size} destinations couvertes</h2>
         <p>Choisis un pays pour comparer les forfaits disponibles sur place.</p>
-      </div></div>:!results.length?<p>Aucun forfait vérifié pour ces critères. <button onClick={reset}>Effacer les filtres</button></p>:<>
+      </div></div>:!results.length?<p>Aucun forfait vérifié pour ces critères. {Number(budget)>0&&<>Le plafond s’applique avant remise. </>}<button onClick={reset}>Effacer les filtres</button></p>:<>
         <h2>{estimate&&!expanded?"Notre sélection · ":""}{results.length} forfait{results.length>1?"s":""} {selected?"· "+selected.name:""} </h2>
         <p>Filtre budget et classement avant remise, du moins cher au plus cher. Le lien ouvre le forfait choisi chez Simbye : vérifie le volume et la durée, puis utilise le code <b>{SIMBYE_CODE}</b> pour obtenir −15 % sur ton eSIM. <a href="#conditions-simbye">Conditions</a></p>
         <p>GuidePhone peut recevoir une commission via ces liens. Elle ne modifie pas le classement.</p>

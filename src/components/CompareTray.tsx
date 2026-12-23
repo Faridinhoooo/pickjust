@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { PhoneVisual } from "@/components/PhoneVisual";
 import type { Visual } from "@/lib/visual";
 import { localPhoto } from "@/lib/photo-path";
-import { repairCompareMeta, type CompareMeta } from "@/lib/compareMeta";
+import { compareSelectionKey, phoneVariantHref, repairCompareMeta, validCompareVariant, type CompareMeta, type CompareVariant } from "@/lib/compareMeta";
+import { storageLabel } from "@/lib/format";
 
 const KEY = "cadran-comparer";
 const META = "cadran-comparer-meta";
@@ -52,12 +53,13 @@ function useSelection() {
   return state;
 }
 
-function toggle(id: string, name: string, visual: Visual) {
+function toggle(id: string, name: string, visual: Visual, variant?: CompareVariant) {
   const ids = readIds();
   const meta = readMeta();
   if (ids.includes(id)) return write(ids.filter((x) => x !== id));
   if (ids.length >= MAX) return;
-  meta[id] = { name, visual };
+  const valid = validCompareVariant(variant);
+  meta[id] = { name, visual, ...(valid ? { variant: valid } : {}) };
   write([...ids, id], meta);
 }
 
@@ -114,7 +116,7 @@ function suck(src: HTMLElement | null | undefined, id: string, flightVisual?: Vi
 /**
  * Bouton d'ajout au comparateur. `round` : pastille « + » posée sur les cartes du catalogue (devient ✓ une fois ajouté).
  */
-export function CompareToggle({ id, name, visual, className, round = false, animationSourceId }: { id: string; name: string; visual: Visual; className?: string; round?: boolean; animationSourceId?: string }) {
+export function CompareToggle({ id, name, visual, variant, className, round = false, animationSourceId }: { id: string; name: string; visual: Visual; variant?: CompareVariant; className?: string; round?: boolean; animationSourceId?: string }) {
   const { ids } = useSelection();
   const on = ids.includes(id);
   useEffect(() => {
@@ -131,7 +133,7 @@ export function CompareToggle({ id, name, visual, className, round = false, anim
     const inView = rect && rect.width > 0 && rect.height > 0 && rect.top < innerHeight && rect.bottom > 0;
     const src = animationSourceId ? (source && inView ? source : e.currentTarget) : e.currentTarget.closest("li, article, section")?.querySelector<HTMLElement>("[data-fly]");
     if (!on && !full) suck(src, id, animationSourceId ? visual : undefined); // marque le téléphone « en vol » avant que la barre ne l'affiche
-    toggle(id, name, visual);
+    toggle(id, name, visual, variant);
     setPop((n) => n + 1);
   };
   if (round) {
@@ -206,19 +208,25 @@ export function CompareTray() {
         {open && (
           <div className="p-3 grid gap-2">
             <ul className="grid gap-1">
-              {ids.map((id) => (
-                <li key={id} className="flex items-center gap-3 rounded-2xl px-2 py-1.5 hover:bg-panel-2">
-                  <span className="w-8 h-11 shrink-0 rounded-lg overflow-hidden bg-panel-2">
-                    {meta[id]?.visual && <PhoneVisual visual={meta[id].visual!} alt="" caption={false} stage bare className="w-full h-full" />}
-                  </span>
-                  <Link href={`/telephone/${id}`} className="flex-1 min-w-0 truncate text-sm font-semibold hover:underline">{meta[id]?.name ?? id}</Link>
-                  <button type="button" onClick={() => write(ids.filter((x) => x !== id))} className="w-8 h-8 grid place-items-center rounded-full text-muted hover:text-text hover:bg-panel-2" aria-label={`Retirer ${meta[id]?.name ?? id}`}>✕</button>
-                </li>
-              ))}
+              {ids.map((id) => {
+                const variant = validCompareVariant(meta[id]?.variant);
+                return (
+                  <li key={id} className="flex items-center gap-3 rounded-2xl px-2 py-1.5 hover:bg-panel-2">
+                    <span className="w-8 h-11 shrink-0 rounded-lg overflow-hidden bg-panel-2">
+                      {meta[id]?.visual && <PhoneVisual visual={meta[id].visual!} alt="" caption={false} stage bare className="w-full h-full" />}
+                    </span>
+                    <Link href={phoneVariantHref(id, variant)} className="flex-1 min-w-0 text-sm font-semibold hover:underline">
+                      <span className="block truncate">{meta[id]?.name ?? id}</span>
+                      {variant && <span className="block text-xs font-normal text-muted">{storageLabel(variant.storageGb)}{variant.condition ? ` · ${variant.condition === "neuf" ? "Neuf" : "Reconditionné"}` : ""}</span>}
+                    </Link>
+                    <button type="button" onClick={() => write(ids.filter((x) => x !== id))} className="w-8 h-8 grid place-items-center rounded-full text-muted hover:text-text hover:bg-panel-2" aria-label={`Retirer ${meta[id]?.name ?? id}`}>✕</button>
+                  </li>
+                );
+              })}
             </ul>
             <div className="flex items-center gap-2 pt-1">
               {ids.length >= 2 ? (
-                <Link href={`/comparer?ids=${ids.join(",")}`} className="btn btn-primary min-h-[44px] text-sm flex-1 justify-center">Comparer</Link>
+                <Link href={`/comparer?ids=${ids.map(id => compareSelectionKey(id, meta[id]?.variant)).join(",")}`} className="btn btn-primary min-h-[44px] text-sm flex-1 justify-center">Comparer</Link>
               ) : (
                 <p className="text-sm text-muted flex-1 px-1">Ajoute un 2ᵉ téléphone avec « + »</p>
               )}

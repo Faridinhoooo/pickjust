@@ -1,4 +1,5 @@
-import { catalogPrice, inPriceBand } from "@/lib/catalog-price";
+import { catalogPrice, datedCatalogVariant, inPriceBand } from "@/lib/catalog-price";
+import { phoneVariantHref } from "@/lib/compareMeta";
 import {Favorites,Favorite} from "@/components/StudioControls";
 import { OFFER_MAX_AGE_DAYS } from "@/lib/engine";
 import type { Metadata } from "next";
@@ -6,7 +7,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { brandAliases, brands, catalogSummaries, type ModelSummary } from "@/lib/queries";
 import { searchModels } from "@/lib/search";
-import { dateFr, euros } from "@/lib/format";
+import { dateFr, euros, storageLabel } from "@/lib/format";
 import { SEGMENT_LABELS, segmentOf } from "@/lib/chips";
 import { launchRangeLabel } from "@/lib/phonePresentation";
 import { approvedReview } from "@/lib/approvedReviews";
@@ -332,11 +333,12 @@ function Card({ m, offerState, inRange = false, eager = false }: { m: ModelSumma
     offerState !== "reconditionne" && m.minNew !== null ? { l: "Neuf", p: m.minNew, k: m.newKind, cls: "border-text/25" } : null,
     offerState !== "neuf" && m.minRefurb !== null ? { l: "Reconditionné", p: m.minRefurb, k: m.refurbKind, cls: "border-ok/50" } : null,
   ].filter(Boolean) as { l: string; p: number; k: string | null; cls: string }[];
+  const datedVariant = prices.length ? undefined : datedCatalogVariant(m);
   const score = typeof m.specs.chip_score === "number" ? m.specs.chip_score : null;
   const visual = cardVisual(m.thumb, m.form_factor, m.brand_id, m.id);
   return (
     <li data-brand={m.brand_id} className="card-link group relative bg-panel border border-line rounded-2xl p-3 flex gap-3 hover:border-text/30 transition-colors">
-      <div className="absolute top-3 right-3 z-10"><CompareToggle round id={m.id} name={m.name} visual={visual} /></div>
+      <div className="absolute top-3 right-3 z-10"><CompareToggle round id={m.id} name={m.name} visual={visual} variant={datedVariant} /></div>
       <div className="absolute bottom-2 right-2 z-10"><Favorite compact id={m.id} name={m.name}/></div>
         <div className="relative shrink-0 w-[92px] self-center">
         <div data-fly className={`w-[92px] h-[124px] ${visual.type === "photo" ? "rounded-xl overflow-hidden" : ""}`}>
@@ -352,7 +354,7 @@ function Card({ m, offerState, inRange = false, eager = false }: { m: ModelSumma
           </p>
         )}
         <h4 className="font-semibold text-base leading-tight -mt-0.5 pr-9">
-          <Link href={`/telephone/${m.id}`} className="after:absolute after:inset-0 group-hover:text-red focus-visible:outline-none">{m.name}</Link>
+          <Link href={phoneVariantHref(m.id, datedVariant)} className="after:absolute after:inset-0 group-hover:text-red focus-visible:outline-none">{m.name}</Link>
         </h4>
         <p className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 pr-10 ${SUB}`}>
           <span>{shortRelease(m.release_date)}</span>
@@ -372,7 +374,7 @@ function Card({ m, offerState, inRange = false, eager = false }: { m: ModelSumma
           </ul>
         ) : (
           m.dated ? (
-            <p className={`${SUB} mt-0.5`} data-price-kind="date">Dernier prix relevé le {dateFr(m.dated.observedAt)} · <span className="tabular-nums font-semibold">{euros(m.dated.amount)}</span> · <span className="text-warn font-semibold">Prix et disponibilité à vérifier</span></p>
+            <p className={`${SUB} mt-0.5`} data-price-kind="date">Dernier prix relevé le {dateFr(m.dated.observedAt)}{datedVariant && <> · {storageLabel(datedVariant.storageGb)} · {datedVariant.condition === "neuf" ? "Neuf" : "Reconditionné"}</>} · <span className="tabular-nums font-semibold">{euros(m.dated.amount)}</span> · <span className="text-warn font-semibold">Prix et disponibilité à vérifier</span></p>
           ) : (
             <p className={`${SUB} mt-0.5`}>{m.priceNote?.kind === "rupture" ? `En rupture chez ${m.priceNote.seller}` : m.priceNote?.kind === "depart" ? "Prix « à partir de » à vérifier" : "Prix inconnu"}</p>
           )
