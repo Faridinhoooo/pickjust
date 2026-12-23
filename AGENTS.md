@@ -16,6 +16,13 @@
 - Situer les mesures dans l’année et les conditions du test ; pour l’occasion ou le reconditionné, distinguer l’autonomie à neuf de l’état réel de la batterie. Ne pas transformer une mesure historique en promesse actuelle.
 - Conserver les notes, les verdicts de la synthèse des tests, les critères du moteur et les prix existants. La priorité éditoriale ne modifie pas leur calcul. Traiter les modèles par lots vérifiés et faire valider les nouveaux avis par Farid avant publication.
 
+## Prix : renouvellement et dernier montant connu
+
+- Chercher un nouveau relevé vérifié avant l'expiration de l'ancien : alerte à 48 h, objectif de renouvellement au plus tard à 72 h pour les prix actuels. Utiliser uniquement des sources accessibles et autorisées.
+- Ne jamais modifier la date d'un relevé, inventer un prix ou prolonger sa fraîcheur sans nouvelle vérification réelle du modèle, de la capacité, de l'état, du vendeur, du stock et des frais.
+- Tant qu'un nouveau prix vérifié ne le remplace pas, conserver le dernier montant exact connu comme repère historique, avec sa vraie date, la capacité, l'état et les frais connus ou à confirmer. Ne jamais présenter ce montant comme une offre actuelle, ni comme un budget garanti. Un relevé invalide ou une rupture doit être signalé, sans prétendre qu'une offre est encore achetable.
+- Un ancien prix total admissible au sens des règles en vigueur reste une piste datée signalée ; un repère historique sans total confirmé ou trop ancien ne doit pas influencer le podium, le suivi des prix ni les compteurs d'offres actuelles.
+
 ## Contrôle avant publication
 
 ### Socle obligatoire

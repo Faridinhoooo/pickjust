@@ -37,11 +37,11 @@ describe("Bornes exactes (midi, heure de Paris)", () => {
   it("une offre du 17-12 à 05:38 UTC n'est PAS expirée le 19-12 à midi (≈ 53 h)", () => {
     expect(isFresh(offer("2026-12-17T05:38:28.039Z"), MIDI_PARIS)).toBe(true);
   });
-  it("15 j et 20 j : la file de renouvellement bascule à la milliseconde", () => {
-    expect(renewLevel(at(-15 * DAY + 1), MIDI_PARIS)).toBe("aucun");
-    expect(renewLevel(at(-15 * DAY), MIDI_PARIS)).toBe("a_renouveler");
-    expect(renewLevel(at(-20 * DAY + 1), MIDI_PARIS)).toBe("a_renouveler");
-    expect(renewLevel(at(-20 * DAY), MIDI_PARIS)).toBe("prioritaire");
+  it("48 h et 72 h : la file de renouvellement bascule à la milliseconde", () => {
+    expect(renewLevel(at(-2 * DAY + 1), MIDI_PARIS)).toBe("aucun");
+    expect(renewLevel(at(-2 * DAY), MIDI_PARIS)).toBe("a_renouveler");
+    expect(renewLevel(at(-3 * DAY + 1), MIDI_PARIS)).toBe("a_renouveler");
+    expect(renewLevel(at(-3 * DAY), MIDI_PARIS)).toBe("prioritaire");
   });
   it("30 j inclus : prix daté affichable ; 30 j + 1 ms : historique seulement", () => {
     expect(freshness(at(-DATED_RULES.displayMaxDays * DAY), MIDI_PARIS)).toBe("date");

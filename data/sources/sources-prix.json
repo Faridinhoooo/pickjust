@@ -163,7 +163,7 @@
       "basis": "Décision du 20-12-2026, appliquant la consigne de Farid (« accepter les vendeurs tiers identifiés, même sans affiliation » et « respecter les conditions de réutilisation des sources ») : approuvée. Conditions générales de vente (https://www.cdiscount.com/cgv.html) : aucune clause sur la reproduction, l'extraction ou l'usage privé trouvée ; la page « informations légales » ne répond pas (introuvable le 20-12-2026). Vendeurs de la place de marché acceptés, nommés sur chaque relevé.",
       "conditions": "Lot 06 (20-12-2026) : fiches produit lues une à une dans Chrome (session sans connexion, pause d'environ 1 s, aucun contournement, aucun CAPTCHA rencontré). Modèle et capacité contrôlés sur le titre de la fiche (variantes Pro/Plus/Lite/5G écartées) ; prix et disponibilité lus dans les données structurées schema.org de la fiche ; état « reconditionné » et grade lus dans le titre (les données structurées indiquent « neuf » pour tous) ; vendeur et expéditeur lus dans le bloc « Vendu par … et expédié par … ». Livraison 0 € seulement si la fiche déclare un tarif d'expédition de 0 € pour la France (schema.org shippingRate) ET que l'offre est expédiée par Cdiscount (la fiche affiche alors « Livraison gratuite en point retrait ») ; sinon livraison inconnue. Une offre retenue par variante (capacité × état) : la moins chère en stock.",
       "scope": "Smartphones neufs et reconditionnés, vendus par Cdiscount ou des vendeurs de sa place de marché",
-      "frequency": "ponctuelle (lots), contrôle tous les 20 jours",
+      "frequency": "ponctuelle (lots), contrôle quotidien à partir de 48 heures ; relecture et validation humaine avant publication",
       "reviewedAt": "2026-12-20"
     },
     {

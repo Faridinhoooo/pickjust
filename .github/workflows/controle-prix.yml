@@ -1,17 +1,20 @@
-name: Contrôle des prix relevés à la main (tous les 20 jours)
+name: Contrôle quotidien des prix relevés à la main
 
-# Les prix des boutiques officielles sont actualisés chaque matin (actualisation.yml). Les prix relevés à la main
-# (fiches marchandes lues une à une) ne le sont pas : tous les 20 jours, ce contrôle liste ceux qui ont vieilli et
-# ouvre un ticket. Il ne publie rien et ne fait aucun commit : chaque nouveau relevé est vérifié puis validé par une
-# personne (scripts/prix/import-csv.ts --valider) avant d'être publié. Règles : scripts/prix/controle-periodique.ts.
+# Les boutiques officielles sont actualisées chaque matin (actualisation.yml).
+# Les relevés manuels expirent après 72 h : une veille deux fois par jour signale ceux
+# qui ont 48 h ou plus. Elle ne modifie ni ne renouvelle automatiquement aucun prix.
 on:
   schedule:
-    - cron: "30 6 * * *" # vérifié chaque jour ; le contrôle n'a lieu qu'un jour sur 20
+    - cron: "30 6,18 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
   issues: write
+
+concurrency:
+  group: controle-prix-manuel
+  cancel-in-progress: false
 
 jobs:
   controler:
@@ -23,12 +26,26 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Lister les relevés à revérifier
+      - name: Lister les relevés à renouveler
         id: liste
-        # Lancement manuel : contrôle immédiat. Lancement planifié : seulement le jour prévu.
-        run: npx tsx scripts/prix/controle-periodique.ts --sortie=controle-prix.md ${{ github.event_name == 'schedule' && '--si-echu' || '' }}
-      - name: Ouvrir le ticket de contrôle
-        if: steps.liste.outputs.due == '1'
+        run: npx tsx scripts/prix/controle-periodique.ts --sortie=controle-prix.md --resume=controle-prix-resume.md
+      - name: Conserver le rapport complet
+        uses: actions/upload-artifact@v4
+        with:
+          name: controle-prix
+          path: controle-prix.md
+          retention-days: 14
+      - name: Actualiser le ticket unique de contrôle
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue create --title "Contrôle des prix relevés à la main — $(date -u +%F)" --body-file controle-prix.md
+          DUE: ${{ steps.liste.outputs.due }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="Contrôle des prix manuels — échéances à 72 h"
+          printf '\n[Rapport complet de cette exécution](%s) (artefact controle-prix).\n' "$RUN_URL" >> controle-prix-resume.md
+          NUMBER=$(gh issue list --state open --limit 1000 --json number,title --jq '[.[] | select(.title == "Contrôle des prix manuels — échéances à 72 h") | .number] | first // empty')
+          if [ -n "$NUMBER" ]; then
+            gh issue edit "$NUMBER" --body-file controle-prix-resume.md
+          elif [ "$DUE" = "1" ]; then
+            gh issue create --title "$TITLE" --body-file controle-prix-resume.md
+          fi

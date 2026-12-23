@@ -22,7 +22,8 @@ import { era, eraNote } from "@/lib/duelContext";
 import { elide } from "@/lib/elide";
 import { skinFor } from "@/lib/skins";
 import { DATED_LABELS, type DatedPrice } from "@/lib/dated-prices";
-import { datedFor } from "@/lib/queries";
+import { datedFor, lastKnownPricesForModel } from "@/lib/queries";
+import { LAST_KNOWN_LABELS, type LastKnownPrice } from "@/lib/last-known-price";
 import { auditFor, pressReviewsFor, configsFor, getBrand, getModel, marketFor, mediaFor, specsFor, specMap, displaySupportFor, supportCommitmentSourceFor, type OfferRow, type SpecRow } from "@/lib/queries";
 import { isFresh, OFFER_MAX_AGE_DAYS, offerTotal, shownPrice } from "@/lib/engine";
 import { priceStatus } from "@/lib/price";
@@ -39,7 +40,8 @@ import { MoreSpecsButton } from "@/components/MoreSpecsButton";
 import { Crumbs } from "@/components/ui";
 import { SpecSheet, type SpecLine } from "@/components/SpecSheet";
 import { CompareToggle, CompareTray } from "@/components/CompareTray";
-import { validCompareVariant } from "@/lib/compareMeta";
+import { phoneVariantHref, validCompareVariant } from "@/lib/compareMeta";
+import { lowerUnconfirmedPrice } from "@/lib/catalog-price";
 import { cardVisual } from "@/lib/visual";
 import { MARKET_WINDOW_DAYS } from "@/lib/market";
 import { offerRel, siteConfig } from "@/lib/site-config";
@@ -155,7 +157,17 @@ function DatedLine({ d }: { d: DatedPrice }) {
   );
 }
 
-function OfferBlock({ title, offers, cond, today, dated = null }: { title: string; offers: OfferRow[]; cond: "neuf" | "reconditionne"; today: Date; dated?: DatedPrice | null }) {
+/** Montant uniquement informatif : aucun lien d’achat ni état de disponibilité garanti. */
+function HistoricalLine({ p, hero = false }: { p:LastKnownPrice; hero?:boolean }) {
+  return <div data-price-kind="historique">
+    <p className={`${hero?"display text-[30px] sm:text-[34px] leading-tight":"text-2xl font-bold"} mt-1 tabular-nums`}>{euros(p.amount)}</p>
+    <p className="text-sm text-muted mt-1">{LAST_KNOWN_LABELS.lastSeen(dateFr(p.observedAt))} · {p.condition === "neuf" ? "Neuf" : "Reconditionné"} · {p.seller}</p>
+    <p className="text-sm text-muted">{LAST_KNOWN_LABELS.priceKind(p.kind)}. {LAST_KNOWN_LABELS.historical}.</p>
+    <p className="text-sm font-semibold text-warn">{LAST_KNOWN_LABELS.status(p.status)}.</p>
+  </div>;
+}
+
+function OfferBlock({ title, offers, cond, today, dated = null, historical = null }: { title: string; offers: OfferRow[]; cond: "neuf" | "reconditionne"; today: Date; dated?: DatedPrice | null; historical?:LastKnownPrice|null }) {
   const { best, unknownTotal, stale } = bestBy(offers, cond, today);
   const selected = best ?? unknownTotal[0];
   const others = offers.filter(o => o.condition === cond && isFresh(o, today) && o.id !== selected?.id)
@@ -205,7 +217,7 @@ function OfferBlock({ title, offers, cond, today, dated = null }: { title: strin
           </a>
           {cond === "reconditionne" && <p className="text-xs text-muted">Un même grade peut recouvrir des critères différents selon le vendeur. Vérifie les conditions avant d&apos;acheter. Les photos de cette page sont un visuel du modèle, pas de l&apos;exemplaire vendu.</p>}
         </>
-      ) : (
+      ) : dated ? <DatedLine d={dated} /> : historical ? <HistoricalLine p={historical} /> : (
         stale.length ? (
         (() => {
           const out = stale.filter((o) => o.stock === "rupture").sort((x, y) => y.checked_at.localeCompare(x.checked_at))[0];
@@ -215,12 +227,12 @@ function OfferBlock({ title, offers, cond, today, dated = null }: { title: strin
               <p className="text-sm text-muted">Dernier prix affiché {euros(out.price)} pour cette capacité, relevé le {dateTimeFr(out.checked_at)}. Non utilisé pour les recommandations.</p>
               <a href={out.url} className="text-sm underline" target="_blank" rel={offerRel()}>Voir la page du vendeur</a>
             </div>
-          ) : dated ? <DatedLine d={dated} /> : (
-            <p className="text-warn font-semibold">{DATED_LABELS.unknown} <span className="block text-sm text-muted font-normal">Aucun prix exploitable : le dernier relevé a plus de 30 jours, il est incomplet ou l&apos;offre n&apos;est plus en vente.</span></p>
+          ) : (
+            <p className="text-warn font-semibold">{DATED_LABELS.unknown} <span className="block text-sm text-muted font-normal">Aucun montant historique suffisamment documenté pour cette capacité.</span></p>
           );
         })()
-      ) : dated ? <DatedLine d={dated} /> : (
-        <p className="text-muted">{DATED_LABELS.unknown} : aucune offre relevée pour cette capacité.</p>
+      ) : (
+        <p className="text-muted">{DATED_LABELS.unknown} : aucune offre suffisamment documentée pour cette capacité.</p>
       )
       )}
       {others.length > 0 && (
@@ -268,7 +280,10 @@ export default async function Page({ params, searchParams }: Params) {
   const limits = evidence.filter(a=>press[a]?.verdict==="faible" || press[a]?.verdict==="partage");
   const configs = configsFor(id);
   const media = mediaFor(id);
-  const sel = configs.find((c) => String(c.storage_gb) === go) ?? configs.find((c) => c.offers.some((o) => isFresh(o, today))) ?? configs.find((c) => directListing(m.id, c.storage_gb)) ?? configs[0];
+  const lastKnown=lastKnownPricesForModel(id,today);
+  const sel = configs.find((c) => String(c.storage_gb) === go) ?? configs.find((c) => c.offers.some((o) => isFresh(o, today)))
+    ?? configs.find((c)=>c.id===lastKnown.latest?.configId) ?? configs.find((c) => directListing(m.id, c.storage_gb)) ?? configs[0];
+  const historicalNew=sel?lastKnown.find(sel.id,"neuf"):null, historicalRefurb=sel?lastKnown.find(sel.id,"reconditionne"):null;
   const offers = sel?.offers ?? [];
   const market = sel ? marketFor(sel.id, today) : null;
   const sec = securityDeadline(support, today);
@@ -284,6 +299,8 @@ export default async function Page({ params, searchParams }: Params) {
     if (u) { const p = priceStatus(u); return [euros(p.amount), `${u.seller} · ${p.label}`]; }
     const d = sel ? datedFor(sel.id, cond, today) : null;
     if (d) return [euros(d.amount), `${DATED_LABELS.lastSeen(dateFr(d.observedAt), euros(d.amount)).replace(/ : .*$/, "")} · ${DATED_LABELS.verify}`];
+    const h=cond==="neuf"?historicalNew:historicalRefurb;
+    if(h)return [euros(h.amount), `${LAST_KNOWN_LABELS.lastSeen(dateFr(h.observedAt))} · ${LAST_KNOWN_LABELS.priceKind(h.kind)} · ${LAST_KNOWN_LABELS.status(h.status)} (historique)`];
     if (b.stale.length) return [null, DATED_LABELS.unknown];
     return [null, null];
   };
@@ -302,10 +319,14 @@ export default async function Page({ params, searchParams }: Params) {
   });
   const currentConfirmed = confirmedAmounts.length ? Math.min(...confirmedAmounts) : null;
   // Prix daté (≤ 30 jours) montré en tête quand aucune offre n'est vérifiée : jamais utilisé pour le suivi ni les alertes.
-  const heroDated = currentBest === null && sel ? (
-    (requestedCondition ? datedFor(sel.id, requestedCondition, today) : null)
-    ?? datedFor(sel.id, "neuf", today) ?? datedFor(sel.id, "reconditionne", today)
-  ) : null;
+  // Un état demandé par un lien de prix reste explicite, même si son offre vient d'expirer.
+  const heroCondition = requestedCondition ?? (priceNew !== null && (priceRefurb === null || priceNew <= priceRefurb) ? "neuf" : priceRefurb !== null ? "reconditionne" : null);
+  const heroAmount = heroCondition === "neuf" ? priceNew : heroCondition === "reconditionne" ? priceRefurb : null;
+  const heroOffers = heroCondition ? bestBy(offers, heroCondition, today) : null;
+  const lowerUnknown = heroOffers && lowerUnconfirmedPrice(heroOffers.best, heroOffers.unknownTotal, o => priceStatus(o).amount);
+  const heroDated = heroAmount === null && sel ? (requestedCondition ? datedFor(sel.id, requestedCondition, today)
+    : datedFor(sel.id, "neuf", today) ?? datedFor(sel.id, "reconditionne", today)) : null;
+  const heroHistorical=heroAmount===null&&!heroDated&&sel?lastKnown.find(sel.id,requestedCondition??undefined):null;
   const v = verdict({
     specs, measured, security: sec, reviews: press, ram: sel?.ram_gb ?? (typeof specs.ram_gb === "number" ? specs.ram_gb : null),
     imported: /^import/.test(audit?.fr_kind ?? ""),
@@ -396,8 +417,8 @@ export default async function Page({ params, searchParams }: Params) {
     <>
         {currentBest === null && usedSearch}
         <div className="grid md:grid-cols-3 gap-4 mt-4">
-            {(currentBest !== null || offers.some(o => o.condition === "neuf")) && <OfferBlock title="Neuf" offers={offers} cond="neuf" today={today} dated={sel ? datedFor(sel.id, "neuf", today) : null} />}
-            {(currentBest !== null || offers.some(o => o.condition === "reconditionne")) && <OfferBlock title="Reconditionné professionnel" offers={offers} cond="reconditionne" today={today} dated={sel ? datedFor(sel.id, "reconditionne", today) : null} />}
+            {(currentBest !== null || historicalNew || offers.some(o => o.condition === "neuf")) && <OfferBlock title="Neuf" offers={offers} cond="neuf" today={today} dated={sel ? datedFor(sel.id, "neuf", today) : null} historical={historicalNew} />}
+            {(currentBest !== null || historicalRefurb || offers.some(o => o.condition === "reconditionne")) && <OfferBlock title="Reconditionné professionnel" offers={offers} cond="reconditionne" today={today} dated={sel ? datedFor(sel.id, "reconditionne", today) : null} historical={historicalRefurb} />}
             <section className="bg-panel rounded-3xl p-5 cut-sm" aria-labelledby="b-occ">
               <h3 id="b-occ" className="display text-xl">Occasion entre particuliers</h3>
               <p className="tag mt-2">Estimation de marché, pas une offre</p>
@@ -523,8 +544,7 @@ export default async function Page({ params, searchParams }: Params) {
     { icon: "memory", target: "tout", row: "Mémoire vive (RAM)", label: "Mémoire", value: [ram ? `${ram} Go` : null, configs.length ? configs.map((c) => storageLabel(c.storage_gb)).join(" / ") : null].filter(Boolean).join(" / ") || "Non communiquée", note: "RAM et stockage" },
     { icon: "shield", target: "suivi", row: "Correctifs de sécurité", label: "Sécurité", value: secValue, note: sec.state === "en_cours" && sec.remainingLabel ? `Correctifs encore ${sec.remainingLabel}` : sec.ongoing ? sec.ongoing.short : sec.announcedYears ? `${String(sec.announcedYears).replace(".", ",")} ans annoncés` : "Fin de support à documenter", muted: sec.state !== "en_cours" && !sec.ongoing },
   ];
-  const bestCond: "neuf" | "reconditionne" | null = priceNew !== null && (priceRefurb === null || priceNew <= priceRefurb) ? "neuf" : priceRefurb !== null ? "reconditionne" : null;
-  const compareCondition = bestCond ?? heroDated?.condition;
+  const compareCondition = heroCondition ?? heroDated?.condition ?? heroHistorical?.condition;
   const compareVariant = sel ? validCompareVariant({
     storageGb: sel.storage_gb,
     ...(compareCondition === "neuf" || compareCondition === "reconditionne" ? { condition: compareCondition } : {}),
@@ -543,17 +563,18 @@ export default async function Page({ params, searchParams }: Params) {
           {configs.length > 1 && (
             <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Capacité">
               {configs.map((c) => (
-                <Link key={c.id} href={`/telephone/${id}?go=${c.storage_gb}`} scroll={false} aria-current={c.id === sel?.id ? "true" : undefined}
+                <Link key={c.id} href={phoneVariantHref(id, {storageGb:c.storage_gb, ...(requestedCondition ? {condition:requestedCondition} : {})})} scroll={false} aria-current={c.id === sel?.id ? "true" : undefined}
                   className={`chip ${c.id === sel?.id ? "!border-text font-semibold" : ""}`}>{storageLabel(c.storage_gb)}</Link>
               ))}
             </div>
           )}
           <div className="mt-6">
-            <p className="text-muted">{sel ? storageLabel(sel.storage_gb) : ""}{bestCond ? ` · ${bestCond === "neuf" ? "Neuf" : "Reconditionné"}` : ""}</p>
-            {currentBest !== null && bestCond ? (
+            <p className="text-muted">{sel ? storageLabel(sel.storage_gb) : ""}{heroCondition && !heroDated ? ` · ${heroCondition === "neuf" ? "Neuf" : "Reconditionné"}` : ""}</p>
+            {heroAmount !== null && heroCondition ? (
               <>
-                <p className="display text-[36px] sm:text-[40px] leading-tight mt-1 tabular-nums">{euros(currentBest)}</p>
-                <p className="text-sm text-muted mt-1">{tile(bestCond)[1]}</p>
+                <p className="display text-[36px] sm:text-[40px] leading-tight mt-1 tabular-nums">{euros(heroAmount)}</p>
+                <p className="text-sm text-muted mt-1">{tile(heroCondition)[1]}</p>
+                {lowerUnknown && <p className="text-sm mt-2"><strong>{euros(priceStatus(lowerUnknown).amount)} chez {lowerUnknown.seller}</strong> · <span className="text-warn">{priceStatus(lowerUnknown).label}</span>. Le total confirmé est privilégié ci-dessus.</p>}
               </>
             ) : heroDated ? (
               <div data-price-kind="date">
@@ -561,8 +582,8 @@ export default async function Page({ params, searchParams }: Params) {
                 <p className="text-sm text-muted mt-1">{DATED_LABELS.lastSeenDate(dateFr(heroDated.observedAt))} · {heroDated.condition === "neuf" ? "Neuf" : "Reconditionné"}</p>
                 <p className="text-sm font-semibold text-warn mt-0.5">{DATED_LABELS.verify}</p>
               </div>
-            ) : (
-              <p className="display text-2xl mt-1 text-muted">Pas d&apos;offre vérifiée récente</p>
+            ) : heroHistorical ? <HistoricalLine p={heroHistorical} hero /> : (
+              <p className="display text-2xl mt-1 text-muted">Pas d&apos;offre vérifiée récente{requestedCondition ? " pour cet état" : ""}</p>
             )}
           </div>
           <div className="pj-fiche-actions mt-6 grid gap-3 max-w-lg">
