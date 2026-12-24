@@ -16,3 +16,8 @@ export function autonomyReading(text: string) {
   }
   return { practical, observations, supplemental };
 }
+
+/** La fiche ne doit pas répéter un avis autonomie déjà présenté. Un avis absent ou vide garde le bloc de repli. */
+export function hasEditorialAutonomy(review?: { sections: { label: string; text: string }[] } | null): boolean {
+  return review?.sections.some(section => section.label === "Autonomie" && !!section.text.trim()) ?? false;
+}

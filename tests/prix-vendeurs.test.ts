@@ -1,6 +1,7 @@
 import listings from "../data/sources/liens-boutiques.json";
 import { describe, expect, it } from "vitest";
 import { buyingLink, lastReference } from "../src/lib/buying";
+import { shopLinks } from "../src/lib/shop-links";
 import { toFeedRow } from "../scripts/feeds";
 import { latestDated, type PriceObservation } from "../src/lib/dated-prices";
 import type { History } from "../src/lib/price-history";
@@ -58,5 +59,21 @@ describe("recherche d'une offre et référence historique", () => {
     const allowed = new Set(["place"]);
     expect(latestDated([next, first], now, allowed)?.seller).toBe("B");
     expect(latestDated([first, { ...next, stock: "rupture" }], now, allowed)).toBeNull();
+  });
+});
+
+// Le bouton de secours réutilise la même recherche neutre, jamais une offre ou un prix.
+describe("Recherche de prix externe idealo", () => {
+  it.each([[256, "256 Go"], [512, "512 Go"], [1024, "1 To"]] as const)("préserve la capacité exacte %s", (gb, label) => {
+    const link = shopLinks("Samsung", "Galaxy S23 Ultra", gb).find(l => l.id === "idealo")!;
+    const url = new URL(link.url);
+    expect(url.origin).toBe("https://www.idealo.fr");
+    expect(url.pathname).toBe("/prechcat.html");
+    expect(url.searchParams.get("q")).toBe(`Samsung Galaxy S23 Ultra ${label}`);
+    expect([...url.searchParams.keys()]).toEqual(["q"]);
+  });
+  it("ne duplique pas la marque et n’invente pas une capacité inconnue", () => {
+    const link = shopLinks("Google", "Google Pixel Fold", null).find(l => l.id === "idealo")!;
+    expect(new URL(link.url).searchParams.get("q")).toBe("Google Pixel Fold");
   });
 });

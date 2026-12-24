@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import type { EditorialReview as Review } from "@/lib/buyerBrief";
 import { photoLanguage } from "@/lib/photo-language";
 export { approvedReview } from "@/lib/approvedReviews";
 
-export function ReviewText({ review, specs }: { review: Review; specs?: Record<string, unknown> }) {
+export function ReviewText({ review, specs, autonomyDetails }: { review: Review; specs?: Record<string, unknown>; autonomyDetails?: ReactNode }) {
   // Un seul repère de lecture pour l'avis entier, inséré là où apparaît le jargon pour la première fois.
   const passages = [review.summary, ...review.sections.map(s => s.text), review.advice];
   const glossaryIndex = passages.findIndex(t => photoLanguage(t) !== null);
@@ -14,8 +15,8 @@ export function ReviewText({ review, specs }: { review: Review; specs?: Record<s
       <dl className="pj-editorial-sections">
         {review.sections.map(({ label, text }, index) => (
           <div key={label} id={label==="Autonomie" ? "avis-autonomie" : undefined}>
-            <dt>{label}</dt>
-            <dd>{reading(text, index + 1)}</dd>
+            <dt id={label === "Autonomie" && autonomyDetails ? "autonomie" : undefined} className={label === "Autonomie" && autonomyDetails ? "scroll-mt-24" : undefined}>{label}</dt>
+            <dd>{reading(text, index + 1)}{label === "Autonomie" && autonomyDetails}</dd>
           </div>
         ))}
         <div className="pj-editorial-conseil">

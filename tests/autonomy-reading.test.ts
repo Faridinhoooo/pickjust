@@ -1,5 +1,5 @@
 import { describe,it,expect } from "vitest";
-import { autonomyReading } from "../src/lib/autonomyReading";
+import { autonomyReading, hasEditorialAutonomy } from "../src/lib/autonomyReading";
 import { approvedReview } from "../src/lib/approvedReviews";
 import { summary, type DuelPhone } from "../src/lib/duelSummary";
 const section=(id:string)=>approvedReview(id)!.sections.find(s=>s.label==="Autonomie")!.text;
@@ -42,5 +42,17 @@ describe("Autonomie quotidienne avant les mesures normalisées",()=>{
     const result=summary(phone("xiaomi-18-pro","Xiaomi 18 Pro",67,6000),phone("google-pixel-11","Pixel 11",49,4985),"autonomie",false);
     const row=result.rows.find(r=>r.key==="autonomie")!;
     expect(row.basis).toBe("eprel");expect(row.body).toContain("67 h");expect(row.body).toContain("49 h");expect(row.body).not.toContain("Aucune mesure en usage réel");expect(result.advice).toContain("observations des testeurs");expect(result.headToHead[0].detail).toContain("21 h 58 contre 17 h 11");expect(result.headToHead[0].detail).toContain("4 h 47");
+  });
+});
+
+
+describe("autonomie unique sur une fiche", () => {
+  it("reconnaît l’avis d’autonomie validé de l’iPhone 16e", () => {
+    expect(hasEditorialAutonomy({ sections: [{ label: "Autonomie", text: section("apple-iphone-16e") }] })).toBe(true);
+  });
+  it("préserve le bloc de repli si l’avis manque ou n’explique pas l’autonomie", () => {
+    expect(hasEditorialAutonomy(null)).toBe(false);
+    expect(hasEditorialAutonomy({ sections: [{ label: "Photo", text: "Très bon" }] })).toBe(false);
+    expect(hasEditorialAutonomy({ sections: [{ label: "Autonomie", text: "  " }] })).toBe(false);
   });
 });

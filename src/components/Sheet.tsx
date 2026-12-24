@@ -4,7 +4,6 @@ import { IconNext } from "@/components/Icons";
 import { JumpTo } from "./JumpTo";
 import type { ReactNode } from "react";
 import { adviceDisplay } from "@/lib/adviceDisplay";
-import { autonomyReading } from "@/lib/autonomyReading";
 
 const PATHS = {
   chip: <><rect x="5" y="5" width="14" height="14" rx="2" /><rect x="9" y="9" width="6" height="6" /><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3" /></>,
@@ -111,62 +110,53 @@ export function Performance({ chip, tier, estimated }: { chip: string | null; ti
 
 export interface UsageTests { light: string | null; classic: string | null; intense: string | null; screenTime: string | null; source: string; protocol: string; date: string }
 
-/**
- * Autonomie au quotidien : tests indépendants détaillés d'abord ; sinon un constat sobre. La mesure EPREL est
- * repliée avec son contexte ; aucune conversion mAh ou EPREL → jours d'utilisation.
- */
-export function Battery({ tests, testsListed, capacity, charge, cycles, energyClass, eprelHours, editorialAutonomy }: { tests: UsageTests | null; testsListed: boolean; capacity: string | null; charge: string | null; cycles: string | null; energyClass: string | null; eprelHours: string | null; editorialAutonomy?: string }) {
-  const reading = editorialAutonomy ? autonomyReading(editorialAutonomy) : null;
+type BatteryDetailProps = { capacity: string | null; charge: string | null; cycles: string | null; energyClass: string | null; eprelHours: string | null; eprelSource?: string | null };
+
+/** Caractéristiques accessibles à la demande : ni capacité ni test UE ne valent une autonomie au quotidien. */
+export function BatteryDetails({ capacity, charge, cycles, energyClass, eprelHours, eprelSource }: BatteryDetailProps) {
   const extras = ([["Capacité", capacity], ["Recharge", charge], ["Durabilité", cycles], ["Classe énergétique", energyClass]] as const).filter(([, v]) => v);
+  if (!extras.length && !eprelHours) return null;
   return (
-    <section aria-labelledby="autonomie" className="mt-12">
-      <h2 id="autonomie" className="display text-2xl sm:text-3xl scroll-mt-24">Combien de temps tient la batterie ?</h2>
+    <details id={eprelHours ? "eprel" : undefined} className="mt-2 text-sm text-muted border-t border-line scroll-mt-24">
+      <summary className="cursor-pointer min-h-11 py-2 font-semibold leading-snug">Détails de la batterie et de la recharge</summary>
+      <div className="pb-2 space-y-2">
+        {extras.length > 0 && <ul aria-label="Caractéristiques de la batterie" className="grid grid-cols-2 gap-2">
+          {extras.map(([k, v]) => <li key={k} className="min-w-0 rounded-xl bg-panel p-2.5"><span className="block text-xs text-muted">{k}</span><strong className="block text-base font-semibold leading-tight text-text mt-0.5">{v}</strong></li>)}
+        </ul>}
+        {capacity && <p className="text-xs leading-snug">Les mAh indiquent la capacité, pas la durée d’utilisation.</p>}
+        {eprelHours && <p className="text-sm leading-snug">Mesure standardisée de l’étiquette énergie UE (EPREL) : <strong className="text-text">{eprelHours} par cycle de charge</strong>. Ni un temps d’écran ni une autonomie quotidienne garantie.{eprelSource && <> <a href={eprelSource} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Source EPREL</a></>}</p>}
+      </div>
+    </details>
+  );
+}
+
+/** Sans avis autonomie rédigé, garder un bloc autonome : tests indépendants s’ils existent, sinon constat honnête. */
+export function Battery({ tests, testsListed, ...details }: BatteryDetailProps & { tests: UsageTests | null; testsListed: boolean }) {
+  return (
+    <section aria-labelledby="autonomie" className="mt-10">
+      <h2 id="autonomie" className="display text-2xl sm:text-3xl scroll-mt-24">Autonomie</h2>
       {tests ? (
-        <ul className="mt-5 space-y-3">
+        <ul className="mt-4 space-y-2">
           {([["Usage léger", "Messages, appels et navigation occasionnelle", tests.light], ["Usage classique", "Vidéo, réseaux sociaux et photos", tests.classic], ["Usage intensif", "Jeux, GPS, vidéos et utilisation prolongée", tests.intense], ["Temps d'écran", tests.protocol, tests.screenTime]] as const)
             .filter(([, , v]) => v).map(([t, d, v]) => (
-              <li key={t} className="pj-card !transform-none p-5 flex items-center justify-between gap-4">
-                <span><span className="block font-bold text-lg">{t}</span><span className="block text-sm text-muted">{d}</span></span>
-                <span className="display text-2xl sm:text-3xl text-right">{v}</span>
+              <li key={t} className="pj-card !transform-none p-4 flex items-center justify-between gap-3">
+                <span className="min-w-0"><span className="block font-semibold">{t}</span><span className="block text-sm text-muted">{d}</span></span>
+                <span className="display text-xl sm:text-2xl text-right shrink-0">{v}</span>
               </li>
             ))}
           <li className="text-xs text-muted">Test indépendant : {tests.source}, {tests.date}.</li>
         </ul>
       ) : (
-        <div className="pj-card !transform-none mt-5 p-5 flex items-start gap-3">
+        <div className="pj-card !transform-none mt-4 p-4 flex items-start gap-3">
           <Icon name="battery" className="shrink-0 mt-0.5" />
-          <p>
-            <span className="font-semibold">{editorialAutonomy ? "Autonomie au quotidien : ce que disent les sources" : "Autonomie quotidienne non documentée"}</span>
-            <span className="block text-sm text-muted mt-0.5">
-              {reading ? <>{reading.practical.length ? reading.practical.join(" ") : "Pas de durée quotidienne chiffrée et isolée dans cet avis."} {reading.observations.join(" ")} <a href="#avis-autonomie" className="underline">Voir les sources et l’avis complet</a>.</> : testsListed
-                ? <>Des tests indépendants sont référencés, mais sans mesure détaillée exploitable (durée par usage ou temps d&apos;écran). <a href="#tests" className="underline">Voir les avis des tests</a></>
-                : "Aucune mesure détaillée d'autonomie en usage réel n'est encore référencée pour ce modèle."}
-            </span>
+          <p className="text-sm text-muted leading-snug">
+            <strong className="block text-text mb-1">Autonomie quotidienne non documentée</strong>
+            {testsListed ? <>Des tests sont référencés, sans mesure détaillée exploitable d’autonomie. <a href="#tests" className="underline">Voir les avis des tests</a>.</>
+              : "Aucune mesure détaillée en usage réel n’est encore référencée pour ce modèle."}
           </p>
         </div>
       )}
-      {!tests && reading && reading.supplemental.length>0 && <details className="mt-3 text-sm text-muted"><summary className="cursor-pointer min-h-11 font-medium">Autres mesures, recharge et limites</summary><p className="leading-relaxed">{reading.supplemental.join(" ")}</p></details>}
-      {extras.length > 0 && (
-        <details className="mt-3 text-sm text-muted"><summary className="cursor-pointer min-h-11 font-medium py-2">Capacité, recharge et durée de vie de la batterie</summary>
-          <dl className="mt-1 grid grid-cols-2 lg:grid-cols-4 gap-3">
-            {extras.map(([k, v]) => (
-              <div key={k} className="pj-card !transform-none p-4"><dt className="text-sm text-muted">{k}</dt><dd className="display text-xl sm:text-2xl mt-1">{v}</dd></div>
-            ))}
-          </dl>
-          <p className="mt-2">Les mAh indiquent la capacité de la batterie, pas combien de temps elle tient en usage réel.</p>
-        </details>
-      )}
-      {eprelHours && (
-        <div className="mt-3">
-          <Fold id="eprel" title="Mesure européenne et protocole de test">
-            <p>Endurance déclarée sur l&apos;étiquette énergie européenne (EPREL) : <strong>{eprelHours} par cycle de charge</strong>.</p>
-            <p className="text-sm text-muted mt-2 leading-relaxed">
-              Ce protocole standardisé enchaîne des périodes d&apos;activité (appels, navigation, vidéo) et de veille, jusqu&apos;à épuisement de la batterie.
-              Il sert à comparer les téléphones entre eux dans les mêmes conditions. Il ne correspond ni au temps d&apos;écran, ni à une garantie d&apos;autonomie au quotidien.
-            </p>
-          </Fold>
-        </div>
-      )}
+      <BatteryDetails {...details} />
     </section>
   );
 }
