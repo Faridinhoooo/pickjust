@@ -9,6 +9,7 @@ import { Upgrade } from "./Upgrade";
 import { elide } from "@/lib/elide";
 import { buyerPoints, duelBuyerScope, priorityContext, rangeContext, secondaryComparison, videoEditorialPreference, type EditorialReview } from "@/lib/buyerBrief";
 import { autonomyReading } from "@/lib/autonomyReading";
+import { photoLanguage } from "@/lib/photo-language";
 import type { SizePref } from "@/lib/size";
 
 type Phone = DuelPhone & { visual: Visual; href: string; formFactor?:string|null; editorial?:EditorialReview };
@@ -42,6 +43,11 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
   const sources = [a,b].map(phone=>Array.from(new Map(Object.values(phone.reviews).flatMap(r=>r.sources).map(s=>[s.url,s.source]))));
   const prominent=(r:typeof result.rows[number])=>r.lead?3:r.title==="Portée du zoom" && r.win?2:Number(!!r.win && r.title!=="Prise en main");
   const displayed=result.filtered ? result.rows : [...result.rows].sort((x,y)=>prominent(y)-prominent(x));
+  const visibleRows=overview ? displayed.slice(0,4) : result.filtered ? result.rows : [];
+  // Explication unique dans la vue photo/zoom, sans modifier les avis attribués aux testeurs.
+  const relevantPhotoFocus = ["general", "photo", "zoom", "video", "filmZoom", "filmMain"].includes(focus);
+  const cameraHint = relevantPhotoFocus && !visibleRows.some(row=>row.key==="zoom")
+    ? photoLanguage([advice, ...notes.flatMap(item=>item.points.map(point=>point.text)), ...visibleRows.map(row=>row.body)].join(" ")) : null;
   const color=(p:Phone)=>colors[phones.findIndex(x=>x.id===p.id)] ?? "var(--text)";
   const renderRow=(row:typeof result.rows[number])=>{
     // Les avis attribués (« Nom — texte ») sont séparés de l'explication pour être lus comme des voix distinctes.
@@ -51,7 +57,8 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
     const voices=lines.flatMap(l=>{const p=voiceOf(l); return p?[{p,text:l.slice(p.name.length+3)}]:[];}).sort((x,y)=>Number(x.p===b)-Number(y.p===b));
     if(row.lead) return <div key={row.title} className="pj-lead"><h3>{row.title}</h3><p className="whitespace-pre-line">{row.body}</p></div>;
     const winner=row.win===a.name ? a : row.win===b.name ? b : null;
-    const level=LEVELS[row.label] ?? 1;
+    const close = !winner && row.label === "Très proches";
+    const level=close ? 0 : LEVELS[row.label] ?? 1;
     const batteryNotes=row.key==="autonomie"?[a,b].flatMap(p=>{const note=buyerPoints(p,["autonomie"]).find(n=>n.label==="Autonomie");return note&&p.editorial?[{p,reading:autonomyReading(note.text),sources:p.editorial.sources}]:[]}):[];
     return <article key={row.title} className="pj-criterion" data-win={winner ? "" : undefined} style={winner ? {"--win":color(winner)} as CSSProperties : undefined}>
       <div className="pj-criterion-heading">
@@ -61,7 +68,7 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
       </div>
       {winner && row.label==="Avantage probable" && <span className="pj-level">{row.label}</span>}
       {row.basis==="eprel" && <p className="text-xs text-muted mb-1">Comparaison selon l’étiquette énergie européenne</p>}
-      {winner && row.label!=="Avantage probable" && row.basis!=="eprel" && <div className="pj-gap" role="img" aria-label={"Écart "+GAPS[level-1].toLowerCase()+" en faveur du "+winner.name}>
+      {(close || (winner && row.label!=="Avantage probable")) && row.basis!=="eprel" && <div className="pj-gap" data-gap={close ? "proche" : "avantage"} role="img" aria-label={close ? "Résultats très proches, aucun avantage net" : "Écart "+GAPS[level-1].toLowerCase()+" en faveur du "+winner!.name}>
         <span className="pj-gap-title" aria-hidden>Écart</span>
         {GAPS.map((g,i)=><span key={g} className={i<level?"on":""} aria-hidden><i/>{g}</span>)}
       </div>}
@@ -137,7 +144,8 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
           </div>)}
         </div>}
       </div>
-      {(overview ? displayed.slice(0,4) : result.filtered ? result.rows : []).map(renderRow)}
+      {cameraHint && <p className="text-sm text-muted leading-relaxed mt-3" data-photo-language="true">{cameraHint}</p>}
+      {visibleRows.map(renderRow)}
       {result.headToHead.some(note=>note.topic==="autonomie") && <details className="mt-3 text-sm text-muted"><summary className="cursor-pointer min-h-11 font-medium">Mesures d’autonomie comparables</summary>{result.headToHead.filter(note=>note.topic==="autonomie").map((note,i)=><div key={i} className="mt-2 leading-relaxed"><p>{note.detail}</p><div className="flex flex-wrap gap-x-3">{note.links.map((link,index)=><a key={link} href={link} className="underline min-h-11 inline-flex items-center">{new URL(link).hostname.replace(/^www\./, "")} {note.links.length>1 ? `(${index+1})` : ""}</a>)}</div></div>)}</details>}
     </div>
     {camera && <details key={camera} className="mt-4">
@@ -157,7 +165,7 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
         {p.evidence?.endurance && <a className="underline block" href={p.evidence.endurance.url}>{p.name} · {p.evidence.endurance.protocol} · {p.evidence.endurance.date}</a>}
       </div>)}
       {[a,b].some(p=>p.id==="xiaomi-17-ultra") && <a className="underline block" href="https://www.mi.com/fr/product/xiaomi-17-ultra/specs/">Xiaomi France · capteur principal de type 1 pouce</a>}
-      <p>Un téléobjectif rapproche le sujet grâce à son objectif. Entre deux niveaux de zoom optique, le téléphone peut agrandir l’image numériquement. Le soir, le résultat dépend aussi de la lumière.</p>
+      <p>Un téléobjectif rapproche le sujet grâce à un objectif dédié. Entre deux niveaux de zoom optique, le téléphone peut agrandir l’image numériquement. Plus on zoome numériquement, plus on risque de perdre en qualité. Le soir, la lumière compte aussi.</p>
       <p>GuidePhone retient un écart d’au moins 5 points pour la photo ou la vidéo et 3 points pour le zoom ou l’ultra grand-angle. Les couleurs entre objectifs sont décrites uniquement quand un essai les compare. Un avis isolé ne désigne pas de gagnant. Pour les tests de batterie, il faut dépasser 20 minutes et 5 % de la durée la plus longue.</p>
       {[a,b].map((p,i)=><p key={p.id} className="mt-2"><a className="underline" href={p.href}>Fiche et sources du {p.name}</a>{sources[i].map(([url,name])=><a className="underline ml-3" key={url} href={url}>{name}</a>)}</p>)}
     </details>

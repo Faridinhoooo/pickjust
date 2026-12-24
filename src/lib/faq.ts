@@ -1,6 +1,8 @@
 // Questions fréquentes d'une fiche : générées uniquement à partir des données sourcées de la fiche.
 // Une question sans réponse connue n'est pas affichée (jamais de « non communiqué » déguisé en réponse).
 import { specText } from "./format";
+import { noTelephotoExplanation } from "./photo-language";
+import { telephotoStatus } from "./engine";
 
 export interface Faq { q: string; a: string }
 
@@ -55,7 +57,7 @@ export function buildFaq(p: FaqInput): Faq[] {
     const zoom = num(s.optical_zoom);
     if (n) out.push({
       q: `Combien d'appareils photo a ${le(N)} ?`,
-      a: `${cap(le(N))} a ${n === 1 ? "un appareil photo" : `${n} appareils photo`} à l'arrière : ${s.cameras}.${zoom && zoom > 1 ? ` Zoom optique ${specText("optical_zoom", zoom)}.` : zoom === 1 ? " Pas de téléobjectif." : ""}`,
+      a: `${cap(le(N))} a ${n === 1 ? "un appareil photo" : `${n} appareils photo`} à l'arrière.${telephotoStatus(s) === "oui" ? ` ${zoom && zoom > 1 ? `Zoom optique ${zoom.toLocaleString("fr-FR")}×` : "Téléobjectif"} (objectif dédié pour photographier de loin).` : noTelephotoExplanation(s) ? ` ${noTelephotoExplanation(s)}` : ""}`,
     });
   }
 

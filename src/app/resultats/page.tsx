@@ -1,26 +1,25 @@
-import { IconCheck, IconExternal, IconNext } from "@/components/Icons";
+import { IconExternal, IconNext } from "@/components/Icons";
 import { Podium, PodiumCard } from "@/components/Podium";
 import { galaxyRange } from "@/lib/galaxy";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { parseAnswers, toParams, withPatch } from "@/lib/answers";
-import { CONDITION_LABELS, OFFER_MAX_AGE_DAYS, meetsModelRequirements, PRIORITY_LABELS, rangeEvidence, rangeMode, rangeSavings, recommend, topChoices, widenedConditions, type Answers, type Condition, type Funnel, type Recommendation, type Result, type VerifyCard } from "@/lib/engine";
-import { brands, candidates, catalogSummaries, marketFor, merchantSyncs, thumbnails, usedMarketOptions } from "@/lib/queries";
-import { dateTimeFr, euros, sourceLabel, storageLabel } from "@/lib/format";
+import { CONDITION_LABELS, OFFER_MAX_AGE_DAYS, meetsModelRequirements, rangeEvidence, rangeMode, rangeSavings, recommend, topChoices, widenedConditions, type Answers, type Condition, type Result } from "@/lib/engine";
+import { brands, candidates, catalogSummaries, thumbnails, usedMarketOptions } from "@/lib/queries";
+import { euros } from "@/lib/format";
 import { GUIDE_BUDGETS } from "@/lib/budget-guide";
-import { SecurityLine, Thumb, BudgetGauge } from "@/components/ui";
+import { Thumb } from "@/components/ui";
 import { ShopLinks } from "@/components/ShopLinks";
-import { offerRel } from "@/lib/site-config";
 import { ChoicesSection, UsedMarketSection } from "@/components/Choices";
+import { ResultOffers } from "@/components/ResultOffers";
+import { resultOfferGroups } from "@/lib/result-offers";
 import { AnswerEditor } from "@/components/AnswerEditor";
-import { PriceTag } from "@/components/PriceTag";
 import { scales } from "@/lib/scales";
 import { shopLinks, usedLinks } from "@/lib/shop-links";
 import { stepUpModel } from "@/lib/step-up";
 import { budgetSearchLinks, catalogLeads, searchSubject, segmentsForBudget } from "@/lib/pistes";
 import { segmentOf } from "@/lib/chips";
-import { keepYearsVerdict } from "@/lib/support";
 import { ShareButton } from "@/components/ShareButton";
 import { PhoneVisual } from "@/components/PhoneVisual";
 import { cardVisual } from "@/lib/visual";
@@ -33,65 +32,6 @@ export const metadata: Metadata = { title: "Ton résultat", robots: { index: fal
 
 /** Gamme prouvée (rangeEvidence) : jamais déduite de la seule puce. « non » : aucune étiquette. */
 const RANGE_LABEL: Record<"haut" | "incertain" | "non", string | null> = { haut: "Haut de gamme", incertain: "Gamme incertaine", non: null };
-
-function PickCard({ p, rank, today, answers }: { p: Recommendation; rank: number; today: Date; answers: Answers }) {
-  const thumbs = thumbnails();
-  const market = answers.conditions.includes("occasion") ? marketFor(p.config.id, today) : null;
-  const first = rank === 0;
-  return (
-    <article className={`min-w-0 bg-panel border ${first ? "border-red" : "border-line"} cut p-5 sm:p-7`} aria-labelledby={`pick-${rank}`}>
-      <p className="tag mb-4"><span className="text-ok"><IconCheck /> Frais inclus</span></p>
-      <div className="grid sm:grid-cols-[auto_1fr] gap-5 sm:gap-7">
-        <Thumb media={thumbs.get(p.model.id) ?? null} alt={p.model.name} brandId={p.model.brand_id} seed={p.model.id} form={p.model.form_factor} size={first ? 168 : 120} refurb={p.offer.condition === "reconditionne"} />
-        <div>
-          <h2 id={`pick-${rank}`} className="display text-2xl sm:text-4xl">
-            <Link href={`/telephone/${p.model.id}?go=${p.config.storage_gb}`} className="hover:text-red">{p.model.name}</Link>
-          </h2>
-          <p className="mt-2 text-[1.05rem]">{p.why}</p>
-          <dl className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2 text-sm">
-            <div><dt className="text-muted">Capacité</dt><dd className="font-bold">{storageLabel(p.config.storage_gb)}</dd></div>
-            <div><dt className="text-muted">État</dt><dd className="font-bold">{CONDITION_LABELS[p.offer.condition]}</dd></div>
-            <div><dt className="text-muted">Vendeur</dt><dd className="font-bold">{p.offer.seller}{p.offer.platform && <span className="font-normal text-muted"> · {p.offer.platform}</span>}</dd></div>
-            <div><dt className="text-muted">Prix total</dt><dd className="font-extrabold text-2xl tabular-nums">{euros(p.total)}</dd></div>
-            <div><dt className="text-muted">Marge sous ton budget</dt><dd className="font-extrabold text-2xl tabular-nums text-ok">{euros(p.margin)}</dd></div>
-            <div><dt className="text-muted">Prix relevé le</dt><dd>{dateTimeFr(p.offer.checked_at)}</dd></div>
-          </dl>
-          <div className="max-w-md"><BudgetGauge price={p.total} budget={answers.budget} confirmed /></div>
-          <p className="mt-3"><span className="tag border-ok text-ok"><IconCheck /> Dans ton budget, frais inclus</span></p>
-          <div className="mt-3"><SecurityLine d={p.security} /></div>
-          {answers.keepYears && <p className="text-sm mt-1 text-muted">{keepYearsVerdict(answers.keepYears, p.security).text}</p>}
-        </div>
-      </div>
-
-      <section className="mt-6" aria-label="Explication">
-        <h3 className="display text-lg sm:text-xl text-red">{first ? "Pourquoi ce modèle pour toi ?" : "Ce qu'il apporte par rapport à l'offre précédente"}</h3>
-        {!first && (
-          <ul className="flex flex-wrap gap-2 mt-2">
-            {p.advantages.map((a) => <li key={a} className="tag">+ {a}</li>)}
-          </ul>
-        )}
-        <div className="prose-tight mt-2 text-[1.05rem] leading-relaxed">
-          {p.explanation.map((s) => <p key={s}>{s}</p>)}
-        </div>
-        {p.offerComparison && <p className="mt-3 text-sm border-l-2 border-red pl-3">{p.offerComparison}</p>}
-        {market && (
-          <p className="mt-3 text-sm text-muted">
-            Occasion entre particuliers (cote) :{" "}
-            {market.ok ? `${euros(market.median)} médian (${euros(market.p25)}–${euros(market.p75)}), ${market.count} annonces, prix demandés` : `${market.message}.`}
-          </p>
-        )}
-      </section>
-
-      <div className="mt-6 flex flex-wrap gap-3">
-        <a href={p.offer.url} target="_blank" rel={offerRel()} className="btn btn-primary max-[380px]:whitespace-normal">
-          Voir l&apos;offre chez {p.offer.seller}<span className="sr-only"> (nouvel onglet)</span>
-        </a>
-        <Link href={`/telephone/${p.model.id}?go=${p.config.storage_gb}`} className="btn btn-ghost">Fiche complète</Link>
-      </div>
-      <div className="mt-4"><ShopLinks compact brand={p.model.brand_name} name={p.model.name} storageGb={p.config.storage_gb} /></div>
-    </article>
-  );
-}
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
@@ -107,6 +47,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   // plutôt qu'une piste sans prix.
   const widened = ownChoices.length ? null : widenedConditions(answers, models, today);
   const choices = widened?.choices ?? ownChoices;
+  const groups = result.status === "ok" ? resultOfferGroups(answers, models, today, ownChoices.map(c => c.model.id)) : null;
   const pool = result.status === "aucun" && !widened ? leadPool(answers, catalog, today) : [];
   const leads = personalizedLeads(answers, today, pool);
   const savings = rangeSavings(answers, models, today, choices);
@@ -149,67 +90,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </section>
       )}
       {leads.length > 0 && <CatalogPicks answers={answers} leads={leads} today={today} notice={notice} />}
+      {groups && result.status === "ok" && <ResultOffers groups={groups} answers={answers} choices={choices} picks={result.picks} thumbs={thumbnails()} />}
       <OccasionAdvice answers={answers} catalog={catalog} picks={choices.length ? choices.map(c => c.model) : leads} used={used} />
       <BudgetAdvice a={widened?.answers ?? answers} models={models} today={today} podium={choices} />
     <div className="mt-12 grid lg:grid-cols-[340px_1fr] gap-8 items-start">
       <AnswerEditor key={toParams(answers).toString()} initial={answers} brandNames={brandNames} />
 
       <div className="grid grid-cols-1 gap-8 min-w-0 order-1 lg:order-none">
-        {result.status === "ok" ? (
-          <details className="group min-w-0 bg-panel/40 border border-line" open={choices.length === 0}>
-            <summary className="cursor-pointer px-5 py-4 font-bold min-h-[52px] flex items-center justify-between gap-3">
-              <span>Voir le détail et toutes les offres ({result.funnel.confirmee + result.funnel.a_verifier})</span>
-              <span aria-hidden className="text-red group-open:rotate-180 transition-transform">▾</span>
-            </summary>
-            <div className="grid grid-cols-1 gap-8 p-4 sm:p-5 pt-0">
-            <p className="text-muted">
-              {result.admissibleModels} modèle{result.admissibleModels > 1 ? "s" : ""} distinct{result.admissibleModels > 1 ? "s" : ""} pour tes critères ·{" "}
-              {result.funnel.confirmee} offre{result.funnel.confirmee > 1 ? "s" : ""} frais inclus · {result.funnel.a_verifier} offre
-              {result.funnel.a_verifier > 1 ? "s" : ""} à vérifier. Classement selon {PRIORITY_LABELS[answers.priorities[0]]}
-              {answers.priorities[1] ? `, puis ${PRIORITY_LABELS[answers.priorities[1]]}` : ""}.
-            </p>
-            {result.picks.length > 0 && (
-              <section aria-labelledby="confirmees" className="grid grid-cols-1 gap-6 min-w-0">
-                <h2 id="confirmees" className="display text-2xl sm:text-3xl">
-                  Dans ton budget, <span className="text-red">frais inclus</span>
-                </h2>
-                {result.picks.map((p, i) => (
-                  <PickCard key={p.offer.id} p={p} rank={i} today={today} answers={answers} />
-                ))}
-                {result.picks.length > 1 && (
-                  <Link href={`/comparer?ids=${result.picks.map((p) => `${p.model.id}:${p.config.storage_gb}:${p.offer.condition}`).join(",")}&${toParams(answers)}`} className="btn btn-secondary justify-self-start">
-                    Comparer ces {result.picks.length} modèles
-                  </Link>
-                )}
-              </section>
-            )}
-            {result.toVerify.length > 0 && (
-              <section aria-labelledby="averifier" className="grid grid-cols-1 gap-4 min-w-0">
-                <h2 id="averifier" className="display text-2xl sm:text-3xl">
-                  {result.picks.length ? (
-                    <>
-                      Prix sous ton budget · <span className="text-red">frais à vérifier</span>
-                    </>
-                  ) : (
-                    <>
-                      Des offres à vérifier pour ton budget de <span className="text-red">{euros(answers.budget)}</span>
-                    </>
-                  )}
-                </h2>
-                <p className="text-muted max-w-3xl">
-                  Leur prix affiché respecte ton plafond, mais le vendeur ne publie pas tous ses frais (livraison calculée au panier, par exemple). Vérifie le
-                  total chez le vendeur avant d&apos;acheter.
-                </p>
-                <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-4">
-                  {result.toVerify.map((v) => (
-                    <VerifyOfferCard key={v.offer.id} v={v} />
-                  ))}
-                </ul>
-              </section>
-            )}
-            </div>
-          </details>
-        ) : (
+        {result.status === "aucun" && (
           <WhereToLook hasLeads={leads.length > 0 || !!widened} answers={answers} result={result} brandName={(id) => brandNames.get(id) ?? id} q={q} />
         )}
         {(() => {
@@ -222,7 +110,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           );
         })()}
         {!choices.length && !leads.length && <ElsewhereSection catalog={catalog} answers={answers} general={result.status === "ok"} />}
-        <FunnelDetails f={result.funnel} />
         <DataFreshness />
       </div>
     </div>
@@ -230,99 +117,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   );
 }
 
-function VerifyOfferCard({ v }: { v: VerifyCard }) {
-  const thumbs = thumbnails();
-  const capacity = v.config.storage_gb === 0 ? "Capacité à choisir chez le vendeur (prix de départ affiché)" : storageLabel(v.config.storage_gb);
-  return (
-    <li className="min-w-0 bg-panel rounded-3xl hover:border-text/30 transition-colors flex flex-col">
-      <div className="grid grid-cols-[104px_minmax(0,1fr)] max-[380px]:grid-cols-1 gap-4 p-4">
-        <Thumb media={thumbs.get(v.model.id) ?? null} alt={v.model.name} brandId={v.model.brand_id} seed={v.model.id} form={v.model.form_factor} size={104} refurb={v.offer.condition === "reconditionne"} />
-        <div className="min-w-0">
-          <h3 className="font-extrabold text-xl leading-tight">
-            <Link href={`/telephone/${v.model.id}${v.config.storage_gb ? `?go=${v.config.storage_gb}` : ""}`} className="hover:text-red">
-              {v.model.name}
-            </Link>
-          </h3>
-          <p className="text-sm text-muted mt-1">
-            {capacity} · {CONDITION_LABELS[v.offer.condition]} · {v.offer.seller}
-          </p>
-          <div className="mt-2"><PriceTag offer={v.offer} budget={v.shownPrice + v.headroom} size="lg" /></div>
-          <BudgetGauge price={v.shownPrice} budget={v.shownPrice + v.headroom} confirmed={false} />
-        </div>
-      </div>
-      <div className="px-4 pb-4 flex flex-col gap-2 text-sm flex-1">
-        <p>{v.why}</p>
-        {v.toCheck.includes("capacite") && (
-          <p className="text-muted">Prix « à partir de » publié sans capacité : vérifie la capacité correspondant à ce prix chez le vendeur.</p>
-        )}
-        {v.offer.shipping_note && <p className="text-xs text-muted">{v.offer.shipping_note}.</p>}
-        <p className="text-xs text-muted">
-          Source : {sourceLabel((v.offer as { source?: string }).source)} · prix relevé le {dateTimeFr(v.offer.checked_at)}
-          {v.offer.variant_check === "ok" ? " · prix et capacité retrouvés sur la page du vendeur" : ""}
-        </p>
-        <a href={v.offer.url} target="_blank" rel={offerRel()} className="btn btn-ghost mt-auto min-h-[48px] text-sm max-[380px]:whitespace-normal">
-          Vérifier chez {v.offer.seller} <IconExternal /><span className="sr-only"> {v.offer.seller}, nouvel onglet</span>
-        </a>
-      </div>
-    </li>
-  );
-}
-
-const FUNNEL_LABELS: [keyof Funnel, string][] = [
-  ["confirmee", "dans ton budget, frais inclus"],
-  ["a_verifier", "sous ton budget, frais à vérifier"],
-  ["hors_budget", "au-dessus de ton budget"],
-  ["systeme", "écartées : système non choisi"],
-  ["etat", "écartées : état non choisi"],
-  ["stockage", "écartées : stockage insuffisant ou capacité non précisée"],
-  ["esim", "écartées : eSIM non confirmée"],
-  ["net5g", "écartées : 5G non prouvée"],
-  ["marques", "écartées : filtre de marques"],
-  ["perime", `écartées : prix relevé il y a plus de ${OFFER_MAX_AGE_DAYS} jours`],
-  ["indisponible", "écartées : indisponibles ou en rupture"],
-  ["variante", "écartées : prix ou capacité absents de la page vendeur"],
-  ["demo", "écartées : données de démonstration"],
-];
-
-function FunnelDetails({ f }: { f: Funnel }) {
-  return (
-    <details className="bg-panel rounded-3xl">
-      <summary className="cursor-pointer px-4 py-3 min-h-[48px] font-semibold">Comment ces résultats ont été établis ({f.total} offres relevées)</summary>
-      <ul className="px-4 pb-4 grid sm:grid-cols-2 gap-x-6 gap-y-1 text-sm">
-        {FUNNEL_LABELS.filter(([k]) => f[k] > 0).map(([k, l]) => (
-          <li key={k} className="flex justify-between gap-3 border-b border-line py-1">
-            <span className="text-muted">{l}</span>
-            <strong className="tabular-nums">{f[k]}</strong>
-          </li>
-        ))}
-      </ul>
-    </details>
-  );
-}
-
 function DataFreshness() {
-  const syncs = merchantSyncs();
   return (
-    <div className="text-xs text-muted grid gap-1">
-      <p>
-        Offres retenues : en vente, relevées il y a moins de {OFFER_MAX_AGE_DAYS} jours, capacité exacte. « Frais inclus » seulement si tous les frais sont connus.
-        Une cote d&apos;occasion n&apos;est jamais présentée comme une offre. Aucun vendeur ne paie pour son classement (<Link href="/classement" className="underline">critères de classement</Link>).{" "}
-        <Link href="/couverture" className="underline">
-          Sources et méthode
-        </Link>
-        .
-      </p>
-      <p>
-        Derniers relevés réussis :{" "}
-        {syncs.map((x, i) => (
-          <span key={x.source}>
-            {i > 0 && " · "}
-            {x.source} {x.lastOk ? dateTimeFr(x.lastOk) : "aucun relevé réussi"}
-            {x.lastFailed && <span className="text-warn"> (dernière tentative en échec{x.lastOk ? ", relevé précédent conservé" : ""})</span>}
-          </span>
-        ))}
-      </p>
-    </div>
+    <p className="text-xs text-muted">
+      Offres relevées il y a moins de {OFFER_MAX_AGE_DAYS} jours. « Frais inclus » seulement si la capacité est exacte et tous les frais sont connus.
+      Une cote d&apos;occasion n&apos;est jamais une offre. Aucun vendeur ne paie pour son classement.
+      {" "}<Link href="/classement" className="underline">Critères de classement</Link> · <Link href="/couverture" className="underline">Sources et méthode</Link>.
+    </p>
   );
 }
 

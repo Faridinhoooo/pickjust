@@ -492,11 +492,11 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
             )}
             {s.priorities.includes("photo") && <label className="flex items-center gap-3 min-h-[44px] cursor-pointer py-2">
               <input type="checkbox" className="shrink-0 size-4" checked={!!s.preferZoom} onChange={e => set({ preferZoom: e.target.checked })} />
-              Photo · privilégier le zoom optique pour les sujets éloignés
+              Photo · photographier de loin (zoom optique avec un objectif dédié)
             </label>}
             {s.priorities.includes("video") && <label className="flex items-center gap-3 min-h-[44px] cursor-pointer py-2">
               <input type="checkbox" className="shrink-0 size-4" checked={!!s.preferOis} onChange={e => set({ preferOis: e.target.checked })} />
-              Vidéo · privilégier la stabilisation optique pour filmer à main levée
+              Vidéo · filmer avec moins de tremblements (stabilisation optique)
             </label>}
           </fieldset>
         </details>

@@ -1,6 +1,32 @@
 [
   {
     "models": [
+      "apple-iphone-18-pro",
+      "google-pixel-11-pro"
+    ],
+    "topic": "video",
+    "detail": "PhoneArena donne 150 points en vidéo à l’iPhone 18 Pro et 149 au Pixel 11 Pro : écart très faible. Dans son essai à quatre modèles, Tweakers constate des détails proches en journée, mais préfère le rendu de l’iPhone 18 Pro en basse lumière, avec davantage de détails et des expositions plus exploitables. Frandroid apprécie aussi, dans son test individuel de l’iPhone 18 Pro, la stabilité en mouvement et la cohérence des couleurs et de l’exposition entre objectifs.",
+    "advice": "Si tu filmes souvent, notre préférence va à l’iPhone 18 Pro : les scores globaux de PhoneArena sont très proches (150 contre 149), mais Tweakers le trouve plus convaincant en basse lumière. Frandroid souligne aussi sa stabilité en mouvement et ses transitions de couleur et de lumière. Le Pixel 11 Pro reste très bon pour filmer de jour.",
+    "links": [
+      "https://www.phonearena.com/reviews/iphone-18-pro-vs-pixel-11-pro_id8028",
+      "https://tweakers.net/reviews/15322/apple-iphone-18-pro-en-pro-max-review-sterke-update-slechte-koop.html",
+      "https://www.frandroid.com/test/3254233_test-iphone-18-pro"
+    ]
+  },
+  {
+    "models": [
+      "apple-iphone-18-pro-max",
+      "google-pixel-11-pro-xl"
+    ],
+    "topic": "video",
+    "detail": "Dans le duel des deux grands modèles, GSMArena trouve l’iPhone 18 Pro Max meilleur en vidéo de jour aux différents niveaux de zoom. De nuit, il le préfère à partir de 2× ; à 1×, les résultats sont proches.",
+    "advice": "Si tu filmes souvent, notre préférence va à l’iPhone 18 Pro Max : dans son duel avec le Pixel 11 Pro XL, GSMArena le trouve meilleur en vidéo de jour aux différents niveaux de zoom et de nuit à partir de 2×. Avec la caméra principale à 1×, la vidéo de nuit est comparable.",
+    "links": [
+      "https://www.gsmarena.com/iphone_18_pro_max_vs_pixel_11_pro_xl_battery_camera_price_compared-news-75304.php"
+    ]
+  },
+  {
+    "models": [
       "samsung-galaxy-a57-5g",
       "samsung-galaxy-s22-plus"
     ],

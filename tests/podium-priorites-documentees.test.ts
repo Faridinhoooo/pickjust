@@ -25,7 +25,8 @@ it("départage les téléobjectifs publiés des absences et des inconnues, sans 
   expect(topChoices({...a,preferZoom:false},pool,TODAY)[0].model.id).not.toBe("tele1");
   const partial = topChoices(a,[pool[0],pool[2]],TODAY);
   expect(partial.map(x=>x.model.id)).toEqual(["tele1","sans"]);
-  expect(reviewChoices(partial,a,TODAY)[1].cons[0]).toContain("Sans téléobjectif optique");
+  expect(reviewChoices(partial,a,TODAY)[1].cons[0]).toContain("Sans téléobjectif dédié");
+  expect(reviewChoices(partial,a,TODAY)[1].cons[0]).toContain("l’image du capteur principal");
   expect(explainChoices(partial,a,TODAY).items[1].behind).toContain("téléobjectif optique");
   const out = phone("hors-budget",tele,{},501);
   expect(topChoices(a,[pool[0],out],TODAY)[0].model.id).toBe("sans");
