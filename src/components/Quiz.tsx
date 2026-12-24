@@ -210,6 +210,9 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
   const budgetCheck = parseBudget(budgetText);
   const [error, setError] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
+  // Le navigateur peut conserver :focus-visible après une saisie au clavier puis un toucher.
+  // La modality sert seulement au repère du titre, jamais à masquer le focus des commandes.
+  const navigationOrigin = useRef<"keyboard" | "pointer">("keyboard");
   const previousStep = useRef(`${s.mode}:${s.step}`);
   const loaded = useRef(false);
   // Sans budget au départ, on le demande en premier dans une carte bien visible, jusqu'à la première validation.
@@ -249,7 +252,10 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
     previousStep.current = stepIdentity;
     setError("");
     // Safari peut garder le focus sur le même titre et la position de la question précédente.
-    heading.current?.focus({ preventScroll: true });
+    if (heading.current) {
+      heading.current.dataset.focusOrigin = navigationOrigin.current;
+      heading.current.focus({ preventScroll: true });
+    }
     const reset = () => window.scrollTo({ top: 0, behavior: "instant" });
     reset();
     // Recaler après la mise en page et la fermeture éventuelle du clavier iOS.
@@ -373,7 +379,11 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
   const Help = ({ text }: { text: string }) => <span className="block text-muted text-sm mt-0.5">{text}</span>;
 
   return (
-    <div className="pj-quiz pj-quiz-flow mx-auto max-w-3xl px-4 sm:px-6 py-8" data-quiz-mode={s.mode} data-quiz-step={current}>
+    <div className="pj-quiz pj-quiz-flow mx-auto max-w-3xl px-4 sm:px-6 py-8" data-quiz-mode={s.mode} data-quiz-step={current}
+      onPointerDownCapture={() => { navigationOrigin.current = "pointer"; }}
+      onKeyDownCapture={() => { navigationOrigin.current = "keyboard"; if (heading.current) heading.current.dataset.focusOrigin = "keyboard"; }}
+      onClickCapture={e => { if (e.detail === 0) navigationOrigin.current = "keyboard"; }}>
+
       <div className="pj-quiz-mode">
         <p>{s.mode === "quick" ? "Choix rapide" : s.mode === "refine" ? "Affiner ma recherche" : "Parcours complet"}</p>
         {s.mode === "quick" || s.mode === "refine" ? (
@@ -465,7 +475,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       )}
 
       <div key={stepIdentity} className="pj-step">
-      <h1 ref={heading} tabIndex={-1} className="display text-3xl sm:text-5xl mb-2 outline-none">
+      <h1 ref={heading} tabIndex={-1} className="display pj-step-heading text-3xl sm:text-5xl mb-2">
         {TITLES[current]}
       </h1>
       <p className="pj-quiz-hint text-muted mb-6">{HINTS[current]}</p>

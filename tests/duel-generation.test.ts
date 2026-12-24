@@ -21,7 +21,7 @@ it("relie les deux modèles et ne montre qu’une ligne d’autonomie",()=>{
   expect(result.rows[0].lead).toBe(true);
   expect(result.rows[0].body).toContain("prend la relève");
   expect(result.rows.filter(r=>/Autonomie|streaming|Internet/.test(r.title))).toHaveLength(1);
-  expect(result.advice).toMatch(/Successeur du|succède au/);
+  expect(result.advice).not.toMatch(/Successeur du|succède au/);
   expect(summary(a,b,"photo",false).rows.some(r=>r.title==="Une génération d’écart")).toBe(false);
 });
 

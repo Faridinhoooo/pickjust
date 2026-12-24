@@ -1,6 +1,7 @@
 import { estimate } from "./duelInference";
+import { sameBatteryProtocol } from "./batteryProtocol";
 import comparisons from "../../data/sources/duel-comparatifs.json";
-import { transition, advantage, lineage, rangeGap, era, eraNote } from "./duelContext";
+import { advantage, lineage, rangeGap } from "./duelContext";
 import { launchPosition } from "./phonePresentation";
 import { elide } from "./elide";
 export { elide };
@@ -258,14 +259,17 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
   if(measured){
     rows[4].body=[capacity,euInfo,"Aucun essai d’endurance commun de même protocole n’est renseigné dans ce comparatif ; les essais individuels restent utiles pour se faire une idée."].filter(Boolean).join(" ");
   }
-  const streaming=!!(a.evidence?.endurance && b.evidence?.endurance);
+  const streaming=sameBatteryProtocol(a.evidence?.endurance,b.evidence?.endurance);
   const baTest=streaming?a.evidence?.endurance:a.evidence?.playback, bbTest=streaming?b.evidence?.endurance:b.evidence?.playback;
   // Phrases courtes reprises dans la ligne « Autonomie » de la vue d’ensemble.
   const batteryLines:{side:Side;text:string}[]=[];
+  const batteryMeasures=new Map<string,[number,number]>();
   const time=(m:number)=>m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padStart(2,"0"):"");
-  if(baTest && bbTest && baTest.source===bbTest.source){
+  if(baTest && bbTest && sameBatteryProtocol(baTest,bbTest)){
     for(const usage of ["video","web"] as const){
       const x=baTest[usage],y=bbTest[usage], gap=Math.abs(x-y);
+      if(!Number.isFinite(x)||!Number.isFinite(y)||x<=0||y<=0) continue;
+      batteryMeasures.set("battery_"+usage,[x,y]);
       const side=ahead(x,y,Math.max(20,Math.max(x,y)*0.05));
       const title=usage==="web"?"Navigation sur Internet":streaming?"Vidéos en streaming":"Vidéos téléchargées";
       const scene=usage==="web"?"En naviguant sur Internet sans interruption":streaming?"En regardant des vidéos en streaming sans interruption":"En regardant des vidéos téléchargées sans interruption";
@@ -278,9 +282,10 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     }
     if(!measured) rows[4].body="";
   }
-  if(streaming && a.evidence?.playback && b.evidence?.playback){
+  if(streaming && a.evidence?.playback && b.evidence?.playback && sameBatteryProtocol(a.evidence.playback,b.evidence.playback)){
     const x=a.evidence.playback.video,y=b.evidence.playback.video;
     const side=ahead(x,y,Math.max(20,Math.max(x,y)*0.05));
+    batteryMeasures.set("offline",[x,y]);
     const body="Pour un film téléchargé, Notebookcheck mesure environ "+Math.round(x/60)+" h sur le "+a.name+" et "+Math.round(y/60)+" h sur le "+b.name+".";
     rows.push({key:"offline",title:"Films téléchargés",side,benefit:"les films téléchargés",body});
   }
@@ -574,13 +579,11 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     if(leap) leaped=true;
     for(const [index,field] of [[0,"photo"],[1,"video"]] as const){
       const row=rows[index];
-      if(row.side) continue;
+      const why=evolution[field];
+      if(row.side || !why.length) continue;
       row.side=family.newer; progressed.add(row.key);
       row.benefit=index===0?"la photo":"la vidéo";
-      const why=evolution[field];
-      const lead=why.length
-        ? (leap ? "Avec "+family.years+" ans d’écart, le "+N.name+" progresse nettement : il a "+joinList(why)+"." : (family.steps>1?"Avec "+family.steps+" générations d’écart, le ":"Génération suivante oblige, le ")+N.name+" progresse un peu : il a "+joinList(why)+". Aucun test ne mesure encore l’écart, qui ne devrait pas être flagrant.")
-        : (leap ? "Avec "+family.years+" ans d’écart, le "+N.name+" progresse, même si aucun test ne mesure encore l’écart." : (family.steps>1?"Avec "+family.steps+" générations d’écart, le ":"Génération suivante oblige, le ")+N.name+" progresse un peu, sans que l’écart soit flagrant. Aucun test ne le mesure encore.");
+      const lead="Le "+N.name+" a "+joinList(why)+". Cet équipement peut améliorer les résultats, mais aucun test commun ne mesure encore l’écart.";
       row.body=[lead,...row.body.split("\n").filter(l=>l.includes(" — "))].join("\n");
     }
     if (progressed.size) strengths[family.newer].push({key:"photo",phrase:"a probablement progressé "+(progressed.size===2?"en photo et en vidéo":progressed.has("photo")?"en photo":"en vidéo")});
@@ -673,7 +676,6 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     if(wins("photo",high)) subjects.push(benchmarkA && benchmarkB?"la photo avec l’objectif principal":"la photo");
     if(wins("video",high)) subjects.push(rows.find(r=>r.key==="video")?.title==="Fluidité en 4K"?"la fluidité des vidéos en 4K":"la vidéo");
     if(wins("zoom",high) && reach) subjects.push("le zoom optique "+reach.toLocaleString("fr-FR")+"×");
-    const intro=transition(posA,posB,change);
     if(subjects.length && wins("power",high)){
       const benefits=subjects.length===1?subjects[0]:subjects.slice(0,-1).join(", ")+" et "+subjects.at(-1);
       const chip=str((high==="a"?a:b).specs.chip)?.replace(/ \(.*$/,"");
@@ -686,8 +688,8 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
       const subject=(change && low==="a"?"Ton ":"Le ")+lower;
       const tail=keep.length?subject+" garde "+keep.join(" et ")+"."
         :ra && ra===rb && ra>=90?"Les deux écrans montent à "+ra+" Hz. Pour faire défiler tes messages, le changement sera moins visible.":"";
-      advice=[intro,(change && high==="a"?"Ton ":"Le ")+upper+" prend l’avantage pour "+benefits+".",speed,tail].filter(Boolean).join(" ");
-    } else if(change && intro) advice=intro+" "+advice;
+      advice=[(change && high==="a"?"Ton ":"Le ")+upper+" prend l’avantage pour "+benefits+".",speed,tail].filter(Boolean).join(" ");
+    }
   }
   // Vue Photo ou Vidéo : la note globale, puis ce que les tests DXOMARK disent de chaque point, téléphone par téléphone.
   // Vues ciblées (zoom, ultra grand-angle, vidéo au quotidien…) : la ligne DXOMARK correspondante remplace les autres bancs.
@@ -736,6 +738,18 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     return "En "+field+", on donne "+(gap>=20?"un net avantage":gap>=10?"l’avantage":"un léger avantage")+" au "+better(side)+" ("+(side==="a"?x:y)+" contre "+(side==="a"?y:x)+" chez DXOMARK)"+(why.length?", surtout "+listOf(why.slice(0,2)):"")+"."+(back.length?" Le "+better(lose)+" reprend l’avantage "+listOf(back)+".":"");
   }
   function labelFor(key:string,side:Side){
+    if(key==="autonomie" || key.startsWith("battery_") || key==="offline"){
+      const values=batteryMeasures.get(key);
+      if(values) return !side?"Très proches":advantage(true,Math.abs(values[0]-values[1])/Math.min(...values),0,0.15,0.30);
+      if(key==="autonomie" && batteryLines.length){
+        if(batteryTheme) return "Données complémentaires";
+        if(!side) return batteryLines.some(l=>l.side)?"Selon l’usage":"Très proches";
+        const ratios=[...batteryMeasures.values()].map(([x,y])=>Math.abs(x-y)/Math.min(x,y));
+        return advantage(true,Math.min(...ratios),0,0.15,0.30);
+      }
+      if(key==="autonomie" && measured) return !side?"Très proches":advantage(true,Math.abs(ha-hb)/Math.min(ha,hb),0,0.15,0.30);
+      return baTest || bbTest || a.evidence?.endurance || b.evidence?.endurance || a.evidence?.playback || b.evidence?.playback || a.editorial || b.editorial || autonomy.body ? "Tests différents" : "Données insuffisantes";
+    }
     const win=!!side;
     if (inferred.has(key)) return "Avantage probable";
     if (slight.has(key)) return "Légère avance";
@@ -850,7 +864,14 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
       (id === a.id ? ba : bb) === note.capacities?.[i]))
   );
   const battery = shown.find(r => r.key === "autonomie");
-  if (battery && !batteryLines.length && headToHead.some(n => n.topic === "autonomie")) {
+  const directBattery = !batteryLines.length ? headToHead.find(n => n.topic==="autonomie" && "minutes" in n && n.minutes?.length===2) : undefined;
+  if (battery && directBattery?.minutes) {
+    const [x,y]=[a,b].map(p=>directBattery.minutes![directBattery.models.indexOf(p.id)]);
+    batteryMeasures.set("autonomie",[x,y]);
+    battery.side=ahead(x,y,Math.max(20,Math.max(x,y)*0.05));
+    battery.body=directBattery.detail;
+  }
+  if (battery && !directBattery && !batteryLines.length && headToHead.some(n => n.topic === "autonomie")) {
     battery.body = [capacity, euInfo].filter(Boolean).join(" ");
     if (focusKey === "autonomie") advice = "Pour choisir en usage quotidien, privilégie les observations des testeurs. Les mesures comparables ci-dessous situent les deux téléphones dans un scénario précis, sans garantir une durée réelle.";
   }
@@ -952,7 +973,7 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
       advice="Le "+better(first)+" t’apporte "+joinList(g1.slice(0,4))+"."+chipSentence(first)
         +(g2.length?" Le "+better(second)+" garde "+joinList(g2.slice(0,2))+".":" Le "+better(second)+" n’a pas d’avantage net en face.");
     } else if(capable){
-      advice="Ce sont deux téléphones qui photographient et filment "+capable+". D’après les éléments comparables retenus ici, aucun avantage net ne ressort dans l’ensemble : choisis selon ton usage, le prix et le design.";
+      advice="Les éléments comparables disponibles ne donnent pas d’avantage net dans l’ensemble. Choisis selon ton usage, le prix et le format.";
     }
     // Photo et vidéo à égalité entre deux bons téléphones : le dire plutôt que de laisser un blanc.
     if(capable && !family) for(const row of shown){
@@ -989,14 +1010,14 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
       const note=evolution.regression
         ? "Fait rare, le "+recent+" fait des concessions ("+joinList(evolution.down.map(d=>d.replace(/ \(.*\)$/,"")))+"). Ne compte pas sur un progrès en "+(field==="video"?"vidéo":"photo")+" par rapport au "+previous+"."
         : lead===newer
-          ? "Le "+recent+" garde une petite avance, logique pour "+(family.steps>1?"un modèle plus récent":"la génération suivante")+(why.length?" : il a "+joinList(why):"")+". L’écart reste difficile à voir à l’œil nu."
+          ? "Le "+recent+" obtient une note légèrement supérieure"+(why.length?" ; il a "+joinList(why):"")+". Le test ne mesure pas à lui seul la différence à l’usage."
           : lead===older && !close
             ? "Dans ce test, le "+previous+" fait un peu mieux"+(why.length?", même si le "+recent+" a "+joinList(why):"")+"."
           : why.length
-            ? "Le "+recent+" garde quand même une légère avance : il a "+joinList(why)+". La différence se voit peu à l’œil nu."
-            : "Comme souvent d’une génération à l’autre, le "+recent+" garde une légère avance, difficile à voir à l’œil nu.";
+            ? "Le "+recent+" a "+joinList(why)+". L’effet réel sur les images reste à vérifier par un test commun."
+            : "Les éléments disponibles ne montrent pas de différence nette.";
       // Même lignée, sans concession : à résultats proches, le plus récent garde la légère avance.
-      if(!evolution.regression && !row.side && (lead!==older || close) && !(row.key==="video"?video.side:photo.side)){ row.side=newer; progressed.add(row.key); }
+      if(!evolution.regression && (why.length>0 || lead===newer) && !row.side && (lead!==older || close) && !(row.key==="video"?video.side:photo.side)){ row.side=newer; progressed.add(row.key); }
       const lines=row.body.split("\n").filter(Boolean);
       // Ne jamais coller la phrase à un avis attribué à un testeur.
       row.body=(lines.length && !lines[0].includes(" — ") ? [lines[0]+" "+note,...lines.slice(1)] : [note,...lines]).join("\n");
@@ -1013,81 +1034,14 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
       const intro=skipped
         ? "Le "+recent+" n’est pas le successeur direct du "+previous+" : entre les deux, il y a eu "+joinList(middle.map(n=>"le "+n))+". Il arrive "+(family.steps===2?"deux":family.steps===3?"trois":String(family.steps))+" générations plus tard"+(gap?", "+gap+" après":"")+"."
         : "Le "+recent+" prend la relève du "+previous+(gap?", sorti "+gap+" plus tôt dans la même gamme":" dans la même gamme")+".";
-      const body=retreat
-        ? intro+" Fait rare, le modèle le plus récent fait des concessions"+(evolution.down.length?" : "+joinList(evolution.down):" : "+joinList(down))+". Ce n’est pas une simple mise à jour, la marque a fait d’autres choix."
-        : intro+((family.years??0)>=3?" En "+family.years+" ans, il progresse nettement":skipped?" Les progrès s’additionnent d’une génération à l’autre, mais restent souvent mesurés":" Comme souvent d’une génération à l’autre, il progresse par petites touches")+(up.length?" : "+joinList(up):"")+"."
-          +(down.length?" Le "+previous+" garde l’avantage sur ce point : "+joinList(down)+".":"")
-          +((family.years??0)>=3?"":" Au quotidien, beaucoup de ces écarts se voient peu à l’œil nu.");
-      const own="Le "+recent+" ";
-      advice=retreat?"Plus récent, le "+recent+" n’est pas meilleur partout que le "+previous+". "+advice
-        :skipped?(advice.startsWith(own)?(family.steps===2?"Deux":"Plusieurs")+" générations après le "+previous+", le "+recent+" "+advice.slice(own.length):"Le "+recent+" arrive "+(family.steps===2?"deux":"plusieurs")+" générations après le "+previous+". "+advice)
-        :advice.startsWith(own)?"Successeur du "+previous+", le "+recent+" "+advice.slice(own.length)
-        :"Le "+recent+" succède au "+previous+". "+advice;
+      const body=intro+(evolution.down.length?" Le modèle le plus récent fait des concessions : "+joinList(evolution.down)+".":"");
       shown.unshift({key:"generation",title:retreat?"Un successeur en retrait":skipped?(family.steps===2?"Deux":family.steps===3?"Trois":family.steps)+" générations d’écart":family.years && family.years>1?family.years+" ans d’écart dans la même gamme":"Une génération d’écart",side:null,benefit:"",body});
     }
-  }
-  if(!family && focusKey==="general" && posA.rank!==undefined && posB.rank!==undefined && posA.rank!==posB.rank){
-    const high:"a"|"b"=posA.rank>posB.rank?"a":"b";
-    const PH=high==="a"?posA:posB, PL=high==="a"?posB:posA;
-    const H=better(high), L=better(high==="a"?"b":"a");
-    const level=(p:typeof PH)=>(p.top?"la version la plus haut de gamme de sa famille":p.tier===0?"un modèle d’entrée de gamme":"un "+p.label.toLowerCase())+(p.year?" ("+p.year+")":"");
-    const age=PH.year!==null && PL.year!==null ? PL.year-PH.year : 0;
-    const spread=range ?? rangeGap(posA,posB,brandOf(a.id)===brandOf(b.id));
-    const body=spread
-      ? (spread.gap<1
-        ? "Le "+H+" est le modèle le plus haut placé de cette famille"+(PH.year?" en "+PH.year:"")+" : équipement photo plus complet et finitions plus soignées."
-        : "Le "+H+" est "+level(PH)+", le "+L+" "+level(PL)+". "+(spread.gap>=2
-          ? "Ils ne jouent pas dans la même catégorie : appareil photo, écran, puissance et finitions sont d’un autre niveau sur le "+H+", même sans test qui les compare directement."
-          : "Le "+L+" fait des concessions pour coûter moins cher : appareil photo plus simple, finitions plus modestes ou puce moins puissante."))
-      : age>0
-        ? "Le "+H+" était "+level(PH)+", mais le "+L+" est sorti "+age+" an"+(age>1?"s":"")+" plus tard. Le temps a réduit l’écart : fie-toi surtout aux mesures ci-dessous."
-        : "";
-    if(body) shown.unshift({key:"generation",title:spread && spread.gap<1?"Même famille, version supérieure":"Pas la même gamme",side:null,benefit:"",body});
-    if(spread && spread.gap>=1 && !/même gamme/.test(advice))
-      advice=advice.startsWith("Le "+H+" t’apporte ") ? "Une gamme au-dessus, le "+H+" "+advice.slice(("Le "+H+" ").length) : "Le "+H+" joue dans une gamme au-dessus. "+advice;
   }
   if(family && evolution && !evolution.regression && (focusKey==="video" || focusKey==="photo") && /pas d’avantage clair/.test(advice)
      && shown.some(r=>progressed.has(r.key) && r.side===family.newer)){
     const aspect=focusKey==="video"?"en vidéo":"en photo";
-    advice="Le "+better(family.newer)+" garde une légère avance "+aspect+", comme souvent d’une génération à l’autre. Au quotidien, l’écart se voit peu.";
-  }
-  // Resituer un ancien modèle dans son année : ses tests le comparaient aux téléphones de l’époque.
-  for(const [p,other] of [[a,b],[b,a]] as const){
-    const pLaunch=launchPosition(p.id,p.release,p.editorial?.summary);
-    const e=era(p.id,p.release,new Date(),pLaunch.tier), o=launchPosition(other.id,other.release,other.editorial?.summary);
-    if(!e || o.year===null || o.year-e.year!<2) continue;
-    const excellent=e.top || p.reviews.photo?.verdict==="tres_bon" || p.reviews.video?.verdict==="tres_bon";
-    for(const row of shown){
-      const aspect=row.key==="video"?"video":"photo";
-      if(!["photo","mainPhoto","video"].includes(row.key) || !(row.body.includes(p.name) || p.reviews[aspect])) continue;
-      const critic=row.body.includes(other.name+" — ") && (family || o.tier!==undefined && o.tier>=e.tier!);
-      row.body+=critic
-        ? "\nChaque test juge un téléphone face aux modèles de son époque : ceux du "+p.name+" datent de "+e.year+". Les réserves sur le "+other.name+" sont formulées face aux meilleurs de "+o.year+" ; sur ces points, le "+p.name+", plus ancien, ne fait en général pas mieux."
-        : "\nLes avis sur le "+p.name+" datent de sa sortie, en "+e.year+".";
-    }
-    if(focusKey==="general"){
-      const note=eraNote(p.name,e,"en photo et en vidéo",excellent);
-      const lead=shown.find(r=>r.key==="generation");
-      if(lead) lead.body+=" "+note;
-      // Plus récent ne veut pas dire meilleur : un modèle d’une gamme en dessous ne « répond » pas aux exigences d’un haut de gamme.
-      const below=o.tier!==undefined && e.tier!==undefined && o.tier<e.tier;
-      const kind=(t:number|undefined)=>t===undefined?"":["un modèle d’entrée de gamme","un milieu de gamme","un milieu de gamme supérieur","un haut de gamme"][t];
-      // « Exigences plus élevées » : seulement pour un haut de gamme de l’année ; sinon, on dit simplement ce qu’il est.
-      const flagship=o.tier===3;
-      const today=below
-        ?" Le "+other.name+", sorti en "+o.year+", est plus récent, mais c’est "+kind(o.tier)+"."
-        :flagship?" Le "+other.name+", haut de gamme sorti en "+o.year+", répond aux exigences d’aujourd’hui."
-        :o.tier!==undefined?" Le "+other.name+" est "+kind(o.tier)+" sorti en "+o.year+".":" Le "+other.name+" est sorti en "+o.year+".";
-      if(!lead) shown.unshift({key:"generation",title:"Deux époques",side:null,benefit:"",body:note+today});
-      const then=e.tier===3
-        ? " Le "+p.name+" était l’un des haut de gamme phares de "+e.year+" et reste un très bon téléphone aujourd’hui."
-        : " Le "+p.name+" était "+kind(e.tier)+" de "+e.year+".";
-      advice+=then+(below
-        ? " Le "+other.name+" est plus récent, mais c’est "+kind(o.tier)+" de "+o.year+" : sa date de sortie ne compense pas l’écart de gamme."
-        : flagship ? " Le "+other.name+", haut de gamme de "+o.year+", répond aux exigences plus élevées de son année."
-        : o.tier!==undefined ? " Le "+other.name+" est "+kind(o.tier)+" de "+o.year+" : plus récent, il profite des progrès de sa gamme."
-        : " Le "+other.name+" est sorti en "+o.year+".");
-    }
+    advice="Le "+better(family.newer)+" présente des améliorations annoncées "+aspect+". Le gain réel reste à vérifier dans un essai commun.";
   }
   if (focus?.side && (inferred.has(focusKey) || slight.has(focusKey))) {
     advice="En "+(focusKey==="video"?"vidéo":"photo")+", "+(slight.has(focusKey)?"les résultats sont proches. Légère préférence pour le ":"avantage probable pour le ")+better(focus.side)+".";
@@ -1098,11 +1052,15 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     && !(labA && labB && Math.abs(labA[1]-labB[1])>4)
     ? headToHead.find(note => note.topic === "video" && "advice" in note)?.advice : undefined;
   if (directVideoAdvice) advice = directVideoAdvice;
+  const directGames=headToHead.find(n=>n.topic==="jeux");
+  if(focusKey==="jeux" && directGames?.advice) advice=directGames.advice;
+  if(focusKey==="autonomie" && directBattery?.advice) advice=directBattery.advice;
+  if(focusKey==="general" && !change && directBattery && directGames?.overviewAdvice) advice=directGames.overviewAdvice;
   return {
     headToHead,
     gains: gainOut,
     filtered: focusKey!=="general" && topic.length>0,
-    rows: shown.map(({ title, side, body, key }) => ({ key, basis: key==="autonomie" && measured && !batteryLines.length ? "eprel" : undefined, lead: key==="generation" || key==="lecture", label: (key==="mainPhoto" && mainA===mainB && (wideSide || zoomSide)) || key==="photo" && closePhoto && (wideSide || zoomSide) && !side ? "" : labelFor(key,side), title, win: side === "a" ? a.name : side === "b" ? b.name : "", body: elide(body) })),
+    rows: shown.map(({ title, side, body, key }) => ({ key, basis: key==="autonomie" && directBattery ? "direct" : key==="autonomie" && measured && !batteryLines.length ? "eprel" : undefined, links:key==="autonomie" && directBattery ? directBattery.links : undefined, lead: key==="generation" || key==="lecture", label: (key==="mainPhoto" && mainA===mainB && (wideSide || zoomSide)) || key==="photo" && closePhoto && (wideSide || zoomSide) && !side ? "" : labelFor(key,side), title, win: side === "a" ? a.name : side === "b" ? b.name : "", body: elide(body) })),
     advice: elide(advice.trim()),
   };
 }

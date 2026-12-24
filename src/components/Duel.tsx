@@ -7,7 +7,7 @@ import type { Visual } from "@/lib/visual";
 import { PhoneVisual } from "./PhoneVisual";
 import { Upgrade } from "./Upgrade";
 import { elide } from "@/lib/elide";
-import { buyerPoints, duelBuyerScope, priorityContext, rangeContext, secondaryComparison, videoEditorialPreference, type EditorialReview } from "@/lib/buyerBrief";
+import { buyerPoints, duelBuyerScope, priorityContext, secondaryComparison, videoEditorialPreference, type EditorialReview } from "@/lib/buyerBrief";
 import { autonomyReading } from "@/lib/autonomyReading";
 import { photoLanguage } from "@/lib/photo-language";
 import type { SizePref } from "@/lib/size";
@@ -30,7 +30,6 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
   const camera = focus==="photo" || focus==="video" || focus==="colors" ? focus : null;
   const result = summary(a,b,focus,change);
   const {overview,questionnaire,order,format}=duelBuyerScope(focus,priorities,size);
-  const contextLine=overview?rangeContext(a,b):"";
   const secondary=overview?(secondaryComparison(a,b,order[1],format) || secondaryComparison(a,b,undefined,format)):"";
   const dxA=a.evidence?.rendu?.scores.video,dxB=b.evidence?.rendu?.scores.video;
   const labA=a.evidence?.scores?.[1],labB=b.evidence?.scores?.[1];
@@ -39,7 +38,7 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
   const expertPreference=decisiveVideo?null:videoEditorialPreference(a,b,focus);
   const advice=expertPreference??(focus==="jeux"&&result.advice==="Sur ce point, les données disponibles ne donnent pas d’avantage clair à l’un des deux téléphones."?"Les données disponibles ne permettent pas de chiffrer l’écart de performances en jeu. Les avis ci-dessous situent chacun dans son usage.":result.advice);
   const hasBatteryRow=result.rows.some(r=>r.key==="autonomie");
-  const notes=[a,b].map(p=>({p,points:buyerPoints(p,order,format,{fallbackProfile:overview}).filter(point=>!(hasBatteryRow && focus==="autonomie" && point.label==="Autonomie"))})).filter(item=>item.points.length>0);
+  const notes=[a,b].map(p=>({p,points:buyerPoints(p,order,format,{fallbackProfile:overview}).filter(point=>!(hasBatteryRow && point.label==="Autonomie"))})).filter(item=>item.points.length>0);
   const sources = [a,b].map(phone=>Array.from(new Map(Object.values(phone.reviews).flatMap(r=>r.sources).map(s=>[s.url,s.source]))));
   const prominent=(r:typeof result.rows[number])=>r.lead?3:r.title==="Portée du zoom" && r.win?2:Number(!!r.win && r.title!=="Prise en main");
   const displayed=result.filtered ? result.rows : [...result.rows].sort((x,y)=>prominent(y)-prominent(x));
@@ -59,7 +58,7 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
     const winner=row.win===a.name ? a : row.win===b.name ? b : null;
     const close = !winner && row.label === "Très proches";
     const level=close ? 0 : LEVELS[row.label] ?? 1;
-    const batteryNotes=row.key==="autonomie"?[a,b].flatMap(p=>{const note=buyerPoints(p,["autonomie"]).find(n=>n.label==="Autonomie");return note&&p.editorial?[{p,reading:autonomyReading(note.text),sources:p.editorial.sources}]:[]}):[];
+    const batteryNotes=row.key==="autonomie"?[a,b].flatMap(p=>{const note=p.editorial?.sections.find(n=>n.label==="Autonomie");return note&&p.editorial?[{p,reading:autonomyReading(note.text),sources:p.editorial.sources}]:[]}):[];
     return <article key={row.title} className="pj-criterion" data-win={winner ? "" : undefined} style={winner ? {"--win":color(winner)} as CSSProperties : undefined}>
       <div className="pj-criterion-heading">
         <h3>{row.title}</h3>
@@ -68,23 +67,24 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
       </div>
       {winner && row.label==="Avantage probable" && <span className="pj-level">{row.label}</span>}
       {row.basis==="eprel" && <p className="text-xs text-muted mb-1">Comparaison selon l’étiquette énergie européenne</p>}
-      {(close || (winner && row.label!=="Avantage probable")) && row.basis!=="eprel" && <div className="pj-gap" data-gap={close ? "proche" : "avantage"} role="img" aria-label={close ? "Résultats très proches, aucun avantage net" : "Écart "+GAPS[level-1].toLowerCase()+" en faveur du "+winner!.name}>
+      {(close || (winner && row.label!=="Avantage probable")) && <div className="pj-gap" data-gap={close ? "proche" : "avantage"} role="img" aria-label={close ? "Résultats très proches, aucun avantage net" : "Écart "+GAPS[level-1].toLowerCase()+" en faveur du "+winner!.name}>
         <span className="pj-gap-title" aria-hidden>Écart</span>
         {GAPS.map((g,i)=><span key={g} className={i<level?"on":""} aria-hidden><i/>{g}</span>)}
       </div>}
+      {text && (row.basis==="eprel" && batteryNotes.length ? <details className="mt-2 text-sm text-muted"><summary className="cursor-pointer min-h-8 font-medium">Mesure européenne et capacité des batteries</summary><p className="whitespace-pre-line">{text}</p></details> : <p className="whitespace-pre-line">{text}</p>)}
+      {!!row.links?.length && <div className="flex flex-wrap gap-x-3 text-xs text-muted">{row.links.map(link=><a key={link} href={link} className="underline min-h-11 inline-flex items-center">{new URL(link).hostname.replace(/^www\./,"")}</a>)}</div>}
       {batteryNotes.length>0 && <div className="mt-3 space-y-3 text-sm">
         <p className="font-semibold">Au quotidien, selon les essais disponibles</p>
-        {batteryNotes.map(({p,reading,sources})=><div key={p.id} className="leading-relaxed">
-          <p className="font-semibold">{p.name}</p>
-          {reading.practical.length ? <p>{reading.practical.join(" ")}</p> : <p className="text-muted">Pas de durée quotidienne chiffrée et isolée dans cet avis.</p>}
-          {reading.observations.length>0 && <p>{reading.observations.join(" ")}</p>}
-          {(p.condition==="reconditionne"||p.condition==="occasion") && <p className="text-xs text-muted mt-1">Pour un appareil reconditionné ou d’occasion, vérifie la capacité restante de sa batterie.</p>}
-          {reading.supplemental.length>0 && <details className="mt-1 text-muted"><summary className="cursor-pointer min-h-8">Autres mesures, recharge et limites</summary><p>{reading.supplemental.join(" ")}</p></details>}
-          <details className="text-xs text-muted"><summary className="cursor-pointer min-h-8">Sources de l’avis</summary><div className="flex flex-wrap gap-x-3">{sources.map(source=><a key={source.url} href={source.url} className="min-h-11 inline-flex items-center underline">{source.name}</a>)}<a href={p.href+"#avis-autonomie"} className="min-h-11 inline-flex items-center underline">Avis complet</a></div></details>
-        </div>)}
-        <p className="text-xs text-muted">Les protocoles, variantes et conditions peuvent différer. Ces observations ne constituent pas un duel direct.</p>
+        <div className="grid gap-3 sm:grid-cols-2">{batteryNotes.map(({p,reading,sources})=>{
+          const all=[...reading.practical,...reading.observations,...reading.supplemental];
+          return <div key={p.id} className="min-w-0 rounded-xl border border-line p-3 leading-relaxed" style={{background:"var(--panel-2)",borderLeftColor:color(p),borderLeftWidth:3}}>
+            <p className="font-semibold"><span aria-hidden className="pj-dot inline-block mr-2" style={{background:color(p)}}/>{p.name}</p>
+            {all[0] && <p>{all[0]}</p>}
+            <details className="mt-1 text-xs text-muted"><summary className="cursor-pointer min-h-8">Détails et sources</summary>{all.length>1&&<p>{all.slice(1).join(" ")}</p>}<div className="flex flex-wrap gap-x-3">{sources.map(source=><a key={source.url} href={source.url} className="min-h-11 inline-flex items-center underline">{source.name}</a>)}<a href={p.href+"#avis-autonomie"} className="min-h-11 inline-flex items-center underline">Avis complet</a></div></details>
+          </div>;
+        })}</div>
+        <p className="text-xs text-muted">Ces observations ne constituent pas un duel direct.{[a,b].some(p=>p.condition==="reconditionne"||p.condition==="occasion")?" Vérifie l’état de la batterie de l’exemplaire vendu.":""}</p>
       </div>}
-      {text && (row.basis==="eprel" && batteryNotes.length ? <details className="mt-2 text-sm text-muted"><summary className="cursor-pointer min-h-8 font-medium">Mesure européenne et capacité des batteries</summary><p className="whitespace-pre-line">{text}</p></details> : <p className="whitespace-pre-line">{text}</p>)}
       {voices.length>0 && <ul className="pj-voices">{voices.map((v,i)=><li key={v.p.id+i}><span className="pj-dot" aria-hidden style={{background:color(v.p)}}/><span><b>{v.p.name}</b> · {v.text}</span></li>)}</ul>}
     </article>;
   };
@@ -99,7 +99,7 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
           <PhoneVisual visual={p.visual} alt={p.name} stage showcase eager className="mx-auto w-2/3 max-w-32 aspect-[100/136] my-2"/>
           {p.name}
         </a>
-        <span className="block text-sm text-muted">{[launchRangeLabel(p.id,p.editorial?.summary),p.release?.slice(0,4)].filter(Boolean).join(" · ")}</span>
+        <span className="block text-sm text-muted">{[launchRangeLabel(p.id,p.editorial?.summary),p.release?.slice(0,4) && !p.name.includes(p.release.slice(0,4)) ? p.release.slice(0,4) : ""].filter(Boolean).join(" · ")}</span>
         {!change && <button className="text-sm underline min-h-11" onClick={()=>own(p.id)} aria-label={elide("Je possède le "+p.name)}>C’est le mien</button>}
       </div>)}
       {change && <button className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-panel rounded-full border border-line min-h-11 min-w-11 px-2" onClick={()=>own(b.id)} aria-label="Inverser les téléphones">⇄ <span className="hidden sm:inline">Inverser</span></button>}
@@ -117,7 +117,7 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
           <h3 className="font-bold">Les deux modèles face à face</h3>
           {result.headToHead.filter(note=>note.topic!=="autonomie").map(note => (
             <div key={note.topic} className="text-sm leading-relaxed">
-              <strong>{{ photo: "Photo", zoom: "Zoom", portrait: "Portrait", autonomie: "Autonomie", video: "Vidéo" }[note.topic]} · </strong>
+              <strong>{{ photo: "Photo", zoom: "Zoom", portrait: "Portrait", autonomie: "Autonomie", video: "Vidéo", jeux:"Jeux" }[note.topic]} · </strong>
               {note.detail}
               <div className="flex flex-wrap gap-x-4">
                 {note.links.map((link, index) => (
@@ -133,8 +133,7 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
       <div className="pj-advice rounded-xl p-4" data-buyer-advice="true">
         <h3 className="font-bold"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>L’avis GuidePhone</h3>
         {questionnaire && <p className="mt-2 text-sm font-medium">{priorityContext(order,format)}</p>}
-        {contextLine && <p className="mt-2">{elide(contextLine)}</p>}
-        {!contextLine || !advice.startsWith("Le ") || !advice.includes("gamme au-dessus") ? <p className="mt-2">{advice}</p> : <p className="mt-2">{advice.replace(/^[^.]+joue dans une gamme au-dessus\.\s*/,"")}</p>}
+        <p className="mt-2">{advice}</p>
         {secondary && <p className="mt-2">{elide(secondary)}</p>}
         {notes.length>0 && <div className="grid gap-3 mt-4 sm:grid-cols-2" aria-label="Les avis GuidePhone selon ton usage">
           {notes.map(({p,points})=><div key={p.id} className="min-w-0 border border-line rounded-xl p-3 bg-panel">
@@ -146,7 +145,7 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
       </div>
       {cameraHint && <p className="text-sm text-muted leading-relaxed mt-3" data-photo-language="true">{cameraHint}</p>}
       {visibleRows.map(renderRow)}
-      {result.headToHead.some(note=>note.topic==="autonomie") && <details className="mt-3 text-sm text-muted"><summary className="cursor-pointer min-h-11 font-medium">Mesures d’autonomie comparables</summary>{result.headToHead.filter(note=>note.topic==="autonomie").map((note,i)=><div key={i} className="mt-2 leading-relaxed"><p>{note.detail}</p><div className="flex flex-wrap gap-x-3">{note.links.map((link,index)=><a key={link} href={link} className="underline min-h-11 inline-flex items-center">{new URL(link).hostname.replace(/^www\./, "")} {note.links.length>1 ? `(${index+1})` : ""}</a>)}</div></div>)}</details>}
+      {result.headToHead.some(note=>note.topic==="autonomie" && !note.minutes) && <details className="mt-3 text-sm text-muted"><summary className="cursor-pointer min-h-11 font-medium">Mesures d’autonomie comparables</summary>{result.headToHead.filter(note=>note.topic==="autonomie" && !note.minutes).map((note,i)=><div key={i} className="mt-2 leading-relaxed"><p>{note.detail}</p><div className="flex flex-wrap gap-x-3">{note.links.map((link,index)=><a key={link} href={link} className="underline min-h-11 inline-flex items-center">{new URL(link).hostname.replace(/^www\./, "")} {note.links.length>1 ? `(${index+1})` : ""}</a>)}</div></div>)}</details>}
     </div>
     {camera && <details key={camera} className="mt-4">
       <summary className="cursor-pointer font-semibold">Voir les tests {camera==="photo"?"photo":camera==="video"?"vidéo":"sur les couleurs"} en détail</summary>
@@ -166,7 +165,7 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
       </div>)}
       {[a,b].some(p=>p.id==="xiaomi-17-ultra") && <a className="underline block" href="https://www.mi.com/fr/product/xiaomi-17-ultra/specs/">Xiaomi France · capteur principal de type 1 pouce</a>}
       <p>Un téléobjectif rapproche le sujet grâce à un objectif dédié. Entre deux niveaux de zoom optique, le téléphone peut agrandir l’image numériquement. Plus on zoome numériquement, plus on risque de perdre en qualité. Le soir, la lumière compte aussi.</p>
-      <p>GuidePhone retient un écart d’au moins 5 points pour la photo ou la vidéo et 3 points pour le zoom ou l’ultra grand-angle. Les couleurs entre objectifs sont décrites uniquement quand un essai les compare. Un avis isolé ne désigne pas de gagnant. Pour les tests de batterie, il faut dépasser 20 minutes et 5 % de la durée la plus longue.</p>
+      <p>GuidePhone retient un écart d’au moins 5 points pour la photo ou la vidéo et 3 points pour le zoom ou l’ultra grand-angle. Les couleurs entre objectifs sont décrites uniquement quand un essai les compare. Un avis isolé ne désigne pas de gagnant. Pour les tests de batterie, il faut dépasser 20 minutes et 5 % de la durée la plus longue. La jauge indique un écart net à partir de 15 % de la durée la plus courte et majeur à partir de 30 %.</p>
       {[a,b].map((p,i)=><p key={p.id} className="mt-2"><a className="underline" href={p.href}>Fiche et sources du {p.name}</a>{sources[i].map(([url,name])=><a className="underline ml-3" key={url} href={url}>{name}</a>)}</p>)}
     </details>
     {change && <button className="underline text-sm min-h-11" onClick={()=>own("")}>Comparer sans téléphone actuel</button>}
