@@ -67,6 +67,8 @@ export function reliableOfferSql(p: CatalogPolicy, now = new Date()): string {
   return [
     "o.available=1", "o.is_test=0", "o.is_demo=0", "o.stock<>'rupture'",
     "COALESCE(o.variant_check,'')<>'ecart'",
+    // Les annonces eBay sont exclues des comparaisons communes et du suivi des prix.
+    "COALESCE(o.source,'')<>'ebay-fr'", "LOWER(COALESCE(o.platform,''))<>'ebay'",
     "COALESCE(o.currency,'EUR')='EUR'", "o.price_conditions IS NULL",
     `o.checked_at >= '${cutoff}'`,
     p.acceptStartingPrices ? "1=1" : "o.capacity_status='confirmee'",

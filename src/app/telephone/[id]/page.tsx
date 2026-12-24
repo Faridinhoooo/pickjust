@@ -31,6 +31,7 @@ import { PriceTag } from "@/components/PriceTag";
 import { NR, dateFr, dateTimeFr, euros, releaseLabel, sourceLabel, specText, storageLabel } from "@/lib/format";
 import { securityDeadline, untilPhrase, upgradesDeadline } from "@/lib/support";
 import { Gallery } from "@/components/Gallery";
+import { EbayListings } from "@/components/EbayListings";
 import { ShopLinks, UsedLinks } from "@/components/ShopLinks";
 import { swatches } from "@/lib/colors";
 import { cameraLayout } from "@/lib/camera-layout";
@@ -43,7 +44,6 @@ import { CompareToggle, CompareTray } from "@/components/CompareTray";
 import { phoneVariantHref, validCompareVariant } from "@/lib/compareMeta";
 import { lowerUnconfirmedPrice } from "@/lib/catalog-price";
 import { cardVisual } from "@/lib/visual";
-import { MARKET_WINDOW_DAYS } from "@/lib/market";
 import { offerRel, siteConfig } from "@/lib/site-config";
 import { buildFaq } from "@/lib/faq";
 import { alternatives, verdict } from "@/lib/insights";
@@ -419,27 +419,17 @@ export default async function Page({ params, searchParams }: Params) {
         <div className="grid md:grid-cols-3 gap-4 mt-4">
             {(currentBest !== null || historicalNew || offers.some(o => o.condition === "neuf")) && <OfferBlock title="Neuf" offers={offers} cond="neuf" today={today} dated={sel ? datedFor(sel.id, "neuf", today) : null} historical={historicalNew} />}
             {(currentBest !== null || historicalRefurb || offers.some(o => o.condition === "reconditionne")) && <OfferBlock title="Reconditionné professionnel" offers={offers} cond="reconditionne" today={today} dated={sel ? datedFor(sel.id, "reconditionne", today) : null} historical={historicalRefurb} />}
-            <section className="bg-panel rounded-3xl p-5 cut-sm" aria-labelledby="b-occ">
-              <h3 id="b-occ" className="display text-xl">Occasion entre particuliers</h3>
-              <p className="tag mt-2">Estimation de marché, pas une offre</p>
-              {market?.ok ? (
-                <>
-                  <p className="text-3xl font-extrabold tabular-nums mt-2">{euros(market.median)}</p>
-                  <p className="text-sm">Fourchette centrale : {euros(market.p25)} – {euros(market.p75)} · {market.count} annonces du {dateFr(market.from)} au {dateFr(market.to)}</p>
-                  <p className="text-xs text-muted mt-2">Prix demandés par les vendeurs sur eBay France (API officielle), hors frais de livraison et de protection acheteur. Annonces pour pièces, bloquées, accessoires et vendeurs peu évalués exclues.</p>
-                </>
-              ) : (
-                <>
-                  <p className="mt-3 font-semibold">Trop peu d&apos;annonces comparables pour estimer le prix</p>
-                  <p className="text-xs text-muted mt-2">
-                    Fenêtre de {MARKET_WINDOW_DAYS} jours, minimum 5 annonces du même modèle, même capacité et état comparable.
-                    Source : annonces d&apos;occasion eBay France (API officielle), actualisées chaque jour dès que l&apos;accès est configuré.
-                  </p>
-                </>
-              )}
-            </section>
+            {market?.ok && (
+              <section className="bg-panel rounded-3xl p-5 cut-sm" aria-labelledby="b-occ">
+                <h3 id="b-occ" className="display text-xl">Occasion entre particuliers</h3>
+                <p className="tag mt-2">Estimation de marché, pas une offre</p>
+                <p className="text-3xl font-extrabold tabular-nums mt-2">{euros(market.median)}</p>
+                <p className="text-sm">Fourchette centrale : {euros(market.p25)} – {euros(market.p75)} · {market.count} annonces du {dateFr(market.from)} au {dateFr(market.to)}</p>
+              </section>
+            )}
           </div>
           {currentBest !== null && usedSearch}
+          {sel && sel.storage_gb > 0 && <EbayListings key={sel.id} modelId={id} configId={sel.id} brand={m.brand_name} model={m.name} storageGb={sel.storage_gb} />}
           <div className="mt-4">
             <ShopLinks brand={m.brand_name} name={m.name} storageGb={sel?.storage_gb || null}
               title={currentBest !== null ? "Comparer les prix ailleurs" : "Voir les prix chez les vendeurs"} />

@@ -29,10 +29,11 @@ jobs:
       - name: Relever les prix
         # Un vendeur injoignable ne doit pas bloquer l'historique des autres : l'import journalise ses échecs.
         run: npx tsx scripts/import.ts --only=brands,editorial,specs,offers
-        continue-on-error: true
       - name: Compléter l'historique des prix
         run: npm run history:prices
       - name: Enregistrer l'historique
+        # Garde fermée tant qu'une promotion de staging contrôlée n'est pas branchée.
+        if: ${{ vars.PRICE_AUTO_PUBLISH == '1' && success() }}
         id: commit
         run: |
           if git diff --quiet -- data/sources/price-history.json; then
@@ -46,7 +47,7 @@ jobs:
           git push
           echo "changed=1" >> "$GITHUB_OUTPUT"
       - name: Appeler le Deploy Hook Vercel
-        if: steps.commit.outputs.changed != '1'
+        if: ${{ vars.PRICE_AUTO_PUBLISH == '1' && success() && steps.commit.outputs.changed == '0' }}
         env:
           HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
         run: |

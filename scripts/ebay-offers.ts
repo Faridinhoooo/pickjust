@@ -22,11 +22,15 @@ import { OFFERS_MAX } from "./ebay-daily";
 import { EbayRateLimit, EXCLUDE_TITLE, titleMatchesModel, token } from "./ebay";
 import { codeKey } from "./eprel";
 import { storageFromLabel } from "./feeds";
+import { publicEbayItemUrl } from "../src/lib/ebay-listings";
+import { projectFreshEbayEntry, type EbayTrackedListing } from "../src/lib/ebay-private-store";
 
 export interface EbayAspect { name: string; value: string }
 export interface EbayItemDetail {
   itemId: string;
   legacyItemId?: string;
+  sellerItemRevision?: string;
+  itemEndDate?: string;
   title: string;
   price?: { value: string; currency: string };
   conditionId?: string;
@@ -193,7 +197,7 @@ const SEARCH = "https://api.ebay.com/buy/browse/v1/item_summary/search";
 const storageLabel = (gb: number) => (gb >= 1024 ? `${gb / 1024}To` : `${gb}Go`);
 
 /** Lit les offres eBay de toutes les configurations rattachables. Notes : volumes et motifs d'exclusion. */
-export async function readEbayOffers(db: DatabaseSync, notes: string[], env: Record<string, string | undefined> = process.env): Promise<OfferInput[]> {
+export async function readEbayOffers(db: DatabaseSync, notes: string[], env: Record<string, string | undefined> = process.env, onVerified?: (entry: EbayTrackedListing) => void): Promise<OfferInput[]> {
   const ctx: Ctx = { token: await token(), calls: 0, max: Math.min(OFFERS_MAX, Math.max(0, Math.floor(Number(env.EBAY_MAX_CALLS ?? OFFERS_MAX) || 0))), campaign: env.EBAY_CAMPAIGN_ID?.trim() || null };
   const perClass = Number(env.EBAY_DETAILS_PER_CONDITION ?? 3);
   const reasons = new Map<string, number>();
@@ -226,11 +230,25 @@ export async function readEbayOffers(db: DatabaseSync, notes: string[], env: Rec
       list.sort((a, b) => Number(a.price?.value ?? Infinity) - Number(b.price?.value ?? Infinity));
       let kept = false;
       for (const s of list.slice(0, perClass)) {
+        const checkedAt = new Date().toISOString(); // début du constat, jamais date de fin du build
         const it = await api<EbayItemDetail>(ctx, `https://api.ebay.com/buy/browse/v1/item/${encodeURIComponent(s.itemId)}`);
         if (!it) { reasons.set("détail indisponible", (reasons.get("détail indisponible") ?? 0) + 1); continue; }
         const o = offerFromItem(it, cfg);
         if ("reason" in o) { reasons.set(o.reason, (reasons.get(o.reason) ?? 0) + 1); continue; }
-        offers.push(o);
+        if (onVerified) {
+          const projected = projectFreshEbayEntry({
+            id: `ebay-fr:${it.legacyItemId ?? it.itemId}`, source: "ebay-fr", configId: `${cfg.modelId}-${cfg.storageGb}`,
+            storageGb: cfg.storageGb, condition: o.condition, price: o.price, shipping: o.shipping, mandatoryFees: o.mandatoryFees,
+            checked_at: checkedAt, available: o.stock === "en_stock", stock: o.stock, currency: "EUR", url: publicEbayItemUrl(o.url),
+            restItemId: it.itemId, revision: it.sellerItemRevision ?? null,
+          }, new Date());
+          if (!projected || (it.itemEndDate && (!Number.isFinite(Date.parse(it.itemEndDate)) || Date.parse(it.itemEndDate) <= Date.now()))) {
+            reasons.set("annonce non confirmée pour diffusion isolée", (reasons.get("annonce non confirmée pour diffusion isolée") ?? 0) + 1);
+            continue;
+          }
+          onVerified(projected);
+        }
+        offers.push({ ...o, checkedAt });
         kept = true;
         break; // l'offre vérifiée la moins chère de cet état suffit
       }

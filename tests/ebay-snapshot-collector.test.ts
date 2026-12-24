@@ -1,0 +1,18 @@
+import { describe,it,expect,vi } from "vitest";
+import { refreshedCompact, refreshVerifiedListings, type EbayRefreshApi, type CompactItem } from "../scripts/ebay-snapshot-collector";
+import { EbayRateLimit } from "../scripts/ebay";
+import type { EbayTrackedListing } from "../src/lib/ebay-private-store";
+const NOW=new Date("2026-12-24T11:00:00.000Z"), clock=()=>NOW;
+const row:EbayTrackedListing={id:"ebay-fr:111111111",source:"ebay-fr",configId:"fictif-128",storageGb:128,condition:"neuf",price:300,shipping:5,mandatoryFees:0,checked_at:"2026-12-24T07:00:00.000Z",available:true,stock:"en_stock",currency:"EUR",url:"https://www.ebay.fr/itm/111111111",restItemId:"v1|111111111|0",revision:"rev1"};
+const compact:CompactItem={itemId:row.restItemId,sellerItemRevision:"rev1",price:{currency:"EUR",value:"299.90"},shippingOptions:[{shippingCost:{currency:"EUR",value:"4.99"}}],estimatedAvailabilities:[{estimatedAvailabilityStatus:"IN_STOCK"}]};
+const fullCheck=vi.fn(()=>null);
+function mock(c:CompactItem|null=compact):EbayRefreshApi{ return {compact:vi.fn(async()=>c),full:vi.fn(async()=>null)}; }
+describe("revalidation eBay compacte : mocks uniquement",()=>{
+ it("identité stable et constat réel : nouveau prix et frais, sans ancien frais inconnu",()=>{const r=refreshedCompact(row,compact,NOW.toISOString(),NOW);expect(r).toMatchObject({price:299.9,shipping:4.99,checked_at:NOW.toISOString(),mandatoryFees:null});expect(row.checked_at).toBe("2026-12-24T07:00:00.000Z");});
+ it("un changement de révision exige détail complet et nouvelle validation de variante",async()=>{const api=mock({...compact,sellerItemRevision:"rev2"});const r=await refreshVerifiedListings([row],api,fullCheck,clock);expect(api.full).toHaveBeenCalledOnce();expect(r.entries).toEqual([]);expect(r.calls).toBe(2);});
+ it("annonce retirée/inactive ou autre item : pas d'ancien chiffre reaffiché",async()=>{for(const r of [null,{...compact,itemId:"v1|999999999|0"},{...compact,estimatedAvailabilities:[{estimatedAvailabilityStatus:"OUT_OF_STOCK"}]},{...compact,itemEndDate:"2026-12-24T10:00:00.000Z"}]){const api=mock(r);expect((await refreshVerifiedListings([row],api,fullCheck,clock)).entries).toEqual([]);expect(api.full).not.toHaveBeenCalled();}});
+ it("absence d'information de stock du compact exige le détail et ne valide rien seule",async()=>{const api=mock({...compact,estimatedAvailabilities:undefined});expect((await refreshVerifiedListings([row],api,fullCheck,clock)).entries).toEqual([]);expect(api.full).toHaveBeenCalledOnce();});
+ it("panne réseau : garde uniquement le constat précédent encore valable sans le redater",async()=>{const api:EbayRefreshApi={compact:async()=>{throw new Error("mock timeout")},full:vi.fn(async()=>null)};const r=await refreshVerifiedListings([row],api,fullCheck,clock);expect(r.complete).toBe(false);expect(r.entries[0].checked_at).toBe(row.checked_at);const late=()=>new Date("2026-12-24T13:00:00.000Z");expect((await refreshVerifiedListings([row],api,fullCheck,late)).entries).toEqual([]);});
+ it("429 : aucune requête supplémentaire et aucun prolongement de date",async()=>{const api:EbayRefreshApi={compact:vi.fn(async()=>{throw new EbayRateLimit("mock quota")}),full:vi.fn(async()=>null)};const second={...row,id:"ebay-fr:222222222",restItemId:"v1|222222222|0"};const r=await refreshVerifiedListings([row,second],api,fullCheck,clock);expect(r.calls).toBe(1);expect(r.entries.map(e=>e.checked_at)).toEqual([row.checked_at,second.checked_at]);});
+ it("budget de zéro : pas d'appel et âge original conservé",async()=>{const api=mock();const r=await refreshVerifiedListings([row],api,fullCheck,clock,0);expect(r.calls).toBe(0);expect(r.entries[0].checked_at).toBe(row.checked_at);expect(api.compact).not.toHaveBeenCalled();});
+});

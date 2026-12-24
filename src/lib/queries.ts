@@ -1,4 +1,5 @@
 import "server-only";
+import { isEbayContent } from "./ebay-freshness";
 import { latestDated, type DatedPrice, type PriceObservation } from "./dated-prices";
 import { lastKnownPrice, type LastKnownPrice } from "./last-known-price";
 /** La base ne contient que des relevés de sources approuvées (scripts/prix/charger.ts) : tous admis ici. */
@@ -258,13 +259,13 @@ export function configsFor(id: string): (ConfigLite & { offers: OfferRow[] })[] 
   const cfgs = rows<{ id: string; storage_gb: number; ram_gb: number | null }>("SELECT * FROM configs WHERE model_id=? ORDER BY storage_gb", id);
   return cfgs.map((c) => ({
     ...c,
-    offers: rows<Record<string, unknown>>("SELECT * FROM offers WHERE config_id=? AND is_test=0 ORDER BY price", c.id).map(mapOffer),
+    offers: rows<Record<string, unknown>>("SELECT * FROM offers WHERE config_id=? AND is_test=0 AND COALESCE(source,'')<>'ebay-fr' ORDER BY price", c.id).map(mapOffer).filter(o => !isEbayContent(o)),
   }));
 }
 
 export function marketFor(configId: string, today: Date): MarketEstimate {
   const obs = rows<{ id: string; price: number; observed_at: string; excluded_reason: string | null }>(
-    "SELECT id, price, observed_at, excluded_reason FROM market_observations WHERE config_id=? AND is_test=0",
+    "SELECT id, price, observed_at, excluded_reason FROM market_observations WHERE config_id=? AND is_test=0 AND COALESCE(source,'')<>'ebay-fr'",
     configId,
   );
   return estimateMarket(obs, today);
@@ -281,7 +282,7 @@ export function usedMarketOptions(budget: number, today: Date, filter: (o: UsedM
   try {
     cfg = rows(`SELECT c.id, c.model_id, c.storage_gb FROM configs c JOIN models m ON m.id=c.model_id
       WHERE c.storage_gb > 0 AND m.is_test=0 AND ${excludedSql("m.brand_id")} AND ${publishedModelSql()}
-        AND c.id IN (SELECT config_id FROM market_observations WHERE excluded_reason IS NULL AND is_test=0)`);
+        AND c.id IN (SELECT config_id FROM market_observations WHERE excluded_reason IS NULL AND is_test=0 AND COALESCE(source,'')<>'ebay-fr')`);
   } catch { return []; }
   const best = new Map<string, UsedMarketOption>();
   for (const c of cfg) {
@@ -302,7 +303,8 @@ function observationsByConfig(modelId?:string): Map<string, PriceObservation[]> 
   const out = new Map<string, PriceObservation[]>();
   try {
     for (const r of rows<{ config_id: string; data: string }>(`SELECT config_id, data FROM price_observations${modelId?" WHERE model_id=?":""}`,...(modelId?[modelId]:[]))) {
-      out.set(r.config_id, [...(out.get(r.config_id) ?? []), JSON.parse(r.data) as PriceObservation]);
+      const observation = JSON.parse(r.data) as PriceObservation;
+      if (!isEbayContent(observation)) out.set(r.config_id, [...(out.get(r.config_id) ?? []), observation]);
     }
   } catch { /* base sans relevés conservés */ }
   return out;
@@ -472,15 +474,15 @@ export function catalogSummaries(): ModelSummary[] {
   }
   const cutoff = new Date(Date.now() - 7 * 864e5).toISOString();
   const fresh = new Set(rows<{ model_id: string }>(`SELECT DISTINCT c.model_id FROM offers o JOIN configs c ON c.id=o.config_id
-    WHERE o.available=1 AND o.is_test=0 AND o.is_demo=0 AND o.checked_at >= ?`, cutoff).map((r) => r.model_id));
+    WHERE o.available=1 AND o.is_test=0 AND o.is_demo=0 AND COALESCE(o.source,'')<>'ebay-fr' AND o.checked_at >= ?`, cutoff).map((r) => r.model_id));
   const staleCount = new Map(rows<{ model_id: string; n: number }>(`SELECT c.model_id, COUNT(*) n FROM offers o JOIN configs c ON c.id=o.config_id
-    WHERE o.is_test=0 GROUP BY c.model_id`).map((r) => [r.model_id, r.n]));
+    WHERE o.is_test=0 AND COALESCE(o.source,'')<>'ebay-fr' GROUP BY c.model_id`).map((r) => [r.model_id, r.n]));
   // Dernière information de prix non fiable, par ordre d'intérêt : rupture récente, prix de départ récent, prix ancien.
   const notes = new Map<string, ModelSummary["priceNote"]>();
   for (const r of rows<{ model_id: string; kind: "rupture" | "depart" | "ancien"; price: number; seller: string }>(`
       SELECT c.model_id, CASE WHEN o.checked_at < ? THEN 'ancien' WHEN o.stock='rupture' THEN 'rupture' ELSE 'depart' END kind, o.price, o.seller
       FROM offers o JOIN configs c ON c.id=o.config_id
-      WHERE o.is_test=0 AND o.is_demo=0 AND COALESCE(o.variant_check,'')<>'ecart'
+      WHERE o.is_test=0 AND o.is_demo=0 AND COALESCE(o.source,'')<>'ebay-fr' AND COALESCE(o.variant_check,'')<>'ecart'
       ORDER BY CASE WHEN o.checked_at < ? THEN 2 WHEN o.stock='rupture' THEN 0 ELSE 1 END, o.price`, cutoff, cutoff))
     if (!notes.has(r.model_id)) notes.set(r.model_id, { kind: r.kind, price: r.price, seller: r.seller });
   const storages = new Map<string, number[]>();
@@ -535,7 +537,7 @@ export function coverage() {
     (SELECT COUNT(*) FROM models m WHERE is_test=0 AND ${excludedSql("m.brand_id")}) models,
     (SELECT COUNT(*) FROM models m WHERE ${publicModels}) published,
     (SELECT COUNT(*) FROM models m WHERE ${publicModels} AND ${currentPrice}) priced,
-    (SELECT COUNT(*) FROM offers WHERE available=1 AND is_test=0) offers,
+    (SELECT COUNT(*) FROM offers WHERE available=1 AND is_test=0 AND COALESCE(source,'')<>'ebay-fr') offers,
     (SELECT COUNT(*) FROM offers o JOIN configs c ON c.id=o.config_id JOIN models m ON m.id=c.model_id WHERE ${publicModels} AND o.condition IN ('neuf','reconditionne') AND ${reliableOfferSql(policy,now)}) recentOffers,
     (SELECT COUNT(*) FROM models m WHERE ${publicModels} AND EXISTS (SELECT 1 FROM media d WHERE d.model_id=m.id AND d.kind='photo')) media`)!;
   const nonActuels = rows<{id: string}>(`SELECT m.id FROM models m WHERE ${publicModels} AND NOT ${currentPrice}`);

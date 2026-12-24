@@ -15,7 +15,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { finalizeForDeploy, openDb } from "../src/lib/db";
 import { importEprel } from "./eprel";
 import { auditCatalog } from "./audit";
-import { evaluateEligibility, readPatchProofs } from "./eligibility";
+import { evaluateEligibility } from "./eligibility";
 import { mergeAcquiredProofs, mergeAcquiredSupport, pageCache, restoreAcquiredSupport, readOfferSnapshot, readSourceSnapshot, writeOfferSnapshot, writeSourceSnapshot, PROTECTED_OFFER_SOURCES } from "./last-valid";
 import { writePublicationStatus } from "../src/lib/validation-data";
 import { importReleves, importTableau, TABLEAU_SOURCE } from "./tableau";
@@ -32,8 +32,7 @@ import { applySupportComplements, readSupportComplements } from "./support-compl
 import { convertPhotos } from "./photos-webp";
 import { unexplainedBrandLosses } from "../src/lib/published-brands";
 import { OFFICIAL_URL } from "../src/lib/site-config";
-import { dailyAllowed, loadSnapshot, saveSnapshot, captureUsed, restoreUsed, USED_MAX } from "./ebay-daily";
-import { EbayRateLimit, ebayConfigured, importEbayUsed } from "./ebay";
+import { discoverEbaySnapshot } from "./ebay-snapshot-collector";
 import { OFFER_ADAPTERS } from "./offer-adapters";
 import { applyShippingPolicy, loadShippingPolicies } from "./shipping";
 import { loadObservationsIntoDb } from "./prix/charger";
@@ -1345,37 +1344,11 @@ async function main() {
   }
   if (want("offers") || want("verify")) await verifyOffers(db);
   const deployment = args.includes("--deploy") || process.env.VERCEL === "1";
-  const cache = deployment && process.env.VERCEL_ENV === "production" && ebayConfigured() ? loadSnapshot() : {};
-  const date = new Date();
-  const collect = !deployment || (ebayConfigured() && await dailyAllowed(cache, date));
-  let rateLimited = false;
-  if (deployment && collect) cache.day = date.toISOString().slice(0, 10);
-  // Cote d'occasion : API officielle eBay, active seulement si EBAY_CLIENT_ID / EBAY_CLIENT_SECRET sont configurés.
-  if (want("offers") || want("occasion")) {
-    if (!ebayConfigured()) console.log("[Occasion eBay] import désactivé ou clés absentes (EBAY_CLIENT_ID, EBAY_CLIENT_SECRET, EBAY_IMPORT_ACTIVE=1) — étape ignorée");
-    else if (!collect) {
-      if (cache.used?.length) {
-        const run = startRun(db, "Occasion eBay (dernier relevé conservé)");
-        run.stats.added = restoreUsed(db, cache.used);
-        run.finish();
-      }
-    } else {
-      const run = startRun(db, "Occasion eBay");
-      try {
-        // Modèles confirmés en France, plus ceux que la règle « correctifs en cours » peut publier (anciens iPhone).
-        const ongoing = JSON.stringify([...readPatchProofs().keys()]);
-        const configs = (db.prepare(`SELECT c.id configId, m.name modelName, c.storage_gb storageGb FROM configs c JOIN models m ON m.id=c.model_id
-          WHERE c.storage_gb > 0 AND m.is_test=0 AND (m.fr_status='confirme' OR m.id IN (SELECT value FROM json_each(?)))`).all(ongoing) as { configId: string; modelName: string; storageGb: number }[]);
-        await importEbayUsed(db, run.stats, configs.slice(0, USED_MAX));
-        if (deployment) cache.used = captureUsed(db);
-        run.finish();
-      } catch (e) {
-        rateLimited = e instanceof EbayRateLimit;
-        if (cache.used) restoreUsed(db, cache.used);
-        run.stats.notes.push((e as Error).message);
-        run.finish("echec");
-      }
-    }
+  // L'ancien cache de compilation eBay n'est ni durable ni un mécanisme de fraîcheur.
+  // Ne plus importer les annonces / cotes eBay dans la base statique ou l'historique commun.
+  // Le nouveau collecteur ne fonctionne que sous autorisation explicite, stockage privé TTL et marqueur quotidien.
+  if ((want("offers") || want("occasion")) && deployment) {
+    fs.rmSync(path.join(".next", "cache", "guidephone-ebay-v1.json"), {force:true});
   }
   if (want("official")) {
     for (const [name, fn] of [
@@ -1432,30 +1405,20 @@ async function main() {
   // réglementaires n'existent qu'à ce stade ; avant, presque aucune configuration n'était rattachable.
   if (want("offers") || want("ebay")) {
     for (const a of OFFER_ADAPTERS) {
-      if (!a.configured()) { console.log(`[${a.label}] import désactivé ou clés absentes (${a.missing}) — étape ignorée`); continue; }
-      const ebay = a.source === "ebay-fr";
-      let fresh = false;
-      let snapshot: OfferInput[] = [];
-      if (!ebay || (collect && !rateLimited)) {
-        fresh = await runOfferSource(db, a.label, a.source, async () => {
-          const notes: string[] = [];
-          const offers = await a.read(db, notes);
-          console.log(`[${a.label}] ${notes.join(" ; ")}`);
-          if (ebay && deployment && offers.length) {
-            const checkedAt = now();
-            snapshot = offers.map(o => ({ ...o, checkedAt }));
-          }
-          return offers;
-        });
-        if (fresh && ebay && deployment) cache.offers = snapshot;
-      }
-      if (ebay && deployment) {
-        if (cache.offers?.length && !fresh) {
-          await runOfferSource(db, a.label + " (dernier relevé conservé)", a.source, async () => cache.offers!);
+      if (a.source === "ebay-fr") {
+        if (deployment) {
+          try { const result = await discoverEbaySnapshot(db); console.log(`[eBay isolé] ${result.status}, ${result.count} annonces admissibles`); }
+          catch { console.warn("[eBay isolé] stockage ou quota indisponible : aucune publication d'annonce non vérifiée."); }
         }
-        if (collect) saveSnapshot(cache);
+        continue;
       }
-      if (API_VERIFIED.has(a.source)) db.prepare("UPDATE offers SET variant_check='ok', variant_checked_at=? WHERE source=? AND available=1").run(now(), a.source);
+      if (!a.configured()) { console.log(`[${a.label}] import désactivé ou clés absentes (${a.missing}) — étape ignorée`); continue; }
+      await runOfferSource(db, a.label, a.source, async () => {
+        const notes: string[] = [];
+        const offers = await a.read(db, notes);
+        console.log(`[${a.label}] ${notes.join(" ; ")}`);
+        return offers;
+      });
     }
   }
   // Tableau 2023–2026 (document fourni) : complète seulement les champs encore vides, après toutes les sources officielles.

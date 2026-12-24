@@ -20,7 +20,7 @@ const history: History = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 
 const db = openDb();
 
 const offers = db.prepare(`SELECT o.config_id, o.condition, o.price, o.mandatory_fees, o.shipping, o.capacity_status, o.checked_at
-  FROM offers o WHERE ${reliableOfferSql(catalogPolicy())}`).all() as unknown as {
+  FROM offers o WHERE ${reliableOfferSql(catalogPolicy())} AND COALESCE(o.source,'')<>'ebay-fr'`).all() as unknown as {
   config_id: string; condition: string; price: number; mandatory_fees: number | null; shipping: number | null; capacity_status: string; checked_at: string;
 }[];
 
