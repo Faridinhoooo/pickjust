@@ -69,8 +69,15 @@ export function AnswerEditor({ initial, brandNames }: { initial: Answers; brandN
     answers.excludeBrands?.length ? `Sauf : ${answers.excludeBrands.map((b) => brandNames.get(b) ?? b).join(", ")}` : null,
   ].filter(Boolean);
 
+  const advancedActive = [
+    answers.usages?.length ? "Usages" : null, answers.range ? "Gamme" : null,
+    answers.verifiedOnly ? "Prix vérifiés" : null, answers.usage ? "Intensité" : null,
+    answers.size ? "Format" : null, answers.forWho ? "Pour qui" : null,
+    answers.keepYears ? "Durée" : null, ...refine,
+  ].filter(Boolean);
+
   return (
-      <aside id="reponses" aria-label="Tes réponses" className="bg-panel border border-line rounded-3xl order-2 lg:order-none scroll-mt-24">
+      <aside id="reponses" aria-label="Tes réponses" className="pj-answer-editor bg-panel border border-line rounded-3xl order-2 lg:order-none scroll-mt-24">
         <div className="px-4 pt-4 pb-3 flex items-baseline justify-between gap-3">
           <h2 className="display text-xl">Tes réponses</h2>
           <Link href={`/trouver?${params}`} className="text-sm text-muted underline underline-offset-2 hover:text-text">Refaire le questionnaire</Link>
@@ -92,7 +99,7 @@ export function AnswerEditor({ initial, brandNames }: { initial: Answers; brandN
             <input name="budget" type="text" inputMode="decimal" autoComplete="off" required value={budget} onChange={event => setBudget(event.target.value)} aria-invalid={!parsed.ok} className="bg-page border border-line rounded-xl px-3 py-2 font-bold tabular-nums w-full" />
           </label>
           {!parsed.ok && <p role="alert" className="mt-2 text-sm text-warn">{parsed.error}</p>}
-          <p className="mt-2 text-sm text-muted">Modifie plusieurs critères, puis valide pour actualiser tes résultats.</p>
+          <p className="mt-2 text-sm text-muted">Modifie tes critères, puis actualise.</p>
         </div>
         <EditRow label="État" value={condValue}>
           {(["neuf", "reconditionne", "occasion"] as Condition[]).map((c) => (
@@ -101,6 +108,12 @@ export function AnswerEditor({ initial, brandNames }: { initial: Answers; brandN
           <Opt select={choose({ conditions: ["neuf", "reconditionne"] })} on={answers.conditions.join() === "neuf,reconditionne"}>Neuf + reconditionné</Opt>
           <Opt select={choose({ conditions: ["neuf", "reconditionne", "occasion"] })} on={answers.conditions.length === 3}>Les trois</Opt>
         </EditRow>
+        <details className="pj-answer-group">
+          <summary className="pj-answer-summary">
+            <span className="min-w-0"><span className="pj-answer-label">Tes priorités</span><span className="pj-answer-priorities">{answers.priorities.map((p, i) => <span key={p}><b>{i + 1}</b>{PRIO_SHORT[p]}</span>)}</span></span>
+            <span aria-hidden className="pj-answer-chevron text-muted">▾</span>
+          </summary>
+          <div className="divide-y divide-line border-t border-line">
         {[0, 1, 2].filter((k) => k <= answers.priorities.length).map((k) => (
           <EditRow key={k} label={k === 0 ? "Priorité principale" : k === 1 ? "Deuxième priorité" : "Troisième priorité"} value={answers.priorities[k] ? PRIO_SHORT[answers.priorities[k]] : "Aucune"}>
             {k > 0 && <Opt select={choose({ priorities: setPriorityAt(answers.priorities, k, null) })} on={!answers.priorities[k]}>Aucune</Opt>}
@@ -115,6 +128,19 @@ export function AnswerEditor({ initial, brandNames }: { initial: Answers; brandN
             })}
           </EditRow>
         ))}
+          </div>
+        </details>
+        <EditRow label="Système" value={answers.os === "ios" ? "iPhone uniquement" : answers.os === "android" ? "Android uniquement" : "Peu importe"}>
+          <Opt select={choose({ os: "ios" })} on={answers.os === "ios"}>iPhone</Opt>
+          <Opt select={choose({ os: "android" })} on={answers.os === "android"}>Android</Opt>
+          <Opt select={choose({ os: "any" })} on={answers.os === "any"}>Peu importe</Opt>
+        </EditRow>
+        <details className="pj-answer-group">
+          <summary className="pj-answer-summary">
+            <span className="min-w-0"><span className="block font-semibold">Plus de critères</span><span className="text-xs text-muted block mt-1">{advancedActive.length ? advancedActive.join(" · ") : "Usages, gamme, prix, format, stockage…"}</span></span>
+            <span aria-hidden className="pj-answer-chevron text-muted">▾</span>
+          </summary>
+          <div className="divide-y divide-line border-t border-line">
         <EditRow label="Usages" value={answers.usages?.length ? answers.usages.map((u) => USE_SHORT[u]).join(" · ") : "Aucun"}>
           <span className="w-full text-sm text-muted">Coche ou décoche : les autres réponses sont conservées.</span>
           {(Object.keys(USE_SHORT) as UseCase[]).map((u) => (
@@ -131,11 +157,6 @@ export function AnswerEditor({ initial, brandNames }: { initial: Answers; brandN
           <Opt select={choose({ verifiedOnly: false })} on={!answers.verifiedOnly}>Vérifiés et à confirmer</Opt>
           <Opt select={choose({ verifiedOnly: true })} on={!!answers.verifiedOnly}>Prix vérifiés uniquement</Opt>
           <span className="w-full text-sm text-muted">Un prix à confirmer a été relevé il y a plus de {OFFER_MAX_AGE_DAYS} jours (30 au plus) : il peut avoir changé.</span>
-        </EditRow>
-        <EditRow label="Système" value={answers.os === "ios" ? "iPhone uniquement" : answers.os === "android" ? "Android uniquement" : "Peu importe"}>
-          <Opt select={choose({ os: "ios" })} on={answers.os === "ios"}>iPhone</Opt>
-          <Opt select={choose({ os: "android" })} on={answers.os === "android"}>Android</Opt>
-          <Opt select={choose({ os: "any" })} on={answers.os === "any"}>Peu importe</Opt>
         </EditRow>
         <EditRow label="Intensité d’utilisation" value={answers.usage === "leger" ? "Léger" : answers.usage === "moyen" ? "Régulier" : answers.usage === "intensif" ? "Intensif" : "Sans préférence"}>
           <Opt select={choose({ usage: null })} on={!answers.usage}>Sans préférence</Opt>
@@ -179,6 +200,8 @@ export function AnswerEditor({ initial, brandNames }: { initial: Answers; brandN
           </>}
           <Link href={`/trouver?${params}`} className="w-full text-sm underline mt-2">Choisir des marques…</Link>
         </EditRow>
+          </div>
+        </details>
         </fieldset>
         <div className="sticky bottom-0 z-10 rounded-b-3xl bg-panel border-t border-line p-3 grid gap-2">
           <button disabled={!parsed.ok || pending} aria-busy={pending} className="btn btn-primary min-h-11 w-full">

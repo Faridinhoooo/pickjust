@@ -64,7 +64,7 @@ export default function Globe({code}:{code?:string}){
     <div className={s.globe} aria-hidden="true" data-paused={paused}>
       <svg viewBox="0 0 400 270" fill="none">
         <defs><radialGradient id="ocean" cx=".28" cy=".2" r=".83">
-          <stop stopColor="#4a4a50"/><stop offset=".45" stopColor="#232326"/><stop offset="1" stopColor="#0b0b0d"/>
+          <stop className={s.oceanStart} stopColor="#4a4a50"/><stop className={s.oceanMid} offset=".45" stopColor="#232326"/><stop className={s.oceanEnd} offset="1" stopColor="#0b0b0d"/>
         </radialGradient></defs>
         <circle cx="203" cy="142" r="111" fill="url(#ocean)" stroke="#ffffff" strokeOpacity=".22"/>
       </svg>

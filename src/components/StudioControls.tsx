@@ -36,14 +36,15 @@ export function Favorites(){
  <div className="flex flex-wrap gap-3">{items.map(([id,n])=><div key={id} className="flex items-center gap-2 pl-4 rounded-full border border-line"><Link href={"/telephone/"+id}>{n}</Link><Favorite id={id} name={n} compact/></div>)}</div></details>
 }
 type Model={id:string;name:string};
-export function CurrentPhone({options,target}:{options:Model[];target?:string}){
+export function CurrentPhone({options,target,targetKey}:{options:Model[];target?:string;targetKey?:string}){
  const [id,set]=useState("");
+ const [second,setSecond]=useState("");
  const items=options.filter(m=>m.id!==target);
  return <form className="pj-current" action="/comparer" method="get">
  <label><span>Ton téléphone actuel</span>
- <select required value={id} onChange={e=>set(e.target.value)}><option value="">Choisir un modèle du catalogue</option>{items.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+ <select required value={id} onChange={e=>{set(e.target.value);setSecond("")}}><option value="">Choisir un modèle du catalogue</option>{items.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
  <input type="hidden" name="current" value={id}/>
- {!target&&<label><span>Le modèle qui t’intéresse</span><select required name="second" key={id} defaultValue=""><option value="">Choisir un modèle</option>{items.filter(m=>m.id!==id).map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
- <input type="hidden" name="ids" value={target?id+","+target:id}/>
- <button className="btn btn-ghost" disabled={!id}>Comparer avec le mien</button></form>
+ {!target&&<label><span>Le modèle qui t’intéresse</span><select required name="second" value={second} onChange={e=>setSecond(e.target.value)}><option value="">Choisir un modèle</option>{items.filter(m=>m.id!==id).map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
+ <input type="hidden" name="ids" value={target?id+","+(targetKey??target):id}/>
+ <button className={`btn ${target ? "btn-ghost" : "btn-primary pj-compare-submit"}`} disabled={!id || (!target && !second)}>Comparer avec le mien</button></form>
 }

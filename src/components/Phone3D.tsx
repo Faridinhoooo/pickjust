@@ -284,10 +284,8 @@ export function Phone3D(p: Viewer) {
           c.fillText("12:30",256,flip ? cover.height*.65 : 218);
         }
         g.fillStyle="#fff"; g.textAlign="center"; g.font="600 108px system-ui";
-        g.save();
-        if (book) g.scale(1/panes,1);
-        g.fillText("12:30",256*panes,232);
-        g.restore();
+        // Ne pas placer l’heure sur la charnière des écrans intérieurs déployés.
+        if (!book) g.fillText("12:30",256*panes,232);
         if (!se) g.fillRect(180,996,152,6);
         const screenTex = new THREE.CanvasTexture(canvas);
         const coverTex = cover && new THREE.CanvasTexture(cover);

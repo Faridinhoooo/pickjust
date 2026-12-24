@@ -130,7 +130,7 @@ export default function Home() {
         <ul className="grid md:grid-cols-3 gap-4 mt-8">
           {ranges.map((r) => (
             <li key={r.key} data-range={r.key} className="pj-reveal">
-              <div className="pj-card group flex flex-col h-full overflow-hidden p-6">
+              <div className="pj-card gp-retail-range group flex flex-col h-full overflow-hidden p-6">
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="display text-3xl">{r.label}</p>
                   <p className="text-sm text-muted tabular-nums shrink-0">{r.count ? r.count+" avec prix" : "Sélection"}</p>
@@ -141,7 +141,7 @@ export default function Home() {
                     const price = primaryCatalogPrice(catalogCardPrices(m));
                     return <div key={m.id} className="relative"><Link href={phoneVariantHref(m.id, price?.variant)} className="block text-center hover:underline">
                       <PhotoFrame media={m.thumb} alt={m.name} brandId={m.brand_id} seed={m.id} form={m.form_factor} className="pj-stage aspect-[100/136] rounded-2xl" />
-                      <p className="mt-2 text-xs text-muted text-center leading-snug break-words">{m.name}</p><span className="text-xs font-semibold">{price ? "Dès "+euros(price.amount) : "Prix à vérifier"}</span>
+                      <p className="mt-2 text-xs text-muted text-center leading-snug break-words">{m.name}</p><span className="gp-retail-price text-xs tabular-nums">{price ? "Dès "+euros(price.amount) : "Prix à vérifier"}</span>
                       {price && <span className="block text-xs text-muted leading-snug break-words">{price.variant && `${storageLabel(price.variant.storageGb)} · `}{price.condition === "neuf" ? "Neuf" : "Reconditionné"}{price.kind !== "total" ? " · hors frais" : ""}</span>}</Link>
                     </div>;
                   }) : <p className="col-span-3 py-8 text-center text-sm text-muted">Aucun prix vérifié dans cette gamme pour l’instant.</p>}

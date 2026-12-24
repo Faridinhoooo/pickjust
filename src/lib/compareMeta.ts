@@ -2,6 +2,14 @@ import type { Visual } from "./visual";
 
 export type CompareVariant = { storageGb: number; condition?: "neuf" | "reconditionne" };
 export type CompareMeta = Record<string, { name: string; visual?: Visual; variant?: CompareVariant }>;
+export const MAX_COMPARE_MODELS = 3;
+
+/** Ajouter sans jamais retirer une sélection déjà présente ni modifier ses variantes. */
+export function addCompareModel(ids: readonly string[], meta: CompareMeta, id: string, name: string, visual: Visual, variant?: CompareVariant): { ids: string[]; meta: CompareMeta } | null {
+  if (ids.includes(id) || ids.length >= MAX_COMPARE_MODELS) return null;
+  const valid = validCompareVariant(variant);
+  return { ids: [...ids, id], meta: { ...meta, [id]: { name, visual, ...(valid ? { variant: valid } : {}) } } };
+}
 
 /** Une sélection historique reste un identifiant de modèle ; seule la métadonnée précise éventuellement la variante. */
 export function validCompareVariant(variant?: CompareVariant): CompareVariant | undefined {

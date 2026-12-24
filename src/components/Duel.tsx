@@ -7,7 +7,7 @@ import type { Visual } from "@/lib/visual";
 import { PhoneVisual } from "./PhoneVisual";
 import { Upgrade } from "./Upgrade";
 import { elide } from "@/lib/elide";
-import { buyerPoints, priorityContext, rangeContext, secondaryComparison, videoEditorialPreference, type EditorialReview } from "@/lib/buyerBrief";
+import { buyerPoints, duelBuyerScope, priorityContext, rangeContext, secondaryComparison, videoEditorialPreference, type EditorialReview } from "@/lib/buyerBrief";
 import { autonomyReading } from "@/lib/autonomyReading";
 import type { SizePref } from "@/lib/size";
 
@@ -28,11 +28,9 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
   const change = owned===a.id;
   const camera = focus==="photo" || focus==="video" || focus==="colors" ? focus : null;
   const result = summary(a,b,focus,change);
-  const fromQuestionnaire = !!priorities?.length && focus===priority;
-  const order=fromQuestionnaire?priorities:[focus];
-  const format=fromQuestionnaire?size:null;
-  const contextLine=rangeContext(a,b);
-  const secondary=secondaryComparison(a,b,order[1],format) || secondaryComparison(a,b,undefined,format);
+  const {overview,questionnaire,order,format}=duelBuyerScope(focus,priorities,size);
+  const contextLine=overview?rangeContext(a,b):"";
+  const secondary=overview?(secondaryComparison(a,b,order[1],format) || secondaryComparison(a,b,undefined,format)):"";
   const dxA=a.evidence?.rendu?.scores.video,dxB=b.evidence?.rendu?.scores.video;
   const labA=a.evidence?.scores?.[1],labB=b.evidence?.scores?.[1];
   const decisiveVideo=(dxA!==undefined&&dxB!==undefined&&Math.abs(dxA-dxB)>4)||
@@ -40,7 +38,7 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
   const expertPreference=decisiveVideo?null:videoEditorialPreference(a,b,focus);
   const advice=expertPreference??(focus==="jeux"&&result.advice==="Sur ce point, les données disponibles ne donnent pas d’avantage clair à l’un des deux téléphones."?"Les données disponibles ne permettent pas de chiffrer l’écart de performances en jeu. Les avis ci-dessous situent chacun dans son usage.":result.advice);
   const hasBatteryRow=result.rows.some(r=>r.key==="autonomie");
-  const notes=[a,b].map(p=>({p,points:buyerPoints(p,order,format).filter(point=>!(hasBatteryRow && focus==="autonomie" && point.label==="Autonomie"))})).filter(item=>item.points.length>0);
+  const notes=[a,b].map(p=>({p,points:buyerPoints(p,order,format,{fallbackProfile:overview}).filter(point=>!(hasBatteryRow && focus==="autonomie" && point.label==="Autonomie"))})).filter(item=>item.points.length>0);
   const sources = [a,b].map(phone=>Array.from(new Map(Object.values(phone.reviews).flatMap(r=>r.sources).map(s=>[s.url,s.source]))));
   const prominent=(r:typeof result.rows[number])=>r.lead?3:r.title==="Portée du zoom" && r.win?2:Number(!!r.win && r.title!=="Prise en main");
   const displayed=result.filtered ? result.rows : [...result.rows].sort((x,y)=>prominent(y)-prominent(x));
@@ -105,7 +103,7 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
         {Object.entries(profiles).filter(([v])=>v.startsWith("film") ? !!(a.evidence?.scores && b.evidence?.scores) : v==="lenses" ? !!((a.evidence?.benchmarks && b.evidence?.benchmarks) || result.rows.some(r=>r.title==="Photos de groupe") || a.evidence?.observations.length || b.evidence?.observations.length || (a.evidence?.scores && b.evidence?.scores && Math.abs(a.evidence.scores[2]-b.evidence.scores[2])>=3)) : v==="zoom" ? !!(a.specs.optical_zoom && b.specs.optical_zoom) : !v.startsWith("battery_") || (a.evidence?.endurance && b.evidence?.endurance) || (a.evidence?.playback && b.evidence?.playback)).map(([v,label])=><option key={v} value={v}>{label}</option>)}
       </select>
     </div>
-    {result.filtered && <button className="underline text-sm min-h-11" onClick={()=>choose("general")}>Retour à la vue d’ensemble</button>}
+    {!overview && <button className="underline text-sm min-h-11" onClick={()=>choose("general")}>Retour à la vue d’ensemble</button>}
     <div aria-live="polite">
       {result.headToHead.some(note=>note.topic!=="autonomie") && (
         <section className="my-4 grid gap-3 rounded-2xl border border-line bg-panel p-4">
@@ -127,7 +125,7 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
       )}
       <div className="pj-advice rounded-xl p-4" data-buyer-advice="true">
         <h3 className="font-bold"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6"/></svg>L’avis GuidePhone</h3>
-        {fromQuestionnaire && <p className="mt-2 text-sm font-medium">{priorityContext(order,format)}</p>}
+        {questionnaire && <p className="mt-2 text-sm font-medium">{priorityContext(order,format)}</p>}
         {contextLine && <p className="mt-2">{elide(contextLine)}</p>}
         {!contextLine || !advice.startsWith("Le ") || !advice.includes("gamme au-dessus") ? <p className="mt-2">{advice}</p> : <p className="mt-2">{advice.replace(/^[^.]+joue dans une gamme au-dessus\.\s*/,"")}</p>}
         {secondary && <p className="mt-2">{elide(secondary)}</p>}
@@ -139,7 +137,7 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
           </div>)}
         </div>}
       </div>
-      {(result.filtered ? result.rows : displayed.slice(0,4)).map(renderRow)}
+      {(overview ? displayed.slice(0,4) : result.filtered ? result.rows : []).map(renderRow)}
       {result.headToHead.some(note=>note.topic==="autonomie") && <details className="mt-3 text-sm text-muted"><summary className="cursor-pointer min-h-11 font-medium">Mesures d’autonomie comparables</summary>{result.headToHead.filter(note=>note.topic==="autonomie").map((note,i)=><div key={i} className="mt-2 leading-relaxed"><p>{note.detail}</p><div className="flex flex-wrap gap-x-3">{note.links.map((link,index)=><a key={link} href={link} className="underline min-h-11 inline-flex items-center">{new URL(link).hostname.replace(/^www\./, "")} {note.links.length>1 ? `(${index+1})` : ""}</a>)}</div></div>)}</details>}
     </div>
     {camera && <details key={camera} className="mt-4">
@@ -147,7 +145,7 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
       <div className="grid gap-5 mt-4 md:grid-cols-2">{[a,b].map(p=><CameraTests key={p.id} phone={p} aspect={camera}/>)}</div>
       {camera!=="colors" && <p className="text-sm text-muted mt-3">Compare les indices d’un même objectif entre téléphones. Chaque objectif a son propre barème.</p>}
     </details>}
-    {!result.filtered && result.rows.length>4 && <details className="mt-4"><summary className="cursor-pointer font-semibold">Voir les autres différences ({result.rows.length-4})</summary>{displayed.slice(4).map(renderRow)}</details>}
+    {overview && result.rows.length>4 && <details className="mt-4"><summary className="cursor-pointer font-semibold">Voir les autres différences ({result.rows.length-4})</summary>{displayed.slice(4).map(renderRow)}</details>}
     <details className="mt-4 text-sm text-muted"><summary className="cursor-pointer">Sources et limites</summary>
       <p>Les gammes indiquent le positionnement à la sortie, d’après les avis et les familles de produits. Ce n’est pas le niveau de puissance actuel. Un bon avis dans une gamme ne suffit pas à battre un autre téléphone. Les écarts indiqués reposent sur des mesures comparables ou des fonctions précises. Les illustrations sont indicatives lorsqu’une photo manque. Les avis groupés résument au moins deux médias. Les observations individuelles sont attribuées à leur testeur. Les mesures européennes et les tests en continu sont présentés séparément.</p>
       {[a,b].map(p=><div key={p.id} className="mt-3">
@@ -164,7 +162,7 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
       {[a,b].map((p,i)=><p key={p.id} className="mt-2"><a className="underline" href={p.href}>Fiche et sources du {p.name}</a>{sources[i].map(([url,name])=><a className="underline ml-3" key={url} href={url}>{name}</a>)}</p>)}
     </details>
     {change && <button className="underline text-sm min-h-11" onClick={()=>own("")}>Comparer sans téléphone actuel</button>}
-    {!result.filtered && <details className="mt-2"><summary className="cursor-pointer">Voir les écarts chiffrés</summary>
+    {overview && <details className="mt-2"><summary className="cursor-pointer">Voir les écarts chiffrés</summary>
       <Upgrade phones={[a,b].map(p=>({id:p.id,name:p.name,data:{...Object.fromEntries(["weight_g","refresh_hz","screen_in","width_mm","charge_w"].map(k=>[k,typeof p.specs[k]==="number"?p.specs[k]:null])),storage:p.storage}}))} change={change}/>
     </details>}
   </section>;

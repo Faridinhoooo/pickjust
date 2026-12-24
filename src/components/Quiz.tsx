@@ -1,6 +1,6 @@
 "use client";
 
-import { IconBack, IconCheck, IconCross } from "@/components/Icons";
+import { IconBack, IconCheck, IconCross, IconDown } from "@/components/Icons";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { localCount } from "./LocalStats";
@@ -48,6 +48,19 @@ const PRIORITIES: { id: Priority; label: string; help?: string }[] = [
   { id: "resistance", label: "Résistant aux chutes et à l'eau" },
   { id: "prix", label: "Le prix le plus bas" },
 ];
+
+const PRIORITY_LOOK: Record<Priority, { short: string; tone: string; path: string }> = {
+  autonomie: { short: "Autonomie", tone: "mint", path: "M3 7h15v10H3z M18 10h3v4h-3 M11 9l-3 4h3l-1 2" },
+  fluidite: { short: "Fluidité", tone: "sky", path: "M3 7h10 M3 12h17 M3 17h9 M17 5l4 4-4 4" },
+  photo: { short: "Photo", tone: "peach", path: "M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0" },
+  video: { short: "Vidéo", tone: "lilac", path: "M3 5h12v14H3z M15 10l6-4v12l-6-4z" },
+  jeux: { short: "Jeux", tone: "lilac", path: "M7 8h10a4 4 0 0 1 4 4l1 5a2 2 0 0 1-3 2l-4-3H9l-4 3a2 2 0 0 1-3-2l1-5a4 4 0 0 1 4-4z M6 12h4 M8 10v4 M16 12h.1 M19 14h.1" },
+  ecran: { short: "Écran", tone: "sky", path: "M4 3h16v16H4z M9 22h6 M8 8l8 6 M8 13l4 3" },
+  longevite: { short: "Longévité", tone: "mint", path: "M3 12a9 9 0 1 0 9-9 M3 5v7h7 M12 7v5l4 2" },
+  resistance: { short: "Résistance", tone: "sky", path: "M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z M8 12l3 3 5-5" },
+  prix: { short: "Prix", tone: "peach", path: "M3 3h8l10 10-8 8L3 11z M7 7h.01" },
+  une_main: { short: "Prise en main", tone: "sky", path: "M7 3h10v18H7z M10 17h4" },
+};
 
 const SIZES: { id: SizePref | null; label: string; help: string }[] = [
   { id: "compact", label: "Compact", help: SIZE_HELP.compact },
@@ -100,7 +113,7 @@ const HINTS: Record<Step, string> = {
   intensite: "Ça nous aide à viser la bonne puissance et la bonne batterie.",
   etat: "Plusieurs réponses possibles.",
   usages: "Coche ce qui te correspond. Tu peux aussi passer cette question.",
-  priorites: "Touche-les dans l'ordre d'importance, 3 maximum : la première compte le plus dans notre choix. Touche à nouveau pour retirer.",
+  priorites: "Choisis d’abord ce qui compte le plus pour toi, puis jusqu’à deux autres priorités.",
   taille: "On mettra en avant les téléphones de ce format. Si tu ne veux que ce format, tu pourras l'exiger à la dernière question.",
   os: "Choisis ton système ou compare les deux avec « Peu importe ».",
   exigences: "Coche ce qui est indispensable pour toi. On te proposera uniquement les modèles qui répondent à ces critères.",
@@ -360,7 +373,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
   const Help = ({ text }: { text: string }) => <span className="block text-muted text-sm mt-0.5">{text}</span>;
 
   return (
-    <div className="pj-quiz pj-quiz-flow mx-auto max-w-3xl px-4 sm:px-6 py-8" data-quiz-mode={s.mode}>
+    <div className="pj-quiz pj-quiz-flow mx-auto max-w-3xl px-4 sm:px-6 py-8" data-quiz-mode={s.mode} data-quiz-step={current}>
       <div className="pj-quiz-mode">
         <p>{s.mode === "quick" ? "Choix rapide" : s.mode === "refine" ? "Affiner ma recherche" : "Parcours complet"}</p>
         {s.mode === "quick" || s.mode === "refine" ? (
@@ -372,7 +385,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       {s.mode === "quick" && hasSavedDetails && <p className="pj-quiz-saved text-sm text-muted">Tes critères détaillés précédents sont conservés. Tu peux les modifier dans le parcours complet.</p>}
       <div className="pj-quiz-top flex flex-wrap items-center gap-3 justify-between mb-4">
         <p className="text-sm font-medium text-muted">
-          Question {step + 1} sur {steps.length} <span className="font-semibold normal-case tracking-normal">· {KIND[current]}</span>
+          Question {step + 1} sur {steps.length} <span className="font-semibold normal-case tracking-normal">· {current === "priorites" ? "3 maximum" : KIND[current]}</span>
         </p>
         {!askBudget && <label className="pj-quiz-budget flex items-center gap-2 text-sm">
           <span className="text-muted">Budget<span className="pj-long"> maximum</span></span>
@@ -457,6 +470,39 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       </h1>
       <p className="pj-quiz-hint text-muted mb-6">{HINTS[current]}</p>
 
+      {current === "priorites" && (
+        <details className="group/refine pj-priority-refine mb-4 rounded-2xl bg-panel border border-line">
+          <summary className="min-h-[44px] flex items-center justify-between gap-3 px-4 py-2 cursor-pointer list-none rounded-2xl [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pj-blue)]">
+            <span className="min-w-0">
+              <span className="text-sm font-semibold text-[var(--pj-blue)]">Affiner mon choix</span>
+              <span className="text-xs text-muted"> · facultatif</span>
+              <span className="pj-priority-refine-description block text-xs text-muted leading-relaxed">
+                {[
+                  s.priorities.includes("photo") && s.preferZoom ? "Zoom privilégié" : null,
+                  s.priorities.includes("video") && s.preferOis ? "Stabilisation privilégiée" : null,
+                ].filter(Boolean).join(" · ") || "Options photo et vidéo"}
+              </span>
+            </span>
+            <IconDown className="shrink-0 text-muted group-open/refine:rotate-180" />
+          </summary>
+          <fieldset className="mx-4 border-t border-line pt-1 pb-2 text-sm">
+            <legend className="sr-only">Préférences photo et vidéo facultatives</legend>
+            {!s.priorities.includes("photo") && !s.priorities.includes("video") && (
+              <p className="py-2 text-muted">Choisis la photo ou la vidéo parmi tes priorités pour préciser ces préférences.</p>
+            )}
+            {s.priorities.includes("photo") && <label className="flex items-center gap-3 min-h-[44px] cursor-pointer py-2">
+              <input type="checkbox" className="shrink-0 size-4" checked={!!s.preferZoom} onChange={e => set({ preferZoom: e.target.checked })} />
+              Photo · privilégier le zoom optique pour les sujets éloignés
+            </label>}
+            {s.priorities.includes("video") && <label className="flex items-center gap-3 min-h-[44px] cursor-pointer py-2">
+              <input type="checkbox" className="shrink-0 size-4" checked={!!s.preferOis} onChange={e => set({ preferOis: e.target.checked })} />
+              Vidéo · privilégier la stabilisation optique pour filmer à main levée
+            </label>}
+          </fieldset>
+        </details>
+      )}
+
+
       {current === "intensite" && (
         <div className="grid gap-3" role="radiogroup" onKeyDown={radioKeys} aria-label="Intensité d'utilisation">
           {INTENSITY.map((u) => (
@@ -503,54 +549,55 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       )}
 
       {current === "priorites" && (
-        <div className="pj-quiz-duo grid sm:grid-cols-2 gap-3" role="group" aria-label="Priorités par ordre d'importance">
-          {PRIORITIES.map((p) => {
-            const rank = s.priorities.indexOf(p.id);
-            const on = rank >= 0;
-            return (
-              <button key={p.id} type="button" className={card} aria-pressed={on} onClick={() => togglePriority(p.id)}
-                aria-label={on ? `${p.label}, priorité ${rank + 1}` : p.label}>
-                <Tick on={on} text={String(rank + 1)} round />
-                <span className="min-w-0 break-words">
-                  {on && <span className="block text-xs font-bold uppercase tracking-wide text-[var(--pj-blue)]">{rank === 0 ? "1re priorité" : `${rank + 1}e priorité`}</span>}
-                  <span className="block text-lg font-bold">{p.label}</span>
-                  {p.help && <Help text={p.help} />}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {current === "priorites" && s.priorities.length > 0 && (
-        <div className="mt-4 rounded-2xl border border-line p-4" aria-live="polite">
-          <p className="text-sm font-bold mb-2">Ton classement compte dans le choix</p>
-          <ol className="space-y-2">
-            {s.priorities.map((id, i) => {
-              const share = Math.round(PRIORITY_RANK_WEIGHTS[s.priorities.length as 1 | 2 | 3][i] * 100);
+        <>
+          <div className="pj-priority-workspace">
+          <section className="pj-priority-board" aria-label="Ton ordre de priorité">
+            <div className="pj-priority-guide">
+              <strong>Ton classement</strong>
+              <p className="pj-priority-count">{s.priorities.length} sur 3</p>
+            </div>
+            <div className="pj-priority-ranks" aria-hidden="true">
+              {[0, 1, 2].map((rank) => {
+                const id = s.priorities[rank];
+                const share = id ? Math.round(PRIORITY_RANK_WEIGHTS[s.priorities.length as 1 | 2 | 3][rank] * 100) : null;
+                return <div key={rank} className="pj-priority-slot" data-rank={rank + 1} data-filled={!!id}>
+                  <span>{rank === 0 ? "1er choix" : `${rank + 1}e choix`}</span>
+                  <strong>{share !== null ? `${share} %` : "—"}</strong>
+                  <small>{id ? PRIORITY_LOOK[id].short : "À choisir"}</small>
+                </div>;
+              })}
+            </div>
+            <div className="pj-priority-meter" aria-hidden="true">
+              {s.priorities.map((id, rank) => <span key={id} data-rank={rank + 1} style={{width: `${PRIORITY_RANK_WEIGHTS[s.priorities.length as 1 | 2 | 3][rank] * 100}%`}} />)}
+            </div>
+            <p id="priority-guide">{s.priorities.length === 0 ? "Le premier choix compte le plus." : s.priorities.length < 3 ? "Ajoute une priorité ou continue." : "Touche à nouveau pour modifier."}</p>
+          </section>
+          <div className="pj-quiz-duo pj-priority-grid grid gap-3" role="group" aria-label="Priorités par ordre d'importance" aria-describedby="priority-guide priority-weight-help">
+            {PRIORITIES.map((p) => {
+              const appearance = PRIORITY_LOOK[p.id];
+              const rank = s.priorities.indexOf(p.id);
+              const on = rank >= 0;
+              const share = on ? Math.round(PRIORITY_RANK_WEIGHTS[s.priorities.length as 1 | 2 | 3][rank] * 100) : null;
               return (
-                <li key={id} className="text-sm">
-                  <span className="flex justify-between gap-3"><span className="font-semibold">{i + 1}. {PRIORITIES.find((x) => x.id === id)?.label}</span><span className="text-muted tabular-nums">{share} %</span></span>
-                  <span aria-hidden className="mt-1 block h-1.5 rounded-full bg-line overflow-hidden"><span className="block h-full rounded-full bg-[var(--pj-blue)] transition-[width] duration-300" style={{ width: `${share}%` }} /></span>
-                </li>
+                <button key={p.id} type="button" className={`${card} pj-priority-tile`} data-tone={appearance.tone} data-rank={on ? rank + 1 : undefined} aria-pressed={on} onClick={() => togglePriority(p.id)}
+                  aria-label={on ? `${appearance.short} : ${p.label}, priorité ${rank + 1}, ${share} % du poids des priorités` : `${appearance.short} : ${p.label}`}>
+                  <span className="pj-priority-tile-top">
+                    <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={appearance.path}/></svg>
+                    {on ? <span className="pj-priority-tile-weight">{share} %</span> : <span className="pj-priority-plus" aria-hidden="true">+</span>}
+                  </span>
+                  <span className="pj-priority-body min-w-0">
+                    <span className="pj-priority-short">{appearance.short}</span>
+                    <span className="pj-priority-description">{p.label}</span>
+                    {p.help && <span className="sr-only">{p.help}</span>}
+                  </span>
+                </button>
               );
             })}
-          </ol>
-        </div>
-      )}
-
-      {current === "priorites" && (s.priorities.includes("photo") || s.priorities.includes("video")) && (
-        <fieldset className="mt-4 rounded-2xl border border-line px-4 py-2 text-sm">
-          <legend className="px-2 font-semibold">Affiner mon choix · facultatif</legend>
-          {s.priorities.includes("photo") && <label className="flex items-center gap-3 min-h-[44px] cursor-pointer">
-            <input type="checkbox" checked={!!s.preferZoom} onChange={e => set({ preferZoom: e.target.checked })} />
-            Photo · privilégier le zoom optique pour les sujets éloignés
-          </label>}
-          {s.priorities.includes("video") && <label className="flex items-center gap-3 min-h-[44px] cursor-pointer">
-            <input type="checkbox" checked={!!s.preferOis} onChange={e => set({ preferOis: e.target.checked })} />
-            Vidéo · privilégier la stabilisation optique pour filmer à main levée
-          </label>}
-        </fieldset>
+          </div>
+          </div>
+          <p id="priority-weight-help" className="mt-3 text-sm text-muted">Les pourcentages répartissent le poids de tes priorités. Tes autres critères restent pris en compte.</p>
+          <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{s.priorities.length === 0 ? "Aucune priorité choisie." : `${s.priorities.length} sur 3 priorités : ${s.priorities.map((id, i) => `${i + 1}. ${PRIORITIES.find((p) => p.id === id)?.label}, ${Math.round(PRIORITY_RANK_WEIGHTS[s.priorities.length as 1 | 2 | 3][i] * 100)} %`).join(" ; ")}.`}</p>
+        </>
       )}
 
       {current === "taille" && (

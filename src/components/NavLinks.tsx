@@ -22,9 +22,10 @@ export function NavLinks() {
             key={n.href}
             href={n.href}
             aria-current={on ? "page" : undefined}
+            data-nav-esim={n.href === "/esim" ? "true" : undefined}
             className={`px-1 sm:px-4 py-2 rounded-full transition-colors ${on ? "bg-ink text-on-ink" : "text-muted hover:text-text hover:bg-panel"}`}
           >
-            {"short" in n ? <><span className="sm:hidden">{n.short}</span><span className="hidden sm:inline">{n.label}</span></> : n.label}
+            {"short" in n ? <><span className="sm:hidden">{n.short}</span><span className="hidden sm:inline">{n.label}</span></> : n.href === "/esim" ? <span className="pj-nav-esim-mark"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M5 3h10l4 4v14H5z M9 11h6v6H9z" /></svg>eSIM</span> : n.label}
           </Link>
         );
       })}
