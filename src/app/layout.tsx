@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
 import "./globals.css";
+import "./retail-polish.css";
 import { NavLinks } from "@/components/NavLinks";
 import { LocalStats } from "@/components/LocalStats";
 import { Wordmark } from "@/components/Wordmark";
@@ -30,13 +31,13 @@ export const metadata: Metadata = {
   description: "Compare les smartphones selon ton budget et tes priorités. Prix relevés en France, avis sourcés et recommandations indépendantes.",
 };
 
-export const viewport: Viewport = { themeColor: "#15171c", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" data-theme="dark" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+    <html lang="fr" data-theme="light" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         {/* Photos fabricant servies par Icecat : connexion ouverte dès l'en-tête pour gagner le temps de poignée de main. */}

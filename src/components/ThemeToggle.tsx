@@ -5,18 +5,18 @@ import { useEffect, useState } from "react";
 type Theme = "light" | "dark";
 import { KEY } from "@/lib/theme";
 
-/** Thème affiché : choix enregistré (posé sur <html> avant l'affichage), sinon thème sombre. */
+/** Thème affiché : choix enregistré (posé sur <html> avant l'affichage), sinon thème clair. */
 function current(): Theme {
   const set = document.documentElement.dataset.theme;
   if (set === "light" || set === "dark") return set;
-  return "dark";
+  return "light";
 }
 
 /** Bouton soleil / lune de l'en-tête : bascule entre thème clair et thème sombre. */
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme | null>(null);
 
-  // Le thème ne suit pas le réglage du système (sombre par défaut) : aucune écoute de matchMedia, dont
+  // Le thème ne suit pas le réglage du système (clair par défaut) : aucune écoute de matchMedia, dont
   // addEventListener manque dans les anciennes WebView et ferait échouer le composant.
   useEffect(() => {
     setTheme(current());
@@ -39,7 +39,7 @@ export function ThemeToggle() {
     setTheme(next);
   }
 
-  const dark = theme !== "light";
+  const dark = theme === "dark";
   const label = dark ? "Passer au thème clair" : "Passer au thème sombre";
   return (
     <button

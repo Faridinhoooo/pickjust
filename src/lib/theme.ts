@@ -1,3 +1,3 @@
 export const KEY = "pickjust-theme";
-/** Script posé dans <head> : applique le choix enregistré avant le premier affichage (pas de flash blanc). */
-export const themeInitScript = `try{var t=localStorage.getItem("${KEY}");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"};document.querySelector('meta[name="theme-color"]')?.setAttribute("content",document.documentElement.dataset.theme==="light"?"#fafafa":"#15171c")`;
+/** Le choix enregistré prime; sinon le clair. La balise est créée hors du système de métadonnées Next, avant l’affichage. */
+export const themeInitScript = `(()=>{try{var t=localStorage.getItem("${KEY}");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"};var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement("meta");m.setAttribute("name","theme-color");document.head.appendChild(m)}m.setAttribute("content",document.documentElement.dataset.theme==="light"?"#fafafa":"#15171c")})()`;

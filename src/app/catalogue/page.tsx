@@ -339,7 +339,7 @@ function Card({ m, offerState, inRange = false, eager = false }: { m: ModelSumma
   const score = typeof m.specs.chip_score === "number" ? m.specs.chip_score : null;
   const visual = cardVisual(m.thumb, m.form_factor, m.brand_id, m.id);
   return (
-    <li data-brand={m.brand_id} className="card-link group relative bg-panel border border-line rounded-2xl p-3 flex gap-3 hover:border-text/30 transition-colors">
+    <li data-brand={m.brand_id} className="card-link gp-retail-catalogue-card group relative bg-panel border border-line rounded-2xl p-3 flex gap-3 hover:border-text/30 transition-colors">
       <div className="absolute top-3 right-3 z-10"><CompareToggle round id={m.id} name={m.name} visual={visual} variant={primaryVariant} /></div>
       <div className="absolute bottom-2 right-2 z-10"><Favorite compact id={m.id} name={m.name}/></div>
         <div className="relative shrink-0 w-[92px] self-center">
@@ -368,9 +368,9 @@ function Card({ m, offerState, inRange = false, eager = false }: { m: ModelSumma
           <ul className="flex flex-wrap gap-1.5 mt-0.5">
             {prices.map((b) => (
               <li key={b.condition} className="max-w-full">
-                <Link href={phoneVariantHref(m.id, b.variant)} className={`relative z-[1] inline-flex max-w-full min-h-[44px] flex-wrap content-center items-baseline gap-x-1.5 border rounded-md px-1.5 py-1 hover:underline ${b.condition === "neuf" ? "border-text/25" : "border-ok/50"}`} title={b.kind === "total" ? "frais inclus" : b.kind === "depart" ? "prix de départ" : "hors frais, livraison à vérifier"}>
+                <Link href={phoneVariantHref(m.id, b.variant)} className={`gp-retail-offer relative z-[1] inline-flex max-w-full min-h-[44px] flex-wrap content-center items-baseline gap-x-1.5 border rounded-md px-1.5 py-1 hover:underline ${b.condition === "neuf" ? "border-text/25" : "border-ok/50"}`} title={b.kind === "total" ? "frais inclus" : b.kind === "depart" ? "prix de départ" : "hors frais, livraison à vérifier"}>
                   <span className="text-xs text-muted font-semibold">{b.condition === "neuf" ? "Neuf" : "Reconditionné"}{b.variant && ` · ${storageLabel(b.variant.storageGb)}`}</span>
-                  <span className="text-sm font-extrabold tabular-nums whitespace-nowrap text-[color:var(--pj-blue)]">{euros(b.amount)}</span>
+                  <span className="gp-retail-price text-sm tabular-nums whitespace-nowrap">{euros(b.amount)}</span>
                   {b.kind !== "total" && <span className="text-[11px] text-warn font-semibold">{b.kind === "depart" ? "dès" : "hors frais"}</span>}
                 </Link>
               </li>

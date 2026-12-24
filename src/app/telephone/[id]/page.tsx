@@ -41,7 +41,7 @@ import { MoreSpecsButton } from "@/components/MoreSpecsButton";
 import { Crumbs } from "@/components/ui";
 import { SpecSheet, type SpecLine } from "@/components/SpecSheet";
 import { CompareToggle, CompareTray } from "@/components/CompareTray";
-import { phoneVariantHref, validCompareVariant } from "@/lib/compareMeta";
+import { compareSelectionKey, phoneVariantHref, validCompareVariant } from "@/lib/compareMeta";
 import { lowerUnconfirmedPrice } from "@/lib/catalog-price";
 import { cardVisual } from "@/lib/visual";
 import { offerRel, siteConfig } from "@/lib/site-config";
@@ -545,7 +545,7 @@ export default async function Page({ params, searchParams }: Params) {
       {jsonLd}
       {crumbs}
       <div className="pj-fiche-hero grid grid-cols-1 lg:grid-cols-[minmax(0,492px)_minmax(0,1fr)] [&>*]:min-w-0 gap-8 lg:gap-12 items-start">
-        <div className="lg:sticky lg:top-24"><Gallery name={m.name} media={media} form={m.form_factor} mock={mock3d} brandId={m.brand_id} seed={m.id} /><CurrentPhone target={m.id} options={allModels().map(({id,name})=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name,"fr"))}/></div>
+        <div className="lg:sticky lg:top-24"><Gallery name={m.name} media={media} form={m.form_factor} mock={mock3d} brandId={m.brand_id} seed={m.id} /><CurrentPhone target={m.id} targetKey={compareSelectionKey(m.id, compareVariant)} options={allModels().map(({id,name})=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name,"fr"))}/></div>
         <div>
           <p className="text-sm font-medium text-muted">{m.brand_name}{m.series_name ? ` · ${m.series_name}` : ""}</p>
           <h1 className="display text-4xl sm:text-6xl mt-2">{m.name}</h1>
@@ -632,10 +632,13 @@ export default async function Page({ params, searchParams }: Params) {
           </span>
           <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
             <span className="text-base font-semibold">Compatible eSIM</span>
-            <span className="text-xs text-muted">Simbye · Partenaire affilié</span>
+            <span className="pj-fiche-esim-partner text-sm text-muted"><strong>Simbye</strong> · Partenaire affilié</span>
           </div>
         </div>
-        <p className="mt-2 text-sm text-muted">Voyage : −15 % avec le code <strong className="text-text">{SIMBYE_CODE}</strong>. Vérifie la référence avant ton départ.</p>
+        <div className="mt-3">
+          <span className="pj-fiche-esim-promo inline-block rounded-lg px-2.5 py-1.5 text-sm font-semibold">−15 % avec le code <strong>{SIMBYE_CODE}</strong></span>
+          <p className="mt-2 text-sm text-muted">Vérifie la référence avant ton départ.</p>
+        </div>
         <span className="pj-fiche-esim-link mt-3 inline-flex items-center gap-1 text-sm font-semibold">Comparer les forfaits <IconNext /></span>
       </Link>}
       <Indices scores={[]} />

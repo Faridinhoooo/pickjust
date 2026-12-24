@@ -394,27 +394,40 @@ function OccasionAdvice({ answers, catalog, picks, used }: {
   const target = up?.model ?? example;
   const search = target && usedLinks(target.brand_name, target.name, answers.minStorage, answers.budget).find(l => l.id === "leboncoin");
   return (
-    <details className="my-6 rounded-3xl border border-line bg-panel px-5 sm:px-6">
-      <summary className="cursor-pointer py-5 font-bold">
-        {alreadyUsed ? "Acheter d’occasion sur Leboncoin" : "Et si tu regardais l’occasion ?"}{" "}
-        <span className="text-sm font-normal text-muted">Un modèle plus puissant peut entrer dans tes {euros(answers.budget)}.</span>
-      </summary>
-      <div className="pb-5 text-sm grid gap-3">
-        <p>Un ancien haut de gamme peut offrir plus de puissance pour le même budget. En contrepartie, la batterie peut être usée et le suivi logiciel plus court.</p>
-        <p className="text-muted">Sur Leboncoin, regarde qui vend. Entre particuliers, la <a className="underline" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F11094">garantie légale de conformité</a> ne s’applique pas. Demande la facture, vérifie l’état de la batterie et teste le téléphone avant de payer.</p>
-        {up && picks[0] && <p>Le {picks[0].name} t’est déjà proposé plus haut, en neuf ou reconditionné. D’occasion, vise plutôt {up.why === "suivante" ? "sa génération suivante" : "sa version supérieure"}, le {up.model.name}, si une annonce passe sous tes {euros(answers.budget)}.</p>}
-        {target && search && (
-          <div>
-            <a className="btn btn-ghost min-h-[44px] text-sm !whitespace-normal" href={search.url} target="_blank" rel="noopener noreferrer nofollow">
-              Chercher le {target.name} sur Leboncoin <IconExternal />
-            </a>
-            <p className="mt-2 text-xs text-muted">Recherche plafonnée à {euros(answers.budget)}. Aucune annonce vérifiée par GuidePhone. Vérifie le prix total avec les frais.</p>
+    <section className="pj-occasion my-6" aria-labelledby="occasion-titre">
+      <header className="pj-occasion-heading">
+        <div>
+          <p className="pj-occasion-kicker">Seconde main</p>
+          <h2 id="occasion-titre" className="display text-xl sm:text-2xl">{alreadyUsed ? "Acheter d’occasion" : "Et si tu regardais l’occasion ?"}</h2>
+          <p className="text-sm text-muted mt-1">Un ancien haut de gamme peut offrir plus pour le même budget.</p>
+        </div>
+        <span className="pj-occasion-budget">Jusqu’à {euros(answers.budget)}</span>
+      </header>
+      {target && search && (
+        <div className="pj-occasion-target">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-muted">{up ? "Alternative à rechercher" : "Exemple de recherche"}</p>
+            <p className="text-xl font-bold leading-tight mt-1">{target.name}</p>
+            <p className="text-xs text-muted mt-2">Aucune annonce vérifiée. Prix total et frais à confirmer.</p>
           </div>
-        )}
-        {!alreadyUsed && <Link className="underline min-h-[44px] py-3" href={`/resultats?${withPatch(answers, { conditions: [...answers.conditions, "occasion"] })}`}>Inclure l’occasion dans mes résultats</Link>}
-        <UsedMarketSection budget={answers.budget} options={used} />
-      </div>
-    </details>
+          <a className="btn btn-primary min-h-[44px] text-sm !whitespace-normal text-center" href={search.url} target="_blank" rel="noopener noreferrer nofollow">
+            Chercher le {target.name} sur Leboncoin <IconExternal />
+          </a>
+        </div>
+      )}
+      {!alreadyUsed && <Link className="pj-occasion-include" href={`/resultats?${withPatch(answers, { conditions: [...answers.conditions, "occasion"] })}`}>Inclure l’occasion dans mes résultats <IconNext /></Link>}
+      <details className="pj-occasion-details group">
+        <summary className="cursor-pointer list-none flex items-center justify-between gap-3 min-h-[44px] font-semibold text-sm">
+          Conseils avant d’acheter <span aria-hidden className="pj-chev group-open:rotate-180">⌄</span>
+        </summary>
+        <div className="pb-3 text-sm grid gap-3">
+          <p>Sur un modèle plus ancien, la batterie peut être usée et le suivi logiciel plus court.</p>
+          <p className="text-muted">Sur Leboncoin, regarde qui vend. Entre particuliers, la <a className="underline" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F11094">garantie légale de conformité</a> ne s’applique pas. Demande la facture, vérifie l’état de la batterie et teste le téléphone avant de payer.</p>
+          {up && picks[0] && <p>Le {picks[0].name} t’est déjà proposé plus haut, en neuf ou reconditionné. D’occasion, vise plutôt {up.why === "suivante" ? "sa génération suivante" : "sa version supérieure"}, le {up.model.name}, si une annonce passe sous tes {euros(answers.budget)}.</p>}
+        </div>
+      </details>
+      <UsedMarketSection budget={answers.budget} options={used} />
+    </section>
   );
 }
 

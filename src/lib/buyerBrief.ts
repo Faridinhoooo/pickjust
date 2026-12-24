@@ -81,20 +81,31 @@ function point(p:BuyerPhone,key:string):BuyerPoint|null{
 }
 
 /** Les priorités ignorées faute de données ne deviennent jamais un défaut ou une égalité. */
-export function buyerPoints(p:BuyerPhone,priorities:readonly string[],size?:SizePref|null):BuyerPoint[]{
+export function buyerPoints(p:BuyerPhone,priorities:readonly string[],size?:SizePref|null, options:{fallbackProfile?:boolean}={}):BuyerPoint[]{
   const out:BuyerPoint[]=[];
   for(const key of [...new Set(priorities)]){
     const item=point(p,key);
     if(item&&!out.some(x=>x.label===item.label))out.push(item);
     if(out.length>=2)break;
   }
-  if(!out.length&&p.editorial?.summary)out.push({label:"Profil",text:p.editorial.summary});
+  if(options.fallbackProfile!==false&&!out.length&&p.editorial?.summary)out.push({label:"Profil",text:p.editorial.summary});
   if(size&&sizeClass({form_factor:p.formFactor??null,specs:p.specs})!==null){
     const c=sizeClass({form_factor:p.formFactor??null,specs:p.specs});
     const d=n(p.specs.screen_in);
     out.push({label:"Format souhaité",text:`${c===size?"Il correspond":"Il ne correspond pas"} à ta préférence ${size==="grand"?"de grand écran":"de format "+SIZE_LABELS[size]}${d?` (${dec(d)} pouces)`:""}.`});
   }
   return out;
+}
+
+/** Les conseils par usage ne reprennent jamais le contexte global ni un autre critère du questionnaire. */
+export function duelBuyerScope(focus:string, priorities?:readonly string[], size?:SizePref|null) {
+  const overview=focus==="general";
+  return {
+    overview,
+    questionnaire:overview&&!!priorities?.length,
+    order:overview&&priorities?.length?priorities:[focus],
+    format:overview?size:null,
+  };
 }
 
 /** Le score ou le classement n'est pas touché. Cette phrase n'utilise que des écarts vérifiables. */

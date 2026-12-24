@@ -193,26 +193,22 @@ export function compareHref(choices: Choice[], answers: Answers): string {
 }
 
 /**
- * Téléphones publiés sans offre vérifiée dans le budget, mais dont la cote d'occasion (prix demandés sur eBay) commence
+ * Téléphones publiés sans offre vérifiée dans le budget, mais dont la cote d'occasion (prix demandés auprès de sources indépendantes) commence
  * sous le budget. Toujours à part des recommandations : une cote n'est jamais une offre.
  */
 export function UsedMarketSection({ budget, options }: { budget: number; options: UsedMarketOption[] }) {
   if (!options.length) return null;
   return (
-    <section aria-labelledby="a-trouver-occasion" className="mt-10 rounded-3xl border border-line bg-panel p-5 sm:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="a-trouver-occasion" className="display text-xl sm:text-2xl">À trouver d&apos;occasion</h2>
-        <span className="tag text-muted">Jusqu&apos;à {euros(budget)}</span>
-      </div>
+    <section aria-labelledby="a-trouver-occasion" className="pj-used-market rounded-2xl">
+      <h3 id="a-trouver-occasion" className="display text-lg sm:text-xl">Autres modèles à rechercher</h3>
       <p className="text-sm text-muted mt-1 max-w-3xl">
-        Pas encore d&apos;offre vérifiée par GuidePhone pour ces téléphones dans ton budget. D&apos;après les annonces d&apos;occasion
-        relevées sur eBay, on les trouve le plus souvent dans la fourchette indiquée. Ce sont des prix demandés, pas des offres.
+        Cotes d’occasion d’après les annonces relevées auprès des sources autorisées. <strong className="text-text">Prix demandés, pas des offres vérifiées.</strong>
       </p>
       <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
         {options.map((o) => (
-          <li key={o.modelId} className="bg-panel-2 rounded-2xl p-4 grid gap-2 content-start">
+          <li key={o.modelId} className="pj-used-card rounded-2xl p-4 grid gap-2 content-start">
             <p className="font-extrabold text-lg leading-tight"><Link href={`/telephone/${o.modelId}?go=${o.storageGb}`} className="hover:underline underline-offset-2">{o.name}</Link> <span className="text-sm font-bold text-muted">{storageLabel(o.storageGb)}</span></p>
-            <p className="text-sm">La plupart des annonces : <strong className="tabular-nums">{euros(o.market.p25)} – {euros(o.market.p75)}</strong></p>
+            <div><p className="text-xs font-semibold text-muted">Fourchette observée</p><p className="pj-used-range tabular-nums">{euros(o.market.p25)} – {euros(o.market.p75)}</p></div>
             <p className="text-xs text-muted">Cote sur {o.market.count} annonces d&apos;occasion du {dateFr(o.market.from)} au {dateFr(o.market.to)}</p>
             <UsedLinks brand={o.brand} name={o.name} storage={o.storageGb} budget={budget} />
           </li>
@@ -228,7 +224,7 @@ function UsedLinks({ brand, name, storage, budget }: { brand: string; name: stri
   const [refurb, ...used] = usedLinks(brand, name, storage ?? null, budget);
   return (
     <div className="grid gap-1.5 text-sm">
-      <a href={refurb.url} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-ghost min-h-[40px] text-sm justify-center w-full !whitespace-normal !px-4 text-center">
+      <a href={refurb.url} target="_blank" rel="noopener noreferrer nofollow" className="btn pj-offer-action min-h-[44px] text-sm justify-center w-full !whitespace-normal !px-4 text-center">
         Reconditionné sur Back Market <IconExternal /><span className="sr-only"> (nouvel onglet)</span>
       </a>
       <p className="text-muted">
@@ -360,7 +356,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                 <div className="pj-pick-head">
                   <h3 className={`leading-tight ${first ? "display text-3xl sm:text-4xl" : "font-extrabold text-2xl"}`}><Link href={href} className="hover:underline">{c.model.name}</Link></h3>
                   <p className="text-sm text-muted mt-1">{[galaxyRange(c.model)?.label, c.config.storage_gb ? storageLabel(c.config.storage_gb) : "Capacité à vérifier", CONDITION_LABELS[c.offer.condition]].filter(Boolean).join(" · ")}</p>
-                  <div className="mt-3">{isDated ? <DatedPriceTag c={c} size={first ? "xl" : "lg"} /> : <PriceTag offer={c.offer} budget={answers.budget} size={first ? "xl" : "lg"} stacked />}</div>
+                  <div className="pj-result-price" data-tone={isDated || c.total === null ? "caution" : "positive"}>{isDated ? <DatedPriceTag c={c} size={first ? "xl" : "lg"} /> : <PriceTag offer={c.offer} budget={answers.budget} size={first ? "xl" : "lg"} stacked />}</div>
                   {cheapest && <p className="text-sm font-semibold">Le prix le plus bas du podium</p>}
                   {margin!==null && margin>0 && <p className="pj-margin">{euros(margin)} sous ton budget</p>}
                 </div>
@@ -372,15 +368,15 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                       {c.otherCondition ? `, en ${c.offer.condition === "occasion" ? "occasion" : "reconditionné"} (un état que tu n'avais pas coché)` : ""}.
                     </p>
                   )}
-                  {rv.verdict && <p className={`pj-verdict ${first ? "text-[1.15rem]" : ""}`}>{rv.verdict}</p>}
+                  {rv.verdict && <p className={`pj-verdict pj-result-verdict ${first ? "text-[1.15rem]" : ""}`}>{rv.verdict}</p>}
                   {rv.pros.length > 0 && (
-                    <div>
-                      <p className="pj-review-label">Ce qu&apos;on aime</p>
+                    <div className="pj-result-review-block" data-tone="positive">
+                      <p className="pj-review-label">Points forts</p>
                       <ul className="pj-points">{rv.pros.map((t) => <li key={t}><span className="pj-point-ico pj-point-pro" aria-hidden><IconCheck /></span>{t}</li>)}</ul>
                     </div>
                   )}
-                  <div>
-                    <p className="pj-review-label">Ce qui peut gêner</p>
+                  <div className="pj-result-review-block" data-tone={rv.cons.length ? "caution" : "neutral"}>
+                    <p className="pj-review-label">{rv.cons.length ? "Points de vigilance" : "À savoir"}</p>
                     {rv.cons.length ? <ul className="pj-points">{rv.cons.map((t) => <li key={t}><span className="pj-point-ico pj-point-con" aria-hidden><IconCross /></span>{t}</li>)}</ul> : (
                       <p className="text-sm text-muted">Les données disponibles ne font ressortir aucun point faible pour tes critères.</p>
                     )}
@@ -388,7 +384,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                 </div>
 
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
-                  <a href={isDated && c.dated ? c.dated.url : c.offer.url} target="_blank" rel="noopener noreferrer" className={`btn ${first && !isDated ? "btn-primary" : "btn-ghost"} min-h-[44px] text-sm !whitespace-normal text-center`}>
+                  <a href={isDated && c.dated ? c.dated.url : c.offer.url} target="_blank" rel="noopener noreferrer" className={`btn ${first && !isDated && c.total !== null ? "btn-primary" : "pj-offer-action"} min-h-[44px] text-sm !whitespace-normal text-center`}>
                     {isDated ? `${DATED_LABELS.button} chez ${c.offer.seller}` : c.total !== null ? `Voir l'offre chez ${c.offer.seller}` : `Vérifier chez ${c.offer.seller}`}{c.offer.platform ? ` sur ${c.offer.platform}` : ""}<span className="sr-only"> ({storageLabel(c.config.storage_gb)}, nouvel onglet)</span>
                   </a>
                   <Link href={href} className="btn btn-ghost min-h-[44px] text-sm">Voir la fiche</Link>
