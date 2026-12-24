@@ -81,26 +81,26 @@ export function EbayListings({ modelId, configId, brand, model, storageGb }: Pro
   // Vérification au rendu additionnelle pour les futurs rerenders après expiration.
   const current = rows.filter(r => r.configId === configId && ebayExpiryMs(r) > Date.now());
   return (
-    <section aria-labelledby="ebay-offres-titre" className="mt-4 bg-panel border border-line rounded-3xl p-5 scroll-mt-24">
-      <h3 id="ebay-offres-titre" className="display text-xl">Offres sur eBay</h3>
-      <p className="text-sm text-muted mt-1">Annonces eBay présentées séparément des prix comparés par GuidePhone.</p>
+    <section aria-labelledby="ebay-offres-titre" className="mt-3 bg-panel border border-line rounded-xl p-3 sm:p-4 scroll-mt-24">
+      <h3 id="ebay-offres-titre" className="text-base sm:text-lg font-semibold">Offres sur eBay</h3>
+      <p className="text-sm text-muted mt-1">Annonces séparées des prix comparés par GuidePhone.</p>
       {current.length ? (
-        <ul className="grid gap-3 sm:grid-cols-2 mt-4">
+        <ul className="grid gap-2 sm:grid-cols-2 mt-2">
           {current.map(r => {
             const total = r.shipping !== null && r.mandatoryFees !== null ? r.price + r.shipping + r.mandatoryFees : null;
             return (
-              <li key={r.url} className="bg-panel-2 rounded-2xl p-4">
+              <li key={r.url} className="bg-panel-2 rounded-xl p-3">
                 <p className="text-sm font-semibold">{conditionLabel[r.condition]} · {r.storageGb} Go</p>
                 <p className="text-xl font-bold tabular-nums mt-1">{euros(total ?? r.price)}</p>
                 <p className="text-xs text-muted">{total === null ? "Prix affiché, total à confirmer" : "Total constaté au relevé"}</p>
                 <p className="text-xs text-muted mt-1">Relevé le {dateFormat.format(new Date(r.checked_at))} · Vérifie prix et disponibilité sur eBay.</p>
-                <a className="inline-block mt-3 font-semibold underline underline-offset-2" href={r.url} target="_blank" rel="noopener noreferrer nofollow">Voir l’annonce sur eBay <span className="sr-only">(nouvel onglet)</span></a>
+                <a className="inline-flex items-center min-h-11 text-sm font-semibold underline underline-offset-2" href={r.url} target="_blank" rel="noopener noreferrer nofollow">Voir l’annonce sur eBay <span className="sr-only">(nouvel onglet)</span></a>
               </li>
             );
           })}
         </ul>
-      ) : <p className="text-sm mt-3">Aucun prix eBay vérifié récemment pour cette capacité. Tu peux consulter les annonces directement.</p>}
-      <a className="inline-block mt-4 font-semibold underline underline-offset-2" href={search} target="_blank" rel="noopener noreferrer nofollow">Rechercher {model} {storageGb} Go sur eBay <span className="sr-only">(nouvel onglet)</span></a>
+      ) : <p className="text-sm text-muted mt-1">Aucune annonce vérifiée pour cette capacité.</p>}
+      <a className="inline-flex items-center min-h-11 text-sm font-semibold underline underline-offset-2 break-words" href={search} target="_blank" rel="noopener noreferrer nofollow">Rechercher sur eBay <span className="sr-only"> {model} {storageGb} Go</span> <span className="sr-only">(nouvel onglet)</span></a>
     </section>
   );
 }

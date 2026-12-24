@@ -33,6 +33,7 @@ import { securityDeadline, untilPhrase, upgradesDeadline } from "@/lib/support";
 import { Gallery } from "@/components/Gallery";
 import { EbayListings } from "@/components/EbayListings";
 import { ShopLinks, UsedLinks } from "@/components/ShopLinks";
+import { shopLinks } from "@/lib/shop-links";
 import { swatches } from "@/lib/colors";
 import { cameraLayout } from "@/lib/camera-layout";
 import { drawingGeometry, phoneShape } from "@/lib/phone-shape";
@@ -47,6 +48,7 @@ import { cardVisual } from "@/lib/visual";
 import { offerRel, siteConfig } from "@/lib/site-config";
 import { buildFaq } from "@/lib/faq";
 import { zoomGlance } from "@/lib/photo-language";
+import { hasEditorialAutonomy } from "@/lib/autonomyReading";
 import { alternatives, verdict } from "@/lib/insights";
 import { altPool } from "@/lib/alt-pool";
 import { loadHistory } from "@/lib/price-history";
@@ -55,7 +57,7 @@ import { Alternatives, SupportTimeline } from "@/components/Insights";
 import { PriceWatchButton } from "@/components/PriceWatch";
 import { ShareButton } from "@/components/ShareButton";
 import { thumbnails } from "@/lib/queries";
-import { Advice, Battery, Fold, Glance, Indices, Performance, tierWord, type GlanceItem } from "@/components/Sheet";
+import { Advice, Battery, BatteryDetails, Fold, Glance, Indices, Performance, tierWord, type GlanceItem } from "@/components/Sheet";
 import { chipMeasure } from "@/lib/chip-measure";
 
 const hoursLabel = (h: number) => { const H = Math.floor(h), M = Math.round((h - H) * 60); return M ? `${H} h ${String(M).padStart(2, "0")}` : `${H} h`; };
@@ -148,11 +150,11 @@ function bestBy(offers: OfferRow[], cond: string, today: Date) {
 /** Prix daté (> 3 j, ≤ 30 j) : date, montant et avertissement ensemble ; lien de vérification, jamais d'achat. */
 function DatedLine({ d }: { d: DatedPrice }) {
   return (
-    <div data-price-kind="date">
-      <p className="font-semibold">{DATED_LABELS.lastSeen(dateFr(d.observedAt), euros(d.amount))}</p>
-      <p className="text-warn font-semibold text-sm">{DATED_LABELS.verify}</p>
-      <p className="text-xs text-muted">Relevé chez {d.seller}{d.platform ? ` sur ${d.platform}` : ""}. Non utilisé pour le suivi des prix ni pour les alertes de baisse.</p>
-      <a href={d.url} className="btn btn-ghost min-h-[44px] text-sm mt-2 self-start" target="_blank" rel={offerRel()}>{DATED_LABELS.button}<span className="sr-only"> chez {d.seller}, nouvel onglet</span></a>
+    <div data-price-kind="date" className="space-y-1">
+      <p className="text-xl font-semibold tabular-nums leading-tight">{euros(d.amount)}</p>
+      <p className="text-sm font-semibold text-warn leading-snug">{DATED_LABELS.verify}</p>
+      <p className="text-sm text-muted leading-snug">{d.seller}{d.platform && d.platform !== d.seller ? ` · ${d.platform}` : ""}<br />{DATED_LABELS.lastSeenDate(dateFr(d.observedAt))}</p>
+      <a href={d.url} className="btn btn-ghost min-h-[44px] text-sm mt-1 self-start" target="_blank" rel={offerRel()}>{DATED_LABELS.button}<span className="sr-only"> chez {d.seller}, nouvel onglet</span></a>
     </div>
   );
 }
@@ -160,7 +162,7 @@ function DatedLine({ d }: { d: DatedPrice }) {
 /** Montant uniquement informatif : aucun lien d’achat ni état de disponibilité garanti. */
 function HistoricalLine({ p, hero = false }: { p:LastKnownPrice; hero?:boolean }) {
   return <div data-price-kind="historique">
-    <p className={`${hero?"display text-[30px] sm:text-[34px] leading-tight":"text-2xl font-bold"} mt-1 tabular-nums`}>{euros(p.amount)}</p>
+    <p className={`${hero?"display text-[30px] sm:text-[34px] leading-tight":"text-xl font-semibold leading-tight"} mt-1 tabular-nums`}>{euros(p.amount)}</p>
     <p className="text-sm text-muted mt-1">{LAST_KNOWN_LABELS.lastSeen(dateFr(p.observedAt))} · {p.condition === "neuf" ? "Neuf" : "Reconditionné"} · {p.seller}</p>
     <p className="text-sm text-muted">{LAST_KNOWN_LABELS.priceKind(p.kind)}. {LAST_KNOWN_LABELS.historical}.</p>
     <p className="text-sm font-semibold text-warn">{LAST_KNOWN_LABELS.status(p.status)}.</p>
@@ -173,16 +175,16 @@ function OfferBlock({ title, offers, cond, today, dated = null, historical = nul
   const others = offers.filter(o => o.condition === cond && isFresh(o, today) && o.id !== selected?.id)
     .sort((a, b) => Number(offerTotal(a) === null) - Number(offerTotal(b) === null) || shownPrice(a) - shownPrice(b));
   return (
-    <section className="bg-panel rounded-3xl p-5 cut-sm flex flex-col gap-2" aria-labelledby={`b-${cond}`}>
-      <h3 id={`b-${cond}`} className="display text-xl">{title}</h3>
+    <section className="min-w-0 bg-panel border border-line rounded-xl p-3 sm:p-4 flex flex-col gap-1.5" aria-labelledby={`b-${cond}`}>
+      <h3 id={`b-${cond}`} className="text-base sm:text-lg font-semibold leading-snug">{title}</h3>
       {best ? (
         <>
           <p className="tag border-ok text-ok self-start">Offre achetable vérifiée</p>
-          <p className="text-3xl font-extrabold tabular-nums">{euros(offerTotal(best)!)}</p>
+          <p className="text-xl font-semibold tabular-nums leading-tight">{euros(offerTotal(best)!)}</p>
           <p className="text-sm">
             Prix {euros(best.price)} + frais obligatoires {euros(best.mandatory_fees ?? 0)} + livraison {best.shipping === 0 ? "gratuite" : euros(best.shipping ?? 0)}
           </p>
-          <dl className="text-sm grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+          <dl className="text-sm grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 break-words">
             <dt className="text-muted">Vendeur</dt><dd>{best.seller}</dd>
             {best.platform && (<><dt className="text-muted">Plateforme</dt><dd>{best.platform}</dd></>)}
             {cond === "reconditionne" && (<>
@@ -206,7 +208,7 @@ function OfferBlock({ title, offers, cond, today, dated = null, historical = nul
           <p className="tag border-warn/60 text-warn self-start">Prix relevé · frais à vérifier</p>
           <PriceTag offer={unknownTotal[0]} size="lg" />
           <p className="text-sm text-muted">{unknownTotal[0].shipping_note ?? `Les frais de livraison de ${unknownTotal[0].seller} ne sont pas publiés.`}</p>
-          <dl className="text-sm grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+          <dl className="text-sm grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 break-words">
             <dt className="text-muted">Vendeur</dt><dd>{unknownTotal[0].seller}{unknownTotal[0].platform ? ` · ${unknownTotal[0].platform}` : ""}</dd>
             {(unknownTotal[0].variant_label ?? unknownTotal[0].color) && (<><dt className="text-muted">Variante relevée</dt><dd>{unknownTotal[0].variant_label ?? unknownTotal[0].color}</dd></>)}
             <dt className="text-muted">Relevé le</dt><dd>{dateTimeFr(unknownTotal[0].checked_at)}</dd>
@@ -224,7 +226,7 @@ function OfferBlock({ title, offers, cond, today, dated = null, historical = nul
           return out ? (
             <div>
               <p className="text-warn font-semibold">En rupture chez {out.seller}</p>
-              <p className="text-sm text-muted">Dernier prix affiché {euros(out.price)} pour cette capacité, relevé le {dateTimeFr(out.checked_at)}. Non utilisé pour les recommandations.</p>
+              <p className="text-sm text-muted">Dernier prix relevé : {euros(out.price)} · {dateTimeFr(out.checked_at)}. Pas une offre actuelle.</p>
               <a href={out.url} className="text-sm underline" target="_blank" rel={offerRel()}>Voir la page du vendeur</a>
             </div>
           ) : (
@@ -237,9 +239,9 @@ function OfferBlock({ title, offers, cond, today, dated = null, historical = nul
       )}
       {others.length > 0 && (
         <details className="mt-2 border-t border-line text-sm">
-          <summary className="cursor-pointer py-3 font-semibold">Voir les autres offres ({others.length})</summary>
+          <summary className="cursor-pointer min-h-11 py-2 font-semibold">Voir les autres offres ({others.length})</summary>
           {others.map(o => (
-            <a key={o.id} href={o.url} rel={offerRel()} target="_blank" className="block border-t border-line py-3 hover:underline">
+            <a key={o.id} href={o.url} rel={offerRel()} target="_blank" className="block border-t border-line py-2 min-h-11 hover:underline">
               <strong>{euros(priceStatus(o).amount)} · {o.seller}</strong>{o.platform ? ` sur ${o.platform}` : ""}
               <span className="block text-xs text-muted">{priceStatus(o).label} · {dateTimeFr(o.checked_at)}</span>
               <span className="sr-only">Ouvrir la fiche du vendeur dans un nouvel onglet</span>
@@ -327,6 +329,10 @@ export default async function Page({ params, searchParams }: Params) {
   const heroDated = heroAmount === null && sel ? (requestedCondition ? datedFor(sel.id, requestedCondition, today)
     : datedFor(sel.id, "neuf", today) ?? datedFor(sel.id, "reconditionne", today)) : null;
   const heroHistorical=heroAmount===null&&!heroDated&&sel?lastKnown.find(sel.id,requestedCondition??undefined):null;
+  // En l’absence d’un montant actuel ou daté pour la capacité affichée, proposer une recherche neutre.
+  // Un montant historique reste visible, mais ce lien ne constitue ni une offre ni une preuve de stock.
+  const idealoFallback = heroAmount === null && !heroDated
+    ? shopLinks(m.brand_name, m.name, sel?.storage_gb).find(l => l.id === "idealo") : null;
   const v = verdict({
     specs, measured, security: sec, reviews: press, ram: sel?.ram_gb ?? (typeof specs.ram_gb === "number" ? specs.ram_gb : null),
     imported: /^import/.test(audit?.fr_kind ?? ""),
@@ -416,14 +422,14 @@ export default async function Page({ params, searchParams }: Params) {
   const offersBody = (
     <>
         {currentBest === null && usedSearch}
-        <div className="grid md:grid-cols-3 gap-4 mt-4">
+        <div className={`grid ${market?.ok ? "lg:grid-cols-3" : "md:grid-cols-2"} gap-2 sm:gap-3 mt-3`}>
             {(currentBest !== null || historicalNew || offers.some(o => o.condition === "neuf")) && <OfferBlock title="Neuf" offers={offers} cond="neuf" today={today} dated={sel ? datedFor(sel.id, "neuf", today) : null} historical={historicalNew} />}
             {(currentBest !== null || historicalRefurb || offers.some(o => o.condition === "reconditionne")) && <OfferBlock title="Reconditionné professionnel" offers={offers} cond="reconditionne" today={today} dated={sel ? datedFor(sel.id, "reconditionne", today) : null} historical={historicalRefurb} />}
             {market?.ok && (
-              <section className="bg-panel rounded-3xl p-5 cut-sm" aria-labelledby="b-occ">
-                <h3 id="b-occ" className="display text-xl">Occasion entre particuliers</h3>
+              <section className="min-w-0 bg-panel border border-line rounded-xl p-3 sm:p-4" aria-labelledby="b-occ">
+                <h3 id="b-occ" className="text-base sm:text-lg font-semibold">Occasion entre particuliers</h3>
                 <p className="tag mt-2">Estimation de marché, pas une offre</p>
-                <p className="text-3xl font-extrabold tabular-nums mt-2">{euros(market.median)}</p>
+                <p className="text-xl font-semibold tabular-nums mt-1">{euros(market.median)}</p>
                 <p className="text-sm">Fourchette centrale : {euros(market.p25)} – {euros(market.p75)} · {market.count} annonces du {dateFr(market.from)} au {dateFr(market.to)}</p>
               </section>
             )}
@@ -539,6 +545,15 @@ export default async function Page({ params, searchParams }: Params) {
     storageGb: sel.storage_gb,
     ...(compareCondition === "neuf" || compareCondition === "reconditionne" ? { condition: compareCondition } : {}),
   }) : undefined;
+  const reviewAutonomy = hasEditorialAutonomy(review);
+  const batteryDetails = {
+    capacity: num(specs.battery_mah) ? `${fr(num(specs.battery_mah)!)} mAh` : null,
+    charge: num(specs.charge_w) ? `${fr(num(specs.charge_w)!)} W` : null,
+    cycles: num(specs.eu_battery_cycles) ? `${fr(num(specs.eu_battery_cycles)!)} cycles` : null,
+    energyClass: typeof specs.eu_energy_class === "string" ? `Classe ${specs.eu_energy_class}` : null,
+    eprelHours: eprelH ? hoursLabel(eprelH) : null,
+    eprelSource: specRow("autonomy_h", "mesure")?.source_url ?? null,
+  };
   const lead = phoneIntroduction({ id, name: m.name, brand: m.brand_name, form: m.form_factor, releaseLabel: m.release_date ? rel.date : null, specs, summary: review?.summary });
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 pb-28">
@@ -573,12 +588,18 @@ export default async function Page({ params, searchParams }: Params) {
                 <p className="text-sm font-semibold text-warn mt-0.5">{DATED_LABELS.verify}</p>
               </div>
             ) : heroHistorical ? <HistoricalLine p={heroHistorical} hero /> : (
-              <p className="display text-2xl mt-1 text-muted">Pas d&apos;offre vérifiée récente{requestedCondition ? " pour cet état" : ""}</p>
+              <p className="text-base font-medium mt-1 text-muted">Prix à consulter</p>
             )}
           </div>
           <div className="pj-fiche-actions mt-6 grid gap-3 max-w-lg">
-            {currentBest === null && !heroDated && <BuyingLink model={m} config={sel} today={today} />}
-            <MoreSpecsButton target="offres" className="btn btn-primary min-h-[48px] w-full">{currentBest === null && !heroDated ? "Autres vendeurs et occasion" : "Voir les offres"} <IconNext /></MoreSpecsButton>
+            {idealoFallback && <div className="grid gap-1.5">
+              <a href={idealoFallback.url} data-idealo-fallback target="_blank" rel="noopener noreferrer nofollow" className="btn btn-primary min-h-[48px] w-full !whitespace-normal text-center">
+                Voir les prix sur idealo <IconExternal /><span className="sr-only"> pour {m.name}{sel?.storage_gb ? ` ${storageLabel(sel.storage_gb)}` : ""} (nouvel onglet)</span>
+              </a>
+              <p className="text-xs text-muted">Recherche externe : prix et disponibilité à vérifier.</p>
+            </div>}
+            {currentBest === null && !heroDated && <BuyingLink model={m} config={sel} condition={requestedCondition} today={today} directOnly={!!idealoFallback} />}
+            <MoreSpecsButton target="offres" className={`btn ${idealoFallback ? "btn-ghost" : "btn-primary"} min-h-[48px] w-full`}>{idealoFallback ? "Autres vendeurs et occasion" : "Voir les offres"} <IconNext /></MoreSpecsButton>
             <div className="pj-fiche-secondary grid grid-cols-2 gap-2">
               <div className="min-w-0"><Favorite id={id} name={m.name}/></div>
               <div className="min-w-0"><CompareToggle id={id} name={m.name} visual={cardVisual(media, m.form_factor, m.brand_id, m.id)} variant={compareVariant} animationSourceId={`compare-source-${m.id}`} className="text-sm font-medium px-3 py-2 min-h-[48px] border rounded-xl w-full" /></div>
@@ -604,7 +625,7 @@ export default async function Page({ params, searchParams }: Params) {
       <div className="mt-4 empty:hidden"><VideoBoundary fallback={null}><TestVideos model={id} /></VideoBoundary></div>
       {(review || evidence.length>0 || notes.length>0) && <section className="pj-card pj-editorial mt-6 p-5 sm:p-7 space-y-3">
         <h2 className="display text-2xl">L’avis GuidePhone</h2>
-        {review ? <ReviewText review={review} specs={specs} /> : <>
+        {review ? <ReviewText review={review} specs={specs} autonomyDetails={reviewAutonomy ? <BatteryDetails {...batteryDetails} /> : undefined} /> : <>
           <p>{strengths.length ? "À privilégier pour "+strengths.map(a=>a==="video"?"la vidéo":a==="photo"?"la photo":"l’autonomie").join(" et ")+"."
             : "Les tests disponibles ne font pas ressortir de point fort décisif."}</p>
           {limits.length>0 && <p><b>À surveiller · </b>{limits.map(a=>aspectPhrase(a,press[a]!.verdict)).join(" · ")}</p>}
@@ -614,16 +635,7 @@ export default async function Page({ params, searchParams }: Params) {
           {evidence.map(a=><p key={a} className="mt-2 text-sm">{aspectPhrase(a,press[a]!.verdict)} · {press[a]!.sources.map(r=><a key={r.url} href={r.url} className="underline mr-2">{r.source}</a>)}</p>)}
         </details>
       </section>}
-      <Battery
-        tests={null}
-        testsListed={testsListed}
-        editorialAutonomy={review?.sections.find(section=>section.label==="Autonomie")?.text}
-        capacity={num(specs.battery_mah) ? `${fr(num(specs.battery_mah)!)} mAh` : null}
-        charge={num(specs.charge_w) ? `${fr(num(specs.charge_w)!)} W` : null}
-        cycles={num(specs.eu_battery_cycles) ? `${fr(num(specs.eu_battery_cycles)!)} cycles` : null}
-        energyClass={typeof specs.eu_energy_class === "string" ? `Classe ${specs.eu_energy_class}` : null}
-        eprelHours={eprelH ? hoursLabel(eprelH) : null}
-      />
+      {!reviewAutonomy && <Battery tests={null} testsListed={testsListed} {...batteryDetails} />}
       <Performance chip={typeof specs.chip === "string" ? specs.chip : null} tier={tier} estimated={!!cm?.estimated} />
       {supported && <Link href="/esim" className="pj-fiche-esim block mt-6 rounded-2xl border border-line bg-panel p-4 sm:p-5">
         <div className="flex items-center gap-3">
@@ -646,7 +658,7 @@ export default async function Page({ params, searchParams }: Params) {
 
       <div className="mt-12 space-y-3">
         <Fold id="offres" title={`Toutes les offres${sel ? ` en ${storageLabel(sel.storage_gb)}` : ""}`}>
-          <p className="text-sm text-muted">Une offre est utilisée si elle a été vérifiée il y a moins de {OFFER_MAX_AGE_DAYS} jours et que son coût total est connu.</p>
+          <p className="text-sm text-muted">Pour le classement : offres vérifiées il y a moins de {OFFER_MAX_AGE_DAYS} jours, frais inclus.</p>
           {offersBody}
 
         </Fold>
