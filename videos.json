@@ -181,6 +181,33 @@
         "commercial": "Liens affiliés déclarés"
       }
     ],
+    "google-pixel-7": [
+      {
+        "id": "oPJbyy4qdKI",
+        "channel": "STEVEN",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Liens affiliés déclarés"
+      }
+    ],
+    "google-pixel-7-pro": [
+      {
+        "id": "Haucn8fNMBU",
+        "channel": "Monsieur GRrr",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Sponsor déclaré : RhinoShield ; liens affiliés déclarés"
+      }
+    ],
+    "google-pixel-7a": [
+      {
+        "id": "elaQLEAS0A0",
+        "channel": "STEVEN",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Liens affiliés déclarés"
+      }
+    ],
     "google-pixel-8": [
       {
         "id": "AvMCWdF9SME",
@@ -316,6 +343,15 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "samsung-galaxy-s24": [
+      {
+        "id": "YC2PaSLNRek",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
     "samsung-galaxy-s24-ultra": [
       {
         "id": "HMFxnuWM5z4",
@@ -364,6 +400,15 @@
     "samsung-galaxy-z-fold7": [
       {
         "id": "0TJH2KTa13M",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "xiaomi-14": [
+      {
+        "id": "-DILshieajA",
         "channel": "Frandroid",
         "manual": true,
         "checked": "2026-12-24",
