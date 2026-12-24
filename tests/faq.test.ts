@@ -15,7 +15,7 @@ describe("questions fréquentes", () => {
     expect(a["Quelle est la date de sortie du Galaxy S22+ ?"]).toBe("Le Galaxy S22+ est sorti en février 2022.");
     expect(a["Quel est le poids du Galaxy S22+ ?"]).toBe("Le Galaxy S22+ pèse 195 g.");
     expect(a["Le Galaxy S22+ est-il compatible avec la 5G ?"]).toBe("Oui, le Galaxy S22+ est compatible avec la 5G.");
-    expect(a["Combien d'appareils photo a le Galaxy S22+ ?"]).toBe("Le Galaxy S22+ a 3 appareils photo à l'arrière : 50 Mpx + 10 Mpx + 12 Mpx. Zoom optique 3x.");
+    expect(a["Combien d'appareils photo a le Galaxy S22+ ?"]).toBe("Le Galaxy S22+ a 3 appareils photo à l'arrière. Zoom optique 3× (objectif dédié pour photographier de loin).");
     expect(a["Quelle est la batterie du Galaxy S22+ ?"]).toBe("Le Galaxy S22+ a une batterie de 4 500 mAh, rechargeable jusqu'à 45 W en filaire.");
   });
   it("n'invente rien quand une donnée manque", () => {

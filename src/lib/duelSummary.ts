@@ -6,6 +6,7 @@ import { elide } from "./elide";
 export { elide };
 import { CONDITION_LABELS, video4k60 } from "./engine";
 import { euros, specText, storageLabel } from "./format";
+import { documentedTelephotoStatus } from "./photo-language";
 import { reviewSign, verdictLabel, type Aspect, type PressReviews } from "./reviews";
 
 export type DuelPhone = {
@@ -301,7 +302,9 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     const high=zoomSide==="a"?a:b, low=zoomSide==="a"?b:a;
     const [mh,ml]=zoomSide==="a"?[ta,tb]:[tb,ta];
     const body=!ml.length
-      ? "Le "+high.name+" a "+(mh.length>1?"des téléobjectifs ":"un téléobjectif ")+lensText(mh)+" (zoom optique) : tu peux cadrer de plus près sans recadrer la photo du capteur principal. Le "+low.name+" n’a pas de téléobjectif. Il agrandit une partie de la photo (zoom numérique), ce qui fait perdre des détails."
+      ? "Le "+high.name+" a "+(mh.length>1?"des téléobjectifs ":"un téléobjectif ")+lensText(mh)+" (zoom optique) : un objectif dédié pour rapprocher les sujets. "+(documentedTelephotoStatus(low.specs)==="non"
+        ? "Le "+low.name+" n’a pas de téléobjectif dédié. Il agrandit une partie de l’image (zoom numérique). Plus tu zoomes, plus tu risques de perdre en qualité."
+        : "Le téléobjectif du "+low.name+" reste à confirmer.")
       : "Le "+high.name+" a "+mh.length+" téléobjectifs ("+lensText(mh)+") : tu choisis le cadrage selon le sujet. Le "+low.name+" n’en a qu’un, à "+lensText(ml)+".";
     rows.push({key:"zoom",title:"Portée du zoom",side:zoomSide,benefit:ml.length?"le choix de cadrage en zoom":"les photos de loin",body});
   } else if (za && zb && za>1 && zb>1 && hasLens(a) && hasLens(b) && za!==zb) {
@@ -309,7 +312,9 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
     rows.push({key:"zoom",title:"Portée du zoom",side:null,benefit:"les photos de loin",
       body:"Le "+far.name+" a un téléobjectif "+lensText(far===a?ta:tb)+", le "+near.name+" un "+lensText(near===a?ta:tb)+". Un zoom plus fort rapproche davantage les sujets lointains, mais il cadre parfois trop serré. Un 3× tombe souvent plus juste pour les portraits et les scènes de rue. Plus fort ne veut pas dire meilleur : tout dépend de ce que tu photographies."});
   } else if (za && za===zb && (za===1 || (hasLens(a)&&hasLens(b)))) {
-    rows.push({key:"zoom",title:"Portée du zoom",side:null,benefit:"les photos de loin",body:za===1?"Les deux utilisent le zoom numérique pour voir plus loin. En agrandissant la photo, tu risques de perdre des détails.":"Les deux ont un téléobjectif "+za.toLocaleString("fr-FR")+"× (zoom optique) : tu rapproches le sujet sans perdre en qualité."});
+    rows.push({key:"zoom",title:"Portée du zoom",side:null,benefit:"les photos de loin",body:za===1?(documentedTelephotoStatus(a.specs)==="non" && documentedTelephotoStatus(b.specs)==="non"
+      ?"Les deux utilisent le zoom numérique pour voir plus loin. Plus tu agrandis la photo, plus tu risques de perdre en qualité."
+      :"Les fiches indiquent 1×, mais la présence d’un téléobjectif reste à confirmer."):"Les deux ont un téléobjectif "+za.toLocaleString("fr-FR")+"× (zoom optique) : l’objectif rapproche le sujet sans agrandir numériquement l’image à ce niveau de zoom."});
   }
   if(priority==="zoom" && !rows.some(r=>r.key==="zoom")) rows.push({key:"zoom",title:"Portée du zoom",side:null,benefit:"les photos de loin",body:"Les données disponibles ne permettent pas de comparer les deux zooms optiques avec assez de précision."});
   const colorEvidence = [a,b].flatMap(p=>{
@@ -947,13 +952,19 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
       advice="Le "+better(first)+" t’apporte "+joinList(g1.slice(0,4))+"."+chipSentence(first)
         +(g2.length?" Le "+better(second)+" garde "+joinList(g2.slice(0,2))+".":" Le "+better(second)+" n’a pas d’avantage net en face.");
     } else if(capable){
-      advice="Ce sont deux téléphones qui photographient et filment "+capable+", de jour comme de nuit. Les tests disponibles ne les départagent pas : choisis selon le prix et le design.";
+      advice="Ce sont deux téléphones qui photographient et filment "+capable+". D’après les éléments comparables retenus ici, aucun avantage net ne ressort dans l’ensemble : choisis selon ton usage, le prix et le design.";
     }
     // Photo et vidéo à égalité entre deux bons téléphones : le dire plutôt que de laisser un blanc.
     if(capable && !family) for(const row of shown){
-      if((row.key==="photo" || row.key==="video") && !row.side && !/de jour comme de nuit/.test(row.body))
-      {
-        const note="Aucun test ne montre que l’un fait mieux que l’autre, mais les deux "+(row.key==="video"?"filment":"photographient")+" "+capable+", de jour comme de nuit.";
+      if((row.key==="photo" || row.key==="video") && !row.side) {
+        const axis=row.key, index=axis==="photo"?0:1;
+        const closeDx=dxBoth && Math.abs(dxA!.scores[axis]!-dxB!.scores[axis]!)<=4;
+        const closeLab=!dxBoth && labA && labB && Math.abs(labA[index]-labB[index])<=4;
+        // Ne pas généraliser une note globale proche à tous les tests et toutes les scènes.
+        const note=closeDx?"Les scores globaux de DXOMARK sont proches."
+          :closeLab?"Les scores globaux de PhoneArena sont proches."
+          :"Les éléments comparables disponibles ici ne donnent pas d’avantage net.";
+        if ((closeDx && /proches chez DXOMARK|DXOMARK.*proches/i.test(row.body)) || (closeLab && /proches chez PhoneArena|PhoneArena.*proches/i.test(row.body))) continue;
         const lines=row.body.split("\n").filter(Boolean);
         row.body=(lines.length && !lines[0].includes(" — ") ? [lines[0]+" "+note,...lines.slice(1)] : [note,...lines]).join("\n");
       }
@@ -1081,6 +1092,12 @@ export function summary(a: DuelPhone, b: DuelPhone, priority: string, change: bo
   if (focus?.side && (inferred.has(focusKey) || slight.has(focusKey))) {
     advice="En "+(focusKey==="video"?"vidéo":"photo")+", "+(slight.has(focusKey)?"les résultats sont proches. Légère préférence pour le ":"avantage probable pour le ")+better(focus.side)+".";
   }
+  // Les essais directs d'une paire exacte apportent un conseil qualitatif, sans remplacer la note du laboratoire.
+  // Un écart net mesuré par le même protocole conserve la priorité.
+  const directVideoAdvice = focusKey === "video" && !(dxBoth && Math.abs(dxA!.scores.video!-dxB!.scores.video!)>4)
+    && !(labA && labB && Math.abs(labA[1]-labB[1])>4)
+    ? headToHead.find(note => note.topic === "video" && "advice" in note)?.advice : undefined;
+  if (directVideoAdvice) advice = directVideoAdvice;
   return {
     headToHead,
     gains: gainOut,

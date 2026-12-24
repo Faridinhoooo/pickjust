@@ -46,6 +46,7 @@ import { lowerUnconfirmedPrice } from "@/lib/catalog-price";
 import { cardVisual } from "@/lib/visual";
 import { offerRel, siteConfig } from "@/lib/site-config";
 import { buildFaq } from "@/lib/faq";
+import { zoomGlance } from "@/lib/photo-language";
 import { alternatives, verdict } from "@/lib/insights";
 import { altPool } from "@/lib/alt-pool";
 import { loadHistory } from "@/lib/price-history";
@@ -61,13 +62,12 @@ const hoursLabel = (h: number) => { const H = Math.floor(h), M = Math.round((h -
 /** Autonomie en un coup d'œil : avis des tests d'abord, sinon l'étiquette énergie UE, sinon la capacité (jamais présentée comme une mesure). */
 function autonomyGlance(rev: { verdict: "tres_bon" | "correct" | "faible" | "partage"; count: number } | undefined, eprel: number | null, mah: number | null): GlanceItem {
   const base = { icon: "battery" as const, target: "autonomie", label: "Autonomie" };
-  const cap = mah ? ` · ${mah.toLocaleString("fr-FR")} mAh` : "";
   if (rev) {
     const value = { tres_bon: "Très bonne", correct: "Correcte", faible: "Faible", partage: "Avis partagés" }[rev.verdict];
-    return { ...base, value, note: `Selon ${rev.count} test${rev.count > 1 ? "s" : ""} de la presse${cap}` };
+    return { ...base, value, note: `Selon ${rev.count} test${rev.count > 1 ? "s" : ""} de la presse` };
   }
-  if (eprel) return { ...base, value: `${hoursLabel(eprel)} par charge`, note: `Étiquette énergie européenne${cap}` };
-  if (mah) return { ...base, value: `${mah.toLocaleString("fr-FR")} mAh`, note: "Capacité annoncée, pas encore testée" };
+  if (eprel) return { ...base, value: `${hoursLabel(eprel)} par charge`, note: "Mesure européenne, pas une durée garantie au quotidien" };
+  if (mah) return { ...base, value: `${mah.toLocaleString("fr-FR")} mAh`, note: "Capacité annoncée, autonomie à confirmer" };
   return { ...base, value: "Non communiquée", note: "Aucun test ni capacité publiés", muted: true };
 }
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -529,8 +529,8 @@ export default async function Page({ params, searchParams }: Params) {
   const glance: GlanceItem[] = [
     { icon: "chip", target: "perf", label: "Performances", value: typeof specs.chip === "string" ? specs.chip : "Non communiquée", note: tier ? tierWord(tier, !!cm?.estimated) : "Niveau non évalué", muted: typeof specs.chip !== "string" },
     autonomyGlance(press.autonomie, eprelH, num(specs.battery_mah)),
-    { icon: "screen", target: "tout", row: "Diagonale", label: "Écran", value: screen ? `${String(screen).replace(".", ",")}″${hz ? ` · ${hz} Hz` : ""}` : "Non communiqué", note: typeof specs.screen_tech === "string" ? specs.screen_tech : "Taille et fluidité", muted: !screen },
-    { icon: "camera", target: "tout", row: "Appareils photo arrière", label: "Photographie", value: typeof specs.cameras === "string" ? specs.cameras.replace(/ \+ /g, " + ") : "Non communiquée", note: specs.ois === true ? "Stabilisation optique" : "Configuration des capteurs", muted: typeof specs.cameras !== "string" },
+    { icon: "screen", target: "tout", row: "Diagonale", label: "Écran", value: screen ? `${String(screen).replace(".", ",")} pouces` : "Non communiqué", note: hz ? `${hz} Hz · ${hz >= 90 ? "Défilement plus fluide" : "Fréquence d’affichage"}` : "Fluidité à confirmer", muted: !screen },
+    { icon: "camera", target: "tout", row: "Zoom optique", label: "Photo · zoom", ...zoomGlance(specs) },
     { icon: "memory", target: "tout", row: "Mémoire vive (RAM)", label: "Mémoire", value: [ram ? `${ram} Go` : null, configs.length ? configs.map((c) => storageLabel(c.storage_gb)).join(" / ") : null].filter(Boolean).join(" / ") || "Non communiquée", note: "RAM et stockage" },
     { icon: "shield", target: "suivi", row: "Correctifs de sécurité", label: "Sécurité", value: secValue, note: sec.state === "en_cours" && sec.remainingLabel ? `Correctifs encore ${sec.remainingLabel}` : sec.ongoing ? sec.ongoing.short : sec.announcedYears ? `${String(sec.announcedYears).replace(".", ",")} ans annoncés` : "Fin de support à documenter", muted: sec.state !== "en_cours" && !sec.ongoing },
   ];
@@ -604,7 +604,7 @@ export default async function Page({ params, searchParams }: Params) {
       <div className="mt-4 empty:hidden"><VideoBoundary fallback={null}><TestVideos model={id} /></VideoBoundary></div>
       {(review || evidence.length>0 || notes.length>0) && <section className="pj-card pj-editorial mt-6 p-5 sm:p-7 space-y-3">
         <h2 className="display text-2xl">L’avis GuidePhone</h2>
-        {review ? <ReviewText review={review} /> : <>
+        {review ? <ReviewText review={review} specs={specs} /> : <>
           <p>{strengths.length ? "À privilégier pour "+strengths.map(a=>a==="video"?"la vidéo":a==="photo"?"la photo":"l’autonomie").join(" et ")+"."
             : "Les tests disponibles ne font pas ressortir de point fort décisif."}</p>
           {limits.length>0 && <p><b>À surveiller · </b>{limits.map(a=>aspectPhrase(a,press[a]!.verdict)).join(" · ")}</p>}

@@ -8,6 +8,7 @@
 
 import { dxomarkPhoto, dxomarkVideo, quality, telephotoStatus, videoClass, type Answers, type Choice, type Priority } from "./engine";
 import { sizeClass } from "./size";
+import { documentedTelephotoStatus, noTelephotoExplanation } from "./photo-language";
 import { securityDeadline } from "./support";
 import { PHOTO_BEST_MEASURED, PRIORITY_FLOOR, VIDEO_BEST_MEASURED } from "./weights";
 
@@ -108,12 +109,12 @@ function pros(c: Choice, answers: Answers, today: Date): Point[] {
   const zoom = num(s.optical_zoom);
   const photoGood = !answers.preferZoom && r.photo?.verdict === "tres_bon";
   const dp = dxomarkPhoto(c.model);
-  const zoomTail = zoom !== null && zoom >= 3 ? `, avec un vrai téléobjectif ${dec(zoom)}x` : "";
+  const zoomTail = zoom !== null && zoom >= 3 && telephotoStatus(s) === "oui" ? `, avec un téléobjectif ${dec(zoom)}× pour photographier de loin` : "";
   const dpTwin = dp?.twin ? " (mesure du modèle jumeau, même caméra)" : "";
   if (!answers.preferZoom && dp && dp.score >= 165) out.push({ key: "photo", text: `Parmi les meilleurs appareils photo mesurés : ${dp.score} points chez DXOMARK${dpTwin}${zoomTail}.` });
   else if (!answers.preferZoom && dp && dp.score >= 140) out.push({ key: "photo", text: `Bon résultat photo : ${dp.score} points chez DXOMARK${dpTwin}${zoomTail}.` });
   else if (!answers.preferZoom && dp && dp.score >= 130) out.push({ key: "photo", text: `Bonnes photos selon les mesures : ${dp.score} points chez DXOMARK${dpTwin}${zoomTail}.` });
-  else if (zoom !== null && zoom >= 3) out.push({ key: "photo", text: photoGood ? `Photo appréciée dans les tests, avec un vrai téléobjectif ${dec(zoom)}x pour zoomer sans perdre en détail.` : `Un vrai téléobjectif ${dec(zoom)}x : portraits et zoom restent nets.` });
+  else if (zoom !== null && zoom >= 3 && telephotoStatus(s) === "oui") out.push({ key: "photo", text: photoGood ? `Photo appréciée dans les tests, avec un téléobjectif ${dec(zoom)}× (objectif dédié pour photographier de loin).` : `Téléobjectif ${dec(zoom)}× : un objectif dédié pour photographier de loin.` });
   else if (photoGood) out.push({ key: "photo", text: "Les tests apprécient la qualité des photos." });
 
   // Vidéo : la mesure DXOMARK d'abord (seule comparable d'un modèle à l'autre), puis l'équipement et les avis.
@@ -196,7 +197,7 @@ function cons(c: Choice, choices: Choice[], answers: Answers, today: Date): Poin
   if (dxo && dxo.score < 120 && (asked("video") || amount(c) >= 500)) out.push({ key: "video", text: `Vidéo en retrait dans les mesures DXOMARK (${dxo.score} points, le meilleur en a ${VIDEO_BEST_MEASURED}) : correcte pour des souvenirs, pas pour filmer souvent.` });
 
   const zoom = num(s.optical_zoom);
-  if (!answers.preferZoom && zoom !== null && zoom < 2 && (amount(c) >= 500 || r.photo?.verdict === "tres_bon")) out.push({ key: "photo", text: "Pas de téléobjectif pour les sujets éloignés." });
+  if (!answers.preferZoom && zoom !== null && zoom < 2 && documentedTelephotoStatus(s) === "non" && (amount(c) >= 500 || r.photo?.verdict === "tres_bon")) out.push({ key: "photo", text: "Pas de téléobjectif dédié : le zoom numérique agrandit l’image, avec une perte de qualité possible." });
   if (s.ois === false) out.push({ key: "photo", text: "Pas de stabilisation optique : vidéos plus tremblantes et photos de nuit moins nettes." });
   if (r.photo?.verdict === "faible") out.push({ key: "photo", text: "Photo jugée décevante par les tests." });
   const dp = dxomarkPhoto(c.model);
@@ -278,8 +279,8 @@ export function reviewChoices(choices: Choice[], answers: Answers, today: Date):
       pros: rank(p.filter((x) => !blocked.has(x.key)), answers, 3, v[i].key),
       cons: answers.preferZoom && telephotoStatus(c.model.specs) !== "oui"
         ? [telephotoStatus(c.model.specs) === "non"
-            ? "Sans téléobjectif optique : moins adapté aux sujets éloignés."
-            : "Téléobjectif optique non confirmé : à vérifier si tu photographies de loin.",
+            ? noTelephotoExplanation(c.model.specs) ?? "Téléobjectif non confirmé : vérifie la présence d’un objectif dédié pour photographier de loin."
+            : "Téléobjectif non confirmé : vérifie la présence d’un objectif dédié pour photographier de loin.",
           ...rank(k.filter(x => x.key !== "photo"), answers, 1)]
         : rank(k, answers, 2),
       notes,
@@ -294,8 +295,8 @@ function photoExplanation(c: Choice, answers: Answers): string {
   const zoom = num(c.model.specs.optical_zoom);
   const dx = dxomarkPhoto(c.model);
   if (!answers.preferZoom && dx) return "Les avis sont favorables, mais la note photo suit la mesure DXOMARK.";
-  if (zoom !== null && zoom < 2)
-    return "Les tests apprécient les photos, mais l’absence de téléobjectif limite le zoom et fait baisser la note.";
+  if (zoom !== null && zoom < 2 && documentedTelephotoStatus(c.model.specs) === "non")
+    return "Les tests apprécient les photos, mais sans téléobjectif dédié, zoomer de loin peut faire perdre en qualité. Cela explique la note.";
   return answers.preferZoom
     ? "Les tests apprécient les photos dans l’ensemble. Ici, la note privilégie le zoom."
     : "Les avis sont favorables. La note tient aussi compte de l’équipement photo.";

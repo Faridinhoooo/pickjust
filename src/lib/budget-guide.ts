@@ -24,7 +24,7 @@ export const GUIDE_RANGES = [
     description: "Compare les smartphones de 400 à 800 € : photo, vidéo, jeux et autonomie. Sélections par usage, prix récents en France et conseils pour choisir neuf ou reconditionné.",
     intro: "Entre 400 et 800 €, compare un milieu de gamme neuf avec les anciens modèles premium disponibles en reconditionné. La photo, l’autonomie et la durée de suivi peuvent faire la différence, même à prix proche.",
     tips: [
-      "Photo : privilégie le rendu des tests publiés. Un téléobjectif optique est utile si tu prends souvent des photos de loin.",
+      "Photo : privilégie le rendu des tests publiés. Un téléobjectif (objectif dédié pour zoomer) est utile si tu prends souvent des photos de loin.",
       "Reconditionné : vérifie l’état de la batterie, la garantie et la durée restante des correctifs de sécurité. Un ancien haut de gamme n’est pas automatiquement un meilleur achat.",
       "Garde une marge pour la livraison si les frais ne sont pas publiés. Rien n’oblige à dépenser les 800 €.",
     ],

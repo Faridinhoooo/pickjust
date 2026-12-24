@@ -147,14 +147,14 @@ export function Battery({ tests, testsListed, capacity, charge, cycles, energyCl
       )}
       {!tests && reading && reading.supplemental.length>0 && <details className="mt-3 text-sm text-muted"><summary className="cursor-pointer min-h-11 font-medium">Autres mesures, recharge et limites</summary><p className="leading-relaxed">{reading.supplemental.join(" ")}</p></details>}
       {extras.length > 0 && (
-        <>
-          <h3 className="font-bold text-lg mt-8">Données complémentaires</h3>
-          <dl className="mt-3 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <details className="mt-3 text-sm text-muted"><summary className="cursor-pointer min-h-11 font-medium py-2">Capacité, recharge et durée de vie de la batterie</summary>
+          <dl className="mt-1 grid grid-cols-2 lg:grid-cols-4 gap-3">
             {extras.map(([k, v]) => (
               <div key={k} className="pj-card !transform-none p-4"><dt className="text-sm text-muted">{k}</dt><dd className="display text-xl sm:text-2xl mt-1">{v}</dd></div>
             ))}
           </dl>
-        </>
+          <p className="mt-2">Les mAh indiquent la capacité de la batterie, pas combien de temps elle tient en usage réel.</p>
+        </details>
       )}
       {eprelHours && (
         <div className="mt-3">

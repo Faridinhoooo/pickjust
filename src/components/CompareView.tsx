@@ -22,6 +22,7 @@ import { BatteryUsage } from "./BatteryUsage";
 import { radarValues } from "@/lib/radar";
 import { Radar, type RadarAxis } from "@/components/Radar";
 import { DiffTable, type DiffRow } from "@/components/DiffTable";
+import { JumpTo } from "@/components/JumpTo";
 
 
 import { comparisonSpecs, networkValue } from "@/lib/comparisonSpecs";
@@ -187,7 +188,7 @@ export function CompareView({ sp, heading = "Comparer", intro }: { sp: Record<st
           Tes {items.length} choix dans l&apos;ordre du classement · budget {euros(answers.budget)} · priorité : {PRIORITY_LABELS[answers.priorities[0]]}.
         </p>
       )}
-      <a href="#caracteristiques" className="inline-block underline mt-3">Aller aux caractéristiques ↓</a>
+      <JumpTo target="caracteristiques" className="inline-block underline mt-3">Voir les caractéristiques en détail ↓</JumpTo>
       <Duel colors={COMPARE_COLORS} priority={answers?.priorities[0] ?? "general"} priorities={answers?.priorities} size={answers?.size} current={typeof sp.current==="string" ? sp.current : ""}
         phones={items.map(i=>({
           id:i.m.id, name:i.m.name, release:i.m.release_date, formFactor:i.m.form_factor, editorial:approvedReview(i.m.id), evidence:evidence(i.m.id,i.specs.battery_mah), visual:cardVisual(i.thumb,i.m.form_factor,i.m.brand_id,i.m.id),
@@ -251,7 +252,12 @@ export function CompareView({ sp, heading = "Comparer", intro }: { sp: Record<st
         ])}
       </ol>
       <p className="compare-note">Quand la photo du modèle manque, un visuel générique prend sa place. Les coloris peuvent varier.</p>
-      <div className="mt-8" id="caracteristiques" style={{scrollMarginTop:90}}><DiffTable names={names} rows={rows} colors={COMPARE_COLORS} /></div>
+      <details className="mt-8 rounded-2xl border border-line bg-panel p-3 sm:p-5" id="caracteristiques" style={{scrollMarginTop:90}}>
+        <summary className="cursor-pointer min-h-11 py-2 font-semibold">Caractéristiques techniques détaillées</summary>
+        <div className="mt-3"><DiffTable names={names} rows={rows} colors={COMPARE_COLORS} /></div>
+      </details>
+      {(sizes.every(m=>m.h && m.w) || radar.length >= 3) && <details className="mt-3 rounded-2xl border border-line bg-panel p-3 sm:p-5">
+        <summary className="cursor-pointer min-h-11 py-2 font-semibold">Voir les tailles et les chiffres comparés</summary>
       {sizes.every(m=>m.h && m.w) && (
         <section className="pj-sizes mt-8 bg-panel rounded-3xl border border-line p-5 sm:p-8">
          <h2 className="display text-2xl sm:text-3xl">Les formats côte à côte</h2>
@@ -286,6 +292,7 @@ export function CompareView({ sp, heading = "Comparer", intro }: { sp: Record<st
           <BatteryUsage phones={items.map(i=>({id:i.m.id,name:i.m.name,data:evidence(i.m.id,i.specs.battery_mah)}))}/>
         </section>
       )}
+      </details>}
 
       <p className="text-xs text-muted mt-3">
         Caractéristiques annoncées par les fabricants. Prix pour la capacité choisie, offres relevées il y a moins de {OFFER_MAX_AGE_DAYS} jours.
