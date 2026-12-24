@@ -5,6 +5,7 @@
 // 2. Classement selon une priorité principale (65 %) et éventuellement une seconde (35 %).
 // 3. L'explication est générée à partir des mêmes métriques que le classement.
 
+import { isEbayContent } from "./ebay-freshness";
 import { securityDeadline, keepYearsVerdict, untilPhrase, type SupportRow, type Deadline } from "./support";
 import { addEuros, withinCents } from "./money";
 import { datedWithinBudget, latestDated, type DatedPrice, type PriceObservation } from "./dated-prices";
@@ -113,6 +114,7 @@ export interface OfferLite {
   battery_note: string | null;
   warranty: string | null;
   returns_policy: string | null;
+  source?: string;
   /** Champs de traçabilité (facultatifs pour les données de test). */
   stock?: string;
   shipping_status?: string;
@@ -232,6 +234,8 @@ export function offerTotal(o: Pick<OfferLite, "price" | "mandatory_fees" | "ship
 
 /** Offre active : disponible, en stock (ou stock non publié mais en vente), récente, réelle, variante cohérente. */
 export function isFresh(o: Pick<OfferLite, "available" | "checked_at"> & Partial<OfferLite>, today: Date): boolean {
+  // eBay reste en attente d'un affichage isolé; ne jamais classer avec les marchands indépendants.
+  if (isEbayContent(o)) return false;
   if (!o.available || o.stock === "rupture" || o.is_demo || o.variant_check === "ecart") return false;
   if ((o.currency && o.currency !== "EUR") || o.price_conditions) return false;
   const age = (today.getTime() - new Date(o.checked_at).getTime()) / 864e5;

@@ -1,0 +1,28 @@
+name: Vérification courte des annonces eBay
+# Une vérification horaire permet de rattraper les retards sans consommation Browse
+# tant que le dernier constat est encore suffisamment récent; verrou privé de 4h.
+on:
+  schedule:
+    - cron: '20 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ebay-refresh
+  cancel-in-progress: false
+jobs:
+  rafraichir:
+    if: ${{ vars.EBAY_AUTO_COLLECT == '1' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revalider uniquement les annonces identifiées et autorisées
+        env:
+          EBAY_REFRESH_SECRET: ${{ secrets.EBAY_REFRESH_SECRET }}
+        run: |
+          if [ -z "$EBAY_REFRESH_SECRET" ]; then
+            echo '::warning::Actualisation eBay non configurée, aucune requête.'
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --max-time 155 \
+            -H "Authorization: Bearer $EBAY_REFRESH_SECRET" \
+            -X POST 'https://guidephone.fr/api/ebay/actualiser'

@@ -2,6 +2,8 @@ name: Relevé quotidien eBay
 on:
   schedule:
     - cron: "15 8 * * *" # 09 h 15 en hiver et 10 h 15 en été à Paris
+    - cron: "35 9 * * *" # Secours idempotent si le premier job n’a pas écrit le marqueur
+  workflow_dispatch:
 permissions:
   contents: write
 concurrency:
@@ -9,6 +11,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collecter:
+    # Ne réactiver qu'après validation des droits et de la collecte indépendante du build.
+    if: ${{ vars.EBAY_AUTO_COLLECT == '1' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
