@@ -181,6 +181,15 @@
         "commercial": "Liens affiliés déclarés"
       }
     ],
+    "google-pixel-6a": [
+      {
+        "id": "cGJPCU05sgg",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
     "google-pixel-7": [
       {
         "id": "oPJbyy4qdKI",
@@ -253,6 +262,15 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "google-pixel-9-pro-xl": [
+      {
+        "id": "7cfruqcmkFo",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
     "google-pixel-9a": [
       {
         "id": "sWz4qqcvstE",
@@ -277,6 +295,15 @@
         "channel": "Aboz Review",
         "manual": true,
         "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "nothing-phone-3a-pro": [
+      {
+        "id": "l-1A-EZEtoA",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-24",
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
@@ -316,6 +343,33 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "samsung-galaxy-a34-5g": [
+      {
+        "id": "DBlas665Umo",
+        "channel": "Monsieur GRrr",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Liens affiliés déclarés ; mention RhinoShield"
+      }
+    ],
+    "samsung-galaxy-a53-5g": [
+      {
+        "id": "dFDCsGhKFWc",
+        "channel": "STEVEN",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Liens affiliés déclarés"
+      }
+    ],
+    "samsung-galaxy-a54-5g": [
+      {
+        "id": "BLyShAuf6rE",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
     "samsung-galaxy-a55-5g": [
       {
         "id": "wZ0HgNZEnhM",
@@ -332,6 +386,24 @@
         "manual": true,
         "checked": "2026-12-23",
         "commercial": "Sponsor déclaré : Dreame"
+      }
+    ],
+    "samsung-galaxy-s23": [
+      {
+        "id": "JvlzFFrShHM",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-s23-plus": [
+      {
+        "id": "pO9cAyO4v1Y",
+        "channel": "Monsieur GRrr",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Sponsor déclaré : Next Mobiles ; liens affiliés déclarés"
       }
     ],
     "samsung-galaxy-s23-ultra": [
@@ -352,6 +424,15 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "samsung-galaxy-s24-plus": [
+      {
+        "id": "WKdGyPneRuo",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
     "samsung-galaxy-s24-ultra": [
       {
         "id": "HMFxnuWM5z4",
@@ -359,6 +440,24 @@
         "manual": true,
         "checked": "2026-12-23",
         "commercial": "Partenaire déclaré : CASETiFY"
+      }
+    ],
+    "samsung-galaxy-s25": [
+      {
+        "id": "zCWNYOk4YWg",
+        "channel": "iBordelais",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Liens affiliés déclarés"
+      }
+    ],
+    "samsung-galaxy-s25-plus": [
+      {
+        "id": "E4iKc9hM0W8",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Sponsor déclaré : pCloud"
       }
     ],
     "samsung-galaxy-s25-ultra": [
@@ -422,6 +521,15 @@
         "manual": true,
         "checked": "2026-12-24",
         "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "xiaomi-14t-pro": [
+      {
+        "id": "MRCZFLLJ0mU",
+        "channel": "YanNick TECH",
+        "manual": true,
+        "checked": "2026-12-24",
+        "commercial": "Liens affiliés déclarés"
       }
     ],
     "xiaomi-15": [
