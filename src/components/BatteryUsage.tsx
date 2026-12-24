@@ -1,4 +1,5 @@
 import { elide } from "@/lib/elide";
+import { sameBatteryProtocol } from "@/lib/batteryProtocol";
 import type { evidence } from "@/lib/duelEvidence";
 
 const claims: Record<string,{page:string;video:number;stream:number;audio:number}>={
@@ -18,7 +19,7 @@ export function BatteryUsage({phones}:{phones:Item[]}){
   if(!tests.some(Boolean) && !phones.some(p=>claims[p.id]))return null;
   const delta=(key:"web"|"video")=>{
     const [a,b]=tests;
-    if(!shared || !a || !b || phones.length!==2 || a.source!==b.source)return "";
+    if(!shared || !a || !b || phones.length!==2 || !sameBatteryProtocol(a,b))return "";
     const gap=a[key]-b[key];
     const usage=key==="web"?"Sur le Web":shared==="endurance"?"En streaming":"En lecture vidéo hors ligne";
     if(Math.abs(gap)<=Math.max(20,Math.max(a[key],b[key])*.05))return usage+", les durées sont proches.";
@@ -26,7 +27,7 @@ export function BatteryUsage({phones}:{phones:Item[]}){
   };
   return <div className="lg:col-span-2 border-t border-line pt-5 text-sm leading-relaxed">
     <h3 className="font-bold text-lg">Combien de temps tient la batterie ?</h3>
-    <p className="mt-1">{shared && phones.length===2 ? [delta("web"),delta("video")].join(" ") : shared?"Ces durées correspondent à un usage continu.":"Sans test commun, on ne peut pas comparer les durées directement."}</p>
+    <p className="mt-1">{shared && phones.length===2 ? ([delta("web"),delta("video")].filter(Boolean).join(" ") || "Tests différents : les durées ne sont pas directement comparables.") : shared?"Ces durées correspondent à un usage continu.":"Sans test commun, on ne peut pas comparer les durées directement."}</p>
     <div className={"grid gap-4 mt-4 "+(phones.length===3?"sm:grid-cols-3":"sm:grid-cols-2")}>
       {phones.map(({id,name},i)=>{
         const test=tests[i], claim=claims[id];

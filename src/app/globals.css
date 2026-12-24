@@ -1579,6 +1579,11 @@ body { letter-spacing: -0.011em; }
 .pj-quiz-flow .pj-quiz-text-action:focus-visible { outline:2px solid var(--pj-blue); outline-offset:3px; border-radius:4px; }
 .pj-quiz-flow .pj-quiz-saved { margin-block:8px 12px; line-height:1.45; }
 .premium main .pj-quiz-flow h1.display { font-weight:600; letter-spacing:-.03em; }
+/* Le titre reste focalisé pour annoncer la nouvelle question et reprendre le parcours clavier.
+   Seul le repère du titre programmatique est discret après un appui souris/tactile. */
+.pj-quiz-flow .pj-step-heading[data-focus-origin="pointer"]:focus { outline:none; }
+.pj-quiz-flow .pj-step-heading[data-focus-origin="keyboard"]:focus { outline:3px solid var(--ink); outline-offset:3px; }
+
 .pj-quiz-flow .choice { border-color:transparent; }
 .pj-quiz-flow .choice:not([aria-checked=true],[aria-pressed=true]):hover { border-color:var(--line-strong); }
 .pj-quiz-flow .choice:is([aria-checked=true],[aria-pressed=true]) { border-color:var(--ink); }
@@ -1742,4 +1747,39 @@ body { letter-spacing: -0.011em; }
   .pj-quiz .pj-priority-workspace{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0, 1.65fr);gap:16px;align-items:start}
   .pj-quiz .pj-priority-workspace .pj-priority-board{margin-bottom:0}
   .pj-quiz .pj-priority-grid .pj-priority-tile{min-height:91px;padding:12px}
+}
+
+/* Sur téléphone, les neuf priorités restent visibles sans sacrifier les cibles tactiles.
+   Les autres questions et la disposition de bureau ne sont pas modifiées. */
+@media(max-width:639px) {
+  .pj-quiz[data-quiz-step="priorites"] {padding-top:8px !important}
+  .pj-quiz[data-quiz-step="priorites"] .pj-quiz-mode {margin-bottom:0}
+  .pj-quiz[data-quiz-step="priorites"] .pj-quiz-top {margin-bottom:4px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-quiz-bar {margin-bottom:8px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-quiz-hint {font-size:14px;line-height:1.3;margin-bottom:6px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-refine {margin-bottom:6px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-refine summary {min-height:44px;padding:5px 10px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-board {padding:8px;margin-bottom:6px;border-radius:16px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-board .pj-priority-guide {margin-bottom:4px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-count {padding:2px 8px;font-size:13px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-ranks {gap:5px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-slot {padding:5px 6px;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:3px;min-height:38px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-slot span {font-size:10px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-slot strong {font-size:16px;justify-self:end}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-slot small {grid-column:1/-1;font-size:11px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-meter {height:4px;margin:5px 0 3px}
+  .pj-quiz[data-quiz-step="priorites"] #priority-guide {font-size:12px;line-height:1.25}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-grid {gap:6px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-grid .pj-priority-tile {min-height:60px;padding:6px 7px;gap:3px;scroll-margin-bottom:calc(80px + env(safe-area-inset-bottom))}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-tile-top svg {width:18px;height:18px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-short {font-size:14px}
+}
+@media(max-width:359px) {
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-slot {grid-template-columns:minmax(0,1fr);gap:1px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-slot strong {justify-self:start}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-short {font-size:13px}
+}
+/* En écran très court, le pied de question reste dans le flux : aucun choix masqué par un bandeau collant. */
+@media(max-width:639px) and (max-height:680px) {
+  .pj-quiz[data-quiz-step="priorites"] .pj-quiz-actions {position:static}
 }

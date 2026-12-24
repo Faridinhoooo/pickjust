@@ -293,5 +293,38 @@
       6000,
       4985
     ]
+  },
+  {
+    "models": [
+      "apple-iphone-se-2022",
+      "google-pixel-8a"
+    ],
+    "topic": "autonomie",
+    "capacities": [
+      2018,
+      4492
+    ],
+    "minutes": [
+      558,
+      681
+    ],
+    "detail": "Dans le test comparatif de Tom’s Guide publié en 2024, le Pixel 8a tient 11 h 21 contre 9 h 18 pour l’iPhone SE : 2 h 03 de plus. Ces durées concernent les exemplaires testés.",
+    "advice": "Le Pixel 8a a l’avantage : il tient 2 h 03 de plus dans le test comparatif de Tom’s Guide de 2024. En occasion ou reconditionné, vérifie l’état de la batterie.",
+    "links": [
+      "https://www.tomsguide.com/phones/i-put-the-pixel-8a-and-iphone-se-through-a-7-round-face-off-heres-the-winner"
+    ]
+  },
+  {
+    "models": [
+      "apple-iphone-se-2022",
+      "google-pixel-8a"
+    ],
+    "topic": "jeux",
+    "detail": "Tom’s Guide mesure un processeur plus rapide sur l’iPhone SE dans Geekbench 5, mais le Pixel 8a obtient un meilleur résultat graphique dans 3DMark et dispose d’un écran 120 Hz.",
+    "advice": "Pour jouer, le Pixel 8a offre un écran plus fluide et un meilleur résultat graphique dans le test de Tom’s Guide de 2024. L’iPhone SE garde l’avantage dans leur test de puissance du processeur.",
+    "overviewAdvice": "Le Pixel 8a, sorti deux ans après l’iPhone SE, offre un écran plus fluide et une meilleure autonomie dans le test comparatif de Tom’s Guide de 2024. L’iPhone SE reste intéressant pour sa compacité et son processeur, plus rapide dans leur test Geekbench 5.",
+    "links": [
+      "https://www.tomsguide.com/phones/i-put-the-pixel-8a-and-iphone-se-through-a-7-round-face-off-heres-the-winner"
+    ]
   }
 ]
