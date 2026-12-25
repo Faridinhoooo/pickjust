@@ -4,6 +4,7 @@ import { IconBack, IconCheck, IconCross, IconDown } from "@/components/Icons";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { localCount } from "./LocalStats";
+import { CompactSelect } from "./CompactSelect";
 import type { Answers, Condition, Priority, RangeChoice, SizePref, Usage, UseCase } from "@/lib/engine";
 import { PREMIUM_AUTO_FROM } from "@/lib/weights";
 import { toParams } from "@/lib/answers";
@@ -419,21 +420,15 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
             <span aria-hidden className="absolute right-2.5 top-1/2 -translate-y-1/2 font-bold">€</span>
           </span>
         </label>}
-        {s.mode !== "quick" && <label className="pj-quiz-range flex items-center gap-2 text-sm w-full sm:w-auto order-last sm:order-none">
+        {s.mode !== "quick" && <div className="pj-quiz-range flex items-center gap-2 text-sm w-full sm:w-auto order-last sm:order-none">
           <span className="text-muted shrink-0">Gamme</span>
-          <select
-            value={s.range ?? ""}
-            onChange={(e) => set({ range: (e.target.value || null) as RangeChoice | null })}
-            className="bg-page border border-line rounded-xl px-3 py-2 font-semibold min-w-0 flex-1 sm:flex-none sm:max-w-[15rem] min-h-[44px]"
-            aria-describedby="gamme-aide"
-          >
-            <option value="">{s.budget >= PREMIUM_AUTO_FROM ? "Automatique · haut de gamme" : "Automatique"}</option>
-            <option value="meilleur">Le meilleur dans mon budget</option>
-            <option value="haut">Haut de gamme uniquement</option>
-            <option value="eco">Économiser au maximum</option>
-          </select>
+          <CompactSelect label="Gamme" value={s.range ?? ""}
+            onChange={value => set({ range: (value || null) as RangeChoice | null })}
+            className="min-w-0 flex-1 sm:flex-none sm:max-w-[15rem]" describedBy="gamme-aide"
+            options={[{value:"",label:s.budget >= PREMIUM_AUTO_FROM ? "Automatique · haut de gamme" : "Automatique"},
+              {value:"meilleur",label:"Le meilleur dans mon budget"},{value:"haut",label:"Haut de gamme uniquement"},{value:"eco",label:"Économiser au maximum"}]}/>
           <span id="gamme-aide" className="sr-only">Automatique : haut de gamme privilégié à partir de {PREMIUM_AUTO_FROM} euros, sauf si le prix est ta priorité.</span>
-        </label>}
+        </div>}
       </div>
 
       <div className="pj-quiz-bar h-2 bg-panel-2 rounded-full mb-8 overflow-hidden" aria-hidden>

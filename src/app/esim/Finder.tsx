@@ -1,6 +1,7 @@
 "use client";
 
 import { IconExternal } from "@/components/Icons";
+import { CompactSelect } from "@/components/CompactSelect";
 import { useState } from "react";
 import { SIMBYE_CODE, simbyePrice, travelGB, destinations, searchCountries, filterOffers, dataQuickChoices, type Offer } from "@/lib/esim";
 import s from "./travel.module.css";
@@ -75,12 +76,14 @@ export default function Finder({offers,initial="",children}:{offers:Offer[];init
         <label>Budget maximal avant remise
           <span className={s.input}><input type="number" placeholder="Sans limite" min="0" step="0.01" inputMode="decimal" value={budget} onChange={e=>setBudget(Number(e.target.value)<0?"":e.target.value)}/>€</span>
         </label>
-        <label>{estimate?estimate+" Go minimum":"Données minimum"}
-          <select hidden={!!estimate} value={gb} disabled={!!estimate} onChange={e=>setGB(e.target.value)}><option value="">Tous volumes</option>{[1,3,5,10,20,30,40,50].map(n=><option key={n} value={n}>{n} Go</option>)}<option value="Infinity">Illimitées</option></select>
-        </label>
-        <label>{estimate?duration+" j minimum":"Validité minimum"}
-          <select hidden={!!estimate} value={days} disabled={!!estimate} onChange={e=>setDays(e.target.value)}><option value="">Toute durée</option>{[1,3,7,10,14,15,21,30,60,90].map(n=><option key={n} value={n}>{n} jour{n>1?"s":""}</option>)}</select>
-        </label>
+        <div className={s.field}><span>{estimate?estimate+" Go minimum":"Données minimum"}</span>
+          {!estimate&&<CompactSelect label="Données minimum" className={s.choice} minWidth={160} value={gb} onChange={setGB}
+            options={[{value:"",label:"Tous volumes"},...[1,3,5,10,20,30,40,50].map(n=>({value:String(n),label:n+" Go"})),{value:"Infinity",label:"Illimitées"}]}/>}
+        </div>
+        <div className={s.field}><span>{estimate?duration+" j minimum":"Validité minimum"}</span>
+          {!estimate&&<CompactSelect label="Validité minimum" className={s.choice} minWidth={160} value={days} onChange={setDays}
+            options={[{value:"",label:"Toute durée"},...[1,3,7,10,14,15,21,30,60,90].map(n=>({value:String(n),label:n+" jour"+(n>1?"s":"")}))]}/>}
+        </div>
       </div>
       <div className={`${s.presets} ${s.countryPresets}`}>{presets.map(code=>{
         const name=destinations.find(d=>d.code===code)!.name;
@@ -98,14 +101,10 @@ export default function Finder({offers,initial="",children}:{offers:Offer[];init
           <label>Durée en jours
             <input className="block p-3 mt-1 rounded-xl w-full bg-page" type="number" min="1" max="90" value={trip} onChange={e=>{setTrip(e.target.value);setExpanded(false)}}/>
           </label>
-          <label>Usage quotidien
-            <select className="block p-3 mt-1 rounded-xl w-full bg-page" value={daily} onChange={e=>{setDaily(Number(e.target.value));setExpanded(false)}}>
-              <option value="0">Filtres manuels</option>
-              <option value="250">Plans et messages · 250 Mo</option>
-              <option value="750">Réseaux et photos · 750 Mo</option>
-              <option value="2000">Vidéo et partage · 2 Go</option>
-            </select>
-          </label>
+          <div className={s.usageChoice}>Usage quotidien
+            <CompactSelect label="Usage quotidien" className="mt-1" value={String(daily)} onChange={v=>{setDaily(Number(v));setExpanded(false)}}
+              options={[{value:"0",label:"Filtres manuels"},{value:"250",label:"Plans et messages · 250 Mo"},{value:"750",label:"Réseaux et photos · 750 Mo"},{value:"2000",label:"Vidéo et partage · 2 Go"}]}/>
+          </div>
         </div>
         <p className="text-sm mt-3">Estimation indicative, arrondie au Go supérieur. La vidéo et les sauvegardes peuvent augmenter ta consommation.</p>
         {!valid&&<p>Choisis entre 1 et 90 jours.</p>}
