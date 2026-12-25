@@ -2,16 +2,10 @@ import { unstable_cache } from "next/cache";
 import { IconExternal } from "@/components/Icons";
 import { combinedVideosFor } from "@/lib/test-videos";
 
-async function readFeed(branch: "guidephone-videos" | "guidephone-videos-manual"): Promise<unknown> {
-  const res = await fetch(`https://raw.githubusercontent.com/Faridinhoooo/pickjust/${branch}/videos.json`, {
-    cache: "no-store", signal: AbortSignal.timeout(1800), redirect: "error",
-  });
-  if (!res.ok) return null;
-  const text = await res.text();
-  return text.length <= 500000 ? JSON.parse(text) : null;
-}
-const feed = unstable_cache(() => readFeed("guidephone-videos"), ["public-test-videos-v1"], {revalidate: 900});
-const manualFeed = unstable_cache(() => readFeed("guidephone-videos-manual"), ["public-manual-test-videos-v1"], {revalidate: 900});
+import { readPublicTestVideoFeed } from "@/lib/test-video-feed";
+
+const feed = unstable_cache(() => readPublicTestVideoFeed("guidephone-videos"), ["public-test-videos-v2"], {revalidate: 900});
+const manualFeed = unstable_cache(() => readPublicTestVideoFeed("guidephone-videos-manual"), ["public-manual-test-videos-v2"], {revalidate: 900});
 
 export async function TestVideos({ model }: { model: string }) {
   const [automatic, curated] = await Promise.all([feed().catch(() => null), manualFeed().catch(() => null)]);
