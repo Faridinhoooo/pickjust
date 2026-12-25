@@ -38,7 +38,8 @@ it("zoom photo n°1 : une autonomie secondaire à peine sous le plancher ne renv
   expect(result[0].model.id).toBe("cinq-x");
   expect(result[0].norms?.autonomie).toBeCloseTo(0.24);
   expect(result[0].score!).toBeGreaterThan(result[1].score!);
-  expect(topChoices({...a,preferZoom:false},[best,...rivals],TODAY)[0].model.id).not.toBe("cinq-x");
+  // Même protection de la priorité principale sans zoom explicite : pas de veto de la 3e priorité.
+  expect(topChoices({...a,preferZoom:false},[best,...rivals],TODAY)[0].model.id).toBe("cinq-x");
 });
 it("place un suivi documenté devant un score élevé sans durée restante connue, sans inventer la date", () => {
   const unknown=phone("inconnu",highNoTele,{support:null});

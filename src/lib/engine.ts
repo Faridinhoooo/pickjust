@@ -2,7 +2,7 @@
 //
 // 1. Contraintes obligatoires : offre achetable, récente, coût total connu ≤ budget, état accepté,
 //    système imposé, stockage minimum, eSIM, marques. Une donnée inconnue ne valide jamais une exigence.
-// 2. Classement selon une priorité principale (65 %) et éventuellement une seconde (35 %).
+// 2. Classement selon les priorités ordonnées : 100 %, 65/35 % ou 60/30/10 %.
 // 3. L'explication est générée à partir des mêmes métriques que le classement.
 
 import { isEbayContent } from "./ebay-freshness";
@@ -10,7 +10,7 @@ import { securityDeadline, keepYearsVerdict, untilPhrase, type SupportRow, type 
 import { addEuros, withinCents } from "./money";
 import { datedWithinBudget, latestDated, type DatedPrice, type PriceObservation } from "./dated-prices";
 import { reviewSign, type PressReviews } from "./reviews";
-import { PREMIUM_AUTO_FROM, PRIORITY_FLOOR, PRIORITY_FLOOR_MIN, SECURITY_MIN_MONTHS, PRIORITY_RANK_WEIGHTS, PROFILE_WEIGHT, RANGE_MARKS, RANGE_MIN_DISTINCT, RANGE_MIN_STRONG, SCALES, SIZE_TOLERANCE_IN, UNKNOWN_PROFILE, UNKNOWN_VALUE, USAGES_WEIGHT, PHOTO_UNTESTED, untestedVideo } from "./weights";
+import { PREMIUM_AUTO_FROM, PRIORITY_FLOOR, PRIORITY_FLOOR_MIN, SECURITY_MIN_MONTHS, PRIORITY_RANK_WEIGHTS, PROFILE_WEIGHT, RANGE_MARKS, RANGE_MIN_DISTINCT, RANGE_MIN_STRONG, SCALES, SIZE_TOLERANCE_IN, UNKNOWN_PROFILE, UNKNOWN_VALUE, USAGES_WEIGHT, PHOTO_UNTESTED, AUTONOMY_PRESS_SCORE, untestedVideo } from "./weights";
 import { sizeClass, sizeDistance } from "./size";
 export { sizeClass, SIZE_BOUNDS, SIZE_HELP } from "./size";
 
@@ -550,6 +550,17 @@ export function dxomarkPhoto(model: Pick<CandidateModel, "specs" | "measured">):
   return twin !== null ? { score: twin, twin: true } : null;
 }
 
+/** Estimation de qualité fondée sur au moins deux médias indépendants concordants, sans inventer d'heures. */
+export function autonomyPressEstimate(model: Pick<CandidateModel, "measured" | "reviews">): number | null {
+  if (num(model.measured.autonomy_h) !== null) return null;
+  const opinion = model.reviews?.autonomie;
+  if (!opinion || opinion.verdict === "partage") return null;
+  const publishers = new Set(opinion.sources.filter(s => s.level === opinion.verdict).map(s => s.source.split(" · ")[0].trim().toLowerCase()));
+  const urls = new Set(opinion.sources.filter(s => s.level === opinion.verdict).map(s => s.url.split("#")[0].replace(/\/$/, "")));
+  if (publishers.size < 2 || urls.size < 2) return null;
+  return AUTONOMY_PRESS_SCORE[opinion.verdict];
+}
+
 export function quality(p: Priority, e: TechnicalEntry, answers: Answers, today: Date): Quality {
   const s = e.model.specs;
   if (p === "photo" && !answers.preferZoom) {
@@ -563,6 +574,10 @@ export function quality(p: Priority, e: TechnicalEntry, answers: Answers, today:
     // exposition). Le jumeau testé compte comme fiche : même matériel publié, pas une mesure de ce modèle.
     const d = dxomarkVideo(e.model);
     if (d) return { value: clamp01((d.score - SCALES.video.min) / (SCALES.video.max - SCALES.video.min)), coverage: d.twin ? "fiche" : "mesure" };
+  }
+  if (p === "autonomie") {
+    const press = autonomyPressEstimate(e.model);
+    if (press !== null) return { value: press, coverage: "estimation" };
   }
   const raw = rawMetric(p, e, answers, today);
   if (raw === null) return { value: null, coverage: "inconnu" };
@@ -834,13 +849,15 @@ export function rank(answers: Answers, entries: Entry[], today: Date) {
     ordered.push(...group.filter(x => kindRank(x) === 0), ...group.filter(x => kindRank(x) !== 0));
     i = end;
   }
-  // Plancher des priorités : une priorité ratée (note connue sous PRIORITY_FLOOR) n'est pas compensée par un point
-  // fort ailleurs, tant qu'assez de modèles sans telle faiblesse existent. L'ordre interne de chaque groupe est conservé.
-  // Zoom explicitement demandé en photo n°1 : une faiblesse secondaire ne neutralise pas
-  // le meilleur zoom et le meilleur score pondéré. Les autres priorités restent comptées dans le score.
-  const floorPriorities = prioritizeOpticalZoom(answers) ? prios.slice(0, 1) : prios;
-  const weak = new Set(ordered.filter(x => floorMisses(x.norms, floorPriorities).length).map(x => x.e.model.id));
-  if (weak.size && ordered.length - weak.size >= PRIORITY_FLOOR_MIN) {
+  // Seule une faiblesse documentée sur la priorité n°1 peut rétrograder un modèle. Les priorités suivantes
+  // départagent les modèles par leur poids, sans veto. Une estimation d'autonomie (mAh) n'est pas une mesure.
+  // L'ordre interne de chaque groupe reste celui du score pondéré.
+  const principal = prios[0];
+  const documented = (x: (typeof ordered)[number]) => principal &&
+    (x.coverage[principal] === "mesure" || x.coverage[principal] === "fiche");
+  const weak = new Set(ordered.filter(x => documented(x) && floorMisses(x.norms, [principal]).length).map(x => x.e.model.id));
+  const adequate = ordered.filter(x => documented(x) && (x.norms[principal] ?? -1) >= PRIORITY_FLOOR).length;
+  if (weak.size && adequate >= PRIORITY_FLOOR_MIN) {
     return demoteShortSupport(preferDocumentedPriority([...ordered.filter(x => !weak.has(x.e.model.id)), ...ordered.filter(x => weak.has(x.e.model.id))], answers, today), today);
   }
   return demoteShortSupport(preferDocumentedPriority(ordered, answers, today), today);
@@ -924,10 +941,9 @@ export function decisiveSentence(p: Priority, e: Entry, answers: Answers, today:
     case "autonomie": {
       const m = num(e.model.measured.autonomy_h);
       if (m !== null) return `Il tient ${String(m).replace(".", ",")} h selon l'étiquette énergie européenne (protocole commun, valeur déclarée par le fabricant).`;
+      if (autonomyPressEstimate(e.model) !== null) return "Des essais indépendants concordants renseignent son autonomie, sans durée mesurée comparable sur l’étiquette énergie européenne.";
       const mah = num(s.battery_mah);
-      const inch = num(s.screen_in);
-      if (mah !== null && inch !== null)
-        return `Sa batterie de ${mah} mAh pour un écran de ${String(inch).replace(".", ",")}″ est parmi les plus généreuses des modèles admissibles. Pas encore d'autonomie publiée sur l'étiquette énergie européenne : c'est une indication, pas une garantie.`;
+      if (mah !== null) return `Sa batterie est annoncée à ${mah} mAh. Sans mesure comparable, son autonomie est seulement estimée.`;
       return "La capacité de sa batterie n'est pas publiée par le fabricant : son autonomie n'a pas pu être comparée.";
     }
     case "jeux": {
@@ -1088,7 +1104,8 @@ export function whyOneLiner(e: Entry, answers: Answers, rankIndex: number, today
     case "autonomie":
       return num(e.model.measured.autonomy_h) !== null
         ? `Il ressort pour l'autonomie : ${String(e.model.measured.autonomy_h).replace(".", ",")} h selon l'étiquette énergie européenne.`
-        : num(s.battery_mah) !== null ? `Il ressort pour l'autonomie avec une batterie annoncée de ${s.battery_mah} mAh (pas encore de mesure sur l'étiquette énergie).` : fallback;
+        : autonomyPressEstimate(e.model) !== null ? "Son autonomie est appréciée à partir d’essais indépendants concordants, sans durée comparable publiée."
+        : num(s.battery_mah) !== null ? `Sa batterie annoncée de ${s.battery_mah} mAh donne une indication, pas une mesure d’autonomie.` : fallback;
     case "jeux":
       return typeof s.chip === "string" ? `Il ressort pour les jeux grâce à sa puce ${s.chip}.` : fallback;
     case "photo": {
@@ -1295,6 +1312,26 @@ export function topChoices(answers: Answers, models: CandidateModel[], today: Da
   const priceMode = answers.priorities[0] === "prix" || rangeMode(answers) === "eco";
   if (priceMode && out.length && ranked.every((x) => x.e.kind === "date" || x.e.kind === "frais")) for (const c of out) c.datedLead = true;
   return out;
+}
+
+/** Alternatives réellement vérifiées pour les états acceptés, sans réserver artificiellement de place au podium.
+ * Si aucun prix du podium n'est confirmé, donner une voie d'achat vérifiable par état. Sinon proposer uniquement
+ * un état absent du podium dont le meilleur choix vérifié est proche du dernier choix (écart score <= 0,10).
+ * Le même moteur, budget, stockage, système, gamme et autres exigences restent applicables. */
+export function verifiedAlternatives(answers: Answers, models: CandidateModel[], today: Date, podium: Choice[]): Choice[] {
+  if (!podium.length) return [];
+  const hasVerified = podium.some(c => c.kind === "verifie" && c.total !== null);
+  const kinds = new Set(podium.map(c => c.offer.condition));
+  const shown = new Set(podium.map(c => `${c.model.id}:${c.config.storage_gb}:${c.offer.condition}`));
+  const limit = Math.min(...podium.map(c => c.score ?? 0));
+  return answers.conditions.flatMap(condition => {
+    if (hasVerified && kinds.has(condition)) return [];
+    const alternative = topChoices({ ...answers, conditions: [condition], verifiedOnly: true }, models, today, 1)[0];
+    if (!alternative || alternative.kind !== "verifie" || alternative.total === null ||
+      shown.has(`${alternative.model.id}:${alternative.config.storage_gb}:${condition}`)) return [];
+    if (hasVerified && (alternative.score ?? 0) < limit - 0.10) return [];
+    return [alternative];
+  });
 }
 
 /**

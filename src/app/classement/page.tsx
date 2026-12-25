@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function Page() {
   const c = siteConfig();
   return (
-    <LegalPage title="Comment nous classons les offres" updated="22 décembre 2026">
+    <LegalPage title="Comment nous classons les offres" updated="25 décembre 2026">
       <section>
         <h2>Qui est référencé</h2>
         <ul>
@@ -30,7 +30,9 @@ export default function Page() {
           <li>Les offres actuelles sont disponibles et vérifiées il y a moins de {OFFER_MAX_AGE_DAYS} jours, pour la capacité exacte et l’état choisi. Un prix daté de 30 jours maximum peut aussi être proposé, clairement signalé « à vérifier » : il ne garantit ni le stock ni le budget. L’option « Prix vérifiés uniquement » exclut ces prix datés.</li>
           <li>« Dans ton budget, frais inclus » : seulement si le coût total (prix, frais obligatoires et livraison) est connu et ne dépasse pas ton budget.</li>
           <li>« Frais à vérifier » : le prix affiché respecte ton budget mais le vendeur ne publie pas tous ses frais.</li>
-          <li>L&apos;ordre suit tes priorités : prix le plus bas, photo, autonomie, jeux, usage à une main ou durée de suivi logiciel. Chaque carte explique en une phrase pourquoi le modèle ressort.</li>
+          <li>Ta première priorité compte le plus ; les suivantes départagent les modèles sans écarter automatiquement un excellent téléphone sur le premier critère. Une faiblesse documentée sur la priorité principale peut faire reculer un modèle. Les exigences indispensables, les prix et le suivi de sécurité restent contrôlés.</li>
+          <li>Pour l’autonomie, nous privilégions les mesures comparables. À défaut, des essais concordants ou une estimation d’après la capacité renseignent le classement, sans annoncer une durée mesurée. La recharge est un compromis distinct de la durée d’utilisation.</li>
+          <li>Quand tu acceptes plusieurs états, le même classement compare les offres admissibles. Une alternative à prix vérifié peut être signalée séparément si elle est utile.</li>
           <li>Le classement ne dépend d&apos;aucune rémunération.</li>
         </ul>
       </section>

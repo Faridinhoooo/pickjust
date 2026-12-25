@@ -6,7 +6,7 @@
 export const PRIORITY_RANK_WEIGHTS: Record<1 | 2 | 3, number[]> = {
   1: [1],
   2: [0.65, 0.35],
-  3: [0.5, 0.3, 0.2],
+  3: [0.6, 0.3, 0.1],
 };
 
 /**
@@ -94,12 +94,18 @@ export const UNKNOWN_VALUE = {
  */
 export const UNKNOWN_PROFILE = 0.25;
 
+/** Sans mesure EPREL, une majorité concordante d'au moins deux médias apporte une estimation qualitative
+ * (jamais une durée d'usage). Repères prudents arrondis vers le bas des médianes de scores EPREL du catalogue
+ * figé du 19-12-2026 : faible 40,04 h (n=4), correct 50,48 h (n=54), très bon 67,035 h (n=20).
+ * Pas de score de cette nature si avis partagés, insuffisants ou non concordants. */
+export const AUTONOMY_PRESS_SCORE = { faible: 0.10, correct: 0.30, tres_bon: 0.60 } as const;
+
 /**
- * Plancher des priorités demandées (engine.ts : rank). Un modèle dont la note CONNUE sur l'une des priorités choisies
- * est sous ce seuil passe après ceux qui n'ont aucune faiblesse de ce type, si au moins PRIORITY_FLOOR_MIN modèles
- * différents n'en ont pas : un point fort exceptionnel (autonomie record, puce de jeu) ne compense plus une priorité
- * ratée (photo de base pour « la photo d'abord »). Choix métier : un quart de l'échelle fixe du critère, même valeur que
- * UNKNOWN_PROFILE. Aucun poids n'est modifié et une donnée inconnue n'est jamais traitée comme une faiblesse.
+ * Plancher de la priorité PRINCIPALE (engine.ts : rank). Une faiblesse documentée sur le critère n°1
+ * passe après les modèles qui le satisfont, si au moins PRIORITY_FLOOR_MIN modèles différents le satisfont.
+ * Les critères n°2 et n°3 comptent dans le score sans rétrogradation automatique : une autonomie estimée
+ * ou une faiblesse secondaire ne neutralise pas une excellente photo/vidéo. Les estimations et données
+ * partielles ne déclenchent pas de rétrogradation. Le seuil reste un quart de l'échelle fixe.
  */
 export const PRIORITY_FLOOR = 0.25;
 export const PRIORITY_FLOOR_MIN = 3;

@@ -1,4 +1,4 @@
-// Plancher des priorités (weights.ts : PRIORITY_FLOOR) : un point fort exceptionnel ne masque pas une priorité ratée.
+// Plancher principal : une faiblesse documentée sur la première priorité seule peut rétrograder un modèle.
 import { describe, expect, it } from "vitest";
 import { floorMisses, quality, topChoices, type Priority } from "../src/lib/engine";
 import { PRIORITY_FLOOR, SECURITY_MIN_MONTHS } from "../src/lib/weights";
@@ -17,15 +17,14 @@ describe("plancher des priorités", () => {
   });
 
   for (const q of ["budget=400&etat=neuf&prio=photo,autonomie&usages=photo&os=android", "budget=400&etat=neuf&prio=autonomie,photo&usages=photo&os=android"]) {
-    it(`aucun choix faible sur une priorité quand d'autres modèles suffisent (${q})`, () => {
+    it(`aucun choix faible documenté sur la priorité principale quand d'autres modèles suffisent (${q})`, () => {
       const a = answers(q);
       const podium = topChoices(a, catalogueFige(), FIGE);
       expect(podium.length).toBe(3);
       for (const c of podium) {
-        for (const p of a.priorities) {
-          const v = quality(p, { model: c.model, config: c.config, total: c.total }, a, FIGE).value;
-          if (v !== null) expect(v, `${c.model.name} · ${p}`).toBeGreaterThanOrEqual(PRIORITY_FLOOR);
-        }
+        const p = a.priorities[0];
+        const v = quality(p, { model: c.model, config: c.config, total: c.total }, a, FIGE);
+        if (v.value !== null && (v.coverage === "mesure" || v.coverage === "fiche")) expect(v.value, `${c.model.name} · ${p}`).toBeGreaterThanOrEqual(PRIORITY_FLOOR);
       }
     });
   }

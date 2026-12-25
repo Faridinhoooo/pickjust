@@ -5,9 +5,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { parseAnswers, toParams, withPatch } from "@/lib/answers";
-import { CONDITION_LABELS, OFFER_MAX_AGE_DAYS, meetsModelRequirements, rangeEvidence, rangeMode, rangeSavings, recommend, topChoices, widenedConditions, type Answers, type Condition, type Result } from "@/lib/engine";
+import { CONDITION_LABELS, OFFER_MAX_AGE_DAYS, meetsModelRequirements, rangeEvidence, rangeMode, rangeSavings, recommend, topChoices, verifiedAlternatives, widenedConditions, type Choice, type Answers, type Condition, type Result } from "@/lib/engine";
 import { brands, candidates, catalogSummaries, thumbnails, usedMarketOptions } from "@/lib/queries";
-import { euros } from "@/lib/format";
+import { dateFr, euros, storageLabel } from "@/lib/format";
+import { securityDeadline, securityHeadline } from "@/lib/support";
+import { SECURITY_MIN_MONTHS } from "@/lib/weights";
 import { GUIDE_BUDGETS } from "@/lib/budget-guide";
 import { Thumb } from "@/components/ui";
 import { ShopLinks } from "@/components/ShopLinks";
@@ -90,6 +92,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </section>
       )}
       {leads.length > 0 && <CatalogPicks answers={answers} leads={leads} today={today} notice={notice} />}
+      {!widened && <VerifiedAlternatives choices={verifiedAlternatives(answers, models, today, ownChoices)} today={today} />}
       {groups && result.status === "ok" && <ResultOffers groups={groups} answers={answers} choices={choices} picks={result.picks} thumbs={thumbnails()} />}
       <OccasionAdvice answers={answers} catalog={catalog} picks={choices.length ? choices.map(c => c.model) : leads} used={used} />
       <BudgetAdvice a={widened?.answers ?? answers} models={models} today={today} podium={choices} />
@@ -114,6 +117,29 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       </div>
     </div>
     </div>
+  );
+}
+
+function VerifiedAlternatives({ choices, today }: { choices: Choice[]; today: Date }) {
+  if (!choices.length) return null;
+  return (
+    <section className="my-6 rounded-3xl bg-panel border border-line p-4 sm:p-5" aria-labelledby="alternatives-verifiees">
+      <h2 id="alternatives-verifiees" className="display text-xl">Autres choix à prix vérifié</h2>
+      <p className="text-sm text-muted mt-1">Dans ton budget, selon les mêmes priorités. Pour un modèle reconditionné ou d’occasion, vérifie aussi l’état de la batterie et les garanties du vendeur.</p>
+      <ul className="mt-3 divide-y divide-line">
+        {choices.map(c => {
+          const d = securityDeadline(c.model.support, today);
+          const warn = d.state === "inconnue" || d.state === "periode_terminee" || d.state === "support_termine" || (d.monthsLeft !== null && d.monthsLeft < SECURITY_MIN_MONTHS);
+          return <li key={`${c.model.id}:${c.config.storage_gb}:${c.offer.condition}`} className="py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0"><p className="font-semibold">{c.model.name}</p><p className="text-sm text-muted">{storageLabel(c.config.storage_gb)} · {CONDITION_LABELS[c.offer.condition]} · <strong className="tabular-nums">{euros(c.total!)}</strong> frais inclus</p>
+              <p className="text-xs text-muted">{c.offer.seller} · Relevé le {dateFr(c.offer.checked_at)}</p>
+              {warn && <p className="text-xs text-warn mt-1">{securityHeadline(d)}</p>}
+            </div>
+            <Link className="btn btn-ghost min-h-11 text-sm" href={`/telephone/${c.model.id}?go=${c.config.storage_gb}&etat=${c.offer.condition}`}>Voir la fiche <IconNext /></Link>
+          </li>;
+        })}
+      </ul>
+    </section>
   );
 }
 

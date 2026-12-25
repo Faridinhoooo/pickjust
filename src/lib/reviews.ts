@@ -1,6 +1,6 @@
 // Avis des tests publiés (presse spécialisée) : verdict par aspect, calculé à partir des niveaux attribués par source.
 // Données : data/sources/reviews.json → table press_reviews. Un avis de testeur n'est pas une mesure : il est affiché
-// comme tel et ne fait que corriger le classement fondé sur l'équipement annoncé et les mesures officielles.
+// comme tel : les mesures priment, et les avis concordants peuvent renseigner l’autonomie si aucune mesure comparable n’existe.
 
 export type Aspect = "photo" | "video" | "autonomie";
 export type Level = "tres_bon" | "correct" | "faible";

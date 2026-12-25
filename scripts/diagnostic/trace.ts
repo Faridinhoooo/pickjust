@@ -7,7 +7,7 @@
  * renvoyé par rank(). Tout écart est signalé (`ecartScore`) : la trace ne peut pas dériver silencieusement.
  */
 import {
-  admissibleEntries, effectiveWeights, isFresh, rangeEvidence, rangeMode, rangeSavings, meetsModelRequirements, offerFunnel, offerTotal, profileFit, quality, rank,
+  admissibleEntries, autonomyPressEstimate, effectiveWeights, isFresh, rangeEvidence, rangeMode, rangeSavings, meetsModelRequirements, offerFunnel, offerTotal, profileFit, quality, rank,
   rawMetric, scoredValue, shownPrice, topChoices, verifyEntries, AUTONOMY_H_PER_MAH, formatMatches,
   type Answers, type CandidateModel, type Choice, type Coverage, type Entry, type Priority, type Funnel,
 } from "../../src/lib/engine";
@@ -66,6 +66,8 @@ export function provenance(p: Priority, m: CandidateModel, today: Date): { sourc
       const press = m.reviews?.autonomie?.verdict;
       const tail = press ? `, avis des tests : ${press}` : "";
       if (h !== null) return { source: "mesure", detail: `${h} h (étiquette UE)${tail}` };
+      const reviewEstimate = autonomyPressEstimate(m);
+      if (reviewEstimate !== null) return { source: "avis", detail: `appréciation qualitative concordante ${press} (${r3(reviewEstimate)}, aucune durée comparable)` };
       const mah = num(s.battery_mah);
       return mah !== null ? { source: "estimation", detail: `${mah} mAh × ${AUTONOMY_H_PER_MAH} × 0,9 = ${r3(mah * AUTONOMY_H_PER_MAH * 0.9)} h estimées${tail}` } : { source: "inconnu", detail: "ni mesure ni capacité" };
     }
