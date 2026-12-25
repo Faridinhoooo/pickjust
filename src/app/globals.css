@@ -1892,3 +1892,23 @@ body { letter-spacing: -0.011em; }
   .gp-detail-disclosure { padding-block:0; }
   .gp-detail-disclosure[open] { padding-bottom:14px; }
 }
+
+/* Pied de page : la navigation reste intégralement visible, en deux colonnes compactes sur mobile. */
+@media (max-width:767px){
+  :root:has(.premium) body>footer.gp-site-footer{margin-top:24px}
+  .gp-footer-content{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"brand brand" "discover guide" "discover information";gap:14px 14px;padding:18px 16px 14px;align-items:start}
+  .gp-footer-brand{grid-area:brand;min-width:0}
+  .gp-footer-brand>p:first-of-type{margin-top:2px;font-size:14px}
+  .gp-footer-brand>p:nth-of-type(2){margin-top:4px;font-size:13px;line-height:1.4}
+  .gp-footer-brand>p:nth-of-type(2) span{display:inline}
+  .gp-footer-brand>a:last-child{display:inline-flex;align-items:center;min-height:44px;margin-top:0;font-size:13px;overflow-wrap:anywhere}
+  .gp-footer-nav{min-width:0}
+  .gp-footer-nav:nth-of-type(1){grid-area:discover}
+  .gp-footer-nav:nth-of-type(2){grid-area:guide}
+  .gp-footer-nav:nth-of-type(3){grid-area:information}
+  .gp-footer-nav ul{margin-top:3px;display:grid;gap:0}
+  .gp-footer-nav li+li{margin-block:0}
+  .gp-footer-nav li a{display:flex;align-items:center;min-height:44px;padding-block:3px;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+  .gp-footer-notices{padding:12px 16px;gap:6px;font-size:12px;line-height:1.4}
+  .gp-footer-notices>div:first-child>p+p{margin-top:6px}
+}

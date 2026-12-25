@@ -82,13 +82,13 @@ export default function Finder({offers,initial="",children}:{offers:Offer[];init
           <select hidden={!!estimate} value={days} disabled={!!estimate} onChange={e=>setDays(e.target.value)}><option value="">Toute durée</option>{[1,3,7,10,14,15,21,30,60,90].map(n=><option key={n} value={n}>{n} jour{n>1?"s":""}</option>)}</select>
         </label>
       </div>
-      <div className={s.presets}>{presets.map(code=>{
+      <div className={`${s.presets} ${s.countryPresets}`}>{presets.map(code=>{
         const name=destinations.find(d=>d.code===code)!.name;
         return <button key={code} aria-pressed={selected?.code===code} onClick={()=>pick(selected?.code===code?"":name)}><Flag code={code}/>{name}</button>
       })}
         {(query||gb||days||budget||daily > 0)&&<button onClick={reset}>Réinitialiser</button>}
       </div>
-      {dataChoices.length>0&&<div className={`${s.presets} ${s.dataPresets}`} role="group" aria-label="Volumes de données en accès rapide">
+      {dataChoices.length>0&&<div className={`${s.presets} ${s.dataPresets}`} role="group" aria-label="Volumes de données en accès rapide" data-count={dataChoices.length}>
         <span>Données · accès rapide</span>
         {dataChoices.map(n=><button type="button" key={n} aria-label={n+" Go et plus"} aria-pressed={Number(gb)===n} onClick={()=>{setExpanded(false);setGB(Number(gb)===n?"":String(n))}}>{n} Go +</button>)}
       </div>}

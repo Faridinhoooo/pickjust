@@ -126,3 +126,24 @@
   .hero .globe{width:53%;right:-10%;top:27%}
   .hero h1{max-width:76%}
 }
+
+/* Sur mobile : destinations sur deux rangées de deux puis une rangée de trois ; données équilibrées
+ * selon leur nombre réel. Tous les libellés, les drapeaux et les états sélectionnés restent visibles. */
+@media (max-width:620px){
+  .countryPresets,.dataPresets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:stretch}
+  .countryPresets button[aria-pressed],.dataPresets button{min-width:0;min-height:44px;padding:5px 4px;line-height:1.25;text-align:center;white-space:normal;grid-column:span 3}
+  .countryPresets button[aria-pressed]{display:flex;align-items:center;justify-content:center;gap:5px}
+  .countryPresets button[aria-pressed]:nth-child(n+5){grid-column:span 2}
+  .countryPresets button:not([aria-pressed]){grid-column:1/-1;justify-self:end;margin-left:0;min-height:44px;padding-block:5px}
+  .countryPresets .flag{margin:0;flex-shrink:0}
+  .dataPresets>span{grid-column:1/-1;margin:0 0 2px}
+  .dataPresets[data-count="1"] button{grid-column:1/-1}
+  .dataPresets[data-count="3"] button,.dataPresets[data-count="5"] button{grid-column:span 2}
+  .dataPresets[data-count="5"] button:nth-of-type(n+4){grid-column:span 3}
+}
+@media (max-width:380px){
+  .countryPresets button[aria-pressed]{flex-direction:column;gap:3px;font-size:12px;padding:5px 3px}
+}
+/* Halo statique uniquement sur la carte de partenariat, même vert que le badge de remise. */
+.voucher{--voucher-green:#08623e;border:1px solid color-mix(in srgb,var(--voucher-green) 38%,var(--line));box-shadow:0 0 12px color-mix(in srgb,var(--voucher-green) 9%,transparent)}
+:global(:root[data-theme=dark]) .voucher{--voucher-green:#a4efc6;border-color:color-mix(in srgb,var(--voucher-green) 34%,var(--line));box-shadow:0 0 12px color-mix(in srgb,var(--voucher-green) 10%,transparent)}
