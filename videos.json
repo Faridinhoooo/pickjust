@@ -109,6 +109,15 @@
         "commercial": "Liens affiliés déclarés"
       }
     ],
+    "apple-iphone-17-air": [
+      {
+        "id": "TChZ8gmWCO8",
+        "channel": "Unlock Talk",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
     "apple-iphone-17-pro": [
       {
         "id": "Gp3oBqJDsU4",
@@ -145,6 +154,15 @@
         "commercial": "Partenaire déclaré : Back Market"
       }
     ],
+    "apple-iphone-18-pro-max": [
+      {
+        "id": "bVabONCbRZ0",
+        "channel": "Numerama",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
     "apple-iphone-duo": [
       {
         "id": "S7lGMvFGzLE",
@@ -179,6 +197,15 @@
         "manual": true,
         "checked": "2026-12-24",
         "commercial": "Liens affiliés déclarés"
+      }
+    ],
+    "google-pixel-11-pro": [
+      {
+        "id": "DeBsEDHy4Xc",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Sponsor déclaré : Bitdefender ; liens affiliés possibles"
       }
     ],
     "google-pixel-6a": [
@@ -280,6 +307,42 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "honor-400": [
+      {
+        "id": "XIno0J_JtC8",
+        "channel": "TECH AVIS",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "honor-magic-v5": [
+      {
+        "id": "ciodWaZtRRI",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Vidéo déclarée non sponsorisée par le créateur"
+      }
+    ],
+    "honor-magic8-pro": [
+      {
+        "id": "ONdP4InKnvI",
+        "channel": "FRED",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Voyage HONOR et téléphone prêté ; non sponsorisé déclaré ; liens affiliés"
+      }
+    ],
+    "motorola-edge-60-pro": [
+      {
+        "id": "CnM7g3IHddY",
+        "channel": "DaddyFamtech",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
     "nothing-phone-3": [
       {
         "id": "03VIZDGVmhU",
@@ -325,6 +388,24 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "oppo-find-x10-pro-max": [
+      {
+        "id": "M-rsksGnAvA",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Vidéo déclarée non sponsorisée par le créateur"
+      }
+    ],
+    "oppo-find-x8-pro": [
+      {
+        "id": "58C6Pz52NpM",
+        "channel": "Nowa",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
     "oppo-find-x9-pro": [
       {
         "id": "OWlv4dtUswU",
@@ -334,6 +415,15 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "poco-f7-pro": [
+      {
+        "id": "UbQKLo8B0PI",
+        "channel": "Cmonavis 🇫🇷",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Commissions Amazon et AliExpress déclarées"
+      }
+    ],
     "poco-f7-ultra": [
       {
         "id": "NMfyHnzUpE4",
@@ -341,6 +431,24 @@
         "manual": true,
         "checked": "2026-12-23",
         "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "realme-14-pro-5g": [
+      {
+        "id": "xYe5LDgu8JI",
+        "channel": "Cmonavis 🇫🇷",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Commission Amazon déclarée"
+      }
+    ],
+    "samsung-galaxy-a33-5g": [
+      {
+        "id": "718wgCZr8bw",
+        "channel": "Jojo Le Geek",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Liens affiliés déclarés"
       }
     ],
     "samsung-galaxy-a34-5g": [
@@ -388,12 +496,48 @@
         "commercial": "Sponsor déclaré : Dreame"
       }
     ],
+    "samsung-galaxy-s22": [
+      {
+        "id": "74c5CEfWEtc",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-s22-plus": [
+      {
+        "id": "XXyTlqbKMIs",
+        "channel": "GLG reviews",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Promotions Ugreen et liens produits ; partenariat non précisé"
+      }
+    ],
+    "samsung-galaxy-s22-ultra": [
+      {
+        "id": "fQWX_zRbpWI",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Partenariat Nvidia déclaré"
+      }
+    ],
     "samsung-galaxy-s23": [
       {
         "id": "JvlzFFrShHM",
         "channel": "Frandroid",
         "manual": true,
         "checked": "2026-12-24",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-s23-fe": [
+      {
+        "id": "m9Nf8IPzr6I",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
@@ -449,6 +593,15 @@
         "manual": true,
         "checked": "2026-12-24",
         "commercial": "Liens affiliés déclarés"
+      }
+    ],
+    "samsung-galaxy-s25-edge": [
+      {
+        "id": "7bd3YCK1fLM",
+        "channel": "Brandon Le Proktor",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
       }
     ],
     "samsung-galaxy-s25-plus": [
@@ -557,6 +710,15 @@
         "manual": true,
         "checked": "2026-12-24",
         "commercial": "Liens affiliés déclarés"
+      }
+    ],
+    "xiaomi-18-pro-max": [
+      {
+        "id": "8MKNql6oUAA",
+        "channel": "Monsieur GRrr",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Code promotionnel Xiaomi et liens affiliés déclarés"
       }
     ]
   }
