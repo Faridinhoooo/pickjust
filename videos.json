@@ -783,6 +783,114 @@
         "checked": "2026-12-25",
         "commercial": "Prêt constructeur déclaré ; non sponsorisée déclarée ; liens affiliés"
       }
+    ],
+    "samsung-galaxy-z-flip5": [
+      {
+        "id": "UaZZDgt1EII",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-z-flip4": [
+      {
+        "id": "3340gFnSpnU",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-z-fold4": [
+      {
+        "id": "5C8dBhFjoEQ",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-s21-fe-5g": [
+      {
+        "id": "ZXoqD34d4Po",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-a35-5g": [
+      {
+        "id": "2SSm_zyfXwQ",
+        "channel": "Cmonavis 🇫🇷",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-a15": [
+      {
+        "id": "fU72wID_c9Y",
+        "channel": "Cmonavis 🇫🇷",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-a16-5g": [
+      {
+        "id": "kvDH7v98Y1U",
+        "channel": "YanNick TECH",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Liens affiliés possibles, commission déclarée"
+      }
+    ],
+    "oneplus-nord-4": [
+      {
+        "id": "qUz_jk8G9mE",
+        "channel": "NIGHT PRODUCTION",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Liens Amazon affiliés déclarés"
+      }
+    ],
+    "oneplus-nord-5": [
+      {
+        "id": "rUOkK1bFGUk",
+        "channel": "DaddyFamtech",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "redmi-note-14-pro-5g": [
+      {
+        "id": "gS7V7FGJKCE",
+        "channel": "Cmonavis 🇫🇷",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Commission Amazon déclarée"
+      }
+    ],
+    "poco-f7": [
+      {
+        "id": "JQbvBEq8Nj0",
+        "channel": "Jérémy Dufour",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Produit acheté ; non sponsorisée déclarée ; liens affiliés possibles"
+      }
+    ],
+    "honor-magic7-pro": [
+      {
+        "id": "Jde68ORa5ok",
+        "channel": "iBordelais",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Prêt presse déclaré ; non sponsorisée déclarée ; liens affiliés"
+      }
     ]
   }
 }
