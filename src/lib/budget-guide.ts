@@ -64,7 +64,7 @@ export interface BudgetGuide {
   budget: number;
   /** Budget précédent (guide plafond) ou limite minimale incluse (guide tranche). */
   floor: number;
-  /** Tranche effectivement utilisée pour le choix ; false si le guide plafond a élargi faute d'offre. */
+  /** Vrai quand il existe au moins une offre dans la tranche de sélection. */
   inBand: boolean;
   /** Notre choix : le meilleur équilibre puissance, photo et autonomie dans la tranche de prix du guide. */
   pick: GuideItem | null;
@@ -73,6 +73,11 @@ export interface BudgetGuide {
   models: number;
   confirmed: number;
   toVerify: number;
+}
+
+/** Seules les recommandations nominatives sont affichées et indexées. */
+export function visibleGuideWinners(g: BudgetGuide) {
+  return g.winners.flatMap(w => w.item ? [{ ...w, item: w.item }] : []);
 }
 
 export function isGuideBudget(n: number): boolean {
@@ -96,10 +101,10 @@ export function budgetGuide(budget: number, models: CandidateModel[], today: Dat
   });
 
   // Tranche du guide : au-dessus du budget précédent, pour qu'un guide à 1 000 € ne mette pas en avant un modèle à 130 €.
-  // Si la tranche est vide, on garde toutes les offres sous le plafond.
+  // Une tranche vide ne reçoit aucun gagnant ; les offres moins chères restent dans la liste complète.
   const floor = range?.floor ?? [...GUIDE_BUDGETS].reverse().find((b) => b < budget) ?? 0;
   const inBand = range ? entries : entries.filter((e) => shownPrice(e.offer) > floor);
-  const band = range || inBand.length ? inBand : entries;
+  const band = inBand;
   // Les nouveaux guides par tranche ne désignent de choix que parmi des totaux complets.
   // Les offres avec frais manquants restent consultables, mais ne sont pas promues comme choix dans la tranche.
   const confirmedBand = range ? band.filter((e) => offerTotal(e.offer) !== null) : band;
@@ -118,7 +123,7 @@ export function budgetGuide(budget: number, models: CandidateModel[], today: Dat
       const cheapest = [...confirmedBand].sort((a, b) => a.total - b.total)[0];
       return { ...c, item: cheapest ? item(cheapest, answers) : null };
     }
-    const ranked = rank(answers, range ? confirmedBand : c.priority === "prix" ? band : entries, today);
+    const ranked = rank(answers, confirmedBand, today);
     const known = ranked.filter((x) => c.priority === "prix" || rawMetric(c.priority, x.e, answers, today) !== null);
     // Un « meilleur » n'a de sens que s'il départage au moins deux modèles dont la donnée est connue.
     const contenders = new Set(known.map((x) => x.e.model.id)).size;
