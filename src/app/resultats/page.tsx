@@ -15,11 +15,10 @@ import { Thumb } from "@/components/ui";
 import { ShopLinks } from "@/components/ShopLinks";
 import { ChoicesSection, UsedMarketSection } from "@/components/Choices";
 import { ResultOffers } from "@/components/ResultOffers";
-import { resultOfferGroups } from "@/lib/result-offers";
+import { resultOfferGroups, occasionSearches, occasionAdviceText, type OccasionSearchChoice } from "@/lib/result-offers";
 import { AnswerEditor } from "@/components/AnswerEditor";
 import { scales } from "@/lib/scales";
 import { shopLinks, usedLinks } from "@/lib/shop-links";
-import { stepUpModel } from "@/lib/step-up";
 import { budgetSearchLinks, catalogLeads, searchSubject, segmentsForBudget } from "@/lib/pistes";
 import { segmentOf } from "@/lib/chips";
 import { ShareButton } from "@/components/ShareButton";
@@ -63,8 +62,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const eligible = new Set(catalog.map(m => m.id));
   for (const c of choices) eligible.delete(c.model.id);
   for (const m of leads) eligible.delete(m.id);
+  const premiumSelected = choices.some(c => rangeEvidence(c.model, today).level === "haut") || leads.some(m => rangeEvidence(m, today).level === "haut");
+  const premiumMarketIds = premiumSelected ? new Set(models.filter(m => rangeEvidence(m, today).level === "haut").map(m => m.id)) : null;
   const used = choices.length || leads.length || answers.conditions.includes("occasion")
     ? usedMarketOptions(answers.budget, today, o => eligible.has(o.modelId)
+        && (!premiumMarketIds || premiumMarketIds.has(o.modelId))
         && (!answers.minStorage || o.storageGb >= answers.minStorage)).slice(0, 3)
     : [];
   const q = (patch: Partial<Answers>) => withPatch(answers, patch);
@@ -93,8 +95,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       )}
       {leads.length > 0 && <CatalogPicks answers={answers} leads={leads} today={today} notice={notice} />}
       {!widened && <VerifiedAlternatives choices={verifiedAlternatives(answers, models, today, ownChoices)} today={today} />}
-      {groups && result.status === "ok" && <ResultOffers groups={groups} answers={answers} choices={choices} picks={result.picks} thumbs={thumbnails()} />}
-      <OccasionAdvice answers={answers} catalog={catalog} picks={choices.length ? choices.map(c => c.model) : leads} used={used} />
+      {groups && result.status === "ok" && <ResultOffers groups={groups} answers={answers} choices={choices} picks={result.picks} thumbs={thumbnails()} today={today} />}
+      <OccasionAdvice answers={answers} picks={choices.length ? choices.map(c => ({ ...c.model, storageGb: c.config.storage_gb || null, exactVerifiedTotal: c.kind === "verifie" ? c.total : null })) : leads} used={used} premiumSelected={premiumSelected} />
       <BudgetAdvice a={widened?.answers ?? answers} models={models} today={today} podium={choices} />
     <div className="mt-12 grid lg:grid-cols-[340px_1fr] gap-8 items-start">
       <AnswerEditor key={toParams(answers).toString()} initial={answers} brandNames={brandNames} />
@@ -204,42 +206,38 @@ function ElsewhereSection({ answers, general, catalog }: { answers: Answers; gen
   );
 }
 
-function OccasionAdvice({ answers, catalog, picks, used }: {
+function OccasionAdvice({ answers, picks, used, premiumSelected }: {
   answers: Answers;
-  catalog: ReturnType<typeof catalogSummaries>;
-  picks: { id: string; name: string; brand_name: string; brand_id: string; release_date?: string | null }[];
+  picks: (OccasionSearchChoice & { brand_id: string; release_date?: string | null })[];
   used: ReturnType<typeof usedMarketOptions>;
+  premiumSelected: boolean;
 }) {
   if (!picks.length && !used.length) return null;
   const alreadyUsed = answers.conditions.includes("occasion");
-  // Exemple de recherche demandé pour ce budget, sans lui attribuer un prix de marché.
-  // Le N°1 est déjà proposé en neuf ou reconditionné : d'occasion, on vise la gamme au-dessus, jamais le même modèle.
-  const shown = new Set(picks.map(p => p.id));
-  const up = picks[0] ? stepUpModel(picks[0], catalog, shown) : null;
-  const example = answers.budget >= 350 && answers.budget <= 400
-    ? catalog.find(m => m.name === "iPhone 14" && m.brand_id === "apple" && !shown.has(m.id)) : undefined;
-  const target = up?.model ?? example;
-  const search = target && usedLinks(target.brand_name, target.name, answers.minStorage, answers.budget).find(l => l.id === "leboncoin");
+  const searches = occasionSearches(picks.map(p => ({ ...p, storageGb: p.storageGb ?? answers.minStorage ?? null })), answers.budget);
   return (
     <section className="pj-occasion my-6" aria-labelledby="occasion-titre">
       <header className="pj-occasion-heading">
         <div>
           <p className="pj-occasion-kicker">Seconde main</p>
           <h2 id="occasion-titre" className="display text-xl sm:text-2xl">{alreadyUsed ? "Acheter d’occasion" : "Et si tu regardais l’occasion ?"}</h2>
-          <p className="text-sm text-muted mt-1">Un ancien haut de gamme peut offrir plus pour le même budget.</p>
+          <p className="text-sm text-muted mt-1">{occasionAdviceText(answers, premiumSelected)}</p>
         </div>
         <span className="pj-occasion-budget">Jusqu’à {euros(answers.budget)}</span>
       </header>
-      {target && search && (
-        <div className="pj-occasion-target">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-muted">{up ? "Alternative à rechercher" : "Exemple de recherche"}</p>
-            <p className="text-xl font-bold leading-tight mt-1">{target.name}</p>
-            <p className="text-xs text-muted mt-2">Aucune annonce vérifiée. Prix total et frais à confirmer.</p>
-          </div>
-          <a className="btn btn-primary min-h-[44px] text-sm !whitespace-normal text-center" href={search.url} target="_blank" rel="noopener noreferrer nofollow">
-            Chercher le {target.name} sur Leboncoin <IconExternal />
-          </a>
+      {searches.length > 0 && (
+        <div className="mt-3 mb-3">
+          <p className="text-sm font-semibold">Retrouve tes choix sur Leboncoin</p>
+          <p className="text-xs text-muted mt-1">Liens de recherche, pas d’annonces vérifiées. Les économies ne sont pas garanties : compare le coût final, frais inclus.</p>
+          <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {searches.map(p => (
+              <li key={p.id} className="min-w-0">
+                <a className="btn btn-ghost min-h-[44px] w-full !whitespace-normal text-sm flex justify-between gap-2" href={p.url} target="_blank" rel="noopener noreferrer nofollow">
+                  <span className="text-left min-w-0"><span className="font-semibold block">{p.name}</span><span className="block text-xs text-muted">{p.storageGb ? storageLabel(p.storageGb) + " · " : ""}Jusqu’à {euros(p.max)}{p.cheaperTarget ? " · sous le prix vérifié" : ""}</span></span><IconExternal />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       {!alreadyUsed && <Link className="pj-occasion-include" href={`/resultats?${withPatch(answers, { conditions: [...answers.conditions, "occasion"] })}`}>Inclure l’occasion dans mes résultats <IconNext /></Link>}
@@ -250,7 +248,7 @@ function OccasionAdvice({ answers, catalog, picks, used }: {
         <div className="pb-3 text-sm grid gap-3">
           <p>Sur un modèle plus ancien, la batterie peut être usée et le suivi logiciel plus court.</p>
           <p className="text-muted">Sur Leboncoin, regarde qui vend. Entre particuliers, la <a className="underline" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F11094">garantie légale de conformité</a> ne s’applique pas. Demande la facture, vérifie l’état de la batterie et teste le téléphone avant de payer.</p>
-          {up && picks[0] && <p>Le {picks[0].name} t’est déjà proposé plus haut, en neuf ou reconditionné. D’occasion, vise plutôt {up.why === "suivante" ? "sa génération suivante" : "sa version supérieure"}, le {up.model.name}, si une annonce passe sous tes {euros(answers.budget)}.</p>}
+          <p>Vérifie aussi la capacité exacte, le verrouillage du compte, l’état de l’écran, des objectifs et du connecteur de charge avant l’achat.</p>
         </div>
       </details>
       <UsedMarketSection budget={answers.budget} options={used} />

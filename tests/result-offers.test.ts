@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { offerFunnel, recommend, type Answers } from "../src/lib/engine";
-import { resultOfferGroups } from "../src/lib/result-offers";
+import { resultOfferGroups, relevantOfferGroups, occasionSearches, occasionAdviceText } from "../src/lib/result-offers";
 import { model, offer, TODAY } from "./fixtures";
 const a: Answers = { budget: 400, conditions: ["neuf"], priorities: ["prix", "autonomie"], os: "any" };
 const fixture = [
@@ -61,5 +61,56 @@ describe("Inventaire compact des résultats", () => {
     expect(g.rows[0].featured.kind).toBe("frais");
     expect(g.rows[0].featured.total).toBe(100);
     expect(resultOfferGroups({ ...a, verifiedOnly: true }, models, TODAY).offerCount).toBe(0);
+  });
+});
+
+describe("Cohérence de la gamme et de l’occasion", () => {
+  const premium = (id: string, price: number, chip: number) => model({
+    id, specs: { chip_score: chip, screen_tech: "OLED", refresh_hz: 120, optical_zoom: 5, ois: true, rear_video: "4K 60 fps" },
+    measured: { autonomy_h: 60 },
+    configs: [{ id: id + "-256", storage_gb: 256, ram_gb: 12, offers: [offer({ id: id + "-offer", price })] }],
+  });
+  const aHigh: Answers = { budget: 2500, conditions: ["neuf"], priorities: ["photo", "video", "fluidite"], os: "any" };
+  const lower = model({ id: "redmi-entry", specs: { chip_score: 20, screen_tech: "LCD", refresh_hz: 60, optical_zoom: 1, ois: false, rear_video: "1080p 30 fps" }, measured: { autonomy_h: 45 },
+    configs: [{ id: "cheap-128", storage_gb: 128, ram_gb: 4, offers: [offer({ id: "low", price: 250 })] }] });
+  const phones = [lower, premium("high-a", 1400, 94), premium("high-b", 1600, 96), premium("high-c", 1200, 85)];
+  it("sépare les modèles non haut de gamme à 2 500 € sans perdre un seul modèle ni une offre", () => {
+    const groups = resultOfferGroups(aHigh, phones, TODAY, ["high-b", "high-a"]);
+    const partition = relevantOfferGroups(groups, aHigh, TODAY, ["high-b", "high-a"], true);
+    expect(partition.premium).toBe(true);
+    expect(partition.primary.rows.map(r => r.model.id)).toEqual(["high-b", "high-a", "high-c"]);
+    expect(partition.other.rows.map(r => r.model.id)).toEqual(["redmi-entry"]);
+    expect(partition.primary.offerCount + partition.other.offerCount).toBe(groups.offerCount);
+    expect(partition.primary.confirmedCount + partition.other.confirmedCount).toBe(groups.confirmedCount);
+    expect(partition.primary.verifyCount + partition.other.verifyCount).toBe(groups.verifyCount);
+    expect([...partition.primary.rows, ...partition.other.rows].flatMap(r => r.offers).map(e => e.offer.id).sort()).toEqual(groups.rows.flatMap(r => r.offers).map(e => e.offer.id).sort());
+  });
+  it("préserve les modèles économiques demandés et ne transforme pas les autres gammes en haut de gamme", () => {
+    const groups = resultOfferGroups(aHigh, [lower], TODAY);
+    expect(relevantOfferGroups(groups, { ...aHigh, range: "eco" }, TODAY, [], false).primary.rows).toHaveLength(1);
+    expect(relevantOfferGroups(groups, aHigh, TODAY, [], false).primary.rows).toHaveLength(1);
+    const explicit = relevantOfferGroups(groups, { ...aHigh, range: "haut" }, TODAY, [], false);
+    expect(explicit.primary.rows).toHaveLength(0);
+    expect(explicit.other.rows).toHaveLength(1);
+    const datedPremium = relevantOfferGroups(groups, aHigh, TODAY, [], true);
+    expect(datedPremium.primary.rows).toHaveLength(0);
+    expect(datedPremium.other.rows).toHaveLength(1);
+  });
+  it("cherche les choix exacts sur Leboncoin sans afficher de prix d’annonce inventé", () => {
+    const top = { id: "apple-iphone-pro", name: "iPhone 18 Pro", brand_name: "Apple", storageGb: 256, exactVerifiedTotal: 1499 };
+    const alt = { id: "oppo-find", name: "OPPO Find X10 Pro Max", brand_name: "OPPO", storageGb: 512, exactVerifiedTotal: null };
+    const r = occasionSearches([top, top, alt], 2500);
+    expect(r.map(p => p.id)).toEqual([top.id, alt.id]);
+    expect(r[0].max).toBe(1498);
+    expect(r[0].cheaperTarget).toBe(true);
+    expect(new URL(r[0].url).searchParams.get("text")).toBe("Apple iPhone 18 Pro 256 Go");
+    expect(new URL(r[0].url).searchParams.get("price")).toBe("0-1498");
+    expect(r[1].max).toBe(2500);
+    expect(r[1].cheaperTarget).toBe(false);
+    expect(new URL(r[1].url).searchParams.get("text")).toBe("OPPO Find X10 Pro Max 512 Go");
+    expect(occasionAdviceText(aHigh, true)).toContain("mêmes modèles");
+    expect(occasionAdviceText(aHigh, true)).not.toContain("ancien haut de gamme");
+    expect(occasionAdviceText(aHigh, false)).not.toContain("ancien haut de gamme");
+    expect(occasionAdviceText(a, false)).toContain("ancien haut de gamme");
   });
 });

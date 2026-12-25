@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { IconDown, IconExternal, IconNext } from "@/components/Icons";
 import { SecurityLine, Thumb } from "@/components/ui";
-import { CONDITION_LABELS, rangeMode, type Answers, type Choice, type Entry, type Recommendation } from "@/lib/engine";
+import { CONDITION_LABELS, rangeEvidence, type Answers, type Choice, type Entry, type Recommendation } from "@/lib/engine";
 import { dateTimeFr, euros, sourceLabel, storageLabel } from "@/lib/format";
 import { priceStatus } from "@/lib/price";
 import type { MediaRow, OfferRow } from "@/lib/queries";
-import type { ResultOfferGroup, resultOfferGroups } from "@/lib/result-offers";
+import { relevantOfferGroups, type ResultOfferGroup, type resultOfferGroups } from "@/lib/result-offers";
 import { offerRel } from "@/lib/site-config";
 import { keepYearsVerdict } from "@/lib/support";
 import { toParams } from "@/lib/answers";
@@ -135,22 +135,24 @@ function ModelRow({ row, thumb, recommended, pick, choice, answers }: {
   );
 }
 
-export function ResultOffers({ groups, answers, choices, picks, thumbs }: {
-  groups: ReturnType<typeof resultOfferGroups>; answers: Answers; choices: Choice[]; picks: Recommendation[]; thumbs: Map<string, MediaRow>;
+export function ResultOffers({ groups, answers, choices, picks, thumbs, today }: {
+  groups: ReturnType<typeof resultOfferGroups>; answers: Answers; choices: Choice[]; picks: Recommendation[]; thumbs: Map<string, MediaRow>; today: Date;
 }) {
-  const { rows, confirmedCount, verifyCount, offerCount } = groups;
-  if (!rows.length) return null;
+  if (!groups.rows.length) return null;
   const recommended = new Set(choices.map(c => c.model.id));
   const picksByModel = new Map(picks.map(p => [p.model.id, p]));
   const choicesByModel = new Map(choices.map(c => [c.model.id, c]));
-  const range = rangeMode(answers);
+  const { primary, other, premium } = relevantOfferGroups(groups, answers, today, [...recommended], choices.some(c => rangeEvidence(c.model, today).level === "haut"));
   const showCompare = picks.length > 1 && (picks.length !== choices.length || picks.some(p => !choices.some(c => c.model.id === p.model.id && c.config.storage_gb === p.config.storage_gb && c.offer.condition === p.offer.condition)));
-  return (
-    <section aria-label="Tous les modèles et les offres" className="mt-6 mb-8 scroll-mt-24" id="toutes-les-offres">
-      <details className="group/offers rounded-3xl bg-panel/70 border border-line" open={!choices.length}>
+  const compareInPrimary = picks.every(p => primary.rows.some(row => row.model.id === p.model.id));
+  const panel = (group: ReturnType<typeof resultOfferGroups>, title: string, secondary = false) => {
+    const { rows, confirmedCount, verifyCount, offerCount } = group;
+    if (!rows.length) return null;
+    return (
+      <details className="group/offers rounded-3xl bg-panel/70 border border-line" open={!secondary && !choices.length} data-result-group={secondary ? "other" : "primary"}>
         <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer px-4 sm:px-6 py-4 min-h-[68px] flex items-center justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-red rounded-3xl">
           <span className="min-w-0">
-            <span className="block font-semibold text-base sm:text-lg">Voir {rows.length === 1 ? "le modèle" : `les ${countLabel(rows.length, "modèle")}`} <span className="text-muted font-normal">· {countLabel(offerCount, "offre")}</span></span>
+            <span className="block font-semibold text-base sm:text-lg">{title} <span className="text-muted font-normal">· {countLabel(offerCount, "offre")}</span></span>
             <span className="block text-sm mt-1">
               {confirmedCount > 0 && <span className="text-ok">{countLabel(confirmedCount, "offre")} frais inclus</span>}
               {confirmedCount > 0 && verifyCount > 0 && " · "}
@@ -161,14 +163,20 @@ export function ResultOffers({ groups, answers, choices, picks, thumbs }: {
         </summary>
         <div className="px-3 sm:px-5 pb-4 grid gap-3">
           <p className="text-sm text-muted px-1">
-            Appuie sur un modèle pour voir ses offres.{range === "haut-exige" || range === "haut-auto" ? " Cette liste comprend aussi les autres gammes." : ""}
+            {secondary ? "Ces modèles respectent tes critères obligatoires et ton plafond, mais ne sont pas retenus comme haut de gamme prouvé. Ils restent consultables si tu souhaites élargir ta recherche." : premium ? "Haut de gamme selon les caractéristiques documentées, classés selon tes priorités. Appuie sur un modèle pour voir ses offres." : "Appuie sur un modèle pour voir ses offres."}
           </p>
           <ul className="grid grid-cols-1 lg:grid-cols-2 gap-2 items-start" aria-label="Modèles et offres">
             {rows.map(row => <ModelRow key={row.model.id} row={row} thumb={thumbs.get(row.model.id) ?? null} recommended={recommended.has(row.model.id)} pick={picksByModel.get(row.model.id)} choice={choicesByModel.get(row.model.id)} answers={answers} />)}
           </ul>
-          {showCompare && <Link href={`/comparer?ids=${picks.map(p => `${p.model.id}:${p.config.storage_gb}:${p.offer.condition}`).join(",")}&${toParams(answers)}`} className="btn btn-ghost justify-self-start text-sm min-h-[44px] whitespace-normal">Comparer les {picks.length} choix aux frais inclus</Link>}
+          {showCompare && (secondary ? !compareInPrimary : compareInPrimary) && <Link href={`/comparer?ids=${picks.map(p => `${p.model.id}:${p.config.storage_gb}:${p.offer.condition}`).join(",")}&${toParams(answers)}`} className="btn btn-ghost justify-self-start text-sm min-h-[44px] whitespace-normal">Comparer les {picks.length} choix aux frais inclus{secondary ? " (toutes gammes)" : ""}</Link>}
         </div>
       </details>
+    );
+  };
+  return (
+    <section aria-label="Modèles et offres" className="mt-6 mb-8 scroll-mt-24 grid gap-3" id="toutes-les-offres">
+      {panel(primary, premium ? `Voir ${primary.rows.length === 1 ? "le modèle" : `les ${countLabel(primary.rows.length, "modèle")}`} haut de gamme` : `Voir ${primary.rows.length === 1 ? "le modèle" : `les ${countLabel(primary.rows.length, "modèle")}`}`)}
+      {panel(other, `Voir ${other.rows.length === 1 ? "le modèle" : `les ${countLabel(other.rows.length, "modèle")}`} d’autres gammes`, true)}
     </section>
   );
 }
