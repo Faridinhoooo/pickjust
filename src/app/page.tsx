@@ -85,6 +85,8 @@ export default function Home() {
             <BudgetForm defaultValue={400} />
           </div>
 
+          <p className="gp-home-assurance-mobile">Gratuit · sans inscription</p>
+
           <div className="rise rise-3 mt-5 flex flex-wrap items-center justify-center gap-2" aria-label="Budgets fréquents">
             {QUICK.map((b) => (
               <Link key={b} href={`/trouver?budget=${b}`} className="preset home-pill">{euros(b)}</Link>
@@ -94,8 +96,26 @@ export default function Home() {
             <VoiceSearch brands={brandAliases()} />
           </div>
 
-          <p className="mt-6 text-sm text-muted">Gratuit, sans inscription. <Link className="home-method" href="/classement">Comment fonctionne le classement ?</Link></p>
+          <p className="gp-home-hero-method mt-6 text-sm text-muted">Gratuit, sans inscription. <Link className="home-method" href="/classement">Comment fonctionne le classement ?</Link></p>
         </div>
+      </section>
+
+      {/* Photo fournie et autorisée par l’éditeur. */}
+      <section id="catalogue-decouverte" aria-labelledby="titre-catalogue-decouverte" className="gp-photo-catalogue">
+        <div className="gp-photo-card">
+          <div className="gp-photo-copy">
+            <p className="gp-photo-kicker">GuidePhone · Catalogue</p>
+            <h2 id="titre-catalogue-decouverte" className="display">Tous les smartphones,<br className="gp-photo-desktop-break"/> un seul endroit.</h2>
+            <p>Découvre les modèles et compare ce qui compte pour toi.</p>
+            <Link href="/catalogue" className="btn btn-primary gp-photo-cta">Explorer le catalogue <IconNext /></Link>
+          </div>
+          <div className="gp-photo-frame">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/illustrations/catalogue-super-saf.webp" alt="Smartphones de différentes marques et couleurs, disposés en mosaïque" width={1600} height={1600} loading="lazy" decoding="async" />
+          </div>
+        </div>
+        <p className="gp-photo-notice">Photo : <a href="https://www.supersaf.com/" target="_blank" rel="noopener noreferrer">SuperSaf</a></p>
+        <Link href="/classement" className="gp-home-method-mobile">Comment fonctionne le classement ?</Link>
       </section>
 
       <aside aria-label="Offre partenaire Simbye" className="flex justify-center px-4 pt-4 sm:pt-5">
