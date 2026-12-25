@@ -24,7 +24,7 @@ export function SuivisList({ rel }: { rel: string }) {
     return (
       <div className="mt-6">
         <p className="text-muted">Tu ne suis aucun prix pour l&apos;instant. Sur la fiche d&apos;un téléphone, choisis une capacité puis « Suivre le prix ».</p>
-        <Link href="/catalogue" className="btn btn-primary mt-4">Ouvrir le catalogue</Link>
+        <Link href="/catalogue" className="btn btn-primary mt-4">Explorer le catalogue</Link>
       </div>
     );
 

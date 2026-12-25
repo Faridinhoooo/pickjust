@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { localCount } from "./LocalStats";
 import type { Answers, Condition, Priority, RangeChoice, SizePref, Usage, UseCase } from "@/lib/engine";
-import { PREMIUM_AUTO_FROM, PRIORITY_RANK_WEIGHTS } from "@/lib/weights";
+import { PREMIUM_AUTO_FROM } from "@/lib/weights";
 import { toParams } from "@/lib/answers";
 import { SIZE_HELP } from "@/lib/size";
 import { budgetInput, parseBudget } from "@/lib/money";
@@ -113,7 +113,7 @@ const HINTS: Record<Step, string> = {
   intensite: "Ça nous aide à viser la bonne puissance et la bonne batterie.",
   etat: "Plusieurs réponses possibles.",
   usages: "Coche ce qui te correspond. Tu peux aussi passer cette question.",
-  priorites: "Choisis d’abord ce qui compte le plus pour toi, puis jusqu’à deux autres priorités.",
+  priorites: "Choisis jusqu’à 3 priorités, dans l’ordre de leur importance.",
   taille: "On mettra en avant les téléphones de ce format. Si tu ne veux que ce format, tu pourras l'exiger à la dernière question.",
   os: "Choisis ton système ou compare les deux avec « Peu importe ».",
   exigences: "Coche ce qui est indispensable pour toi. On te proposera uniquement les modèles qui répondent à ces critères.",
@@ -561,39 +561,21 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       {current === "priorites" && (
         <>
           <div className="pj-priority-workspace">
-          <section className="pj-priority-board" aria-label="Ton ordre de priorité">
-            <div className="pj-priority-guide">
-              <strong>Ton classement</strong>
-              <p className="pj-priority-count">{s.priorities.length} sur 3</p>
-            </div>
-            <div className="pj-priority-ranks" aria-hidden="true">
-              {[0, 1, 2].map((rank) => {
-                const id = s.priorities[rank];
-                const share = id ? Math.round(PRIORITY_RANK_WEIGHTS[s.priorities.length as 1 | 2 | 3][rank] * 100) : null;
-                return <div key={rank} className="pj-priority-slot" data-rank={rank + 1} data-filled={!!id}>
-                  <span>{rank === 0 ? "1er choix" : `${rank + 1}e choix`}</span>
-                  <strong>{share !== null ? `${share} %` : "—"}</strong>
-                  <small>{id ? PRIORITY_LOOK[id].short : "À choisir"}</small>
-                </div>;
-              })}
-            </div>
-            <div className="pj-priority-meter" aria-hidden="true">
-              {s.priorities.map((id, rank) => <span key={id} data-rank={rank + 1} style={{width: `${PRIORITY_RANK_WEIGHTS[s.priorities.length as 1 | 2 | 3][rank] * 100}%`}} />)}
-            </div>
-            <p id="priority-guide">{s.priorities.length === 0 ? "Le premier choix compte le plus." : s.priorities.length < 3 ? "Ajoute une priorité ou continue." : "Touche à nouveau pour modifier."}</p>
-          </section>
+          <div className="pj-priority-summary">
+            <p id="priority-guide">{s.priorities.length === 0 ? "Choisis le plus important en premier." : s.priorities.length < 3 ? "Ajoute une priorité ou continue." : "Touche à nouveau pour modifier."}</p>
+            <span className="pj-priority-count">{s.priorities.length} sur 3</span>
+          </div>
           <div className="pj-quiz-duo pj-priority-grid grid gap-3" role="group" aria-label="Priorités par ordre d'importance" aria-describedby="priority-guide priority-weight-help">
             {PRIORITIES.map((p) => {
               const appearance = PRIORITY_LOOK[p.id];
               const rank = s.priorities.indexOf(p.id);
               const on = rank >= 0;
-              const share = on ? Math.round(PRIORITY_RANK_WEIGHTS[s.priorities.length as 1 | 2 | 3][rank] * 100) : null;
               return (
                 <button key={p.id} type="button" className={`${card} pj-priority-tile`} data-tone={appearance.tone} data-rank={on ? rank + 1 : undefined} aria-pressed={on} onClick={() => togglePriority(p.id)}
-                  aria-label={on ? `${appearance.short} : ${p.label}, priorité ${rank + 1}, ${share} % du poids des priorités` : `${appearance.short} : ${p.label}`}>
+                  aria-label={on ? `${appearance.short} : ${p.label}, ${rank === 0 ? "1er choix" : `${rank + 1}e choix`}` : `${appearance.short} : ${p.label}`}>
                   <span className="pj-priority-tile-top">
                     <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={appearance.path}/></svg>
-                    {on ? <span className="pj-priority-tile-weight">{share} %</span> : <span className="pj-priority-plus" aria-hidden="true">+</span>}
+                    {on ? <span className="pj-priority-selection" aria-hidden="true"><span className="pj-priority-tile-order">{rank === 0 ? "1er choix" : `${rank + 1}e choix`}</span></span> : <span className="pj-priority-plus" aria-hidden="true">+</span>}
                   </span>
                   <span className="pj-priority-body min-w-0">
                     <span className="pj-priority-short">{appearance.short}</span>
@@ -605,8 +587,8 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
             })}
           </div>
           </div>
-          <p id="priority-weight-help" className="mt-3 text-sm text-muted">Les pourcentages répartissent le poids de tes priorités. Tes autres critères restent pris en compte.</p>
-          <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{s.priorities.length === 0 ? "Aucune priorité choisie." : `${s.priorities.length} sur 3 priorités : ${s.priorities.map((id, i) => `${i + 1}. ${PRIORITIES.find((p) => p.id === id)?.label}, ${Math.round(PRIORITY_RANK_WEIGHTS[s.priorities.length as 1 | 2 | 3][i] * 100)} %`).join(" ; ")}.`}</p>
+          <p id="priority-weight-help" className="mt-3 text-sm text-muted">Le premier choix compte le plus. Tes autres critères comptent aussi.</p>
+          <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{s.priorities.length === 0 ? "Aucune priorité choisie." : `${s.priorities.length} sur 3 priorités : ${s.priorities.map((id, i) => `${i + 1}. ${PRIORITIES.find((p) => p.id === id)?.label}`).join(" ; ")}.`}</p>
         </>
       )}
 

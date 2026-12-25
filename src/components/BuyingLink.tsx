@@ -12,7 +12,7 @@ export function BuyingLink({ model, config, condition, today, directOnly = false
   return (
     <div className="grid gap-2 text-sm">
       {ref && <p className="text-muted">
-        Dernier prix observé le {dateFr(ref.day)} · {ref.kind === "neuf" ? "neuf" : "reconditionné"}
+        Dernier prix relevé le {dateFr(ref.day)} · {ref.kind === "neuf" ? "neuf" : "reconditionné"}
         <strong className="block text-xl tabular-nums">{euros(ref.amount)}</strong>
         Ce relevé historique peut provenir d’un autre vendeur. Vérifie le prix actuel et les frais.
       </p>}

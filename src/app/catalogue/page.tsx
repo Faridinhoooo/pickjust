@@ -9,7 +9,7 @@ import { Fragment } from "react";
 import { brandAliases, brands, catalogSummaries, type ModelSummary } from "@/lib/queries";
 import { searchModels } from "@/lib/search";
 import { dateFr, euros, storageLabel } from "@/lib/format";
-import { SEGMENT_LABELS, segmentOf } from "@/lib/chips";
+import { segmentOf } from "@/lib/chips";
 import { launchRangeLabel } from "@/lib/phonePresentation";
 import { approvedReview } from "@/lib/approvedReviews";
 import { Crumbs } from "@/components/ui";
@@ -17,7 +17,9 @@ import { PhoneVisual } from "@/components/PhoneVisual";
 import { ScrollToResults } from "@/components/ScrollToResults";
 import { cardVisual } from "@/lib/visual";
 import { CompareToggle, CompareTray } from "@/components/CompareTray";
-import { compareByRange, familiesOf, familyById, placeModel } from "@/lib/families";
+import { compareByRange, familiesOf, familyById, familyMatches, placeModel } from "@/lib/families";
+import { CatalogueControls } from "@/components/CatalogueControls";
+import { catalogHref } from "@/lib/catalogue-filters";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Catalogue des smartphones", description: "Les smartphones vendus en France dont le suivi de sécurité est documenté, rangés par marque et par gamme : caractéristiques sourcées, durée des correctifs et prix relevés chez les vendeurs.", alternates: { canonical: "/catalogue" } };
@@ -70,7 +72,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const brandTotal = list.length;
   const familyCount = new Map<string, number>();
   for (const m of list) { const f = placeModel(m).family?.id; if (f) familyCount.set(f, (familyCount.get(f) ?? 0) + 1); }
-  if (sp.gamme) list = list.filter((m) => placeModel(m).family?.id === sp.gamme);
+  if (sp.gamme) list = list.filter((m) => familyMatches(m, sp.gamme!));
   if (sp.tri === "prix") list = [...list].sort((a,b) => price(a) - price(b));
   if (sp.tri === "nom") list = [...list].sort((a, b) => a.name.localeCompare(b.name, "fr"));
   if (sp.tri === "recent") list = [...list].sort((a, b) => (b.release_date ?? "").localeCompare(a.release_date ?? ""));
@@ -95,16 +97,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const page = Math.max(1, Number(sp.page) || 1);
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
   const shown = list.slice((page - 1) * PAGE, page * PAGE);
-  const href = (patch: SP) => {
-    const p = new URLSearchParams(Object.entries({ ...sp, ...patch }).filter(([, v]) => v) as [string, string][]);
-    if (!("page" in patch)) p.delete("page");
-    const path = p.get("forme") === "pliables" ? (p.delete("forme"), "/catalogue/pliables") : "/catalogue";
-    const qs = p.toString();
-    return qs ? `${path}?${qs}` : path;
-  };
+  const href = (patch: SP) => catalogHref(sp, patch);
   // La rubrique Pliables n'est pas un filtre à effacer : elle a sa propre adresse.
   const active = ["os", "forme", "segment", "reseau", "annee", "offre", "min", "max", "tri", "q", "marque", "gamme"].filter((k) => sp[k] && !(k === "forme" && folds)).length;
-  const select = "bg-page border border-line rounded-lg px-2.5 py-2 text-sm min-h-[40px]";
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 pb-28">
@@ -115,47 +110,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       </div>
       <Favorites />{folds && <p className="text-sm text-muted mt-1 max-w-3xl">Tous les smartphones pliables du catalogue : les modèles « livre », qui s&apos;ouvrent en petite tablette, puis les modèles à clapet, qui se replient en carré compact.</p>}<p className={`${folds ? "hidden" : "hidden sm:block"} text-sm text-muted mt-1 max-w-3xl`}>Nous privilégions les modèles avec au moins deux ans de correctifs restants. Certains modèles restent consultables si leur suivi officiel est actif ou si leur échéance officielle est encore à venir. Les offres actuelles sont vérifiées il y a moins de {OFFER_MAX_AGE_DAYS} jours pour la capacité indiquée ; les anciens prix sont signalés.</p>
 
-      {/* Recherche rapide et filtres : une seule ligne défilante sur mobile. */}
-      <form key={JSON.stringify(sp)} action={folds ? "/catalogue/pliables" : "/catalogue"} method="get" role="search" className="mt-4 bg-panel rounded-2xl p-2.5 grid gap-2">
-        {sp.marque && <input type="hidden" name="marque" value={sp.marque} />}
-        {sp.gamme && <input type="hidden" name="gamme" value={sp.gamme} />}
-        <div className="flex gap-2">
-          <label className="flex-1">
-            <span className="sr-only">Rechercher un modèle, une marque ou une gamme</span>
-            <input name="q" defaultValue={q} placeholder="Rechercher : Galaxy A, Redmi Note, Pixel 9…" className="w-full bg-page border border-line rounded-lg px-3 py-2 min-h-[40px]" />
-          </label>
-          <button className="btn btn-primary !min-h-[40px] !py-2 !px-4 text-sm">Rechercher</button>
-        </div>
-        <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-2.5 px-2.5 items-center md:flex-wrap md:overflow-visible">
-          <select name="os" defaultValue={sp.os ?? ""} aria-label="Système" className={select}>
-            <option value="">Système</option><option value="ios">iPhone (iOS)</option><option value="android">Android</option>
-          </select>
-          <select name="reseau" defaultValue={sp.reseau ?? ""} aria-label="Réseau" className={select}>
-            <option value="">Réseau</option><option value="5g">5G</option><option value="4g">4G uniquement</option>
-          </select>
-          <select name="segment" defaultValue={sp.segment ?? ""} aria-label="Niveau de puissance actuel" className={select}>
-            <option value="">Puissance actuelle</option><option value="entree">{SEGMENT_LABELS.entree}</option><option value="milieu">{SEGMENT_LABELS.milieu}</option><option value="haut">{SEGMENT_LABELS.haut}</option>
-          </select>
-          <select name="forme" defaultValue={folds ? "pliables" : sp.forme ?? ""} aria-label="Format" className={select}>
-            <option value="">Format</option><option value="classique">Classique</option><option value="pliables">Pliables (tous)</option><option value="pliable">Pliable livre</option><option value="clapet">À clapet</option><option value="durci">Durci</option>
-          </select>
-          <select name="offre" defaultValue={sp.offre ?? ""} aria-label="Prix vérifié" className={select}>
-            <option value="">Prix : tous</option><option value="1">Avec un prix vérifié</option><option value="neuf">Prix neuf vérifié</option><option value="reconditionne">Prix reconditionné vérifié</option>
-          </select>
-          <select name="annee" defaultValue={sp.annee ?? ""} aria-label="Année de sortie" className={select}>
-            <option value="">Année</option>{years.map((y) => <option key={y}>{y}</option>)}
-          </select>
-          <label className="flex items-center gap-1.5 shrink-0 text-sm"><span className="text-muted">Plus de</span>
-            <input name="min" type="number" min={0} step="any" defaultValue={sp.min} placeholder="€" aria-label="Prix minimum en euros, borne exclue" className={select+" w-20"} />
-          </label>
-          <label className="flex items-center gap-1.5 shrink-0 text-sm"><span className="text-muted">Max</span>
-            <input name="max" type="number" min={0} step="any" defaultValue={sp.max} placeholder="€" aria-label="Prix maximum en euros" className={`${select} w-20`} />
-          </label>
-          <select name="tri" defaultValue={sp.tri ?? ""} aria-label="Tri" className={select}>
-            <option value="">Tri : par gamme</option><option value="recent">Plus récents</option><option value="prix">Prix croissant</option><option value="nom">Nom</option>
-          </select>
-        </div>
-      </form>
+      <CatalogueControls key={JSON.stringify(sp)} sp={sp} years={years} />
 
       {active > 0 && <div className="catalog-context">
         <span>{min>0||max>0 ? <><b>Prix vérifié</b>{min>0 && <> · Plus de {euros(min)}</>}{max>0 && <> · Jusqu’à {euros(max)}</>}</> : <b>{list.length} modèle{list.length>1?"s":""} dans la sélection</b>}</span>

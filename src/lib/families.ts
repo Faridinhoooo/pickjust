@@ -33,10 +33,13 @@ export const FAMILIES: Family[] = [
   { id: "samsung-xcover", brand: "samsung", label: "Galaxy XCover", match: /XCover/i, gen: num(/XCover\s?(\d+)/i), genLabel: (g) => `Galaxy XCover${g}` },
   { id: "samsung-m", brand: "samsung", label: "Galaxy M", match: /\bGalaxy M\d/i, gen: num(/\bM(\d{2})/i), genLabel: (g) => `Galaxy M${g}` },
 
-  // ───── Apple : générations, SE et pliable à part
+  // ───── Apple : les iPhone SE rejoignent les modèles classiques, les pliables restent distincts.
   { id: "apple-iphone-pliable", brand: "apple", label: "iPhone pliable", match: /iPhone (Duo|Fold)/i },
-  { id: "apple-iphone-se", brand: "apple", label: "iPhone SE", match: /iPhone SE/i, gen: num(/\((\d{4})\)/) },
-  { id: "apple-iphone", brand: "apple", label: "iPhone", match: /iPhone (\d|Air)/i, gen: (n) => num(/iPhone (\d+)/i)(n) ?? (/iPhone Air/i.test(n) ? 17 : null), genLabel: (g) => `iPhone ${g}` },
+  { id: "apple-iphone", brand: "apple", label: "iPhone", match: /iPhone (\d|Air|SE)/i,
+    // Intercaler l'édition SE selon son époque sans la renommer en iPhone de la génération voisine.
+    gen: (n) => /iPhone SE/i.test(n) ? ({2016:6.5,2020:11.5,2022:13.5}[Number(n.match(/\((\d{4})\)/)?.[1]) as 2016|2020|2022] ?? null)
+      : num(/iPhone (\d+)/i)(n) ?? (/iPhone Air/i.test(n) ? 17 : null),
+    genLabel: (g, n) => /iPhone SE/i.test(n) ? n : `iPhone ${g}` },
 
   // ───── Google : une génération regroupe a, base, Pro, Pro XL et Fold
   { id: "google-pixel", brand: "google", label: "Pixel", match: /Pixel/i, gen: (n) => num(/Pixel (\d+)/i)(n) ?? (/Pixel Fold/i.test(n) ? 7 : null), genLabel: (g) => `Pixel ${g}` },
@@ -132,7 +135,12 @@ export function placeModel(m: { brand_id: string; name: string }): Placement {
 }
 
 export const familiesOf = (brand: string) => FAMILIES.filter((f) => f.brand === brand);
-export const familyById = (id: string) => FAMILIES.find((f) => f.id === id) ?? null;
+/** Ancien lien direct conservé : il filtre les SE sans rétablir une famille séparée dans la navigation. */
+const APPLE_SE_LEGACY: Family = { id: "apple-iphone-se", brand: "apple", label: "iPhone SE", match: /iPhone SE/i };
+export const familyById = (id: string) => id === APPLE_SE_LEGACY.id ? APPLE_SE_LEGACY : FAMILIES.find((f) => f.id === id) ?? null;
+export function familyMatches(m: {brand_id:string;name:string}, id: string) {
+  return id === APPLE_SE_LEGACY.id ? m.brand_id === "apple" && APPLE_SE_LEGACY.match.test(m.name) : placeModel(m).family?.id === id;
+}
 
 /**
  * Tri du catalogue par défaut : marque (ordre donné), famille (ordre de présentation), génération la plus récente

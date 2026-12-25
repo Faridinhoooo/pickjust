@@ -438,7 +438,7 @@ export default async function Page({ params, searchParams }: Params) {
           {sel && sel.storage_gb > 0 && <EbayListings key={sel.id} modelId={id} configId={sel.id} brand={m.brand_name} model={m.name} storageGb={sel.storage_gb} />}
           <div className="mt-4">
             <ShopLinks brand={m.brand_name} name={m.name} storageGb={sel?.storage_gb || null}
-              title={currentBest !== null ? "Comparer les prix ailleurs" : "Voir les prix chez les vendeurs"} />
+              title={currentBest !== null ? "Comparer les prix ailleurs" : "Rechercher chez les vendeurs"} />
           </div>
       </>
   );
