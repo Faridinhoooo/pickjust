@@ -687,7 +687,7 @@ header nav[aria-label] a{padding-inline:3px}
 .pj-fav.mini{width:38px;min-height:38px;padding:0;flex-shrink:0}
 .pj-fav:is([aria-pressed=true],:hover){color:var(--pj-violet);border-color:var(--pj-violet)}
 .pj-saved{margin:12px 0}
-.pj-saved-panel{position:fixed;inset:0 0 0 auto;margin:0;padding:0;width:min(100%,435px);height:100dvh;max-height:none;max-width:none;border:0;background:var(--page);color:var(--text);box-shadow:-12px 0 60px #0003}
+.pj-saved-panel{position:fixed;inset:0 0 0 auto;margin:0;padding:0;width:min(100vw,435px);height:100vh;height:100dvh;max-height:none;max-width:none;border:0;background:var(--page);color:var(--text);box-shadow:-12px 0 60px #0003}
 .pj-saved-panel::backdrop{background:#03061185;backdrop-filter:blur(4px)}
 body:has(.pj-saved-panel[open]){overflow:hidden}
 @media(max-width:639px){
@@ -1076,7 +1076,7 @@ header > .pj-tricolore { height: 1px; opacity: 0.85; }
   .pj-header nav[aria-label] { font-size: 13px; }
   .pj-header nav[aria-label] a { padding-inline: 12px; }
   .pj-header [role="search"] input { height: 34px; font-size: 13px; }
-  .pj-header > div:last-child > * { width: 36px; height: 36px; }
+  .pj-header > div:last-child > button { width: 36px; height: 36px; }
 }
 
 /*

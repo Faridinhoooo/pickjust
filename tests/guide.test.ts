@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetGuide, isGuideBudget, GUIDE_RANGES, resolveGuide } from "../src/lib/budget-guide";
+import { budgetGuide, isGuideBudget, GUIDE_RANGES, resolveGuide, visibleGuideWinners } from "../src/lib/budget-guide";
 import { model, offer, support, TODAY } from "./fixtures";
 
 const cfg = (id: string, gb: number, offers: ReturnType<typeof offer>[]) => ({ id, storage_gb: gb, ram_gb: null, offers });
@@ -44,10 +44,42 @@ describe("Guides « meilleurs à X € »", () => {
     const basic = model({
       id: "basic", name: "Basic", specs: { optical_zoom: 1, ois: false, cameras: "50 Mpx principal", chip_tier: 1, width_mm: 78, weight_g: 215, battery_mah: 4000, screen_in: 6.7 },
       support: support({ security_end: "2028-01-01", security_end_precision: "jour" }),
-      configs: [cfg("basic-128", 128, [offer({ id: "bb", price: 200, shipping: null })])],
+      configs: [cfg("basic-128", 128, [offer({ id: "bb", price: 260, shipping: 0 })])],
     });
     const w = Object.fromEntries(budgetGuide(300, [basic, photo], TODAY).winners.map((x) => [x.priority, x.item?.entry.model.id ?? null]));
-    expect(w).toEqual({ prix: "photo", photo: "photo", autonomie: "photo", jeux: "photo", une_main: "photo", longevite: "photo" });
+    expect(w).toEqual({ prix: "basic", photo: "photo", autonomie: "photo", jeux: "photo", une_main: "photo", longevite: "photo" });
+  });
+
+  it("masque les catégories sans gagnant, puis les réaffiche quand deux offres de la gamme sont documentées", () => {
+    const durable = (id: string, price: number, autonomy_h: number) => model({
+      id, measured: { autonomy_h }, specs: { battery_mah: 5000 },
+      configs: [cfg(`${id}-128`, 128, [offer({ id, price })])],
+    });
+    const low = durable("low", 359, 80);
+    const premiumA = durable("premium-a", 899, 45);
+    const premiumB = durable("premium-b", 999, 55);
+    const one = budgetGuide(1000, [low, premiumA], TODAY);
+    expect(visibleGuideWinners(one).map(w => w.priority)).toEqual(["prix"]);
+    const two = budgetGuide(1000, [low, premiumA, premiumB], TODAY);
+    expect(two.offers.map(o => o.entry.model.id)).toEqual(["low", "premium-a", "premium-b"]);
+    expect(visibleGuideWinners(two).find(w => w.priority === "autonomie")?.item.entry.model.id).toBe("premium-b");
+    expect(visibleGuideWinners(two).every(w => w.item.shown > 800 && w.item.shown <= 1000)).toBe(true);
+    expect(visibleGuideWinners(budgetGuide(150, [cheapNoData], TODAY)).map(w => w.priority)).toEqual(["prix"]);
+  });
+
+  it("sépare l'autonomie de 400 à 2 500 € par tranche, sans partager le gagnant à 359 €", () => {
+    const phone = (id: string, price: number, autonomy_h: number) => model({
+      id, measured: { autonomy_h }, configs: [cfg(`${id}-128`, 128, [offer({ id, price })])],
+    });
+    const mid = phone("mid", 359, 80);
+    const population = [mid, phone("mid2", 389, 45)];
+    const higher = [[400, 500], [500, 600], [600, 700], [700, 800], [800, 1000], [1000, 2500]];
+    for (const [floor, ceiling] of higher) {
+      population.push(phone(`a-${ceiling}`, floor + 10, 45), phone(`b-${ceiling}`, ceiling, 60));
+    }
+    const winner = (budget: number) => visibleGuideWinners(budgetGuide(budget, population, TODAY)).find(w => w.priority === "autonomie")?.item.entry.model.id;
+    expect(winner(400)).toBe("mid");
+    for (const [, ceiling] of higher) expect(winner(ceiling)).toBe(`b-${ceiling}`);
   });
 
   it("budgets publiés uniquement", () => {
@@ -64,7 +96,11 @@ describe("tranche de prix des guides", () => {
     expect(g.floor).toBe(1000);
     expect(g.pick?.entry.model.id).toBe("high");
     expect(g.winners.find((x) => x.priority === "prix")!.item!.entry.model.id).toBe("high");
-    // Tranche vide : on garde toutes les offres sous le plafond.
+    // Tranche vide : les offres moins chères restent visibles, sans gagnant hors gamme.
+    const empty = budgetGuide(2500, [low], TODAY);
+    expect(empty.offers.map(o => o.entry.model.id)).toEqual(["low"]);
+    expect(empty.pick).toBeNull();
+    expect(visibleGuideWinners(empty)).toEqual([]);
     expect(budgetGuide(150, [low], TODAY).pick?.entry.model.id).toBe("low");
   });
 });

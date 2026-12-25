@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { budgetGuide, GUIDE_BUDGETS, GUIDE_RANGES, resolveGuide } from "@/lib/budget-guide";
+import { budgetGuide, GUIDE_BUDGETS, GUIDE_RANGES, resolveGuide, visibleGuideWinners } from "@/lib/budget-guide";
 import { candidates, thumbnails } from "@/lib/queries";
 import { CONDITION_LABELS } from "@/lib/engine";
 import { dateTimeFr, euros, sourceLabel, storageLabel } from "@/lib/format";
@@ -39,15 +39,16 @@ export default async function Page({ params }: Params) {
   const thumbs = thumbnails();
   const base = siteConfig().url.replace(/\/$/, "");
   const lastSync = g.offers.map((o) => o.entry.offer.checked_at).sort().pop();
-  const shown = g.winners.filter((w) => w.item);
+  const shown = visibleGuideWinners(g);
+  const selections = [
+    ...(g.pick ? [{ priority: "choix", title: "Notre choix", blurb: `Équilibre entre puissance, photo et autonomie parmi les offres de ${euros(g.floor)} à ${euros(budget)}.`, item: g.pick }] : []),
+    ...shown,
+  ];
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: title,
-    itemListElement: [
-      ...(g.pick ? [{ title: "Notre choix", item: g.pick }] : []),
-      ...shown.map((w) => ({ title: w.title, item: w.item! })),
-    ].map((w, i) => ({ "@type": "ListItem", position: i + 1, name: `${w.title} : ${w.item.entry.model.name}`, url: `${base}/telephone/${w.item.entry.model.id}` })),
+    itemListElement: selections.map((w, i) => ({ "@type": "ListItem", position: i + 1, name: `${w.title} : ${w.item.entry.model.name}`, url: `${base}/telephone/${w.item.entry.model.id}` })),
   };
 
   return (
@@ -84,47 +85,39 @@ export default async function Page({ params }: Params) {
         ))}
       </nav>
 
-      {g.offers.length > 0 && (
+      {selections.length > 0 && (
         <section aria-labelledby="gagnants" className="mt-10">
           <h2 id="gagnants" className="display text-2xl sm:text-3xl">Notre sélection par usage</h2>
+          <p className="text-sm text-muted mt-2">Sélections {range ? `entre ${euros(g.floor)} et ${euros(budget)}` : g.floor > 0 ? `au-dessus de ${euros(g.floor)} et jusqu’à ${euros(budget)}` : `jusqu’à ${euros(budget)}`}. {range ? "Seuls les modèles dont le prix total est confirmé sont mis en avant." : "Les offres moins chères restent consultables ci-dessous."}</p>
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-            {[
-              ...(g.pick ? [{ priority: "choix", title: "Notre choix", blurb: `Équilibre entre puissance, photo et autonomie parmi les offres ${g.inBand ? `de ${euros(g.floor)} à ${euros(budget)}` : `sous ${euros(budget)}`}.`, item: g.pick }] : []),
-              ...g.winners,
-            ].map((w) => (
+            {selections.map((w) => (
               <li key={w.priority} className="bg-panel rounded-3xl flex flex-col">
                 <div className="px-4 pt-4">
                   <p className="eyebrow">{w.title}</p>
                   <p className="text-xs text-muted mt-2">{w.blurb}</p>
                 </div>
-                {w.item ? (
-                  <>
-                    <div className="grid grid-cols-[104px_1fr] gap-4 p-4">
-                      <Thumb media={thumbs.get(w.item.entry.model.id) ?? null} alt={w.item.entry.model.name} brandId={w.item.entry.model.brand_id} seed={w.item.entry.model.id} form={w.item.entry.model.form_factor} size={104} refurb={w.item.entry.offer.condition === "reconditionne"} />
-                      <div className="min-w-0">
-                        <h3 className="font-extrabold text-lg leading-tight">
-                          <Link href={`/telephone/${w.item.entry.model.id}${w.item.entry.config.storage_gb ? `?go=${w.item.entry.config.storage_gb}` : ""}`} className="hover:text-red">
-                            {w.item.entry.model.name}
-                          </Link>
-                        </h3>
-                        <p className="text-xs text-muted mt-1">
-                          {w.item.entry.config.storage_gb ? storageLabel(w.item.entry.config.storage_gb) : "Capacité à choisir"} · {CONDITION_LABELS[w.item.entry.offer.condition]} · {w.item.entry.offer.seller}
-                        </p>
-                        <div className="mt-2"><GuidePrice item={w.item} budget={budget} /></div>
-                      </div>
-                    </div>
-                    <p className="px-4 text-sm">{w.item.why}</p>
-                    {range && <GuideReview modelId={w.item.entry.model.id} criterion={w.priority} /> }
-                    <div className="p-4 mt-auto flex flex-wrap gap-2">
-                      <a href={w.item.entry.offer.url} target="_blank" rel={offerRel()} className="btn btn-primary min-h-[44px] text-sm">
-                        {w.item.total !== null ? "Voir l'offre" : "Vérifier chez le vendeur"}<span className="sr-only"> {w.item.entry.offer.seller}, nouvel onglet</span>
-                      </a>
-                      <Link href={`/telephone/${w.item.entry.model.id}`} className="btn btn-ghost min-h-[44px] text-sm">Fiche</Link>
-                    </div>
-                  </>
-                ) : (
-                  <p className="p-4 text-sm text-muted">{range ? "Données ou offres à prix total confirmé insuffisantes pour désigner un choix fiable." : "Pas de comparaison possible à ce budget : il faut au moins deux modèles dont cette donnée est connue."}</p>
-                )}
+                <div className="grid grid-cols-[104px_1fr] gap-4 p-4">
+                  <Thumb media={thumbs.get(w.item.entry.model.id) ?? null} alt={w.item.entry.model.name} brandId={w.item.entry.model.brand_id} seed={w.item.entry.model.id} form={w.item.entry.model.form_factor} size={104} refurb={w.item.entry.offer.condition === "reconditionne"} />
+                  <div className="min-w-0">
+                    <h3 className="font-extrabold text-lg leading-tight">
+                      <Link href={`/telephone/${w.item.entry.model.id}${w.item.entry.config.storage_gb ? `?go=${w.item.entry.config.storage_gb}` : ""}`} className="hover:text-red">
+                        {w.item.entry.model.name}
+                      </Link>
+                    </h3>
+                    <p className="text-xs text-muted mt-1">
+                      {w.item.entry.config.storage_gb ? storageLabel(w.item.entry.config.storage_gb) : "Capacité à choisir"} · {CONDITION_LABELS[w.item.entry.offer.condition]} · {w.item.entry.offer.seller}
+                    </p>
+                    <div className="mt-2"><GuidePrice item={w.item} budget={budget} /></div>
+                  </div>
+                </div>
+                <p className="px-4 text-sm">{w.item.why}</p>
+                {range && <GuideReview modelId={w.item.entry.model.id} criterion={w.priority} /> }
+                <div className="p-4 mt-auto flex flex-wrap gap-2">
+                  <a href={w.item.entry.offer.url} target="_blank" rel={offerRel()} className="btn btn-primary min-h-[44px] text-sm">
+                    {w.item.total !== null ? "Voir l'offre" : "Vérifier chez le vendeur"}<span className="sr-only"> {w.item.entry.offer.seller}, nouvel onglet</span>
+                  </a>
+                  <Link href={`/telephone/${w.item.entry.model.id}`} className="btn btn-ghost min-h-[44px] text-sm">Fiche</Link>
+                </div>
               </li>
             ))}
           </ul>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { IconCheck } from "./Icons";
 import { setPriorityAt, toggleUsage, toParams } from "@/lib/answers";
@@ -9,6 +9,7 @@ import { budgetInput, parseBudget } from "@/lib/money";
 import { euros, storageLabel } from "@/lib/format";
 import { CONDITION_LABELS, OFFER_MAX_AGE_DAYS, type Answers, type Condition, type Priority, type UseCase } from "@/lib/engine";
 import { PREMIUM_AUTO_FROM } from "@/lib/weights";
+import { QUIZ_RESULT_KEY } from "@/lib/quiz-session";
 
 const RANGE_SHORT: Record<"" | "meilleur" | "haut" | "eco", string> = {
   "": "Automatique", meilleur: "Le meilleur dans mon budget", haut: "Haut de gamme uniquement", eco: "Économiser au maximum",
@@ -49,6 +50,10 @@ function Opt({ select, on, children }: { select: () => void; on: boolean; childr
 
 export function AnswerEditor({ initial, brandNames }: { initial: Answers; brandNames: Map<string, string> }) {
   const [answers, setAnswers] = useState(initial);
+  const viewedResult = toParams(initial).toString();
+  useEffect(() => {
+    try { sessionStorage.setItem(QUIZ_RESULT_KEY, viewedResult); } catch {}
+  }, [viewedResult]);
   const [budget, setBudget] = useState(budgetInput(initial.budget));
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -63,7 +68,7 @@ export function AnswerEditor({ initial, brandNames }: { initial: Answers; brandN
     answers.needDualSim ? "Double SIM indispensable" : null,
     answers.need5g ? "5G indispensable" : null,
     answers.needWireless ? "Recharge sans fil indispensable" : null,
-    answers.needWater ? "Étanche indispensable" : null,
+    answers.needWater ? "Résistance à l’eau indispensable" : null,
     answers.sizeStrict && answers.size ? "Format indispensable" : null,
     answers.includeBrands?.length ? `Marques : ${answers.includeBrands.map((b) => brandNames.get(b) ?? b).join(", ")}` : null,
     answers.excludeBrands?.length ? `Sauf : ${answers.excludeBrands.map((b) => brandNames.get(b) ?? b).join(", ")}` : null,

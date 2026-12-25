@@ -7,14 +7,14 @@ import { localCount } from "./LocalStats";
 import { CompactSelect } from "./CompactSelect";
 import type { Answers, Condition, Priority, RangeChoice, SizePref, Usage, UseCase } from "@/lib/engine";
 import { PREMIUM_AUTO_FROM } from "@/lib/weights";
-import { toParams } from "@/lib/answers";
+import { parseAnswers, toParams } from "@/lib/answers";
+import { QUIZ_DRAFT_KEY, QUIZ_LEGACY_KEY, QUIZ_RESULT_KEY, QUICK_STEPS, stepsFor, restoreMode, migrateLegacyStep, readDraft, quickFormat, type Step, type Mode } from "@/lib/quiz-session";
 import { SIZE_HELP } from "@/lib/size";
 import { budgetInput, parseBudget } from "@/lib/money";
 
 /** Montants proposés quand le visiteur arrive sans budget (mêmes repères que l’accueil). */
 const QUICK_BUDGETS = [200, 300, 400, 600, 800];
 
-const KEY = "pickjust-questionnaire-v4";
 const ALL_CONDITIONS: Condition[] = ["neuf", "reconditionne", "occasion"];
 
 const INTENSITY: { id: Usage; label: string; help: string }[] = [
@@ -68,7 +68,7 @@ const SIZES: { id: SizePref | null; label: string; help: string }[] = [
   { id: "standard", label: "Standard", help: SIZE_HELP.standard },
   { id: "grand", label: "Grand écran", help: SIZE_HELP.grand },
   { id: "pliable", label: "Pliable", help: SIZE_HELP.pliable + " On ne te proposera que des pliables." },
-  { id: null, label: "Sans préférence", help: "La taille ne compte pas pour moi." },
+  { id: null, label: "Classique, sans préférence", help: "La taille ne compte pas pour moi." },
 ];
 const SIZE_LABEL: Record<SizePref, string> = { compact: "compact", standard: "standard", grand: "grand écran", pliable: "pliable" };
 
@@ -79,16 +79,6 @@ const OS: { id: OsKey; label: string; help: string }[] = [
   { id: "any", label: "Peu importe", help: "La comparaison reste ouverte." },
 ];
 
-const STEPS = ["intensite", "etat", "usages", "priorites", "taille", "os", "exigences"] as const;
-type Step = (typeof STEPS)[number];
-const QUICK_STEPS: readonly Step[] = ["etat", "priorites", "os"];
-const REFINE_STEPS: readonly Step[] = ["intensite", "usages", "taille", "exigences"];
-type Mode = "quick" | "full" | "refine";
-const stepsFor = (mode: Mode): readonly Step[] => mode === "quick" ? QUICK_STEPS : mode === "refine" ? REFINE_STEPS : STEPS;
-function restoreMode(value: unknown): Mode {
-  // Les anciennes sessions du questionnaire à sept étapes restent dans ce parcours.
-  return value === "quick" || value === "refine" ? value : "full";
-}
 /** Navigation clavier des groupes de choix uniques, avec activation au déplacement. */
 function radioKeys(e: KeyboardEvent<HTMLDivElement>) {
   if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
@@ -175,7 +165,7 @@ function Tick({ on, text, round }: { on: boolean; text?: string; round?: boolean
 export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers> & { budget?: number }; brands: { id: string; name: string }[]; budgetRaw?: string }) {
   const router = useRouter();
   const fromResults = !!initial.conditions;
-  const [s, setS] = useState<State>(() => {
+  const freshState = (): State => {
     const req = !!(initial.need5g || initial.minStorage || initial.needWireless || initial.needWater || initial.esim || initial.needDualSim || initial.sizeStrict);
     return {
       budget: initial.budget ?? 0,
@@ -206,50 +196,109 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       mode: fromResults ? "full" : "quick",
       step: 0,
     };
-  });
+  };
+  const [s, setS] = useState<State>(freshState);
   const [budgetText, setBudgetText] = useState(() => budgetRaw ?? budgetInput(initial.budget ?? 0));
   const budgetCheck = parseBudget(budgetText);
   const [error, setError] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   // Le navigateur peut conserver :focus-visible après une saisie au clavier puis un toucher.
   // La modality sert seulement au repère du titre, jamais à masquer le focus des commandes.
-  const navigationOrigin = useRef<"keyboard" | "pointer">("keyboard");
+  const navigationOrigin = useRef<"keyboard" | "pointer">("pointer");
   const previousStep = useRef(`${s.mode}:${s.step}`);
-  const loaded = useRef(false);
+  const [readyContext, setReadyContext] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState(!fromResults);
+  const [lastResult, setLastResult] = useState<string | null>(null);
+  const [legacyDraft, setLegacyDraft] = useState<State | null>(null);
+  const context = fromResults ? `result:${toParams(initial as Answers)}` : `new:${budgetRaw ?? initial.budget ?? ""}`;
+  const hydrated = readyContext === context;
   // Sans budget au départ, on le demande en premier dans une carte bien visible, jusqu'à la première validation.
   const [askBudget, setAskBudget] = useState(!initial.budget && !budgetRaw);
   const budgetField = useRef<HTMLInputElement>(null);
 
-  // Reprise de la saisie (retour arrière, rechargement) sans écraser un budget fourni dans l'URL.
+  // Un lien d'édition explicite prime toujours sur une autre recherche, même mémorisée.
+  // Une ancienne session v4 ne distinguait pas un brouillon d'un résultat terminé.
+  // Elle est proposée explicitement, jamais rouverte automatiquement.
   useEffect(() => {
+    setS(freshState());
+    setBudgetText(budgetRaw ?? budgetInput(initial.budget ?? 0));
+    setAskBudget(!initial.budget && !budgetRaw);
+    setChoosing(!fromResults);
+    setLegacyDraft(null);
     try {
-      const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as State | null;
-      if (saved && !fromResults) {
-        const mode = restoreMode(saved.mode);
-        const sameBudget = (!initial.budget || initial.budget === saved.budget) && !budgetRaw;
-        const step = saved.mode && sameBudget && Number.isInteger(saved.step) ? Math.max(0, Math.min(saved.step, stepsFor(mode).length - 1)) : 0;
-        setS((cur) => ({ ...cur, ...saved, osKey: restoreSystem(saved.osKey), budget: initial.budget ?? saved.budget, mode, step }));
-        // Un montant explicite (même invalide) dans l’URL prime sur la saisie mémorisée.
-        if (!initial.budget && !budgetRaw && saved.budget) { setBudgetText(budgetInput(saved.budget)); setAskBudget(false); }
+      const result = sessionStorage.getItem(QUIZ_RESULT_KEY);
+      if (result && parseAnswers(Object.fromEntries(new URLSearchParams(result)))) setLastResult(result);
+      const draft = readDraft<State>(sessionStorage.getItem(QUIZ_DRAFT_KEY), context);
+      if (draft) {
+        const mode = restoreMode(draft.state.mode);
+        const step = Number.isInteger(draft.state.step) ? Math.max(0, Math.min(draft.state.step, stepsFor(mode).length - 1)) : 0;
+        setS((cur) => ({ ...cur, ...draft.state, osKey: restoreSystem(draft.state.osKey), mode, step }));
+        setBudgetText(draft.budgetText);
+        setAskBudget(draft.askBudget);
+        setChoosing(false);
+      } else if (!fromResults && !budgetRaw) {
+        const saved = JSON.parse(sessionStorage.getItem(QUIZ_LEGACY_KEY) ?? "null") as State | null;
+        if (saved && (!initial.budget || initial.budget === saved.budget) && Array.isArray(saved.conditions) && Array.isArray(saved.priorities)) {
+          const hasAdvanced = !!(saved.usage || saved.usages?.length || (saved.size && saved.size !== "pliable") || saved.need5g || saved.minStorage || saved.needWireless || saved.needWater || saved.esim || saved.needDualSim || saved.sizeStrict || saved.range || saved.includeBrands?.length || saved.excludeBrands?.length || saved.keepYears || saved.forWho || saved.verifiedOnly || saved.preferZoom || saved.preferOis);
+          const oldMode = restoreMode(saved.mode);
+          const mode = oldMode === "quick" && hasAdvanced ? "full" : oldMode;
+          const step = migrateLegacyStep(oldMode, saved.step);
+          // En changeant l'ordre, une nouvelle étape antérieure peut manquer : reprendre au début.
+          setLegacyDraft({ ...freshState(), ...saved, osKey: restoreSystem(saved.osKey), mode, step: mode === "full" ? 0 : step });
+        }
       }
     } catch {}
-    loaded.current = true;
+    setReadyContext(context);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [context]);
+
   useEffect(() => {
-    if (!loaded.current) return;
+    if (!hydrated || choosing) return;
     try {
-      sessionStorage.setItem(KEY, JSON.stringify(s));
+      sessionStorage.setItem(QUIZ_DRAFT_KEY, JSON.stringify({ context, state: s, budgetText, askBudget }));
     } catch {}
-  }, [s]);
+  }, [hydrated, choosing, context, s, budgetText, askBudget]);
+
+  function begin(mode: "quick" | "full") {
+    try { sessionStorage.removeItem(QUIZ_LEGACY_KEY); } catch {}
+    setLegacyDraft(null);
+    setS({ ...freshState(), mode });
+    setBudgetText(budgetRaw ?? budgetInput(initial.budget ?? 0));
+    setAskBudget(!initial.budget && !budgetRaw);
+    setChoosing(false);
+    setError("");
+  }
+
+  function newSearch() {
+    try {
+      sessionStorage.removeItem(QUIZ_DRAFT_KEY);
+      sessionStorage.removeItem(QUIZ_LEGACY_KEY);
+    } catch {}
+    setLegacyDraft(null);
+    setS(freshState());
+    setBudgetText(budgetRaw ?? budgetInput(initial.budget ?? 0));
+    setAskBudget(!initial.budget && !budgetRaw);
+    setChoosing(true);
+    setError("");
+  }
+
+  function resumeLegacy() {
+    if (!legacyDraft) return;
+    setS(legacyDraft);
+    setBudgetText(budgetInput(legacyDraft.budget));
+    setAskBudget(!legacyDraft.budget);
+    try { sessionStorage.removeItem(QUIZ_LEGACY_KEY); } catch {}
+    setLegacyDraft(null);
+    setChoosing(false);
+  }
 
   const steps = stepsFor(s.mode);
   const step = Math.max(0, Math.min(s.step, steps.length - 1));
   const current = steps[step];
   const isLast = step === steps.length - 1;
-  const stepIdentity = `${s.mode}:${step}`;
+  const stepIdentity = choosing ? "selection" : `${s.mode}:${step}`;
   useEffect(() => {
-    if (previousStep.current === stepIdentity) return;
+    if (!hydrated || previousStep.current === stepIdentity) return;
     previousStep.current = stepIdentity;
     setError("");
     // Safari peut garder le focus sur le même titre et la position de la question précédente.
@@ -272,7 +321,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       stop();
       window.removeEventListener("touchstart", stop);
     };
-  }, [stepIdentity]);
+  }, [hydrated, stepIdentity]);
 
   /** Mise à jour fonctionnelle : deux appuis rapprochés ne s'écrasent jamais. */
   const set = (patch: Partial<State> | ((cur: State) => Partial<State>)) => {
@@ -331,8 +380,8 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       priorities: s.priorities,
       os: osKey,
       usage: s.usage,
-      preferZoom: s.preferZoom,
-      preferOis: s.preferOis,
+      preferZoom: s.mode !== "quick" ? s.preferZoom : undefined,
+      preferOis: s.mode !== "quick" ? s.preferOis : undefined,
       usages: s.usages,
       size: s.size,
       sizeStrict: s.sizeStrict && !!s.size,
@@ -351,15 +400,27 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       verifiedOnly: s.verifiedOnly,
     };
     if (process.env.NODE_ENV === "development") localCount({ kind: "quiz", budget: answers.budget, brands: answers.includeBrands ?? [] });
-    router.push(`/resultats?${toParams(answers).toString()}`);
+    const params = toParams(answers).toString();
+    try {
+      sessionStorage.setItem(QUIZ_RESULT_KEY, params);
+      sessionStorage.removeItem(QUIZ_DRAFT_KEY);
+      sessionStorage.removeItem(QUIZ_LEGACY_KEY);
+    } catch {}
+    setLastResult(params);
+    if (!fromResults) {
+      setChoosing(true);
+      setS(freshState());
+      setBudgetText(budgetRaw ?? budgetInput(initial.budget ?? 0));
+      setAskBudget(!initial.budget && !budgetRaw);
+    }
+    router.push(`/resultats?${params}`);
   }
 
   function next() {
     if (!budgetCheck.ok) { budgetField.current?.focus(); return; }
     if (!answeredOk[current]) return setError(MISSING[current]);
-    setAskBudget(false);
     if (isLast) submit();
-    else set({ step: step + 1 });
+    else { setAskBudget(false); set({ step: step + 1 }); }
   }
 
   function switchToFull() {
@@ -370,30 +431,48 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
     if (!budgetCheck.ok) { budgetField.current?.focus(); return; }
     if (!answeredOk[current]) return setError(MISSING[current]);
     setAskBudget(false);
-    set({ mode: "refine", step: 0 });
+    set((cur) => ({ mode: "refine", step: 0, answered: [...new Set([...cur.answered, "taille" as const])] }));
   }
 
-  const hasSavedDetails = !!(s.usage || s.usages.length || s.size || hasRequirement || s.range ||
-    s.includeBrands.length || s.excludeBrands.length || s.keepYears || s.forWho || s.verifiedOnly);
   // Affinage : les choix de la première partie restent modifiables via le parcours complet.
   const card = "choice cut-sm";
   const Help = ({ text }: { text: string }) => <span className="block text-muted text-sm mt-0.5">{text}</span>;
 
+  const capture = {
+    onPointerDownCapture: () => { navigationOrigin.current = "pointer"; if (heading.current) heading.current.dataset.focusOrigin = "pointer"; },
+    onKeyDownCapture: () => { navigationOrigin.current = "keyboard"; if (heading.current) heading.current.dataset.focusOrigin = "keyboard"; },
+  };
+  if (!hydrated) return <div className="pj-quiz pj-quiz-flow mx-auto max-w-3xl px-4 sm:px-6 py-8" aria-busy="true"><p className="text-muted">Préparation du questionnaire…</p></div>;
+  if (choosing) return (
+    <div className="pj-quiz pj-quiz-flow mx-auto max-w-3xl px-4 sm:px-6 py-8" data-quiz-mode="selection" {...capture}>
+      <h1 ref={heading} tabIndex={-1} className="display pj-step-heading text-3xl sm:text-5xl mb-2">Nouvelle recherche</h1>
+      <p className="text-muted mb-6">Choisis le parcours qui te convient.{initial.budget ? ` Ton budget maximum : ${budgetInput(initial.budget)} €.` : ""}</p>
+      <div className="grid gap-3">
+        <button type="button" className={card} onClick={() => begin("quick")}>
+          <span className="min-w-0"><span className="block text-lg font-bold">Parcours rapide · 3 questions</span><Help text="État d'achat, priorités et système. Une sélection en quelques choix." /></span>
+        </button>
+        <button type="button" className={card} onClick={() => begin("full")}>
+          <span className="min-w-0"><span className="block text-lg font-bold">Parcours complet · 7 questions</span><Help text="Affiner les usages, le format, la photo et les équipements indispensables." /></span>
+        </button>
+      </div>
+      {(lastResult || legacyDraft) && <div className="grid gap-2 mt-6 pt-5 border-t border-line">
+        {lastResult && <a className="btn btn-ghost justify-center" href={`/resultats?${lastResult}`}>Reprendre mon dernier résultat</a>}
+        {legacyDraft && <button type="button" className="btn btn-ghost" onClick={resumeLegacy}>Reprendre mon questionnaire précédent</button>}
+      </div>}
+    </div>
+  );
+
   return (
     <div className="pj-quiz pj-quiz-flow mx-auto max-w-3xl px-4 sm:px-6 py-8" data-quiz-mode={s.mode} data-quiz-step={current}
-      onPointerDownCapture={() => { navigationOrigin.current = "pointer"; }}
-      onKeyDownCapture={() => { navigationOrigin.current = "keyboard"; if (heading.current) heading.current.dataset.focusOrigin = "keyboard"; }}
-      onClickCapture={e => { if (e.detail === 0) navigationOrigin.current = "keyboard"; }}>
+      {...capture}>
 
       <div className="pj-quiz-mode">
         <p>{s.mode === "quick" ? "Choix rapide" : s.mode === "refine" ? "Affiner ma recherche" : "Parcours complet"}</p>
         {s.mode === "quick" || s.mode === "refine" ? (
           <button type="button" className="pj-quiz-text-action" onClick={switchToFull}>Parcours complet</button>
-        ) : !fromResults && (
-          <button type="button" className="pj-quiz-text-action" onClick={() => set({ mode: "quick", step: 0 })}>Choix rapide</button>
-        )}
+        ) : null}
+        {!fromResults && <button type="button" className="pj-quiz-text-action" onClick={newSearch}>Nouvelle recherche</button>}
       </div>
-      {s.mode === "quick" && hasSavedDetails && <p className="pj-quiz-saved text-sm text-muted">Tes critères détaillés précédents sont conservés. Tu peux les modifier dans le parcours complet.</p>}
       <div className="pj-quiz-top flex flex-wrap items-center gap-3 justify-between mb-4">
         <p className="text-sm font-medium text-muted">
           Question {step + 1} sur {steps.length} <span className="font-semibold normal-case tracking-normal">· {current === "priorites" ? "3 maximum" : KIND[current]}</span>
@@ -475,39 +554,6 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       </h1>
       <p className="pj-quiz-hint text-muted mb-6">{HINTS[current]}</p>
 
-      {current === "priorites" && (
-        <details className="group/refine pj-priority-refine mb-4 rounded-2xl bg-panel border border-line">
-          <summary className="min-h-[44px] flex items-center justify-between gap-3 px-4 py-2 cursor-pointer list-none rounded-2xl [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pj-blue)]">
-            <span className="min-w-0">
-              <span className="text-sm font-semibold text-[var(--pj-blue)]">Affiner mon choix</span>
-              <span className="text-xs text-muted"> · facultatif</span>
-              <span className="pj-priority-refine-description block text-xs text-muted leading-relaxed">
-                {[
-                  s.priorities.includes("photo") && s.preferZoom ? "Zoom privilégié" : null,
-                  s.priorities.includes("video") && s.preferOis ? "Stabilisation privilégiée" : null,
-                ].filter(Boolean).join(" · ") || "Options photo et vidéo"}
-              </span>
-            </span>
-            <IconDown className="shrink-0 text-muted group-open/refine:rotate-180" />
-          </summary>
-          <fieldset className="mx-4 border-t border-line pt-1 pb-2 text-sm">
-            <legend className="sr-only">Préférences photo et vidéo facultatives</legend>
-            {!s.priorities.includes("photo") && !s.priorities.includes("video") && (
-              <p className="py-2 text-muted">Choisis la photo ou la vidéo parmi tes priorités pour préciser ces préférences.</p>
-            )}
-            {s.priorities.includes("photo") && <label className="flex items-center gap-3 min-h-[44px] cursor-pointer py-2">
-              <input type="checkbox" className="shrink-0 size-4" checked={!!s.preferZoom} onChange={e => set({ preferZoom: e.target.checked })} />
-              Photo · photographier de loin (zoom optique avec un objectif dédié)
-            </label>}
-            {s.priorities.includes("video") && <label className="flex items-center gap-3 min-h-[44px] cursor-pointer py-2">
-              <input type="checkbox" className="shrink-0 size-4" checked={!!s.preferOis} onChange={e => set({ preferOis: e.target.checked })} />
-              Vidéo · filmer avec moins de tremblements (stabilisation optique)
-            </label>}
-          </fieldset>
-        </details>
-      )}
-
-
       {current === "intensite" && (
         <div className="grid gap-3" role="radiogroup" onKeyDown={radioKeys} aria-label="Intensité d'utilisation">
           {INTENSITY.map((u) => (
@@ -587,6 +633,35 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
         </>
       )}
 
+      {s.mode !== "quick" && (current === "priorites" || (s.mode === "refine" && current === "usages")) && (s.priorities.includes("photo") || s.priorities.includes("video")) && (
+        <details className="group/refine pj-priority-refine mt-4 rounded-2xl bg-panel border border-line">
+          <summary className="min-h-[44px] flex items-center justify-between gap-3 px-4 py-2 cursor-pointer list-none rounded-2xl [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pj-blue)]">
+            <span className="min-w-0">
+              <span className="text-sm font-semibold text-[var(--pj-blue)]">Affiner mon choix</span>
+              <span className="text-xs text-muted"> · facultatif</span>
+              <span className="pj-priority-refine-description block text-xs text-muted leading-relaxed">
+                {[
+                  s.priorities.includes("photo") && s.preferZoom ? "Zoom privilégié" : null,
+                  s.priorities.includes("video") && s.preferOis ? "Stabilisation privilégiée" : null,
+                ].filter(Boolean).join(" · ") || "Options photo et vidéo"}
+              </span>
+            </span>
+            <IconDown className="shrink-0 text-muted group-open/refine:rotate-180" />
+          </summary>
+          <fieldset className="mx-4 border-t border-line pt-1 pb-2 text-sm">
+            <legend className="sr-only">Préférences photo et vidéo facultatives</legend>
+            {s.priorities.includes("photo") && <label className="flex items-center gap-3 min-h-[44px] cursor-pointer py-2">
+              <input type="checkbox" className="shrink-0 size-4" checked={!!s.preferZoom} onChange={e => set({ preferZoom: e.target.checked })} />
+              Photo · photographier de loin (zoom optique avec un objectif dédié)
+            </label>}
+            {s.priorities.includes("video") && <label className="flex items-center gap-3 min-h-[44px] cursor-pointer py-2">
+              <input type="checkbox" className="shrink-0 size-4" checked={!!s.preferOis} onChange={e => set({ preferOis: e.target.checked })} />
+              Vidéo · filmer avec moins de tremblements (stabilisation optique)
+            </label>}
+          </fieldset>
+        </details>
+      )}
+
       {current === "taille" && (
         <div className="grid sm:grid-cols-2 gap-3" role="radiogroup" onKeyDown={radioKeys} aria-label="Format">
           {SIZES.map((z) => {
@@ -603,6 +678,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       )}
 
       {current === "os" && (
+        <>
         <div className="grid gap-3" role="radiogroup" onKeyDown={radioKeys} aria-label="Système">
           {OS.map((o) => (
             <button key={o.id} type="button" role="radio" className={card} aria-checked={s.osKey === o.id} onClick={() => pick({ osKey: o.id })}>
@@ -611,14 +687,23 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
             </button>
           ))}
         </div>
+        {s.mode === "quick" && <fieldset className="mt-5 bg-panel rounded-2xl border border-line p-3">
+          <legend className="px-1 font-semibold">Format du téléphone</legend>
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Format du téléphone" onKeyDown={radioKeys}>
+            {[{ foldable: false, label: "Classique" }, { foldable: true, label: "Pliable" }].map(({ foldable, label }) => {
+              const on = (s.size === "pliable") === foldable;
+              return <button key={label} type="button" role="radio" aria-checked={on}
+                className={`min-h-[44px] min-w-0 rounded-xl border px-2 py-2 text-sm font-semibold ${on ? "bg-panel-2 border-[var(--pj-blue)] text-[var(--pj-blue)]" : "border-line"}`}
+                onClick={() => set((cur) => quickFormat(cur, foldable))}>{on && <span aria-hidden="true">✓ </span>}{label}</button>;
+            })}
+          </div>
+          <p className="text-sm text-muted mt-2">Indépendant du système choisi. Seul le format sélectionné sera proposé.</p>
+        </fieldset>}
+        </>
       )}
 
       {current === "exigences" && (
         <div className="grid gap-3" role="group" aria-label="Exigences indispensables">
-          <button type="button" className={card} aria-pressed={s.need5g} onClick={() => requirement((cur) => ({ need5g: !cur.need5g }))}>
-            <Tick on={s.need5g} />
-            <span><span className="block text-lg font-bold">5G</span><Help text="Seuls les modèles dont la 5G est confirmée." /></span>
-          </button>
           <div>
             <button type="button" className={`${card} w-full`} aria-pressed={!!s.minStorage} onClick={() => requirement((cur) => ({ minStorage: cur.minStorage ? null : 128 }))}>
               <Tick on={!!s.minStorage} />
@@ -635,13 +720,9 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
               </div>
             )}
           </div>
-          <button type="button" className={card} aria-pressed={s.needWireless} onClick={() => requirement((cur) => ({ needWireless: !cur.needWireless }))}>
-            <Tick on={s.needWireless} />
-            <span><span className="block text-lg font-bold">Recharge sans fil</span></span>
-          </button>
           <button type="button" className={card} aria-pressed={s.needWater} onClick={() => requirement((cur) => ({ needWater: !cur.needWater }))}>
             <Tick on={s.needWater} />
-            <span><span className="block text-lg font-bold">Étanche</span><Help text="Résiste à l'immersion (IP67 ou IP68 annoncé)." /></span>
+            <span><span className="block text-lg font-bold">Résistance à l’eau</span><Help text="Protection contre l’immersion annoncée (IPx7 ou plus), sans garantie d’étanchéité." /></span>
           </button>
           <button type="button" className={card} aria-pressed={s.esim} onClick={() => requirement((cur) => ({ esim: !cur.esim }))}>
             <Tick on={s.esim} />
@@ -649,7 +730,15 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
           </button>
           <button type="button" className={card} aria-pressed={s.needDualSim} onClick={() => requirement((cur) => ({ needDualSim: !cur.needDualSim }))}>
             <Tick on={s.needDualSim} />
-            <span><span className="block text-lg font-bold">Double SIM</span><Help text="Deux lignes en même temps : deux SIM physiques, SIM + eSIM ou deux eSIM, compatibilité confirmée." /></span>
+            <span><span className="block text-lg font-bold">Double SIM</span><Help text="Deux lignes, par exemple personnelle et professionnelle. Compatibilité confirmée." /></span>
+          </button>
+          <button type="button" className={card} aria-pressed={s.need5g} onClick={() => requirement((cur) => ({ need5g: !cur.need5g }))}>
+            <Tick on={s.need5g} />
+            <span><span className="block text-lg font-bold">5G</span><Help text="Seuls les modèles dont la 5G est confirmée." /></span>
+          </button>
+          <button type="button" className={card} aria-pressed={s.needWireless} onClick={() => requirement((cur) => ({ needWireless: !cur.needWireless }))}>
+            <Tick on={s.needWireless} />
+            <span><span className="block text-lg font-bold">Recharge sans fil</span></span>
           </button>
           {s.size && s.size !== "pliable" && (
             <button type="button" className={card} aria-pressed={s.sizeStrict} onClick={() => requirement((cur) => ({ sizeStrict: !cur.sizeStrict }))}>
@@ -663,6 +752,18 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
             <span><span className="block text-lg font-bold">Aucune</span><Help text="Aucun critère imposé en dehors du budget." /></span>
           </button>
 
+          <fieldset className="bg-panel rounded-2xl px-4 py-3 border border-line">
+            <legend className="px-1 font-semibold">Combien de temps veux-tu le garder ? <span className="font-normal text-muted text-sm">(facultatif)</span></legend>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Durée de conservation" onKeyDown={radioKeys}>
+              {[null, 1, 2, 3, 4, 5, 6].map((years) => {
+                const on = (s.keepYears ?? null) === years;
+                return <button key={String(years)} type="button" role="radio" aria-checked={on} onClick={() => set({ keepYears: years })}
+                  className={`px-4 py-2 rounded-full text-sm font-bold min-h-[44px] border ${on ? "bg-red border-red text-white" : "border-line"}`}>
+                  {years ? `${years} an${years > 1 ? "s" : ""}` : "Sans préférence"}
+                </button>;
+              })}
+            </div>
+          </fieldset>
           <details className="mt-3 bg-panel rounded-3xl">
             <summary className="cursor-pointer px-5 py-4 font-bold min-h-[52px] flex items-center">Marques (facultatif)</summary>
             <div className="px-5 pb-5">

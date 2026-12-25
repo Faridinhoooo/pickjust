@@ -1,4 +1,5 @@
 import { elide } from "@/lib/elide";
+import { dateFr } from "@/lib/format";
 import { sameBatteryProtocol } from "@/lib/batteryProtocol";
 import type { evidence } from "@/lib/duelEvidence";
 
@@ -25,20 +26,38 @@ export function BatteryUsage({phones}:{phones:Item[]}){
     if(Math.abs(gap)<=Math.max(20,Math.max(a[key],b[key])*.05))return usage+", les durées sont proches.";
     return elide(usage+", le "+phones[gap>0?0:1].name+" tient "+time(Math.abs(gap))+" de plus.");
   };
-  return <div className="lg:col-span-2 border-t border-line pt-5 text-sm leading-relaxed">
-    <h3 className="font-bold text-lg">Combien de temps tient la batterie ?</h3>
-    <p className="mt-1">{shared && phones.length===2 ? ([delta("web"),delta("video")].filter(Boolean).join(" ") || "Tests différents : les durées ne sont pas directement comparables.") : shared?"Ces durées correspondent à un usage continu.":"Sans test commun, on ne peut pas comparer les durées directement."}</p>
-    <div className={"grid gap-4 mt-4 "+(phones.length===3?"sm:grid-cols-3":"sm:grid-cols-2")}>
-      {phones.map(({id,name},i)=>{
-        const test=tests[i], claim=claims[id];
-        return <div key={id+i}>
-          <strong>{name}</strong>
-          {test?<><p>Web <b>{time(test.web)}</b> · {test===phones[i].data.endurance?"Streaming":"Vidéo hors ligne"} <b>{time(test.video)}</b></p>
-            <a className="underline text-muted" href={test.url}>Test {test.source} · {test.date}</a></>:<p>Pas de mesure indépendante disponible ici.</p>}
-          {claim && <p className="mt-2 text-muted"><a className="underline" href={"https://support.apple.com/fr-fr/"+claim.page}>Apple</a> annonce jusqu’à {claim.video} h en lecture vidéo, {claim.stream} h en streaming et {claim.audio} h en audio.</p>}
-        </div>;
-      })}
-    </div>
-    {phones.some(p=>claims[p.id]) && <p className="text-muted mt-3">Apple et les laboratoires utilisent des réglages et des contenus différents. Leurs chiffres ne sont pas directement comparables.</p>}
-  </div>;
+  const comparable = !!shared && tests.length > 1 && tests.every(t => !!t && sameBatteryProtocol(t, tests[0]));
+  const note = comparable && phones.length === 2
+    ? [delta("web"), delta("video")].filter(Boolean).join(" ")
+    : comparable ? "Ces mesures suivent le même protocole, en usage continu."
+    : "Sans test commun, on ne peut pas comparer les durées directement.";
+  return (
+    <section aria-label="Autonomie mesurée" className="lg:col-span-2 border-t border-line pt-5 text-sm leading-relaxed">
+      <h3 className="font-bold text-lg">Combien de temps tient la batterie ?</h3>
+      <p className="text-sm text-muted mt-1">{note}</p>
+      <div className={"grid gap-3 mt-4 items-stretch "+(phones.length===3?"md:grid-cols-3":phones.length===2?"sm:grid-cols-2":"")}>
+        {phones.map(({id,name},i)=>{
+          const test=tests[i], claim=claims[id];
+          return (
+            <article key={id+i} className="min-w-0 rounded-2xl bg-page border border-line p-4 flex flex-col gap-3" data-battery-model={id}>
+              <h4 className="font-semibold text-sm leading-snug break-words">{name}</h4>
+              {test ? <>
+                <dl className="grid gap-2">
+                  <div className="bg-panel rounded-xl px-3 py-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <dt className="text-muted text-sm">Navigation Web</dt><dd className="font-extrabold tabular-nums text-base whitespace-nowrap">{time(test.web)}</dd>
+                  </div>
+                  <div className="bg-panel rounded-xl px-3 py-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <dt className="text-muted text-sm">{test===phones[i].data.endurance?"Streaming":"Vidéo hors ligne"}</dt><dd className="font-extrabold tabular-nums text-base whitespace-nowrap">{time(test.video)}</dd>
+                  </div>
+                </dl>
+                <a className="mt-auto inline-flex items-center min-h-11 text-xs text-muted underline underline-offset-2 self-start" href={test.url}>Test {test.source}{test.date ? ` · ${/^\d{4}-\d{2}-\d{2}/.test(test.date) ? dateFr(test.date) : test.date}` : ""}</a>
+              </> : <p className="text-sm text-muted rounded-xl bg-panel p-3">Pas de mesure indépendante disponible ici.</p>}
+              {claim && <p className="text-xs text-muted border-t border-line pt-2"><a className="underline underline-offset-2" href={"https://support.apple.com/fr-fr/"+claim.page}>Données annoncées par Apple</a> : jusqu’à {claim.video} h en lecture vidéo, {claim.stream} h en streaming et {claim.audio} h en audio.</p>}
+            </article>
+          );
+        })}
+      </div>
+      {phones.some(p => claims[p.id]) && <p className="text-xs text-muted mt-3">Apple et les laboratoires utilisent des réglages et des contenus différents. Leurs chiffres ne sont pas directement comparables.</p>}
+    </section>
+  );
 }
