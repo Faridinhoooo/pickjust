@@ -1871,3 +1871,24 @@ body { letter-spacing: -0.011em; }
   .gp-catalogue-sheet-body{padding-left:16px;padding-right:16px}
   .gp-catalogue-sheet-head,.gp-catalogue-sheet-footer{padding-left:16px;padding-right:16px}
 }
+
+/* Fiches : mêmes petites cartes neutres que les caractéristiques détaillées, en clair et sombre.
+ * Les contenus vidéo, les verdicts de presse et leurs sources restent inchangés. */
+.gp-detail-group {
+  display:grid; gap:8px; min-width:0; padding:8px;
+  background:var(--page); border:1px solid var(--line); border-radius:16px;
+}
+.gp-detail-card {
+  min-width:0; padding:12px; border:1px solid var(--line); border-radius:12px;
+  background:var(--panel); overflow-wrap:anywhere;
+}
+.gp-detail-disclosure { padding-block:0; }
+.gp-detail-disclosure > summary { min-height:44px; padding-block:10px; }
+.gp-detail-disclosure[open] { padding-bottom:12px; }
+@media (min-width:640px) {
+  .gp-detail-group { padding:12px; gap:10px; }
+  .gp-detail-card { padding:14px; }
+  .gp-detail-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .gp-detail-disclosure { padding-block:0; }
+  .gp-detail-disclosure[open] { padding-bottom:14px; }
+}

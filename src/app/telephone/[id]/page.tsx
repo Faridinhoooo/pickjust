@@ -445,12 +445,12 @@ export default async function Page({ params, searchParams }: Params) {
   const testsBody = (
     <>
         {ASPECTS.some((a) => press[a]) ? (
-            <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+            <dl className="gp-detail-group gp-detail-grid mt-4">
               {ASPECTS.map((a) => {
                 const r = press[a];
                 const name = a === "video" ? "Vidéo" : a === "photo" ? "Photo" : "Autonomie réelle";
                 return (
-                  <div key={a} className="bg-panel rounded-3xl p-4">
+                  <div key={a} className="gp-detail-card">
                     <dt className="text-sm text-muted">{name}</dt>
                     <dd className={`font-bold text-lg ${r?.verdict === "tres_bon" ? "text-ok" : r?.verdict === "faible" ? "text-warn" : ""}`}>
                       {r ? verdictLabel(r.verdict) : <span className="text-muted font-normal text-base">Pas assez de tests</span>}
@@ -469,12 +469,12 @@ export default async function Page({ params, searchParams }: Params) {
             </dl>
           ) : null}
         {ASPECTS.some((a) => press[a]) && pressEra && (
-          <p className="text-sm text-muted mt-3">
+          <p className="gp-detail-card text-sm text-muted mt-3">
             {elide(eraNote(m.name, pressEra, "en photo et en vidéo", pressEra.top || press.photo?.verdict === "tres_bon" || press.video?.verdict === "tres_bon"))}
           </p>
         )}
         {ASPECTS.some((a) => press[a]) ? null : (
-            <p className="mt-3 text-muted">Pas encore assez de tests publiés pour ce modèle : seul l&apos;équipement annoncé est pris en compte.</p>
+            <div className="gp-detail-group mt-3"><p className="gp-detail-card text-muted text-sm">Pas encore assez de tests publiés pour ce modèle : seul l&apos;équipement annoncé est pris en compte.</p></div>
           )}
       </>
   );

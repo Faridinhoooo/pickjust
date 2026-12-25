@@ -106,7 +106,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         {(() => {
           const g = [...GUIDE_BUDGETS].reverse().find((b) => b <= answers.budget) ?? GUIDE_BUDGETS[0];
           return (
-            <p className="text-sm">
+            <p className="gp-detail-card text-sm">
               Envie de voir le meilleur par usage ?{" "}
               <Link href={`/meilleurs-smartphones/${g}`} className="underline">Notre sélection des meilleurs smartphones à {euros(g)}</Link>
             </p>
@@ -145,7 +145,7 @@ function VerifiedAlternatives({ choices, today }: { choices: Choice[]; today: Da
 
 function DataFreshness() {
   return (
-    <p className="text-xs text-muted">
+    <p className="gp-detail-card text-xs text-muted">
       Offres relevées il y a moins de {OFFER_MAX_AGE_DAYS} jours. « Frais inclus » seulement si la capacité est exacte et tous les frais sont connus.
       Une cote d&apos;occasion n&apos;est jamais une offre. Aucun vendeur ne paie pour son classement.
       {" "}<Link href="/classement" className="underline">Critères de classement</Link> · <Link href="/couverture" className="underline">Sources et méthode</Link>.
