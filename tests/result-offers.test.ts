@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { offerFunnel, recommend, type Answers } from "../src/lib/engine";
-import { resultOfferGroups, relevantOfferGroups, occasionSearches, occasionAdviceText } from "../src/lib/result-offers";
+import { resultOfferGroups, relevantOfferGroups, occasionSearches, occasionAdviceText, newReferenceFor } from "../src/lib/result-offers";
 import { model, offer, TODAY } from "./fixtures";
 const a: Answers = { budget: 400, conditions: ["neuf"], priorities: ["prix", "autonomie"], os: "any" };
 const fixture = [
@@ -96,6 +96,27 @@ describe("Cohérence de la gamme et de l’occasion", () => {
     expect(datedPremium.primary.rows).toHaveLength(0);
     expect(datedPremium.other.rows).toHaveLength(1);
   });
+  it("applique 20–25 % seulement au neuf exact, frais inclus, disponible et récent", () => {
+    const n = (id: string, price: number, extra: Partial<ReturnType<typeof offer>> = {}) => offer({ id, price, stock: "en_stock", capacity_status: "confirmee", variant_check: "ok", ...extra });
+    const fresh = model({ id: "fresh", configs: [
+      { id: "128", storage_gb: 128, ram_gb: 8, offers: [n("wrong-capacity", 999)] },
+      { id: "256", storage_gb: 256, ram_gb: 8, offers: [n("fresh-new", 1500), n("refurb", 900, { condition: "reconditionne" }), n("out-of-stock", 300, { stock: "rupture" }), n("stale", 500, { checked_at: "2026-10-01" }), n("unknown-shipping", 800, { shipping: null }), n("unknown-variant", 900, { variant_check: null }), n("unknown-stock", 100, { stock: "inconnu" })] },
+    ] });
+    const ref = newReferenceFor({ ...a, budget: 1200 }, [fresh], TODAY, "fresh", 256);
+    expect(ref?.amount).toBe(1500);
+    expect(newReferenceFor(a, [fresh], TODAY, "fresh", 512)).toBeNull();
+    expect(newReferenceFor(a, [fresh], TODAY, "fresh", null)).toBeNull();
+    const old = model({ id: "old", configs: [{ id: "old-256", storage_gb: 256, ram_gb: 8, offers: [n("used", 700, { condition: "reconditionne" }), n("expired", 1100, { checked_at: "2026-10-01" })] }] });
+    expect(newReferenceFor(a, [old], TODAY, "old", 256)).toBeNull();
+    const picks = [{ id: "fresh", name: "Fresh", brand_name: "Test", storageGb: 256, newReference: ref }, { id: "old", name: "Old", brand_name: "Test", storageGb: 256, exactVerifiedTotal: 700, newReference: null }];
+    const r = occasionSearches(picks, 2500);
+    expect([r[0].target20, r[0].target25, r[0].max]).toEqual([1200, 1125, 1200]);
+    expect(new URL(r[0].url).searchParams.get("price")).toBe("0-1200");
+    expect([r[1].target20, r[1].target25, r[1].max]).toEqual([null, null, 699]);
+    expect(occasionSearches([{ ...picks[0], exactVerifiedTotal: 1000 }], 2500)[0].max).toBe(999);
+    expect(occasionSearches(picks, 1000)[0].max).toBe(1000);
+  });
+
   it("cherche les choix exacts sur Leboncoin sans afficher de prix d’annonce inventé", () => {
     const top = { id: "apple-iphone-pro", name: "iPhone 18 Pro", brand_name: "Apple", storageGb: 256, exactVerifiedTotal: 1499 };
     const alt = { id: "oppo-find", name: "OPPO Find X10 Pro Max", brand_name: "OPPO", storageGb: 512, exactVerifiedTotal: null };

@@ -15,7 +15,7 @@ import { Thumb } from "@/components/ui";
 import { ShopLinks } from "@/components/ShopLinks";
 import { ChoicesSection, UsedMarketSection } from "@/components/Choices";
 import { ResultOffers } from "@/components/ResultOffers";
-import { resultOfferGroups, occasionSearches, occasionAdviceText, type OccasionSearchChoice } from "@/lib/result-offers";
+import { resultOfferGroups, occasionSearches, occasionAdviceText, newReferenceFor, type OccasionSearchChoice } from "@/lib/result-offers";
 import { AnswerEditor } from "@/components/AnswerEditor";
 import { scales } from "@/lib/scales";
 import { shopLinks, usedLinks } from "@/lib/shop-links";
@@ -96,7 +96,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       {leads.length > 0 && <CatalogPicks answers={answers} leads={leads} today={today} notice={notice} />}
       {!widened && <VerifiedAlternatives choices={verifiedAlternatives(answers, models, today, ownChoices)} today={today} />}
       {groups && result.status === "ok" && <ResultOffers groups={groups} answers={answers} choices={choices} picks={result.picks} thumbs={thumbnails()} today={today} />}
-      <OccasionAdvice answers={answers} picks={choices.length ? choices.map(c => ({ ...c.model, storageGb: c.config.storage_gb || null, exactVerifiedTotal: c.kind === "verifie" ? c.total : null })) : leads} used={used} premiumSelected={premiumSelected} />
+      <OccasionAdvice answers={answers} picks={choices.length ? choices.map(c => ({ ...c.model, storageGb: c.config.storage_gb || null, exactVerifiedTotal: c.kind === "verifie" ? c.total : null, newReference: newReferenceFor(answers, models, today, c.model.id, c.config.storage_gb || null) })) : leads} used={used} premiumSelected={premiumSelected} />
       <BudgetAdvice a={widened?.answers ?? answers} models={models} today={today} podium={choices} />
     <div className="mt-12 grid lg:grid-cols-[340px_1fr] gap-8 items-start">
       <AnswerEditor key={toParams(answers).toString()} initial={answers} brandNames={brandNames} />
@@ -215,6 +215,8 @@ function OccasionAdvice({ answers, picks, used, premiumSelected }: {
   if (!picks.length && !used.length) return null;
   const alreadyUsed = answers.conditions.includes("occasion");
   const searches = occasionSearches(picks.map(p => ({ ...p, storageGb: p.storageGb ?? answers.minStorage ?? null })), answers.budget);
+  const hasApple = picks.some(p => p.brand_id === "apple") || answers.os === "ios";
+  const hasAndroid = picks.some(p => p.brand_id !== "apple") || answers.os === "android";
   return (
     <section className="pj-occasion my-6" aria-labelledby="occasion-titre">
       <header className="pj-occasion-heading">
@@ -228,12 +230,15 @@ function OccasionAdvice({ answers, picks, used, premiumSelected }: {
       {searches.length > 0 && (
         <div className="mt-3 mb-3">
           <p className="text-sm font-semibold">Retrouve tes choix sur Leboncoin</p>
-          <p className="text-xs text-muted mt-1">Liens de recherche, pas d’annonces vérifiées. Les économies ne sont pas garanties : compare le coût final, frais inclus.</p>
+          <p className="text-xs text-muted mt-1">Liens de recherche, pas d’annonces vérifiées. Compare le coût final, frais et éventuelles réparations inclus.</p>
+          {searches.some(p => p.newReference) && <p className="text-sm mt-2"><strong>Notre repère : 20 % moins cher que le neuf au minimum, idéalement 25 %.</strong> Seulement si le même modèle et la même capacité sont encore disponibles neufs à un prix récent vérifié. Ce n’est pas une garantie de bonne affaire.</p>}
           <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {searches.map(p => (
-              <li key={p.id} className="min-w-0">
-                <a className="btn btn-ghost min-h-[44px] w-full !whitespace-normal text-sm flex justify-between gap-2" href={p.url} target="_blank" rel="noopener noreferrer nofollow">
-                  <span className="text-left min-w-0"><span className="font-semibold block">{p.name}</span><span className="block text-xs text-muted">{p.storageGb ? storageLabel(p.storageGb) + " · " : ""}Jusqu’à {euros(p.max)}{p.cheaperTarget ? " · sous le prix vérifié" : ""}</span></span><IconExternal />
+              <li key={p.id} className="min-w-0 rounded-2xl border border-line bg-panel p-3 grid gap-2">
+                <div><p className="font-semibold text-sm">{p.name}</p>{p.storageGb ? <p className="text-xs text-muted">{storageLabel(p.storageGb)}</p> : null}</div>
+                {p.newReference ? <p className="text-xs text-muted">Neuf : <strong>{euros(p.newReference.amount)}</strong> frais inclus · {p.newReference.seller}, relevé le {dateFr(p.newReference.checkedAt)}.<br />−20 % : {euros(p.target20!)} · −25 % : {euros(p.target25!)}</p> : <p className="text-xs text-muted">Pas de prix neuf récent confirmé pour cette capacité : aucun objectif en pourcentage.</p>}
+                <a className="btn btn-ghost min-h-[44px] w-full !whitespace-normal text-sm flex justify-between gap-2 mt-auto" href={p.url} target="_blank" rel="noopener noreferrer nofollow">
+                  <span className="text-left min-w-0"><span className="font-semibold block">Chercher sur Leboncoin</span><span className="block text-xs text-muted">Jusqu’à {euros(p.max)}{p.newReference ? " · objectif −20 % ou mieux" : p.cheaperTarget ? " · sous le prix vérifié" : ""}</span></span><IconExternal />
                 </a>
               </li>
             ))}
@@ -246,9 +251,16 @@ function OccasionAdvice({ answers, picks, used, premiumSelected }: {
           Conseils avant d’acheter <span aria-hidden className="pj-chev group-open:rotate-180">⌄</span>
         </summary>
         <div className="pb-3 text-sm grid gap-3">
-          <p>Sur un modèle plus ancien, la batterie peut être usée et le suivi logiciel plus court.</p>
-          <p className="text-muted">Sur Leboncoin, regarde qui vend. Entre particuliers, la <a className="underline" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F11094">garantie légale de conformité</a> ne s’applique pas. Demande la facture, vérifie l’état de la batterie et teste le téléphone avant de payer.</p>
-          <p>Vérifie aussi la capacité exacte, le verrouillage du compte, l’état de l’écran, des objectifs et du connecteur de charge avant l’achat.</p>
+          <p className="text-muted">Entre particuliers, la <a className="underline" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F11094">garantie légale de conformité</a> ne s’applique pas. Privilégie une remise en main propre et teste le téléphone avant de payer.</p>
+          <ul className="grid gap-2 list-disc pl-5">
+            <li><strong>Facture et IMEI.</strong> Demande la facture d’achat et vérifie que le téléphone a bien été payé. Compose <strong>*#06#</strong> ; compare le ou les IMEI avec la facture et la boîte si ces numéros y figurent. Ne les publie pas. Un contrôle en ligne ou un téléphone qui capte ne garantit pas qu’il n’est pas volé. Le blocage peut intervenir plus tard. <a className="underline" href="https://www.arcep.fr/mes-demarches-et-services/consommateurs/fiches-pratiques/que-faire-en-cas-de-vol-de-mon-telephone-mobile.html">Comprendre l’IMEI (Arcep)</a>.</li>
+            <li><strong>Batterie.</strong> Vise 85 % de capacité maximale ou plus quand cette mesure existe ; 80 % est notre strict minimum conseillé. En dessous, prévois le remplacement et son coût. Ce n’est pas le pourcentage de charge. Sur Android, la mesure dépend du modèle.</li>
+            <li><strong>Fonctions.</strong> Teste les caméras avant et arrière (tous les objectifs, photo et vidéo), le micro, les haut-parleurs, Face ID ou le lecteur d’empreintes, l’écran tactile, les boutons et la charge. Avec ta SIM si possible, passe un appel et teste les données mobiles et le Wi-Fi.</li>
+            {hasApple && <li><strong>iPhone : compte Apple (iCloud).</strong> Le vendeur doit retirer son compte et désactiver Localiser, puis effacer l’appareil avec son accord. Active-le devant lui : si l’iPhone demande le compte de l’ancien propriétaire, n’achète pas. Consulte la capacité maximale et l’historique des réparations dans les réglages. <a className="underline" href="https://support.apple.com/fr-fr/104999">Liste de vérification Apple</a>.</li>}
+            {hasAndroid && <li><strong>Android : compte Google et constructeur.</strong> Fais retirer les comptes par le propriétaire avant la réinitialisation. Vérifie que le redémarrage ne demande pas les identifiants de l’ancien propriétaire.</li>}
+            <li>Pour un modèle plus ancien, vérifie aussi la durée restante des mises à jour de sécurité. Méfie-toi des prix anormalement bas et ne paie pas à l’avance hors d’un dispositif sécurisé.</li>
+          </ul>
+          <p className="text-xs text-muted"><a className="underline" href="https://www.mediation-telecom.org/publications/fiches-pratiques/prevenir-les-risques-lies-a-l-achat-d-un-mobile-d-occasion">Conseils du Médiateur des communications électroniques</a>. Aucune vérification d’IMEI accessible publiquement ne garantit à elle seule une provenance licite.</p>
         </div>
       </details>
       <UsedMarketSection budget={answers.budget} options={used} />

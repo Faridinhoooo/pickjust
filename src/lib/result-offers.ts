@@ -61,16 +61,33 @@ export function relevantOfferGroups(groups: ReturnType<typeof resultOfferGroups>
   return { primary: summarizeRows(sorted), other: summarizeRows(groups.rows.filter(row => !ids.has(row.model.id))), premium: true };
 }
 
-export type OccasionSearchChoice = { id: string; name: string; brand_name: string; storageGb?: number | null; exactVerifiedTotal?: number | null };
+export type NewPriceReference = { amount: number; checkedAt: string; seller: string };
+export type OccasionSearchChoice = { id: string; name: string; brand_name: string; storageGb?: number | null; exactVerifiedTotal?: number | null; newReference?: NewPriceReference | null };
+
+/** Le repère neuf n’est valable que pour la même capacité, en stock et au coût total vérifié récemment. */
+export function newReferenceFor(answers: Answers, models: CandidateModel[], today: Date, modelId: string, storageGb: number | null): NewPriceReference | null {
+  if (!storageGb || storageGb <= 0) return null;
+  const entry = admissibleEntries({ ...answers, conditions: ["neuf"] }, models.filter(m => m.id === modelId), today, ["budget"])
+    .filter(e => e.config.storage_gb === storageGb && e.offer.stock === "en_stock" && e.offer.capacity_status === "confirmee" && e.offer.variant_check === "ok" && e.total > 0)
+    .sort((a, b) => a.total - b.total || b.offer.checked_at.localeCompare(a.offer.checked_at))[0];
+  return entry ? { amount: entry.total, checkedAt: entry.offer.checked_at, seller: entry.offer.seller } : null;
+}
 
 /** Un lien de recherche, pas une annonce : chercher le même modèle, éventuellement sous son prix récent confirmé. */
 export function occasionSearches(picks: OccasionSearchChoice[], budget: number) {
   const seen = new Set<string>();
   return picks.filter(p => !seen.has(p.id) && seen.add(p.id)).slice(0, 3).map(p => {
     const total = p.exactVerifiedTotal;
-    const max = typeof total === "number" && Number.isFinite(total) && total > 1
+    const existingCap = typeof total === "number" && Number.isFinite(total) && total > 1
       ? Math.min(Math.floor(budget), Math.ceil(total) - 1) : Math.floor(budget);
-    return { ...p, max, cheaperTarget: typeof total === "number" && Number.isFinite(total) && max < total,
+    // Repère éditorial, pas une cote ni une promotion : -20 % minimum, -25 % si possible.
+    // En l’absence d’un neuf exact et récent, aucun pourcentage n’est appliqué.
+    const reference = p.storageGb && p.newReference && Number.isFinite(p.newReference.amount) && p.newReference.amount >= 5 ? p.newReference : null;
+    const cents = reference ? Math.round(reference.amount * 100) : null;
+    const target20 = cents !== null ? Math.floor(cents * 80 / 10000) : null;
+    const target25 = cents !== null ? Math.floor(cents * 75 / 10000) : null;
+    const max = target20 !== null ? Math.min(existingCap, target20) : existingCap;
+    return { ...p, newReference: reference, max, target20, target25, cheaperTarget: typeof total === "number" && Number.isFinite(total) && max < total,
       url: usedLinks(p.brand_name, p.name, p.storageGb, max).find(l => l.id === "leboncoin")!.url };
   });
 }
