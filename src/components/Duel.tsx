@@ -1,5 +1,6 @@
 "use client";
 import { CameraTests } from "./CameraTests";
+import { CompactSelect } from "./CompactSelect";
 import { launchRangeLabel } from "@/lib/phonePresentation";
 import { useState, type CSSProperties } from "react";
 import { summary, type DuelPhone } from "@/lib/duelSummary";
@@ -89,9 +90,8 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
     </article>;
   };
   return <section className="pj-duel mx-auto my-6 max-w-3xl bg-panel rounded-3xl border border-line p-4 sm:p-6">
-    {phones.length===3 && <select aria-label="Duo à examiner" value={pair} onChange={e=>{select(e.target.value); own(""); choose(priority)}}>
-      {["01","02","12"].map(p=><option key={p} value={p}>{p.split("").map(n=>phones[Number(n)].name).join(" ou ")}</option>)}
-    </select>}
+    {phones.length===3 && <CompactSelect label="Duo à examiner" value={pair} onChange={value=>{select(value); own(""); choose(priority)}}
+      options={["01","02","12"].map(p=>({value:p,label:p.split("").map(n=>phones[Number(n)].name).join(" ou ")}))}/>}
     <div className="grid grid-cols-2 gap-6 text-center relative my-3">
       {[a,b].map((p,i)=><div key={p.id} className="min-w-0">
         <small className="text-muted">{change ? i ? "Modèle envisagé" : "Ton téléphone" : "Modèle "+(i+1)}</small>
@@ -106,9 +106,9 @@ export function Duel({ phones, current, priority, priorities, size, colors = [] 
     </div>
     <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
       <h2 className="text-xl font-bold">Ce qui change pour toi</h2>
-      <select aria-label="Ta priorité" value={focus} onChange={e=>choose(e.target.value)}>
-        {Object.entries(profiles).filter(([v])=>v.startsWith("film") ? !!(a.evidence?.scores && b.evidence?.scores) : v==="lenses" ? !!((a.evidence?.benchmarks && b.evidence?.benchmarks) || result.rows.some(r=>r.title==="Photos de groupe") || a.evidence?.observations.length || b.evidence?.observations.length || (a.evidence?.scores && b.evidence?.scores && Math.abs(a.evidence.scores[2]-b.evidence.scores[2])>=3)) : v==="zoom" ? !!(a.specs.optical_zoom && b.specs.optical_zoom) : !v.startsWith("battery_") || (a.evidence?.endurance && b.evidence?.endurance) || (a.evidence?.playback && b.evidence?.playback)).map(([v,label])=><option key={v} value={v}>{label}</option>)}
-      </select>
+      <CompactSelect label="Ta priorité" value={focus} onChange={choose}
+         options={Object.entries(profiles).filter(([v])=>v.startsWith("film") ? !!(a.evidence?.scores && b.evidence?.scores) : v==="lenses" ? !!((a.evidence?.benchmarks && b.evidence?.benchmarks) || result.rows.some(r=>r.title==="Photos de groupe") || a.evidence?.observations.length || b.evidence?.observations.length || (a.evidence?.scores && b.evidence?.scores && Math.abs(a.evidence.scores[2]-b.evidence.scores[2])>=3)) : v==="zoom" ? !!(a.specs.optical_zoom && b.specs.optical_zoom) : !v.startsWith("battery_") || (a.evidence?.endurance && b.evidence?.endurance) || (a.evidence?.playback && b.evidence?.playback)).map(([v,label])=>({value:v,label}))}
+      />
     </div>
     {!overview && <button className="underline text-sm min-h-11" onClick={()=>choose("general")}>Retour à la vue d’ensemble</button>}
     <div aria-live="polite">

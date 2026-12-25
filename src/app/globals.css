@@ -1912,3 +1912,24 @@ body { letter-spacing: -0.011em; }
   .gp-footer-notices{padding:12px 16px;gap:6px;font-size:12px;line-height:1.4}
   .gp-footer-notices>div:first-child>p+p{margin-top:6px}
 }
+/* Choix déroulants publics GuidePhone : panneau court, lisible, indépendant des menus natifs. */
+.gp-compact-select{min-width:0;max-width:100%}
+.gp-compact-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--page);color:var(--text);font-size:16px;font-weight:450;line-height:1.35;text-align:left;cursor:pointer}
+.gp-compact-select-trigger[aria-expanded=true]{border-color:var(--pj-blue,var(--red))}
+.gp-compact-select-trigger:focus-visible{outline:2px solid var(--pj-blue,var(--red));outline-offset:2px}
+.gp-compact-select-trigger:disabled{opacity:.55;cursor:not-allowed}
+.gp-compact-select-value{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.gp-compact-select-arrow{flex:none;color:var(--muted)}
+.gp-compact-select-trigger[aria-expanded=true] .gp-compact-select-arrow{transform:rotate(180deg)}
+.gp-compact-select-menu{position:fixed;z-index:90;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box;padding:6px;max-width:calc(100vw - 16px);border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);box-shadow:0 12px 32px var(--shadow)}
+.gp-compact-select-menu [role=option]{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;min-width:0;padding:9px 10px;border-radius:10px;line-height:1.35;font-size:15px;cursor:pointer;overflow-wrap:anywhere}
+.gp-compact-select-menu [role=option] span{min-width:0}
+.gp-compact-select-menu [role=option] svg{flex:none;color:var(--pj-blue,var(--red))}
+.gp-compact-select-menu [role=option][data-active=true]{background:var(--panel-2)}
+.gp-compact-select-menu [role=option][aria-selected=true]{font-weight:650;color:var(--pj-blue,var(--red));background:color-mix(in srgb,var(--pj-blue,var(--red)) 10%,var(--panel))}
+.gp-compact-select-menu [role=option][aria-selected=true][data-active=true]{background:color-mix(in srgb,var(--pj-blue,var(--red)) 16%,var(--panel))}
+.pj-current .gp-compact-select{margin-top:6px}
+.pj-current .gp-compact-select-trigger{min-height:46px;color:var(--text);border-radius:12px}
+.pj-current .gp-compact-select-value{font-size:16px;font-weight:450}
+.pj-duel .gp-compact-select-trigger{border-radius:24px;padding:8px 12px;font-size:14px;background:var(--panel)}
+.pj-quiz .gp-compact-select-trigger{font-weight:600;border-radius:12px}

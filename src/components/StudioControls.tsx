@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import Link from "next/link";
+import { CompactSelect } from "./CompactSelect";
 const KEY="pickjust-favoris-1";
 const event="pj-favorites";
 type Saved=Record<string,string>;
@@ -41,10 +42,12 @@ export function CurrentPhone({options,target,targetKey}:{options:Model[];target?
  const [second,setSecond]=useState("");
  const items=options.filter(m=>m.id!==target);
  return <form className="pj-current" action="/comparer" method="get">
- <label><span>Ton téléphone actuel</span>
- <select required value={id} onChange={e=>{set(e.target.value);setSecond("")}}><option value="">Choisir un modèle du catalogue</option>{items.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+ <div><span>Ton téléphone actuel</span>
+ <CompactSelect required label="Ton téléphone actuel" value={id} onChange={value=>{set(value);setSecond("")}}
+   options={[{value:"",label:"Choisir un modèle du catalogue"},...items.map(m=>({value:m.id,label:m.name}))]}/></div>
  <input type="hidden" name="current" value={id}/>
- {!target&&<label><span>Le modèle qui t’intéresse</span><select required name="second" value={second} onChange={e=>setSecond(e.target.value)}><option value="">Choisir un modèle</option>{items.filter(m=>m.id!==id).map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
+ {!target&&<div><span>Le modèle qui t’intéresse</span><CompactSelect required name="second" label="Le modèle qui t’intéresse" value={second} onChange={setSecond}
+   options={[{value:"",label:"Choisir un modèle"},...items.filter(m=>m.id!==id).map(m=>({value:m.id,label:m.name}))]}/></div>}
  <input type="hidden" name="ids" value={target?id+","+(targetKey??target):id}/>
  <button className={`btn ${target ? "btn-ghost" : "btn-primary pj-compare-submit"}`} disabled={!id || (!target && !second)}>Comparer avec le mien</button></form>
 }

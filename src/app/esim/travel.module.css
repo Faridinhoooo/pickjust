@@ -147,3 +147,10 @@
 /* Halo statique uniquement sur la carte de partenariat, même vert que le badge de remise. */
 .voucher{--voucher-green:#08623e;border:1px solid color-mix(in srgb,var(--voucher-green) 38%,var(--line));box-shadow:0 0 12px color-mix(in srgb,var(--voucher-green) 9%,transparent)}
 :global(:root[data-theme=dark]) .voucher{--voucher-green:#a4efc6;border-color:color-mix(in srgb,var(--voucher-green) 34%,var(--line));box-shadow:0 0 12px color-mix(in srgb,var(--voucher-green) 10%,transparent)}
+
+/* Placer le contrôle partagé sur la même grille et conserver l'alignement des champs. */
+.field{min-width:0;font-size:14px;font-weight:650}
+.choice{margin-top:8px}
+.choice :global(.gp-compact-select-trigger){min-height:52px}
+.usageChoice{min-width:0}
+@media (max-width:620px){.field{font-size:13px}.choice{margin-top:5px}.choice :global(.gp-compact-select-trigger){min-height:46px;padding:0 8px}}
