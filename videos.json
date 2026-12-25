@@ -720,6 +720,69 @@
         "checked": "2026-12-25",
         "commercial": "Code promotionnel Xiaomi et liens affiliés déclarés"
       }
+    ],
+    "samsung-galaxy-z-flip6": [
+      {
+        "id": "qGU-On4l0LE",
+        "channel": "TheiCollection",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Code créateur matériel vidéo déclaré ; lien achat téléphone, relation non précisée"
+      }
+    ],
+    "samsung-galaxy-z-fold6": [
+      {
+        "id": "roDkrAR3L1o",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "google-pixel-9-pro-fold": [
+      {
+        "id": "9HlPq_MGz_w",
+        "channel": "FRED",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Vidéo déclarée non sponsorisée ; liens affiliés déclarés"
+      }
+    ],
+    "poco-x7-pro": [
+      {
+        "id": "rQYAD4hKGh0",
+        "channel": "Dadoutech",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "motorola-razr-60-ultra": [
+      {
+        "id": "zX-LI-YME40",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "honor-400-pro": [
+      {
+        "id": "PfYkqf_B2NM",
+        "channel": "Espritnewgen",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Téléphone envoyé par Phonedroid ; lien marchand, relation commerciale non précisée"
+      }
+    ],
+    "samsung-galaxy-z-fold5": [
+      {
+        "id": "6o9oyA_Ovb0",
+        "channel": "iBordelais",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Prêt constructeur déclaré ; non sponsorisée déclarée ; liens affiliés"
+      }
     ]
   }
 }
