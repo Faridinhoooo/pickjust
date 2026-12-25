@@ -2,10 +2,10 @@ import { unstable_cache } from "next/cache";
 import { IconExternal } from "@/components/Icons";
 import { combinedVideosFor } from "@/lib/test-videos";
 
-import { readPublicTestVideoFeed } from "@/lib/test-video-feed";
+import { requirePublicTestVideoFeed } from "@/lib/test-video-feed";
 
-const feed = unstable_cache(() => readPublicTestVideoFeed("guidephone-videos"), ["public-test-videos-v2"], {revalidate: 900});
-const manualFeed = unstable_cache(() => readPublicTestVideoFeed("guidephone-videos-manual"), ["public-manual-test-videos-v2"], {revalidate: 900});
+const feed = unstable_cache(() => requirePublicTestVideoFeed("guidephone-videos"), ["public-test-videos-v3"], {revalidate: 900});
+const manualFeed = unstable_cache(() => requirePublicTestVideoFeed("guidephone-videos-manual"), ["public-manual-test-videos-v3"], {revalidate: 900});
 
 export async function TestVideos({ model }: { model: string }) {
   const [automatic, curated] = await Promise.all([feed().catch(() => null), manualFeed().catch(() => null)]);

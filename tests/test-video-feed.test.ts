@@ -1,6 +1,6 @@
-import { describe, it } from "vitest";
+import { describe, it, vi } from "vitest";
 import assert from "node:assert/strict";
-import { readPublicTestVideoFeed, type TestVideoBranch } from "../src/lib/test-video-feed";
+import { readPublicTestVideoFeed, requirePublicTestVideoFeed, TEST_VIDEO_FEED_TIMEOUT_MS, type TestVideoBranch } from "../src/lib/test-video-feed";
 import { combinedVideosFor } from "../src/lib/test-videos";
 
 const root = "https://raw.githubusercontent.com/Faridinhoooo";
@@ -77,9 +77,47 @@ describe("flux vidéos pendant le renommage du dépôt",()=>{
     // Le signal du timeout natif ne maintient pas la boucle évènementielle Node en vie.
     const hold=setInterval(()=>{},100);
     try {
-      const start=Date.now();assert.equal(await readPublicTestVideoFeed("guidephone-videos",fetcher),null);
-      assert.ok(Date.now()-start<3000,"délais cumulés");
+      const start=Date.now();assert.equal(await readPublicTestVideoFeed("guidephone-videos",fetcher,100),null);
+      assert.ok(Date.now()-start<500,"délais cumulés");
     } finally {clearInterval(hold);}
+  });
+  it("tolère une origine lente au-delà de l'ancien délai, avec le nouveau plafond borné", async()=>{
+    assert.equal(TEST_VIDEO_FEED_TIMEOUT_MS,5000);
+    const {fetcher}=fixture(async(url,init)=>{
+      if(url.includes("/guidephone/")) return missing();
+      await new Promise<void>((resolve,reject)=>{
+        const timer=setTimeout(resolve,2000);
+        init?.signal?.addEventListener("abort",()=>{clearTimeout(timer);reject(init.signal?.reason);},{once:true});
+      });
+      return ok(data(manual));
+    });
+    assert.deepEqual(await requirePublicTestVideoFeed("guidephone-videos-manual",fetcher),data(manual));
+  },7000);
+  it("un échec n'est jamais fourni au cache comme une valeur null; une nouvelle lecture peut réussir",async()=>{
+    let failing=true;
+    const {fetcher,calls}=fixture(url=>failing||url.includes("/guidephone/")?missing():ok(data(manual)));
+    const warning=vi.spyOn(console,"warn").mockImplementation(()=>{});
+    try {
+      await assert.rejects(requirePublicTestVideoFeed("guidephone-videos-manual",fetcher),/Flux vidéo temporairement indisponible/);
+      assert.deepEqual(warning.mock.calls,[["[test-video-feed] Flux temporairement indisponible :","guidephone-videos-manual"]]);
+      failing=false;
+      assert.deepEqual(await requirePublicTestVideoFeed("guidephone-videos-manual",fetcher),data(manual));
+      assert.equal(calls.length,4);
+      assert.equal(warning.mock.calls.length,1);
+    } finally {warning.mockRestore();}
+  });
+  it("un flux valide vide reste une valeur cacheable (et non une panne)",async()=>{
+    const empty={version:1,models:{}};
+    const {fetcher}=fixture(()=>ok(empty));
+    assert.deepEqual(await requirePublicTestVideoFeed("guidephone-videos",fetcher),empty);
+  });
+  it("l'échec d'une source indépendante ne masque pas l'autre",async()=>{
+    const warning=vi.spyOn(console,"warn").mockImplementation(()=>{});
+    try {
+      const {fetcher}=fixture(url=>url.includes("guidephone-videos-manual/")?ok(data(manual)):missing());
+      const [a,b]=await Promise.all(branches.map(branch=>requirePublicTestVideoFeed(branch,fetcher).catch(()=>null)));
+      assert.deepEqual(combinedVideosFor(a,b,model,now),[manual]);
+    } finally {warning.mockRestore();}
   });
   it("garde la vraie forme v1/models : fusion indépendante, priorité éditoriale et absence de doublons",async()=>{
     const {fetcher}=fixture(url=>url.includes("/guidephone-videos-manual/")?ok(data(manual)):ok(data(automatic)));
