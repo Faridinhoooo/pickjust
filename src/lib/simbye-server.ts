@@ -4,6 +4,10 @@ import { get } from "node:https";
 import { gunzipSync } from "node:zlib";
 import { parseSimbye, simbyeHandle, withVariant, type SimbyeVariant } from "./simbye";
 import type { Plan } from "./esim";
+import { mergeSaudiDirect, parseSaudiProductPage, SAUDI_PRODUCT_URL } from "./simbye-saudi";
+import { mergeSimbyeReadings, type SimbyePriceReading } from "./simbye-releves";
+import readings from "../../data/sources/simbye-releves.json";
+import { assertAllowed, botUserAgent } from "./user-agent";
 
 // URL privée hors du cache HTTP, des paramètres client et des journaux Next.
 const readFeed=unstable_cache(async()=>{
@@ -31,10 +35,37 @@ const readFeed=unstable_cache(async()=>{
   return provider;
 },["simbye-fr-F4502-v3"],{revalidate:43200});
 
+// Le produit saoudien officiel peut évoluer avant le flux Awin : vérification
+// indépendante, en EUR, mise en cache séparément, sans masquer les autres pays.
+const readSaudi=unstable_cache(async()=>{
+  assertAllowed(SAUDI_PRODUCT_URL);
+  const res=await fetch(SAUDI_PRODUCT_URL,{signal:AbortSignal.timeout(10000),cache:"no-store",redirect:"error",headers:{"User-Agent":botUserAgent(),"Accept-Language":"fr-FR,fr;q=0.9"}});
+  if(!res.ok||!res.body)throw Error("Produit Simbye indisponible");
+  const reader=res.body.getReader();
+  const decoder=new TextDecoder();
+  let bytes=0, html="";
+  try{
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      bytes+=value.length;
+      if(bytes>1_500_000){await reader.cancel();throw Error("Produit Simbye trop volumineux");}
+      html+=decoder.decode(value,{stream:true});
+    }
+    html+=decoder.decode();
+  }finally{reader.releaseLock();}
+  const snapshot=parseSaudiProductPage(html,new Date().toISOString());
+  if(!snapshot)throw Error("Produit Simbye non confirmé");
+  return snapshot;
+},["simbye-saudi-officiel-v1"],{revalidate:3600});
+
 export async function simbyeProviders(){
-  if(!process.env.AWIN_SIMBYE_FEED_URL)return [];
-  try{return [await readFeed()];}
-  catch{console.warn("Catalogue Simbye temporairement indisponible");return [];}
+  const [feed,direct]=await Promise.all([
+    process.env.AWIN_SIMBYE_FEED_URL ? readFeed().catch(()=>{console.warn("Catalogue Simbye temporairement indisponible");return null;}) : null,
+    readSaudi().catch(()=>{console.warn("Produit saoudien Simbye temporairement indisponible");return null;}),
+  ]);
+  const now=Date.now();
+  return mergeSimbyeReadings(mergeSaudiDirect(feed,direct,now),readings.plans as SimbyePriceReading[],now);
 }
 
 // Liste publique des produits de la boutique (/products.json, un seul appel) : identifiant de chaque forfait,
