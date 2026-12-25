@@ -83,7 +83,7 @@ export function CompareView({ sp, heading = "Comparer", intro }: { sp: Record<st
         <CurrentPhone options={allModels().map(({id,name})=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name,"fr"))}/>
         <p className="text-muted mt-4">Tu veux comparer jusqu’à trois modèles ? Tu peux aussi les ajouter depuis le catalogue avec « + Comparer ».</p>
         <div className="flex flex-wrap gap-3 mt-6">
-          <Link href="/catalogue" className="btn btn-ghost">Ouvrir le catalogue</Link>
+          <Link href="/catalogue" className="btn btn-ghost">Explorer le catalogue</Link>
           {backToResults && <Link href={backToResults} className="btn btn-ghost"><IconBack /> Retour à mes résultats</Link>}
         </div>
       </div>

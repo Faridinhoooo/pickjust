@@ -106,7 +106,7 @@ export default function Home() {
           <div className="gp-photo-copy">
             <p className="gp-photo-kicker">GuidePhone · Catalogue</p>
             <h2 id="titre-catalogue-decouverte" className="display">Tous les smartphones,<br className="gp-photo-desktop-break"/> un seul endroit.</h2>
-            <p>Découvre les modèles et compare ce qui compte pour toi.</p>
+            <p>Recherche un modèle ou une marque, filtre par prix et compare les smartphones.</p>
             <Link href="/catalogue" className="btn btn-primary gp-photo-cta">Explorer le catalogue <IconNext /></Link>
           </div>
           <div className="gp-photo-frame">
@@ -130,11 +130,11 @@ export default function Home() {
       </aside>
       <div className="home-upgrade mx-auto max-w-6xl"><div><h2 className="display">Tu hésites à changer ?</h2><p>Compare ton téléphone actuel avec celui qui te fait envie.</p></div><Link href="/comparer" className="btn btn-ghost">Comparer deux modèles <IconNext /></Link></div>
       <Drops models={all}/>
-      <section aria-label="Mise à jour des prix">
+      <section aria-label="Mise à jour des données">
         {updated && (
           <p className="border-t border-line py-3 text-xs sm:text-sm text-muted flex flex-wrap items-center justify-center gap-2 text-center px-4">
-            <span className="live" aria-hidden /> Prix actualisés le {dateTimeFr(updated)} ·{" "}
-            <Link href="/couverture" className="underline underline-offset-2 hover:text-text">sources et lacunes</Link>
+            <span className="live" aria-hidden /> Dernière mise à jour des données : {dateTimeFr(updated)} ·{" "}
+            <Link href="/couverture" className="underline underline-offset-2 hover:text-text">sources et disponibilité des prix</Link>
           </p>
         )}
       </section>

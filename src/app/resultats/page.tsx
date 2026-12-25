@@ -146,8 +146,8 @@ function ElsewhereSection({ answers, general, catalog }: { answers: Answers; gen
       <div>
         <h2 id="ailleurs-res" className="display text-xl sm:text-2xl">À regarder aussi</h2>
         <p className="text-sm text-muted mt-1 max-w-3xl">
-        Ces modèles correspondent à ton système, mais GuidePhone n&apos;a pas de prix vérifié aujourd&apos;hui (rupture, prix « à partir de »,
-        prix ancien). Leur dernier prix connu passe sous ton budget : vérifie-le chez les vendeurs.
+        Ces pistes ne sont pas des offres vérifiées aujourd&apos;hui (rupture, prix « à partir de » ou prix ancien).
+        Vérifie le prix actuel, les frais et la disponibilité chez les vendeurs.
         </p>
       </div>
       {models.length > 0 && (
@@ -160,17 +160,17 @@ function ElsewhereSection({ answers, general, catalog }: { answers: Answers; gen
                 <p className="mt-1.5"><span className="rounded-full bg-panel-2 px-2.5 py-1 text-xs font-semibold text-muted">
                   {m.priceNote!.kind === "rupture" ? `En rupture chez ${m.priceNote!.seller}` : m.priceNote!.kind === "depart" ? "Prix « à partir de » seulement" : "Prix à actualiser"}</span>
                 </p>
-                <p className="text-xs text-muted mt-1.5">Dernier prix relevé : <span className="tabular-nums">{euros(m.priceNote!.price)}</span></p>
-                <div className="mt-2"><ShopLinks compact title="Voir les prix" brand={m.brand_name} name={m.name} /></div>
+                <p className="text-xs text-muted mt-1.5">Montant relevé : <span className="tabular-nums">{euros(m.priceNote!.price)}</span></p>
+                <div className="mt-2"><ShopLinks compact title="Rechercher chez les vendeurs" brand={m.brand_name} name={m.name} /></div>
               </div>
             </li>
           ))}
         </ul>
       )}
       {general && <p className="text-sm text-muted rounded-2xl border border-line px-4 py-3">
-        D&apos;autres marques (OPPO, vivo, HONOR, OnePlus…) n&apos;ont pas encore de prix sur GuidePhone :{" "}
+        Pour élargir ta recherche :{" "}
         <a href={generalUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline font-semibold text-text hover:opacity-80">
-          voir les {os === "iPhone" ? "iPhone" : "smartphones"} à moins de {euros(answers.budget)} sur Google Shopping <IconExternal />
+          rechercher des {os === "iPhone" ? "iPhone" : "smartphones"} à moins de {euros(answers.budget)} sur Google Shopping <IconExternal />
         </a>
         <span className="text-muted"> (lien neutre, sans affiliation).</span>
       </p>}

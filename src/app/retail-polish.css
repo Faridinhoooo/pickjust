@@ -132,3 +132,153 @@
   .pj-header [role="search"] input { height:30px; }
   .pj-header [role="search"] form + div { top:38px; }
 }
+
+/* Navigation et budget : version validée, sans option de navigation partiellement masquée. */
+/* Lot privé : affiner le logo et les cibles du header, sans amincir les zones tactiles.
+   Les deux lignes restent visibles. Le liseré et l'état actif restent inchangés. */
+@media (max-width:479px) {
+  header > .pj-header > a:first-child {
+    min-height:44px; display:flex; align-items:center;
+  }
+  .pj-header > a:first-child .guidephone-logo { height:28px; }
+  .pj-header > div:last-child > button { width:44px; height:44px; min-height:44px; }
+  .pj-header > div:last-child > button > svg { width:19px; height:19px; }
+  .pj-header nav[aria-label] { justify-content:space-between; }
+  .pj-header nav[aria-label] > a { flex:1 1 0; display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:38px; }
+  .pj-header nav[aria-label] > a[aria-label] { flex:0 0 auto; }
+}
+@media (max-width:359px) { .pj-header nav[aria-label] > a { min-height:37px; } }
+/* Home uniquement : alignement montant/CTA plus fin, pas de modification des autres budgets. */
+.premium .home .studio form .pj-budget-field input {
+  height:50px; min-height:44px; font-size:20px; font-weight:450; letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums; padding-left:16px; padding-right:40px;
+}
+.premium .home .studio form .pj-budget-field > span {
+  font-size:16px; font-weight:400; right:16px;
+}
+.premium .home .studio form button[type=submit].btn {
+  height:50px; min-height:44px;
+}
+.premium .home .studio form > label { margin-bottom:6px; }
+.premium .home .studio form > p { margin-top:6px; }
+@media (max-width:639px) {
+  .premium .home .studio form .pj-budget-field input,
+  .premium .home .studio form button[type=submit].btn { height:48px; }
+  .premium .home .studio form > div { gap:8px; }
+}
+
+/* Actif lisible, sans trait noir au-dessus du liseré français. */
+.pj-header nav[aria-label] a[aria-current="page"] {
+  color:var(--pj-blue);font-weight:600;background:none;
+}
+.pj-header nav[aria-label] a[aria-current="page"]::after {
+  content:none;
+}
+.pj-header nav[aria-label] a:focus-visible {
+  outline:2px solid var(--pj-blue);outline-offset:-2px;
+}
+
+/* Priorités : rang explicite, palette neutre, poids moteur inchangé. */
+.pj-quiz[data-quiz-step="priorites"] .pj-priority-workspace {
+  display:block;
+}
+.pj-quiz[data-quiz-step="priorites"] .pj-priority-summary {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:8px;
+}
+.pj-quiz[data-quiz-step="priorites"] .pj-priority-summary .pj-priority-count {
+  flex:none;font-weight:600;padding:3px 8px;font-size:12px;
+}
+.pj-quiz[data-quiz-step="priorites"] .pj-priority-selection {
+  display:inline-flex;align-items:baseline;gap:4px;line-height:1.05;white-space:nowrap;min-width:0;
+}
+.pj-quiz[data-quiz-step="priorites"] .pj-priority-tile-order {
+  font-size:11px;font-weight:600;color:var(--gp-tile-ink);
+}
+.pj-quiz[data-quiz-step="priorites"] .pj-priority-tile-weight {font-size:13px;font-weight:700}
+.pj-quiz[data-quiz-step="priorites"] .pj-priority-tile[aria-pressed=true] .pj-priority-tile-top {gap:4px}
+@media(min-width:640px) {
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-workspace {max-width:760px;margin:auto}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-grid .pj-priority-tile {min-height:91px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-tile-order {font-size:13px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-tile-weight {font-size:17px}
+}
+@media(max-width:359px){
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-selection{gap:2px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-tile-order{font-size:10px}
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-tile-weight{font-size:11px}
+}
+
+/* Variante privée, sans arc-en-ciel : la sélection seule porte le bleu GuidePhone. */
+.pj-quiz[data-quiz-step="priorites"] .pj-priority-grid .pj-priority-tile {
+  --gp-tile-bg:#e9ebef;
+  --gp-tile-ink:#526071;
+  background:var(--gp-tile-bg);
+  border-color:#dbe0e6;
+}
+:root[data-theme="dark"] .pj-quiz[data-quiz-step="priorites"] .pj-priority-grid .pj-priority-tile {
+  --gp-tile-bg:#252a32;
+  --gp-tile-ink:#aeb8c7;
+  border-color:#343b46;
+}
+.pj-quiz[data-quiz-step="priorites"] .pj-priority-grid .pj-priority-tile[aria-pressed=true] {
+  --gp-tile-bg:#e4edfc;
+  --gp-tile-ink:var(--pj-blue);
+  background:var(--gp-tile-bg);
+  border-color:var(--pj-blue);
+  box-shadow:inset 0 0 0 1px var(--pj-blue);
+}
+:root[data-theme="dark"] .pj-quiz[data-quiz-step="priorites"] .pj-priority-grid .pj-priority-tile[aria-pressed=true] {
+  --gp-tile-bg:#22354d;
+  --gp-tile-ink:var(--pj-blue);
+  border-color:var(--pj-blue);
+}
+.pj-quiz[data-quiz-step="priorites"] .pj-priority-tile-order,
+.pj-quiz[data-quiz-step="priorites"] .pj-priority-tile-weight {color:var(--pj-blue)}
+.pj-quiz[data-quiz-step="priorites"] .pj-priority-grid .pj-priority-tile:focus-visible {
+  outline:2px solid var(--pj-blue);outline-offset:2px;
+}
+/* Le rang seul, présenté comme un choix, ne ressemble plus à une donnée de batterie. */
+.pj-quiz[data-quiz-step="priorites"] .pj-priority-tile-order {
+  font-size:12px;line-height:1.16;font-weight:650;letter-spacing:-.025em;
+}
+@media(max-width:359px){
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-tile-order {font-size:11px}
+}
+@media(min-width:640px){
+  .pj-quiz[data-quiz-step="priorites"] .pj-priority-tile-order {font-size:15px}
+}
+
+/* Un seul langage de chiffres pour les montants. La taille garde la hiérarchie
+   (petit prix dans le catalogue, grand prix dans la fiche). Aucun libellé de
+   prix, frais, état, date, ni valeur n'est changé. */
+.premium .gp-retail-price,
+.premium .pj-result-price .tabular-nums,
+.premium [data-result-model] summary strong.tabular-nums,
+.premium [data-result-offer] strong.tabular-nums,
+.premium .pj-fiche-hero .display.tabular-nums,
+.premium [data-price-kind] > p.tabular-nums,
+.premium section[aria-labelledby^="b-"] > p.tabular-nums,
+.premium .pj-brief-budget strong {
+  font-family:var(--font-body),system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.015em;
+  font-weight:550;
+}
+.premium .gp-retail-price {font-weight:500;}
+.premium .pj-quiz-budget input,
+.premium .pj-budget-ask-field input {
+  font-family:var(--font-body),system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  font-weight:450;
+  letter-spacing:-.02em;
+}
+.premium .pj-budget-ask-field input {font-size:20px;}
+.premium .pj-budget-ask-field > span,
+.premium .pj-quiz-budget > span.relative > span[aria-hidden] {
+  font-size:16px;font-weight:400;color:var(--muted);
+}
+/* Aucune saisie longue ne doit être tronquée, y compris au clavier sur ordinateur. */
+.premium .pj-quiz .pj-quiz-budget {flex-shrink:0;}
+.premium .pj-quiz .pj-quiz-budget > span.relative {flex-shrink:0;}
+.premium .pj-quiz .pj-quiz-budget input {width:8rem;min-width:8rem;font-size:16px;min-height:44px;padding-inline:10px 24px;}
