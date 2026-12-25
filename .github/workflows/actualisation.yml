@@ -1,16 +1,14 @@
 name: Actualisation quotidienne des prix
 
-# Chaque matin :
-#  1. relève les prix des boutiques officielles et complète l'historique des prix (data/sources/price-history.json) ;
-#  2. si l'historique a changé, le commit sur main déclenche le déploiement Vercel ;
-#     sinon, le Deploy Hook Vercel relance un déploiement (le build réimporte prix et fiches).
+# Une seule collecte officielle quotidienne, en lecture seule sur le dépôt.
+# Les constats exacts sont téléchargeables comme artefact, sans push ni déploiement.
+# Le registre et l'historique globaux restent inchangés jusqu'à validation indépendante.
 on:
   schedule:
-    - cron: "0 5 * * *" # 06:00 heure de Paris en hiver, 07:00 en été
-  workflow_dispatch:
+    - cron: "17 5 * * *" # 06:17 heure de Paris en hiver, 07:17 en été
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: actualisation
@@ -18,41 +16,32 @@ concurrency:
 
 jobs:
   actualiser:
+    # Aucun rattrapage manuel ni nouvelle tentative : le secours durable reste à valider.
+    if: ${{ github.event_name == 'schedule' && github.event.schedule == '17 5 * * *' && github.ref == 'refs/heads/main' && github.run_attempt == 1 }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - name: Relever les prix
-        # Un vendeur injoignable ne doit pas bloquer l'historique des autres : l'import journalise ses échecs.
-        run: npx tsx scripts/import.ts --only=brands,editorial,specs,offers
-      - name: Compléter l'historique des prix
-        run: npm run history:prices
-      - name: Enregistrer l'historique
-        # Garde fermée tant qu'une promotion de staging contrôlée n'est pas branchée.
-        if: ${{ vars.PRICE_AUTO_PUBLISH == '1' && success() }}
-        id: commit
-        run: |
-          if git diff --quiet -- data/sources/price-history.json; then
-            echo "changed=0" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git config user.name "pickjust-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/sources/price-history.json
-          git commit -m "Historique des prix du $(date -u +%F)"
-          git push
-          echo "changed=1" >> "$GITHUB_OUTPUT"
-      - name: Appeler le Deploy Hook Vercel
-        if: ${{ vars.PRICE_AUTO_PUBLISH == '1' && success() && steps.commit.outputs.changed == '0' }}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Relever les prix officiels et préparer la preuve
         env:
-          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+          CATALOG_DB: ${{ runner.temp }}/guidephone-official-${{ github.run_id }}-${{ github.run_attempt }}.db
+        run: node --import tsx scripts/import.ts --official-price-artifact
+      - name: Vérifier que les fichiers versionnés sont intacts
         run: |
-          if [ -z "$HOOK" ]; then
-            echo "::warning::Secret VERCEL_DEPLOY_HOOK absent : ajoute-le dans Settings > Secrets and variables > Actions."
-            exit 0
-          fi
-          curl -fsS -X POST "$HOOK"
+          git diff --exit-code HEAD
+          test -z "$(git status --porcelain --untracked-files=normal)"
+      - name: Conserver le lot en attente de contrôle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: guidephone-official-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/guidephone-official-${{ github.run_id }}-${{ github.run_attempt }}/observations.json
+            ${{ runner.temp }}/guidephone-official-${{ github.run_id }}-${{ github.run_attempt }}/manifest.json
+          if-no-files-found: error
+          retention-days: 7

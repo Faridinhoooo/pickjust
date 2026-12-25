@@ -36,6 +36,8 @@ import { discoverEbaySnapshot } from "./ebay-snapshot-collector";
 import { OFFER_ADAPTERS } from "./offer-adapters";
 import { applyShippingPolicy, loadShippingPolicies } from "./shipping";
 import { loadObservationsIntoDb } from "./prix/charger";
+import { approvedOfficialSources, assertOfficialSchedule, bindBase, captureKnownCatalog, isOfficialSource, officialUrlAllowed, strictOfficialPageEvidence, writeOfficialArtifact } from "./prix/official-artifact";
+import { readSources } from "./prix/lib";
 import { importFreePhotos } from "./free-photos";
 import { configuredFeeds, downloadFeed, feedToOffers, loadAdvertiserRules, parseFeed, saveFeedImages, setAsideCsv, type SetAside } from "./feeds";
 import { importValidatedMatches, recordProposals } from "./feed-matching";
@@ -73,7 +75,7 @@ async function get(url: string): Promise<string> {
   assertAllowed(url); // jamais de requête vers un domaine qui refuse les robots, jamais d'identité de navigateur
   const res = await fetch(url, {
     headers: { "User-Agent": UA, "Accept-Language": "fr-FR,fr;q=0.9" },
-    redirect: "follow",
+    redirect: args.includes("--official-price-artifact") ? "error" : "follow",
     signal: AbortSignal.timeout(45_000),
   });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
@@ -670,6 +672,8 @@ export function saveOffers(db: DatabaseSync, source: string, offers: OfferInput[
 
 /** Relevé réussi d'une boutique protégée : enregistré comme dernier relevé valide (imports locaux seulement). */
 function rememberOffers(source: string, offers: OfferInput[]) {
+  // Le lot d'artefacts n'écrit que la base temporaire du runner.
+  if (args.includes("--official-price-artifact")) return;
   writeOfferSnapshot(source, offers, now().slice(0, 10));
 }
 
@@ -678,6 +682,12 @@ function rememberOffers(source: string, offers: OfferInput[]) {
  * (la base de production est reconstruite de zéro à chaque build). Aucun prix n'est affiché pour ces offres.
  */
 export function keepLastValidOffers(db: DatabaseSync, source: string, stats: { added: number; updated: number; notes: string[] }) {
+  // Le pilote ne rejoue jamais les anciens constats, même dans sa base éphémère.
+  if (args.includes("--official-price-artifact")) {
+    stats.notes.push("Source en échec : aucun ancien relevé rejoué dans le lot officiel");
+    return;
+  }
+
   if (!(PROTECTED_OFFER_SOURCES as readonly string[]).includes(source)) return;
   const snap = readOfferSnapshot<OfferInput>(source);
   if (!snap?.offres.length) { stats.notes.push("aucun relevé valide conservé pour cette source"); return; }
@@ -815,7 +825,7 @@ async function importSamsung(db: DatabaseSync) {
       const pageUrl = item["@id"];
       let cap: [string, string, string] | null = pageUrl.match(/-(\d+)(gb|tb)[-/]/i) as [string, string, string] | null;
       let capacityNote: string | null = null;
-      if (!cap && item.offers?.price) {
+      if (!cap && item.offers?.price && !args.includes("--official-price-artifact")) {
         // L'adresse ne donne que le code fabricant : la capacité exacte de ce code vient d'Open Icecat.
         const code = pageUrl.match(/modelCode=(SM-[A-Z0-9]+)/i)?.[1]?.toUpperCase();
         if (code) {
@@ -1179,6 +1189,7 @@ async function importGoogleStore(db: DatabaseSync) {
   return runOfferSource(db, "Google Store FR", "google-store-fr", async () => {
     const pixels = db.prepare("SELECT id, name FROM models WHERE brand_id='google' AND is_test=0").all() as { id: string; name: string }[];
     const offers: OfferInput[] = [];
+    let pagesRead = 0;
     for (const p of pixels) {
       const slug = p.name.toLowerCase().replace(/\s+/g, "_");
       const url = `https://store.google.com/fr/product/${slug}?hl=fr`;
@@ -1188,6 +1199,7 @@ async function importGoogleStore(db: DatabaseSync) {
       } catch {
         continue; // modèle plus vendu sur le Google Store
       }
+      pagesRead++;
       const parsed = parseGoogleStorePage(html, p.name);
       await new Promise((r) => setTimeout(r, 300));
       if (!parsed) continue;
@@ -1200,6 +1212,8 @@ async function importGoogleStore(db: DatabaseSync) {
         url, source: "google-store-fr",
       });
     }
+    if (args.includes("--official-price-artifact") && pagesRead === 0)
+      throw new Error("Aucune page Google Store vérifiée pendant le lot officiel");
     return offers;
   });
 }
@@ -1212,12 +1226,30 @@ const API_VERIFIED = new Set(["ebay-fr"]);
  * Ouvre la page de destination de chaque offre active et vérifie qu'elle mentionne la capacité
  * et le prix importés. Écart → offre marquée « ecart » (exclue des résultats « dans le budget »).
  */
-async function verifyOffers(db: DatabaseSync) {
+async function verifyOffers(db: DatabaseSync, onlyOfficial = false) {
   const run = startRun(db, "Contrôle des pages vendeurs");
   // Sources dont la page produit charge le prix par script : contrôle automatique impossible sans navigateur.
   const JS_RENDERED = new Set(["xiaomi-fr"]);
-  const rows = db.prepare(`SELECT o.id, o.url, o.price, o.capacity_status, o.source, c.storage_gb FROM offers o JOIN configs c ON c.id=o.config_id
-    WHERE o.available=1 AND o.is_test=0`).all() as { id: string; url: string; price: number; capacity_status: string; source: string; storage_gb: number }[];
+  const rows = db.prepare(`SELECT o.id, o.url, o.price, o.capacity_status, o.source, c.storage_gb, o.condition, o.stock FROM offers o JOIN configs c ON c.id=o.config_id
+    WHERE o.available=1 AND o.is_test=0`).all() as { id: string; url: string; price: number; capacity_status: string; source: string; storage_gb: number; condition: string; stock: string }[];
+  if (onlyOfficial) {
+    // Une ligne marchand malformée n'autorise jamais une seconde requête vers une autre source.
+    rows.splice(0, rows.length, ...rows.filter((r) => isOfficialSource(r.source) && (r.source === "apple-refurb-fr" || r.source === "samsung-fr") &&
+      r.stock === "en_stock" && r.capacity_status === "confirmee" && r.storage_gb > 0 && officialUrlAllowed(r.source, r.url)));
+    const cache = new Map<string, string | null>();
+    for (const r of rows) {
+      if (!cache.has(r.url)) {
+        try { cache.set(r.url, await get(r.url)); } catch { cache.set(r.url, null); }
+      }
+      const html = cache.get(r.url);
+      const status = html && strictOfficialPageEvidence(html, r) ? "ok" : "non_controlable";
+      db.prepare("UPDATE offers SET variant_check=?, variant_checked_at=? WHERE id=?").run(status, now(), r.id);
+      if (status === "non_controlable") run.stats.notes.push("Produit exact, prix EUR ou disponibilité non confirmés par la page");
+      run.stats.updated++;
+    }
+    run.finish();
+    return;
+  }
   for (const r of rows.filter((x) => JS_RENDERED.has(x.source)))
     db.prepare("UPDATE offers SET variant_check='non_controlable', variant_checked_at=? WHERE id=?").run(now(), r.id);
   for (const r of rows.filter((x) => API_VERIFIED.has(x.source)))
@@ -1290,7 +1322,67 @@ export async function reportProblems(db: DatabaseSync, since: string) {
   return failed;
 }
 
+/**
+ * Collecte dédiée du runner : une seule passe des quatre boutiques approuvées,
+ * aucun flux marchand, aucune offre manuelle, aucune cote/annonce eBay.
+ * Le catalogue connu est initialisé depuis les seules données versionnées avant les boutiques.
+ */
+/** Baseline collector only; no merchant/network imports. */
+export function prepareOfficialCatalog(db: DatabaseSync) {
+    importBrands(db);
+    importEditorial(db);
+    importFrInventory(db);
+    importVerifiedAdditions(db);
+    importSpecs(db);
+    // Capacités explicites et versionnées. Pas d'ajout de modèle en déduisant le nom d'une offre.
+    const list = (readJson("capacites-verifiees.json").capacites ?? []) as { model_id: string; stockage_go: number[] }[];
+    for (const c of list) {
+      if (!db.prepare("SELECT 1 FROM models WHERE id=? AND is_test=0").get(c.model_id)) continue;
+      if (db.prepare("SELECT 1 FROM configs WHERE model_id=? AND storage_gb>0").get(c.model_id)) continue;
+      for (const gb of c.stockage_go.filter((gb) => Number.isInteger(gb) && gb > 0))
+        db.prepare("INSERT INTO configs (id, model_id, storage_gb) VALUES (?,?,?) ON CONFLICT(id) DO NOTHING").run(`${c.model_id}-${gb}`, c.model_id, gb);
+    }
+}
+
+async function collectOfficialArtifact() {
+  const { GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT, GITHUB_SHA, GITHUB_EVENT_PATH, RUNNER_TEMP, CATALOG_DB } = process.env;
+  // Refuse the wrong context before reading event metadata or contacting a merchant.
+  assertOfficialSchedule(process.env, "17 5 * * *");
+  if (!GITHUB_EVENT_PATH || !path.isAbsolute(GITHUB_EVENT_PATH) ||
+      !fs.statSync(GITHUB_EVENT_PATH).isFile() || fs.statSync(GITHUB_EVENT_PATH).size > 100_000) {
+    throw new Error("Preuve de planification GitHub absente");
+  }
+  assertOfficialSchedule(process.env, JSON.parse(fs.readFileSync(GITHUB_EVENT_PATH, "utf8")).schedule);
+  if (!GITHUB_RUN_ID || !GITHUB_RUN_ATTEMPT || !GITHUB_SHA || !RUNNER_TEMP || !CATALOG_DB ||
+      !path.isAbsolute(CATALOG_DB) || path.dirname(CATALOG_DB) !== RUNNER_TEMP || fs.existsSync(CATALOG_DB)) {
+    throw new Error("Un runner GitHub et une base éphémère neuve hors dépôt sont nécessaires");
+  }
+  if (!/^[1-9]\d{0,19}$/.test(GITHUB_RUN_ID) || !/^[1-9]\d{0,4}$/.test(GITHUB_RUN_ATTEMPT) ||
+      fs.existsSync(path.join(RUNNER_TEMP, `guidephone-official-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}`))) {
+    throw new Error("Un lot unique est requis pour chaque exécution");
+  }
+  bindBase(ROOT, GITHUB_SHA);
+  const temp = fs.realpathSync(RUNNER_TEMP), root = fs.realpathSync(ROOT);
+  if (temp === root || temp.startsWith(root + path.sep)) throw new Error("La collecte doit écrire hors dépôt");
+  const db = openDb();
+  try {
+    prepareOfficialCatalog(db);
+    const baseline = captureKnownCatalog(db);
+    const approved = new Set(approvedOfficialSources(readSources()));
+    const startedAt = now();
+    if (approved.has("apple-store-fr")) await importAppleStore(db);
+    if (approved.has("apple-refurb-fr")) await importAppleRefurb(db);
+    if (approved.has("samsung-fr")) await importSamsung(db);
+    if (approved.has("google-store-fr")) await importGoogleStore(db);
+    await verifyOffers(db, true);
+    const finishedAt = now();
+    const r = writeOfficialArtifact(ROOT, RUNNER_TEMP, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT, GITHUB_SHA, db, baseline, startedAt, finishedAt);
+    console.log(`Artefact des boutiques officielles : ${r.manifest.files["observations.json"].count} nouveaux constats stricts, à contrôler avant intégration.`);
+  } finally { db.close(); }
+}
+
 async function main() {
+  if (args.includes("--official-price-artifact")) return collectOfficialArtifact();
   const startedAt = new Date().toISOString();
   const db = openDb();
   const purged = purgeExcludedBrands(db);
