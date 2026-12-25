@@ -13,16 +13,16 @@ const pLink = "text-sm text-muted hover:text-text transition-colors";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 bg-page border-t border-line">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 py-12 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div className="col-span-2 md:col-span-1">
-          <Link href="/" aria-label="GuidePhone, accueil" className="inline-flex"><Wordmark className="h-12" /></Link>
+    <footer className="gp-site-footer mt-16 bg-page border-t border-line">
+      <div className="gp-footer-content mx-auto max-w-6xl px-5 sm:px-8 py-12 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="gp-footer-brand col-span-2 md:col-span-1">
+          <Link href="/" aria-label="GuidePhone, accueil" className="inline-flex"><Wordmark className="h-8 md:h-12" /></Link>
           <p className="mt-1 text-base font-medium">Choisir devient simple.</p>
           <p className="text-sm text-muted mt-3 leading-relaxed text-balance"><span className="block">Comparateur de smartphones</span> <span className="block">indépendant et français.</span></p>
           <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block mt-3 text-sm font-medium underline underline-offset-4 decoration-line hover:decoration-text">{CONTACT_EMAIL}</a>
         </div>
         {COLUMNS.map(([title, links]) => (
-          <nav key={title} aria-label={title}>
+          <nav key={title} aria-label={title} className="gp-footer-nav">
             <p className={heading}>{title}</p>
             <ul className="mt-4 space-y-2.5">
               {links.map(([href, label]) => <li key={href}><Link href={href} className={pLink}>{label}</Link></li>)}
@@ -31,7 +31,7 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-line">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted">
+        <div className="gp-footer-notices mx-auto max-w-6xl px-5 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted">
           <div className="space-y-2">
             <p>© {new Date().getFullYear()} GuidePhone · Les prix peuvent changer chez le vendeur : vérifie toujours le montant final avant de payer.</p>
             <p>Partenaire affilié eSIM : GuidePhone peut percevoir une commission via un lien ou le code Simbye, sans incidence sur le classement. <Link href="/mentions-legales#remuneration" className="underline underline-offset-2 hover:text-text">En savoir plus</Link>.</p>
