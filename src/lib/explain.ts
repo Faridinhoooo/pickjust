@@ -6,7 +6,7 @@
 //  - jamais de qualité photo déduite des mégapixels, jamais d'autonomie déduite des seuls mAh ;
 //  - quand les données ne permettent pas de trancher, on le dit en une phrase.
 
-import { SCORE_TIE, dxomarkPhoto, dxomarkVideo, formatMatches, photoKnown, prioritizeOpticalZoom, quality, telephotoStatus, videoClass, type Answers, type Choice, type PhotoKey, type Priority } from "./engine";
+import { SCORE_TIE, autonomyPressEstimate, dxomarkPhoto, dxomarkVideo, formatMatches, photoKnown, prioritizeOpticalZoom, quality, telephotoStatus, videoClass, type Answers, type Choice, type PhotoKey, type Priority } from "./engine";
 import { keepYearsVerdict, securityDeadline, untilPhrase, type Deadline } from "./support";
 import { aspectPhrase, reviewSign, type Aspect } from "./reviews";
 import { summary, type DuelPhone } from "./duelSummary";
@@ -229,7 +229,7 @@ function equivalent(p0: Priority, a: Choice, b: Choice, today: Date): boolean {
 /** Compromis principal documenté (jamais une donnée inconnue présentée comme un défaut technique). */
 function tradeoff(p0: Priority, c: Choice, answers: Answers, today: Date): string | null {
   const s = c.model.specs;
-  // Une priorité demandée sous le plancher (aucune meilleure option disponible) est dite d'abord, sans détour.
+  // Une faiblesse documentée parmi les priorités demandées est dite d’abord, sans détour.
   for (const p of answers.priorities) {
     const w = weakPoint(p, c, answers, today);
     if (w) return `point faible sur tes critères : ${w}.`;
@@ -404,6 +404,11 @@ export function factorFact(k: FactorKey, x: Choice, y: Choice, answers: Answers,
         return `une note d’autonomie favorisée par les avis des tests (${label})`;
       }
       if (hx !== null && hy !== null) return `une autonomie mesurée de ${fr1(hx)} h contre ${fr1(hy)} h (étiquette énergie UE)`;
+      const pressX = autonomyPressEstimate(x.model), pressY = autonomyPressEstimate(y.model);
+      if (pressX !== null || pressY !== null) {
+        if (hx !== null) return `une autonomie mesurée de ${fr1(hx)} h (celle du ${y.model.name} est appréciée d’après les tests, sans durée comparable)`;
+        return "une appréciation d’autonomie fondée sur les essais disponibles, sans durée comparable";
+      }
       const mx = mah(x), my = mah(y);
       if (hx !== null) return `une autonomie mesurée de ${fr1(hx)} h (celle du ${y.model.name} est estimée d'après sa batterie)`;
       if (hy !== null) return "une estimation d’autonomie favorable, à confirmer par une mesure";
