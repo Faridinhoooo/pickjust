@@ -48,7 +48,7 @@ exports[`Instantané du classement — cas A à G > A-fictif 1`] = `
 exports[`Instantané du classement — cas A à G > A-reel 1`] = `
 {
   "classement": [
-    "REDMI Note 17 Pro 5G · 359 € · 0.785",
+    "REDMI Note 17 Pro 5G · 359 € · 0.655",
     "REDMI Note 17 · 248 € · 0.563",
     "REDMI 15 5G · 229 € · 0.547",
     "REDMI 17 · 209.99 € · 0.532",
@@ -66,13 +66,35 @@ exports[`Instantané du classement — cas A à G > A-reel 1`] = `
   "pistes": [],
   "podium": [
     {
-      "accroche": "Batterie de 4 900 mAh, jusqu'à 50 h annoncées sur l'étiquette européenne.",
-      "compromis": null,
+      "accroche": "Batterie de 8 340 mAh, jusqu'à 72 h annoncées sur l'étiquette européenne.",
+      "compromis": "point faible hors de tes critères : vidéo limitée (1080p).",
       "derriere": null,
-      "nom": "Galaxy S26 FE",
-      "prix": 799,
+      "nom": "REDMI Note 17 Pro 5G",
+      "prix": 359,
       "sousCarte": [],
-      "versus": null,
+      "versus": "Devant le REDMI Note 17 grâce à une puce environ 100 % plus puissante et à une stabilisation optique, un ultra grand-angle. Il coûte 111 € de plus, livraison comprise.",
+    },
+    {
+      "accroche": "Batterie annoncée de 7 700 mAh pour un écran de 6,99″.",
+      "compromis": "point faible sur tes critères : équipement photo basique (sans téléobjectif ni stabilisation optique).",
+      "derriere": "Le REDMI Note 17 Pro 5G passe devant grâce à une puce environ 100 % plus puissante et à une stabilisation optique, un ultra grand-angle.",
+      "nom": "REDMI Note 17",
+      "prix": 248,
+      "sousCarte": [
+        "En retrait sur fluidite, photo",
+      ],
+      "versus": "Il coûte 111 € de moins que le REDMI Note 17 Pro 5G, livraison comprise.",
+    },
+    {
+      "accroche": "Batterie annoncée de 7 000 mAh pour un écran de 6,9″.",
+      "compromis": "point faible sur tes critères : équipement photo basique (sans téléobjectif ni stabilisation optique).",
+      "derriere": "Le REDMI Note 17 Pro 5G passe devant grâce à une autonomie mesurée de 72 h (celle du REDMI 15 5G est estimée d'après sa batterie) et à une stabilisation optique, un ultra grand-angle.",
+      "nom": "REDMI 15 5G",
+      "prix": 229,
+      "sousCarte": [
+        "En retrait sur autonomie, photo",
+      ],
+      "versus": "Il coûte 130 € de moins que le REDMI Note 17 Pro 5G, livraison comprise.",
     },
   ],
 }
@@ -359,18 +381,7 @@ exports[`Instantané du classement — cas A à G > C-compact 1`] = `
       "nom": "Galaxy S26",
       "prix": 1119,
       "sousCarte": [],
-      "versus": "Moins bon que le Galaxy S26 FE sur la durée de suivi (le Galaxy S26 FE a 7 mois de correctifs de sécurité en plus, 81 contre 74), il passe devant grâce au format compact que tu as demandé (6,3″) et à une puce environ 8 % plus puissante, qui pèsent davantage dans tes réponses. Il coûte 320 € de plus, livraison comprise.",
-    },
-    {
-      "accroche": "Correctifs de sécurité annoncés jusqu'au 30 septembre 2033 (encore 6 ans et 9 mois).",
-      "compromis": null,
-      "derriere": "Le Galaxy S26 passe devant grâce au format compact que tu as demandé (6,3″) et à une puce environ 8 % plus puissante.",
-      "nom": "Galaxy S26 FE",
-      "prix": 799,
-      "sousCarte": [
-        "Format différent de ta préférence",
-      ],
-      "versus": "Il coûte 320 € de moins que le Galaxy S26, livraison comprise, et il a 7 mois de correctifs de sécurité en plus (81 contre 74).",
+      "versus": null,
     },
   ],
 }
@@ -393,22 +404,13 @@ exports[`Instantané du classement — cas A à G > C-libre 1`] = `
   "pistes": [],
   "podium": [
     {
-      "accroche": "Correctifs de sécurité annoncés jusqu'au 30 septembre 2033 (encore 6 ans et 9 mois).",
-      "compromis": null,
-      "derriere": null,
-      "nom": "Galaxy S26 FE",
-      "prix": 799,
-      "sousCarte": [],
-      "versus": "Devant le Galaxy S26 grâce à 7 mois de correctifs de sécurité en plus (81 contre 74). En retrait sur la fluidité. Il coûte 320 € de moins, livraison comprise.",
-    },
-    {
       "accroche": "Correctifs de sécurité annoncés jusqu'au 28 février 2033 (encore 6 ans et 2 mois).",
       "compromis": null,
-      "derriere": "Le Galaxy S26 FE passe devant grâce à 7 mois de correctifs de sécurité en plus (81 contre 74).",
+      "derriere": null,
       "nom": "Galaxy S26",
       "prix": 1119,
       "sousCarte": [],
-      "versus": "Pour 320 € de plus, livraison comprise, il a une puce environ 8 % plus puissante.",
+      "versus": null,
     },
   ],
 }
@@ -417,7 +419,7 @@ exports[`Instantané du classement — cas A à G > C-libre 1`] = `
 exports[`Instantané du classement — cas A à G > D-jeu 1`] = `
 {
   "classement": [
-    "REDMI Note 17 Pro 5G · 359 € · 0.887",
+    "REDMI Note 17 Pro 5G · 359 € · 0.866",
     "Galaxy A27 5G · 329 € · 0.842",
     "REDMI 15 5G · 229 € · 0.818",
     "Moto G77 · 274 € · 0.777",
@@ -457,7 +459,7 @@ exports[`Instantané du classement — cas A à G > D-jeu 1`] = `
     {
       "accroche": "Puce Snapdragon 6s Gen 3 et écran 144 Hz.",
       "compromis": "points faibles hors de tes critères : équipement photo basique (sans téléobjectif ni stabilisation optique) ; vidéo limitée (1080p).",
-      "derriere": "Le REDMI Note 17 Pro 5G passe devant grâce à une autonomie mesurée de 72 h (celle du REDMI 15 5G est estimée d'après sa batterie) et à une puce environ 60 % plus puissante en graphisme.",
+      "derriere": "Le REDMI Note 17 Pro 5G passe devant grâce à une puce environ 60 % plus puissante en graphisme et à une autonomie mesurée de 72 h (celle du REDMI 15 5G est estimée d'après sa batterie).",
       "nom": "REDMI 15 5G",
       "prix": 229,
       "sousCarte": [
@@ -475,7 +477,7 @@ exports[`Instantané du classement — cas A à G > D-video 1`] = `
     "Galaxy A57 5G · 509 € · 0.527",
     "Galaxy A37 5G · 539 € · 0.52",
     "Galaxy A27 5G · 329 € · 0.459",
-    "REDMI Note 17 Pro 5G · 359 € · 0.514",
+    "REDMI Note 17 Pro 5G · 359 € · 0.487",
     "Moto G77 · 274 € · 0.37",
   ],
   "entonnoir": {
@@ -781,7 +783,7 @@ exports[`Instantané du classement — cas A à G > F-divergent 1`] = `
   "pistes": [],
   "podium": [
     {
-      "accroche": "Devant le Fictif photo teste faible grâce à de meilleurs résultats dans les tests photo et à de meilleurs résultats dans les tests vidéo.",
+      "accroche": "Devant le Fictif photo teste faible grâce à des avis photo publiés plus favorables (pas une mesure comparable) et à des avis vidéo publiés plus favorables (pas une mesure comparable).",
       "compromis": null,
       "derriere": null,
       "nom": "Fictif photo teste bon",
@@ -792,7 +794,7 @@ exports[`Instantané du classement — cas A à G > F-divergent 1`] = `
     {
       "accroche": "Même équipement photo que le N°1.",
       "compromis": "moins bien placé que d'autres pour la vidéo.",
-      "derriere": "Le Fictif photo teste bon passe devant grâce à de meilleurs résultats dans les tests photo et à de meilleurs résultats dans les tests vidéo.",
+      "derriere": "Le Fictif photo teste bon passe devant grâce à des avis photo publiés plus favorables (pas une mesure comparable) et à des avis vidéo publiés plus favorables (pas une mesure comparable).",
       "nom": "Fictif photo teste faible",
       "prix": 500,
       "sousCarte": [
@@ -818,7 +820,7 @@ exports[`Instantané du classement — cas A à G > F-manquant 1`] = `
   "pistes": [],
   "podium": [
     {
-      "accroche": "Devant le Fictif photo sans test grâce à de meilleurs résultats dans les tests photo.",
+      "accroche": "Devant le Fictif photo sans test grâce à un avantage sur la photo.",
       "compromis": null,
       "derriere": null,
       "nom": "Fictif photo teste bon",
@@ -829,7 +831,7 @@ exports[`Instantané du classement — cas A à G > F-manquant 1`] = `
     {
       "accroche": "Sa fiche mentionne aussi une stabilisation optique.",
       "compromis": null,
-      "derriere": "Le Fictif photo teste bon passe devant grâce à de meilleurs résultats dans les tests photo.",
+      "derriere": "Le Fictif photo teste bon passe devant grâce à un avantage sur la photo.",
       "nom": "Fictif photo sans test",
       "prix": 500,
       "sousCarte": [
@@ -840,7 +842,7 @@ exports[`Instantané du classement — cas A à G > F-manquant 1`] = `
     {
       "accroche": "Sa fiche ne précise pas sa stabilisation optique : équipement comparable au N°1 sur le reste.",
       "compromis": null,
-      "derriere": "Le Fictif photo teste bon passe devant grâce à de meilleurs résultats dans les tests photo.",
+      "derriere": "Le Fictif photo teste bon passe devant grâce à un avantage sur la photo.",
       "nom": "Fictif photo sans ois publiee",
       "prix": 500,
       "sousCarte": [

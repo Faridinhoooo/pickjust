@@ -21,6 +21,13 @@ describe("Modèles proposés sans prix", () => {
     expect(out.map((m) => m.id)).toEqual(["d-1"]);
   });
 
+  it("ne répète pas un choix daté ni une alternative déjà affichée, garde les pistes distinctes", () => {
+    const models = [lead("a-1"), lead("b-1"), lead("c-1")];
+    const out = catalogLeads(models, ask(), 2, new Date("2026-12-25"), new Set(["a-1", "b-1"]));
+    expect(out.map(m => m.id)).toEqual(["c-1"]);
+    expect(models.map(m => m.id)).toEqual(["a-1", "b-1", "c-1"]);
+  });
+
   it("respecte système, marques, 5G et stockage (une donnée inconnue ne valide rien)", () => {
     const models = [
       lead("apple-se", { os: "ios" }), lead("redmi-a5", { net5g: "non" }), lead("redmi-17", { net5g: "oui", storages: [64] }),

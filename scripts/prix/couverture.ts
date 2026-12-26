@@ -89,7 +89,7 @@ for (const s of summaries) {
   const best = priced.length ? Math.min(...priced.map((v) => v.amount!)) : null;
   const age = priced.length ? Math.min(...priced.map((v) => (today.getTime() - Date.parse(v.observedAt!)) / 864e5)) : null;
   const sp = q.specsFor(s.id);
-  const gamme = rangeEvidence({ specs: q.specMap(sp), measured: q.specMap(sp, "mesure"), support: q.displaySupportFor(s.id, pub) }, today).level;
+  const gamme = rangeEvidence({ id: s.id, release_date: s.release_date, specs: q.specMap(sp), measured: q.specMap(sp, "mesure"), support: q.displaySupportFor(s.id, pub) }, today).level;
   rowsOut.push({
     id: s.id, name: s.name, brand: s.brand_name, os: s.os ?? "?", release: s.release_date, gamme, status, best,
     ageDays: age === null ? null : Math.round(age * 10) / 10, sellers: Math.max(0, ...variants.filter((v) => v.status === status).map((v) => v.sellers)), variants, capacites: configs.map((c) => c.storage_gb),

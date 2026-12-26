@@ -66,7 +66,7 @@ describe("Inventaire compact des résultats", () => {
 
 describe("Cohérence de la gamme et de l’occasion", () => {
   const premium = (id: string, price: number, chip: number) => model({
-    id, specs: { chip_score: chip, screen_tech: "OLED", refresh_hz: 120, optical_zoom: 5, ois: true, rear_video: "4K 60 fps" },
+    id, launchTier: 3, specs: { chip_score: chip, screen_tech: "OLED", refresh_hz: 120, optical_zoom: 5, ois: true, rear_video: "4K 60 fps" },
     measured: { autonomy_h: 60 },
     configs: [{ id: id + "-256", storage_gb: 256, ram_gb: 12, offers: [offer({ id: id + "-offer", price })] }],
   });

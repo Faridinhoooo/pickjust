@@ -8,7 +8,7 @@
 
 import { SCORE_TIE, autonomyPressEstimate, dxomarkPhoto, dxomarkVideo, formatMatches, photoKnown, prioritizeOpticalZoom, quality, telephotoStatus, videoClass, type Answers, type Choice, type PhotoKey, type Priority } from "./engine";
 import { keepYearsVerdict, securityDeadline, untilPhrase, type Deadline } from "./support";
-import { aspectPhrase, reviewSign, type Aspect } from "./reviews";
+import { aspectPhrase, reviewSign, reviewDisplayVerdict, type Aspect } from "./reviews";
 import { summary, type DuelPhone } from "./duelSummary";
 import { evidence } from "./duelEvidence";
 import { era } from "./duelContext";
@@ -319,7 +319,7 @@ function extras(x: Choice, y: Choice, today: Date, known: string[]): string[] {
     else if ((px === null || py === null) && tx !== null && ty !== null && tx > ty) out.push(`une puce plus puissante${chip ? ` (${chip})` : ""}`);
   }
   const rank = { tres_bon: 2, correct: 1, faible: 0 } as Record<string, number>;
-  const ax = x.model.reviews?.autonomie?.verdict, ay = y.model.reviews?.autonomie?.verdict;
+  const ax = reviewDisplayVerdict(x.model.reviews?.autonomie), ay = reviewDisplayVerdict(y.model.reviews?.autonomie);
   if (ax && ay && rank[ax] !== undefined && rank[ay] !== undefined && rank[ax] > rank[ay] && !known.some((t) => /autonomie|tient/.test(t)))
     out.push("une meilleure autonomie selon les tests");
   const dx = sec(x, today), dy = sec(y, today);
@@ -398,12 +398,8 @@ export function factorFact(k: FactorKey, x: Choice, y: Choice, answers: Answers,
   switch (k) {
     case "autonomie": {
       const hx = hours(x), hy = hours(y);
-      const pressGap = reviewSign(x.model.reviews?.autonomie?.verdict) - reviewSign(y.model.reviews?.autonomie?.verdict);
-      if (hx !== null && hy !== null && hx <= hy && pressGap > 0) {
-        const label = hx === hy ? `même durée mesurée de ${fr1(hx)} h` : `${fr1(hx)} h contre ${fr1(hy)} h sur l’étiquette UE`;
-        return `une note d’autonomie favorisée par les avis des tests (${label})`;
-      }
-      if (hx !== null && hy !== null) return `une autonomie mesurée de ${fr1(hx)} h contre ${fr1(hy)} h (étiquette énergie UE)`;
+      // Une appréciation publiée n’est pas une durée comparable et ne renverse pas deux mesures UE.
+      if (hx !== null && hy !== null) return hx > hy ? `une autonomie mesurée de ${fr1(hx)} h contre ${fr1(hy)} h (étiquette énergie UE)` : null;
       const pressX = autonomyPressEstimate(x.model), pressY = autonomyPressEstimate(y.model);
       if (pressX !== null || pressY !== null) {
         if (hx !== null) return `une autonomie mesurée de ${fr1(hx)} h (celle du ${y.model.name} est appréciée d’après les tests, sans durée comparable)`;
@@ -422,7 +418,7 @@ export function factorFact(k: FactorKey, x: Choice, y: Choice, answers: Answers,
       if (px !== null && py !== null && py > 0 && px > py) return `une puce environ ${Math.round((px / py - 1) * 100)} % plus puissante${k === "jeux" ? " en graphisme" : ""}`;
       if (px !== null && py === null) return "une puissance mesurée (celle de l'autre n'est pas publiée)";
       const hx = num(sx.refresh_hz), hy = num(sy.refresh_hz);
-      if (hx !== null && hy !== null && hx > hy) return `un écran plus fluide (${hx} Hz contre ${hy})`;
+      if (hx !== null && hy !== null && hx > hy) return `une fréquence d’écran maximale annoncée plus élevée (${hx} Hz contre ${hy}), selon le mode`;
       const rx = x.config.ram_gb ?? num(sx.ram_gb), ry = y.config.ram_gb ?? num(sy.ram_gb);
       if (rx !== null && ry !== null && rx > ry) return `plus de mémoire vive (${rx} Go contre ${ry})`;
       return null;
@@ -438,8 +434,8 @@ export function factorFact(k: FactorKey, x: Choice, y: Choice, answers: Answers,
       const { fa, fb } = comparablePhoto(x, y);
       const extra = minus(fa, fb);
       if (extra.length) return extra.map((f) => f.label).join(", ");
-      const rx = x.model.reviews?.photo?.verdict, ry = y.model.reviews?.photo?.verdict;
-      if (rx && rx !== ry) return "de meilleurs résultats dans les tests photo";
+      const rx = reviewDisplayVerdict(x.model.reviews?.photo), ry = reviewDisplayVerdict(y.model.reviews?.photo);
+      if (!px && !py && rx && ry && rx !== "partage" && ry !== "partage" && reviewSign(rx) > reviewSign(ry)) return "des avis photo publiés plus favorables (pas une mesure comparable)";
       if (num(sx.chip_tier) !== null && num(sy.chip_tier) !== null && num(sx.chip_tier)! > num(sy.chip_tier)!)
         return "une puce plus puissante pour traiter les photos, à équipement photo identique";
       return null;
@@ -452,15 +448,15 @@ export function factorFact(k: FactorKey, x: Choice, y: Choice, answers: Answers,
       const order = ["1080p", "1080p60", "4k30", "4k60"];
       if (cx && cy && order.indexOf(cx) > order.indexOf(cy)) return `la ${videoClassLabel(sx)!.replace(/^vidéo /, "vidéo ")} (contre ${videoClassLabel(sy)!.replace(/^vidéo /, "")})`;
       if (sx.ois === true && sy.ois !== true) return "une stabilisation optique";
-      const rx = x.model.reviews?.video?.verdict, ry = y.model.reviews?.video?.verdict;
-      if (rx && rx !== ry) return "de meilleurs résultats dans les tests vidéo";
+      const rx = reviewDisplayVerdict(x.model.reviews?.video), ry = reviewDisplayVerdict(y.model.reviews?.video);
+      if (!dx && !dy && rx && ry && rx !== "partage" && ry !== "partage" && reviewSign(rx) > reviewSign(ry)) return "des avis vidéo publiés plus favorables (pas une mesure comparable)";
       if (num(sx.chip_tier) !== null && num(sy.chip_tier) !== null && num(sx.chip_tier)! > num(sy.chip_tier)!)
         return "une puce plus puissante pour traiter la vidéo, à équipement vidéo identique";
       return null;
     }
     case "ecran": {
       const t = typeof sx.screen_tech === "string" ? sx.screen_tech : null, h = num(sx.refresh_hz);
-      return t || h ? `un meilleur écran (${[t, h ? `${h} Hz` : null].filter(Boolean).join(", ")})` : null;
+      return t || h ? `un profil écran favorable dans la grille des caractéristiques annoncées (${[t, h ? `${h} Hz maximum` : null].filter(Boolean).join(", ")}, sans mesure de lisibilité)` : null;
     }
     case "resistance": return typeof sx.ip === "string" ? `une meilleure protection (${sx.ip}${typeof sy.ip === "string" ? ` contre ${sy.ip}` : ""})` : null;
     case "une_main": {
@@ -588,7 +584,7 @@ function otherDifferences(x: Choice, y: Choice, counted: FactorKey[], today: Dat
 /** « Avis des tests (3) : photo très bonne, autonomie très bonne. » — la priorité du visiteur en premier. */
 export function pressLine(p0: Priority, c: Choice): string | null {
   const r = c.model.reviews ?? {};
-  const first: Aspect[] = p0 === "photo" ? ["photo", "video"] : p0 === "autonomie" ? ["autonomie"] : [];
+  const first: Aspect[] = p0 === "photo" ? ["photo", "video"] : p0 === "video" ? ["video", "photo"] : p0 === "autonomie" ? ["autonomie"] : [];
   const order = [...first, ...(["photo", "video", "autonomie"] as Aspect[]).filter((a) => !first.includes(a))];
   const known = order.filter((a) => r[a]);
   const missing = first.find((a) => !r[a]);
@@ -597,7 +593,7 @@ export function pressLine(p0: Priority, c: Choice): string | null {
   if (!known.length) return null;
   const n = new Set(known.flatMap((a) => r[a]!.sources.map((s) => s.source))).size;
   const old = era(c.model.id, c.model.release_date ?? null);
-  return `Avis des tests (${n}) : ${known.map((a) => aspectPhrase(a, r[a]!.verdict)).join(", ")}${old ? ` (tests de sa sortie, en ${old.year})` : ""}.`;
+  return `Avis des tests (${n}) : ${known.map((a) => aspectPhrase(a, reviewDisplayVerdict(r[a])!)).join(", ")}${old ? ` (tests de sa sortie, en ${old.year})` : ""}.`;
 }
 
 

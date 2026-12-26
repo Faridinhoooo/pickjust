@@ -187,7 +187,7 @@ describe("Choix du dernier relevé fiable", () => {
 });
 
 describe("§0.3 haut de gamme sans modèle confirmé", () => {
-  const premium = (id: string, price: number) => fictif({ id, price, specs: HAUT, autonomy_h: 56 });
+  const premium = (id: string, price: number) => fictif({ id, price, specs: HAUT, autonomy_h: 56, launchTier: 3 });
   it("préférence automatique à partir de 1 000 € exactement, neutralisée par une priorité prix", () => {
     expect(rangeMode({ ...base, budget: 999 })).toBe("meilleur");
     expect(rangeMode({ ...base, budget: 1000 })).toBe("haut-auto");

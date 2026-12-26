@@ -8,6 +8,7 @@
 
 import { dxomarkPhoto, dxomarkVideo, quality, telephotoStatus, videoClass, type Answers, type Choice, type Priority } from "./engine";
 import { sizeClass } from "./size";
+import { reviewDisplayVerdict } from "./reviews";
 import { documentedTelephotoStatus, noTelephotoExplanation } from "./photo-language";
 import { securityDeadline } from "./support";
 import { PHOTO_BEST_MEASURED, PRIORITY_FLOOR, VIDEO_BEST_MEASURED } from "./weights";
@@ -102,12 +103,12 @@ function pros(c: Choice, answers: Answers, today: Date): Point[] {
   // Quartile supérieur du catalogue : 68 h environ sur l'étiquette énergie UE.
   if (h !== null && h >= 68) out.push({ key: "autonomie", text: `Grosse autonomie : ${dec(h)} h sur l'étiquette énergie européenne, parmi les meilleures du catalogue.` });
   else if (h !== null && h >= 62) out.push({ key: "autonomie", text: `Bonne autonomie : ${dec(h)} h sur l'étiquette énergie européenne.` });
-  else if (r.autonomie?.verdict === "tres_bon") out.push({ key: "autonomie", text: "Autonomie saluée par les tests." });
+  else if (reviewDisplayVerdict(r.autonomie) === "tres_bon") out.push({ key: "autonomie", text: "Autonomie saluée par les tests." });
   else if (h === null && !r.autonomie && capacity !== null && capacity >= 6000)
     out.push({ key: "autonomie", text: `Batterie de grande capacité (${capacity.toLocaleString("fr-FR")} mAh). C’est un atout pour les longues journées, selon ton usage et la consommation de l’écran.` });
 
   const zoom = num(s.optical_zoom);
-  const photoGood = !answers.preferZoom && r.photo?.verdict === "tres_bon";
+  const photoGood = !answers.preferZoom && reviewDisplayVerdict(r.photo) === "tres_bon";
   const dp = dxomarkPhoto(c.model);
   const zoomTail = zoom !== null && zoom >= 3 && telephotoStatus(s) === "oui" ? `, avec un téléobjectif ${dec(zoom)}× pour photographier de loin` : "";
   const dpTwin = dp?.twin ? " (mesure du modèle jumeau, même caméra)" : "";
@@ -126,7 +127,7 @@ function pros(c: Choice, answers: Answers, today: Date): Point[] {
   if (dxo && dxo.score >= VIDEO_BEST_MEASURED) out.push({ key: "video", text: `La meilleure vidéo mesurée par DXOMARK : ${dxo.score} points${twinOf}${proTail}.` });
   else if (dxo && dxo.score >= 165) out.push({ key: "video", text: `Une référence en vidéo : ${dxo.score} points chez DXOMARK${twinOf}, parmi les meilleures mesures${proTail}.` });
   else if (dxo && dxo.score >= 150) out.push({ key: "video", text: `Bon résultat vidéo : ${dxo.score} points chez DXOMARK${twinOf}${proTail}.` });
-  else if (!dxo && videoClass(s) === "4k60" && s.ois === true) out.push({ key: "video", text: r.video?.verdict === "tres_bon" ? "Vidéo appréciée dans les tests : 4K à 60 i/s, stabilisée." : "Filme en 4K à 60 i/s avec stabilisation optique." });
+  else if (!dxo && videoClass(s) === "4k60" && s.ois === true) out.push({ key: "video", text: reviewDisplayVerdict(r.video) === "tres_bon" ? "Vidéo appréciée dans les tests : 4K à 60 i/s, stabilisée." : "Filme en 4K à 60 i/s avec stabilisation optique." });
 
   const score = num(s.chip_score);
   const chip = typeof s.chip === "string" ? s.chip : null;
@@ -137,7 +138,7 @@ function pros(c: Choice, answers: Answers, today: Date): Point[] {
   else if (score !== null && score >= 70) out.push({ key: "fluidite", text: `Puce rapide${chip ? ` (${chip})` : ""} : fluide au quotidien, sans attente.` });
 
   const nits = num(s.peak_nits), hz = num(s.refresh_hz);
-  if (nits !== null && nits >= 3000 && hz !== null && hz >= 120) out.push({ key: "ecran", text: `Écran très lumineux (${nits.toLocaleString("fr-FR")} nits) et fluide en ${hz} Hz : lisible même en plein soleil.` });
+  if (nits !== null && nits >= 3000 && hz !== null && hz >= 120) out.push({ key: "ecran", text: `Écran jusqu’à ${hz} Hz et pic de ${nits.toLocaleString("fr-FR")} nits annoncés. Le pic ne garantit pas la lisibilité en plein soleil.` });
 
   const d = securityDeadline(c.model.support, today);
   if ((d.state === "en_cours" || d.state === "dernier_jour") && d.monthsLeft !== null && d.monthsLeft >= 48 && d.dateLabel)
@@ -149,7 +150,7 @@ function pros(c: Choice, answers: Answers, today: Date): Point[] {
   // Petits budgets : ce qui compte vraiment à ce prix, dit sans promettre une autonomie qu'aucune mesure ne confirme.
   const mah = num(s.battery_mah);
   if (h === null && mah !== null && mah >= 6000) out.push({ key: "autonomie", text: `Grosse batterie de ${mah.toLocaleString("fr-FR")} mAh annoncée.` });
-  if (hz !== null && hz >= 120 && !(nits !== null && nits >= 3000)) out.push({ key: "ecran", text: `Écran fluide en ${hz} Hz : le défilement reste agréable.` });
+  if (hz !== null && hz >= 120 && !(nits !== null && nits >= 3000)) out.push({ key: "ecran", text: `Écran jusqu’à ${hz} Hz annoncé ; la fréquence réelle dépend du mode et de l’usage.` });
 
   const ip = typeof s.ip === "string" ? s.ip : null;
   if (ip && /IP6[89]/.test(ip)) out.push({ key: "resistance", text: `Étanche (${ip}) : protégé de la poussière et d'une immersion.` });
@@ -191,15 +192,15 @@ function cons(c: Choice, choices: Choice[], answers: Answers, today: Date): Poin
 
   const h = num(c.model.measured.autonomy_h);
   if (!asked("autonomie") && h !== null && h <= 50) out.push({ key: "autonomie", text: `Autonomie juste selon l’étiquette énergie européenne (${dec(h)} h sur son protocole) ; la durée réelle dépend de ton usage.` });
-  else if (r.autonomie?.verdict === "faible") out.push({ key: "autonomie", text: "Autonomie jugée décevante par les tests." });
+  else if (reviewDisplayVerdict(r.autonomie) === "faible") out.push({ key: "autonomie", text: "Autonomie jugée décevante par les tests." });
 
   const dxo = dxomarkVideo(c.model);
   if (dxo && dxo.score < 120 && (asked("video") || amount(c) >= 500)) out.push({ key: "video", text: `Vidéo en retrait dans les mesures DXOMARK (${dxo.score} points, le meilleur en a ${VIDEO_BEST_MEASURED}) : correcte pour des souvenirs, pas pour filmer souvent.` });
 
   const zoom = num(s.optical_zoom);
-  if (!answers.preferZoom && zoom !== null && zoom < 2 && documentedTelephotoStatus(s) === "non" && (amount(c) >= 500 || r.photo?.verdict === "tres_bon")) out.push({ key: "photo", text: "Pas de téléobjectif dédié : le zoom numérique agrandit l’image, avec une perte de qualité possible." });
+  if (!answers.preferZoom && zoom !== null && zoom < 2 && documentedTelephotoStatus(s) === "non" && (amount(c) >= 500 || reviewDisplayVerdict(r.photo) === "tres_bon")) out.push({ key: "photo", text: "Pas de téléobjectif dédié : le zoom numérique agrandit l’image, avec une perte de qualité possible." });
   if (s.ois === false) out.push({ key: "photo", text: "Pas de stabilisation optique : vidéos plus tremblantes et photos de nuit moins nettes." });
-  if (r.photo?.verdict === "faible") out.push({ key: "photo", text: "Photo jugée décevante par les tests." });
+  if (reviewDisplayVerdict(r.photo) === "faible") out.push({ key: "photo", text: "Photo jugée décevante par les tests." });
   const dp = dxomarkPhoto(c.model);
   if (!answers.preferZoom && dp && dp.score < 120 && (asked("photo") || amount(c) >= 500)) out.push({ key: "photo", text: `Photo en retrait dans les mesures DXOMARK (${dp.score} points, le meilleur en a ${PHOTO_BEST_MEASURED}) : bien de jour, plus juste de nuit.` });
 
@@ -285,7 +286,7 @@ export function reviewChoices(choices: Choice[], answers: Answers, today: Date):
         : rank(k, answers, 2),
       notes,
       photoContext: notes.some(n => n.key === "photo" && n.value !== null && n.value <= 5)
-        && c.model.reviews?.photo?.verdict === "tres_bon"
+        && reviewDisplayVerdict(c.model.reviews?.photo) === "tres_bon"
         ? photoExplanation(c, answers) : undefined,
     };
   });

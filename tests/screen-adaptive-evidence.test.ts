@@ -1,0 +1,10 @@
+import {expect, it} from 'vitest';
+import {screenAdaptiveStatus, rawMetric, type Answers, type TechnicalEntry} from '../src/lib/engine';
+const a:Answers={budget:1000,conditions:['neuf'],priorities:['ecran'],os:'any'};
+const now=new Date('2026-12-25T23:39:00Z');
+const q=(specs:Record<string,unknown>)=>rawMetric('ecran',{model:{specs,measured:{},support:null,form_factor:'classique'},config:{ram_gb:12},total:500} as TechnicalEntry,a,now);
+it('LTPO structuré vrai rétablit le même indice d’équipement même si le libellé ne le contient pas',()=>{expect(screenAdaptiveStatus({screen_tech:'OLED',ltpo:true})).toBe('oui');expect(q({screen_tech:'OLED',ltpo:true,refresh_hz:120})).toBe(q({screen_tech:'OLED LTPO',refresh_hz:120}));});
+it('LTPO explicitement faux n’est pas assimilé à un OLED adaptatif',()=>{expect(screenAdaptiveStatus({screen_tech:'OLED',ltpo:false})).toBe('non');expect(q({screen_tech:'OLED',ltpo:false,refresh_hz:120})).toBe(.9);});
+it('Booléen absent : libellé explicite peut informer, OLED seul reste inconnu',()=>{expect(screenAdaptiveStatus({screen_tech:'OLED'})).toBe('inconnu');expect(screenAdaptiveStatus({screen_tech:'OLED ProMotion'})).toBe('oui');expect(screenAdaptiveStatus({screen_tech:'OLED LTPO',ltpo:null})).toBe('oui');});
+it('Contradiction texte/structuré ne crée pas de bonus d’adaptation',()=>{expect(screenAdaptiveStatus({screen_tech:'OLED LTPO',ltpo:false})).toBe('conflit');expect(q({screen_tech:'OLED LTPO',ltpo:false,refresh_hz:120})).toBe(.9);expect(screenAdaptiveStatus({screen_tech:'LCD',ltpo:true})).toBe('conflit');});
+it('Cadence gaming maximale ne constitue pas un écran supérieur par elle seule',()=>{expect(q({screen_tech:'OLED',ltpo:true,refresh_hz:165})).toBe(q({screen_tech:'OLED',ltpo:true,refresh_hz:120}));});

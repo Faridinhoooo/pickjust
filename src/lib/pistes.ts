@@ -23,10 +23,10 @@ export function segmentsForBudget(budget: number): Segment[] {
  * du visiteur (système, marques, 5G, eSIM, étanchéité…). Les plus récents d'abord, une marque différente à chaque
  * fois tant que c'est possible.
  */
-export function catalogLeads<T extends LeadInput>(models: T[], answers: Answers, limit = 6, today = new Date()): T[] {
+export function catalogLeads<T extends LeadInput>(models: T[], answers: Answers, limit = 6, today = new Date(), alreadyShown: ReadonlySet<string> = new Set()): T[] {
   const segments = segmentsForBudget(answers.budget);
   const eligible = models
-    .filter((m) => m.minNew === null && m.minRefurb === null && m.priceNote === null)
+    .filter((m) => !alreadyShown.has(m.id) && m.minNew === null && m.minRefurb === null && m.priceNote === null)
     .filter((m) => meetsModelRequirements(m, answers))
     // Stockage exigé : seule une capacité publiée le satisfait (une capacité inconnue ne valide rien).
     .filter((m) => !answers.minStorage || m.storages.some((g) => g >= answers.minStorage!))

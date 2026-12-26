@@ -20,7 +20,7 @@ import type { SupportRow } from "./support";
 import type { BrandAliasInfo } from "./text";
 import { estimateMarket, type MarketEstimate } from "./market";
 import { readOngoingPatches, type OngoingPatch } from "./ongoing-patches";
-import { summarize, type Level, type PressReviews } from "./reviews";
+import { ASPECTS, referenceReviewSource, summarize, type Aspect, type EditorialReference, type Level, type PressReviews, type ReviewSource } from "./reviews";
 
 export interface BrandRow {
   id: string;
@@ -149,10 +149,23 @@ export function auditFor(id: string): AuditRow | undefined {
 }
 
 /** Avis des tests publiés pour un modèle, résumés par aspect (verdict, nombre de tests, liens). */
-export function pressReviewsFor(id: string): PressReviews {
+function reviewSourcesFor(id: string): ReviewSource[] {
   let list: { source: string; url: string; photo: Level | null; video: Level | null; autonomie: Level | null }[] = [];
-  try { list = rows("SELECT source, url, photo, video, autonomie FROM press_reviews WHERE model_id=? ORDER BY source", id); } catch { return {}; }
-  return summarize(list.map((r) => ({ source: r.source, url: r.url, photo: r.photo ?? undefined, video: r.video ?? undefined, autonomie: r.autonomie ?? undefined })));
+  try { list = rows("SELECT source, url, photo, video, autonomie FROM press_reviews WHERE model_id=? ORDER BY source", id); } catch { return []; }
+  return list.map((r) => ({ source: r.source, url: r.url, photo: r.photo ?? undefined, video: r.video ?? undefined, autonomie: r.autonomie ?? undefined }));
+}
+export function pressReviewsFor(id: string): PressReviews {
+  return summarize(reviewSourcesFor(id));
+}
+/** Un repère attribué même avec un seul essai, jamais introduit comme consensus dans le moteur. */
+export function pressReferencesFor(id: string): Partial<Record<Aspect, EditorialReference>> {
+  const sources = reviewSourcesFor(id);
+  const out: Partial<Record<Aspect, EditorialReference>> = {};
+  for (const aspect of ASPECTS) {
+    const ref = referenceReviewSource(sources, aspect);
+    if (ref) out[aspect] = ref;
+  }
+  return out;
 }
 
 export function supportFor(id: string): SupportRow | null {

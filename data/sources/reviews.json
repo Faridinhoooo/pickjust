@@ -592,8 +592,8 @@
         "source": "Les Numériques",
         "url": "https://www.lesnumeriques.com/telephone-portable/samsung-galaxy-s26-ultra-p76912/test.html",
         "photo": "correct",
-        "autonomie": "correct",
-        "checked": "2026-12-13"
+        "autonomie": "tres_bon",
+        "checked": "2026-12-26"
       },
       {
         "source": "DXOMARK",
@@ -957,8 +957,8 @@
         "source": "Les Numériques",
         "url": "https://www.lesnumeriques.com/telephone-portable/apple-iphone-18-pro-p78845/test.html",
         "photo": "tres_bon",
-        "autonomie": "correct",
-        "checked": "2026-12-13"
+        "autonomie": "tres_bon",
+        "checked": "2026-12-26"
       },
       {
         "source": "DXOMARK",
@@ -1004,8 +1004,8 @@
         "source": "Les Numériques",
         "url": "https://www.lesnumeriques.com/telephone-portable/apple-iphone-18-pro-max-p78846/test.html",
         "photo": "tres_bon",
-        "autonomie": "correct",
-        "checked": "2026-12-13"
+        "autonomie": "tres_bon",
+        "checked": "2026-12-26"
       },
       {
         "source": "Frandroid",
@@ -1176,8 +1176,8 @@
         "source": "Les Numériques",
         "url": "https://www.lesnumeriques.com/telephone-portable/apple-iphone-16-pro-max-p75569/test.html",
         "photo": "tres_bon",
-        "autonomie": "correct",
-        "checked": "2026-12-13"
+        "autonomie": "tres_bon",
+        "checked": "2026-12-26"
       },
       {
         "source": "DXOMARK",
@@ -1651,8 +1651,8 @@
         "url": "https://www.lesnumeriques.com/telephone-portable/apple-iphone-17-pro-p77042/test.html",
         "photo": "tres_bon",
         "video": "tres_bon",
-        "autonomie": "correct",
-        "checked": "2026-12-13"
+        "autonomie": "tres_bon",
+        "checked": "2026-12-26"
       },
       {
         "source": "DXOMARK",
@@ -2250,8 +2250,8 @@
       {
         "source": "PhoneArena",
         "url": "https://www.phonearena.com/reviews/google-pixel-6a-review_id5477",
-        "video": "faible",
-        "checked": "2026-12-13"
+        "video": "correct",
+        "checked": "2026-12-26"
       }
     ],
     "samsung-galaxy-z-flip4": [
@@ -3055,9 +3055,9 @@
       {
         "source": "Les Numériques",
         "url": "https://www.lesnumeriques.com/telephone-portable/google-pixel-8-p71903/test.html",
-        "photo": "correct",
+        "photo": "tres_bon",
         "autonomie": "faible",
-        "checked": "2026-12-13"
+        "checked": "2026-12-26"
       },
       {
         "source": "DXOMARK",
@@ -3165,8 +3165,8 @@
         "source": "Frandroid",
         "url": "https://www.frandroid.com/marques/samsung/1918667_test-samsung-galaxy-s24-ultra",
         "photo": "tres_bon",
-        "autonomie": "correct",
-        "checked": "2026-12-13"
+        "autonomie": "tres_bon",
+        "checked": "2026-12-26"
       },
       {
         "source": "Clubic",
@@ -3981,8 +3981,8 @@
         "source": "Les Numériques",
         "url": "https://www.lesnumeriques.com/telephone-portable/oneplus-13-p75279/test.html",
         "photo": "correct",
-        "autonomie": "correct",
-        "checked": "2026-12-13"
+        "autonomie": "tres_bon",
+        "checked": "2026-12-26"
       },
       {
         "source": "Frandroid",
@@ -4598,9 +4598,9 @@
       {
         "source": "Les Numériques",
         "url": "https://www.lesnumeriques.com/telephone-portable/apple-iphone-17-pro-max-p77041/test.html",
-        "autonomie": "correct",
+        "autonomie": "tres_bon",
         "photo": "correct",
-        "checked": "2026-12-13"
+        "checked": "2026-12-26"
       },
       {
         "source": "Frandroid",
@@ -4637,8 +4637,8 @@
         "source": "Les Numériques",
         "url": "https://www.lesnumeriques.com/telephone-portable/oneplus-15-p77357/test.html",
         "photo": "correct",
-        "autonomie": "correct",
-        "checked": "2026-12-13"
+        "autonomie": "tres_bon",
+        "checked": "2026-12-26"
       },
       {
         "source": "Frandroid",
@@ -4779,8 +4779,8 @@
         "source": "Les Numériques",
         "url": "https://www.lesnumeriques.com/telephone-portable/oppo-find-x9-pro-p77304/test.html",
         "photo": "tres_bon",
-        "autonomie": "correct",
-        "checked": "2026-12-13"
+        "autonomie": "tres_bon",
+        "checked": "2026-12-26"
       },
       {
         "source": "DXOMARK",
@@ -5257,8 +5257,8 @@
         "source": "Les Numériques",
         "url": "https://www.lesnumeriques.com/telephone-portable/oppo-find-x10-pro-max-p79030/test.html",
         "photo": "tres_bon",
-        "autonomie": "correct",
-        "checked": "2026-12-13"
+        "autonomie": "tres_bon",
+        "checked": "2026-12-26"
       },
       {
         "source": "Frandroid",
@@ -7875,5 +7875,6 @@
     ]
   },
   "_method_2026_12_13": "Ajouts du 13 décembre 2026. Lecture automatisée des rubriques dédiées avec contrôle du modèle. Seuils internes correct / très bon pour Les Numériques 3 / 5 sur 5, Frandroid 6 / 9 sur 10, DXOMARK 100 / 145 sur les sous-scores Photo, Video et Autonomy. Les avis vidéo rédactionnels sont interprétés séparément. Protocoles et dates variables. Les avis antérieurs sont conservés.",
-  "_method_video_2026_12_13": "Seconde recherche par critère. Seuils internes correct / très bon sur 10 pour les rubriques PhoneArena photo et vidéo 6 / 7,5 et batterie 6 / 8, Labo Fnac photo 6 / 8,5 et autonomie 4 / 8. Notebookcheck sur 100, appareil photo 60 / 80 et batterie 85 / 93. La rubrique appareil photo est un indicateur global et ne valide jamais seule la vidéo. Appréciations rédactionnelles interprétées séparément. Les notes ne sont pas des mesures comparables entre médias."
+  "_method_video_2026_12_13": "Seconde recherche par critère. Seuils internes correct / très bon sur 10 pour les rubriques PhoneArena photo et vidéo 6 / 7,5 et batterie 6 / 8, Labo Fnac photo 6 / 8,5 et autonomie 4 / 8. Notebookcheck sur 100, appareil photo 60 / 80 et batterie 85 / 93. La rubrique appareil photo est un indicateur global et ne valide jamais seule la vidéo. Appréciations rédactionnelles interprétées séparément. Les notes ne sont pas des mesures comparables entre médias.",
+  "_method_correction_2026_12_26": "Relecture ciblée, modèle et critère exacts. Une sous-note Les Numériques de 4,5/5 peut être très favorable quand le texte du test confirme la qualité et les résultats relevés; elle n’est plus automatiquement réduite à correct. Les réserves spécifiques demeurent, aucune conversion en heures EPREL, aucun changement de verdict sans preuve et aucune note automatiquement réévaluée."
 }

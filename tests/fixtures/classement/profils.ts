@@ -27,7 +27,7 @@ const support = (end: string | null): SupportRow => ({
 
 export interface Fictif {
   id: string; price: number; specs: Record<string, unknown>; autonomy_h?: number; securityEnd?: string | null;
-  reviews?: CandidateModel["reviews"]; storage?: number; release?: string;
+  reviews?: CandidateModel["reviews"]; storage?: number; release?: string; launchTier?: CandidateModel["launchTier"];
 }
 
 export function fictif(f: Fictif): Model {
@@ -38,7 +38,7 @@ export function fictif(f: Fictif): Model {
   };
   return {
     id: f.id, name: f.id.replace(/^fictif-/, "Fictif ").replace(/-/g, " "), brand_id: "fictif", brand_name: "Fictif", os: "android",
-    form_factor: "classique", image: null, release_date: f.release ?? "2026-03-01",
+    form_factor: "classique", image: null, launchTier: f.launchTier, release_date: f.release ?? "2026-03-01",
     specs: { ip: "IP68", wireless: true, dual_sim: true, five_g: true, screen_tech: "AMOLED", ...f.specs },
     measured: f.autonomy_h ? { autonomy_h: f.autonomy_h } : {}, support: support(f.securityEnd === undefined ? "2032-03-01" : f.securityEnd),
     net5g: "oui", reviews: f.reviews ?? {},
@@ -53,9 +53,9 @@ const camEntree = "50 Mpx principal, 2 Mpx macro";
 /** A et B : un entrée de gamme à grosse batterie face à des haut de gamme équilibrés (750–999 €). */
 export const POOL_A: Model[] = [
   fictif({ id: "fictif-entree-batterie", price: 300, specs: { chip_score: 38, chip_tier: 2, chip_gaming: 30, refresh_hz: 120, ram_gb: 8, battery_mah: 7000, screen_in: 6.8, optical_zoom: 1, ois: false, cameras: camEntree, video: "4K à 30 i/s", weight_g: 215, width_mm: 77 }, autonomy_h: 60, securityEnd: "2030-03-01" }),
-  fictif({ id: "fictif-haut-equilibre-1", price: 999, specs: { chip_score: 96, chip_tier: 5, chip_gaming: 95, refresh_hz: 120, ram_gb: 12, battery_mah: 5000, screen_in: 6.7, optical_zoom: 5, ois: true, cameras: camHaut, video: "8K à 30 i/s, 4K à 60 i/s", screen_tech: "LTPO AMOLED", weight_g: 210, width_mm: 76 }, autonomy_h: 52, securityEnd: "2033-03-01" }),
-  fictif({ id: "fictif-haut-equilibre-2", price: 899, specs: { chip_score: 92, chip_tier: 5, chip_gaming: 90, refresh_hz: 120, ram_gb: 12, battery_mah: 5100, screen_in: 6.6, optical_zoom: 3, ois: true, cameras: camHaut, video: "4K à 60 i/s", weight_g: 195, width_mm: 75 }, autonomy_h: 54, securityEnd: "2033-03-01" }),
-  fictif({ id: "fictif-haut-equilibre-3", price: 749, specs: { chip_score: 85, chip_tier: 4, chip_gaming: 82, refresh_hz: 120, ram_gb: 8, battery_mah: 4900, screen_in: 6.4, optical_zoom: 3, ois: true, cameras: camHaut, video: "4K à 60 i/s", weight_g: 185, width_mm: 72 }, autonomy_h: 50, securityEnd: "2032-09-01" }),
+  fictif({ id: "fictif-haut-equilibre-1", launchTier: 3, price: 999, specs: { chip_score: 96, chip_tier: 5, chip_gaming: 95, refresh_hz: 120, ram_gb: 12, battery_mah: 5000, screen_in: 6.7, optical_zoom: 5, ois: true, cameras: camHaut, video: "8K à 30 i/s, 4K à 60 i/s", screen_tech: "LTPO AMOLED", weight_g: 210, width_mm: 76 }, autonomy_h: 52, securityEnd: "2033-03-01" }),
+  fictif({ id: "fictif-haut-equilibre-2", launchTier: 3, price: 899, specs: { chip_score: 92, chip_tier: 5, chip_gaming: 90, refresh_hz: 120, ram_gb: 12, battery_mah: 5100, screen_in: 6.6, optical_zoom: 3, ois: true, cameras: camHaut, video: "4K à 60 i/s", weight_g: 195, width_mm: 75 }, autonomy_h: 54, securityEnd: "2033-03-01" }),
+  fictif({ id: "fictif-haut-equilibre-3", launchTier: 3, price: 749, specs: { chip_score: 85, chip_tier: 4, chip_gaming: 82, refresh_hz: 120, ram_gb: 8, battery_mah: 4900, screen_in: 6.4, optical_zoom: 3, ois: true, cameras: camHaut, video: "4K à 60 i/s", weight_g: 185, width_mm: 72 }, autonomy_h: 50, securityEnd: "2032-09-01" }),
 ];
 
 /** F : mêmes caractéristiques photo et vidéo, tests réels divergents, puis données manquantes et sources contradictoires. */
@@ -81,7 +81,7 @@ export const POOL_G_SANS_PREMIUM: Model[] = [
   fictif({ id: "fictif-milieu-2", price: 399, specs: { chip_score: 48, chip_tier: 3, chip_gaming: 45, refresh_hz: 120, ram_gb: 8, battery_mah: 6000, screen_in: 6.7, optical_zoom: 1, ois: true, cameras: "50 Mpx principal, 8 Mpx ultra grand-angle", video: "4K à 30 i/s" }, autonomy_h: 58 }),
   fictif({ id: "fictif-entree-1", price: 229, specs: { chip_score: 30, chip_tier: 2, chip_gaming: 25, refresh_hz: 90, ram_gb: 6, battery_mah: 5000, screen_in: 6.7, optical_zoom: 1, ois: false, cameras: camEntree, video: "1080p à 30 i/s" }, autonomy_h: 50 }),
 ];
-export const ANCIEN_HAUT_SOLDE = fictif({ id: "fictif-ancien-haut-solde", price: 500, release: "2024-02-01", securityEnd: "2029-02-01", specs: { chip_score: 82, chip_tier: 5, chip_gaming: 80, refresh_hz: 120, ram_gb: 8, battery_mah: 4500, screen_in: 6.6, optical_zoom: 3, ois: true, cameras: camHaut, video: "8K à 24 i/s, 4K à 60 i/s", screen_tech: "LTPO AMOLED" }, autonomy_h: 44 });
+export const ANCIEN_HAUT_SOLDE = fictif({ id: "fictif-ancien-haut-solde", launchTier: 3, price: 500, release: "2024-02-01", securityEnd: "2029-02-01", specs: { chip_score: 82, chip_tier: 5, chip_gaming: 80, refresh_hz: 120, ram_gb: 8, battery_mah: 4500, screen_in: 6.6, optical_zoom: 3, ois: true, cameras: camHaut, video: "8K à 24 i/s, 4K à 60 i/s", screen_tech: "LTPO AMOLED" }, autonomy_h: 44 });
 export const COUTEUX_FAIBLE = fictif({ id: "fictif-couteux-faible", price: 950, specs: { chip_score: 30, chip_tier: 2, chip_gaming: 25, refresh_hz: 90, ram_gb: 6, battery_mah: 5000, screen_in: 6.7, optical_zoom: 1, ois: false, cameras: camEntree, video: "1080p à 30 i/s" }, autonomy_h: 48 });
 
 // ───────── Profils ─────────

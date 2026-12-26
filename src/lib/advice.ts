@@ -1,4 +1,4 @@
-import { admissibleEntries, scoreEntries, topChoices, rawMetric, type Answers, type CandidateModel, type Priority, type TechnicalEntry } from "./engine";
+import { admissibleEntries, scoreEntries, podiumChoices, rawMetric, type Answers, type CandidateModel, type Priority, type TechnicalEntry } from "./engine";
 import { BUDGET_MAX } from "./money";
 import { keepYearsVerdict, securityDeadline } from "./support";
 import { PRIORITY_LABELS } from "./engine";
@@ -45,18 +45,21 @@ export function securityNote(model: Profile, a: Answers, today: Date) {
 }
 
 // Ne jamais comparer des scores normalisés sur deux ensembles différents.
-export function budgetOptions(a: Answers, models: CandidateModel[], today: Date, podium = topChoices(a, models, today)) {
+export function budgetOptions(a: Answers, models: CandidateModel[], today: Date, podium = podiumChoices(a, models, today)) {
   const ceilings = [50, 100].map(delta => a.budget + delta).filter(n => n <= BUDGET_MAX);
   if (!ceilings.length) return null;
   const entries = admissibleEntries({ ...a, budget: ceilings[ceilings.length - 1] }, models, today);
   const base = podium[0];
   if (!entries.length) return null;
+  // Un choix mesuré sur deux priorités ne peut pas être dépassé sur la seule note de fiche.
+  // Un repère daté n'autorise pas de calcul de supplément comme s'il s'agissait du prix du jour.
+  if(base?.role==="mesure" || base?.kind==="date")return {base,options:[],max:ceilings[ceilings.length-1],hasMore:entries.some(e=>e.total>a.budget)};
   const seen = new Set<string>();
   const options = ceilings.flatMap(budget => {
     // Même moteur que le bouton « Explorer ». Ne jamais remplacer le premier choix
     // par un autre modèle pour la seule raison que ses frais restent à vérifier.
-    const winner = topChoices({ ...a, budget }, models, today, 1)[0];
-    if (!winner || winner.total === null || winner.total <= a.budget || winner.model.id === base?.model.id || seen.has(winner.model.id)) return [];
+    const winner = podiumChoices({ ...a, budget }, models, today)[0];
+    if (!winner || winner.kind !== "verifie" || winner.role === "mesure" || winner.total === null || winner.total <= a.budget || winner.model.id === base?.model.id || seen.has(winner.model.id)) return [];
     const next = { ...winner, total: winner.total };
     seen.add(next.model.id);
     const gains: Priority[] = [], losses: Priority[] = [], unknown: Priority[] = [];
