@@ -271,6 +271,15 @@
         "commercial": "Non sponsorisé par le constructeur (selon la chaîne)"
       }
     ],
+    "google-pixel-10-pro-fold": [
+      {
+        "id": "uQBGjEW6bNE",
+        "channel": "DaddyFamtech",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Lien Amazon ; mentions commerciales non vérifiées"
+      }
+    ],
     "google-pixel-10-pro-xl": [
       {
         "id": "bAMdPeijN40",
@@ -484,6 +493,15 @@
         "manual": true,
         "checked": "2026-12-25",
         "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "motorola-moto-g35-5g": [
+      {
+        "id": "NVDVSBnNDR0",
+        "channel": "DaddyFamtech",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Produit déclaré acheté ; mentions commerciales non vérifiées"
       }
     ],
     "motorola-razr-60-ultra": [
@@ -837,6 +855,15 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "samsung-galaxy-s25-fe": [
+      {
+        "id": "vMhm-XganbM",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Vidéo déclarée non sponsorisée ; prêt presse possible, lien d’achat"
+      }
+    ],
     "samsung-galaxy-s25-plus": [
       {
         "id": "E4iKc9hM0W8",
@@ -963,6 +990,15 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "xiaomi-14t": [
+      {
+        "id": "8uMVs17T5Sc",
+        "channel": "DaddyFamtech",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Lien Amazon ; mentions commerciales non vérifiées"
+      }
+    ],
     "xiaomi-14t-pro": [
       {
         "id": "MRCZFLLJ0mU",
@@ -988,6 +1024,15 @@
         "manual": true,
         "checked": "2026-12-23",
         "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "xiaomi-15t": [
+      {
+        "id": "AUoT0g-o5L0",
+        "channel": "La Chaîne Qui Déboîte",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Liens affiliés et/ou rémunérés déclarés"
       }
     ],
     "xiaomi-15t-pro": [
