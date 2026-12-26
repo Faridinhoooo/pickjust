@@ -4,7 +4,7 @@ import Link from "next/link";
 import Voucher from "./Voucher";
 import type { Metadata } from "next";
 import catalog from "../../../data/sources/esim.json";
-import { publishable, type Provider } from "@/lib/esim";
+import { publishable, destinations, type Provider } from "@/lib/esim";
 import Finder from "./Finder";
 import s from "./travel.module.css";
 
@@ -32,7 +32,7 @@ export default async function EsimPage({searchParams}:{searchParams:Promise<{pay
   const phones=esimDevices();
   const offers=publishable([...(catalog.providers as Provider[]),...await simbyeProviders()],Date.now());
   return <div className={s.page}>
-    <Finder offers={offers} initial={guide?.name}>
+    <Finder offers={offers} countryList={destinations} initial={guide?.name}>
     {guide&&<details className="pj-card p-5 space-y-3 my-5">
       <summary className="cursor-pointer font-semibold">Conseils · {guide.title}</summary><p>{guide.text}</p><p>{guide.tip}</p>
       <p>Avant d’installer ton eSIM, vérifie si sa validité débute à l’installation ou à la première connexion au réseau local.</p>
