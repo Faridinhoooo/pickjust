@@ -531,6 +531,15 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "nothing-phone-3a-lite": [
+      {
+        "id": "bDncpnjYxqc",
+        "channel": "Monsieur GRrr",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Liens d’affiliation déclarés ; mention Bouygues Telecom ; relation constructeur non vérifiée"
+      }
+    ],
     "nothing-phone-3a-pro": [
       {
         "id": "l-1A-EZEtoA",
@@ -630,6 +639,24 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "poco-f8-pro": [
+      {
+        "id": "61mp3lNx-KY",
+        "channel": "Laurent Willen",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Liens d’affiliation déclarés sur le site du testeur ; essai avant lancement, modalités non vérifiées"
+      }
+    ],
+    "poco-x7": [
+      {
+        "id": "aDbQEkf_VOA",
+        "channel": "Laurent Willen",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Liens d’affiliation déclarés ; exemplaire reçu avant lancement, modalités non vérifiées"
+      }
+    ],
     "poco-x7-pro": [
       {
         "id": "rQYAD4hKGh0",
@@ -646,6 +673,24 @@
         "manual": true,
         "checked": "2026-12-25",
         "commercial": "Commission Amazon déclarée"
+      }
+    ],
+    "redmi-note-14": [
+      {
+        "id": "WklqjD8mA80",
+        "channel": "DaddyFamtech",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Liens d’achat potentiellement affiliés, dont un vers le Note 14 Pro (autre modèle) ; relation commerciale non vérifiée"
+      }
+    ],
+    "redmi-note-14-5g": [
+      {
+        "id": "8od68TEqGF4",
+        "channel": "Laurent Willen",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Liens d’affiliation déclarés sur le site du testeur ; relation constructeur non vérifiée"
       }
     ],
     "redmi-note-14-pro-5g": [
