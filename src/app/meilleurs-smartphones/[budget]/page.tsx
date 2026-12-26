@@ -9,6 +9,15 @@ import { offerRel, siteConfig } from "@/lib/site-config";
 import { Crumbs, Thumb } from "@/components/ui";
 import { GuidePrice } from "@/components/GuidePrice";
 import { approvedReview } from "@/lib/approvedReviews";
+import { BUDGET_EDITORIAL, EDITORIAL_GUIDES, editorialGuideHref } from "@/lib/editorial-guides";
+import styles from "../guide.module.css";
+import { phoneVariantHref } from "@/lib/compareMeta";
+import type { Entry } from "@/lib/engine";
+
+function guideVariantHref(e: Entry) {
+  const condition=e.offer.condition === "occasion" ? undefined : e.offer.condition;
+  return phoneVariantHref(e.model.id, {storageGb:e.config.storage_gb,condition});
+}
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +31,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { budget: b, range } = guide;
   return {
     title: `${range?.title ?? `Meilleurs smartphones à ${euros(b)}`} (${MONTH()})`,
-    description: range?.description ?? `Quel smartphone acheter avec ${euros(b)} ? Sélections pour la photo, l’autonomie, les jeux et le suivi logiciel, d’après les prix récents relevés en France.`,
+    description: BUDGET_EDITORIAL[slug]?.description ?? range?.description ?? `Quel smartphone acheter avec ${euros(b)} ? Sélections pour la photo, l’autonomie, les jeux et le suivi logiciel, d’après les prix récents relevés en France.`,
     alternates: { canonical: `/meilleurs-smartphones/${slug}` },
   };
 }
@@ -40,10 +49,11 @@ export default async function Page({ params }: Params) {
   const base = siteConfig().url.replace(/\/$/, "");
   const lastSync = g.offers.map((o) => o.entry.offer.checked_at).sort().pop();
   const shown = visibleGuideWinners(g);
+  const editorial = BUDGET_EDITORIAL[slug];
   const selections = [
     ...(g.pick ? [{ priority: "choix", title: "Notre choix", blurb: `Équilibre entre puissance, photo et autonomie parmi les offres de ${euros(g.floor)} à ${euros(budget)}.`, item: g.pick }] : []),
     ...shown,
-  ];
+  ].map(w => w.item.total === null ? { ...w, title: w.priority === "prix" || w.priority === "choix" ? "Piste à vérifier" : `${w.title} · prix à vérifier`, blurb: w.priority === "prix" ? "Prix affiché : le total et la disponibilité restent à confirmer." : w.blurb } : w);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -53,21 +63,22 @@ export default async function Page({ params }: Params) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      {selections.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
       <Crumbs items={[{ href: "/meilleurs-smartphones", label: "Guides par budget" }, { label: range?.label ?? `${budget} €` }]} />
       <h1 className="display text-4xl sm:text-6xl">
         Meilleurs smartphones {range ? "entre" : "à"} <span className="text-red">{range ? `${euros(range.floor)} et ${euros(budget)}` : euros(budget)}</span>
       </h1>
-      {range && <p className="mt-3 max-w-3xl">{range.intro}</p>}
+      {(range || editorial?.intro) && <p className="mt-3 max-w-3xl">{range?.intro ?? editorial?.intro}</p>}
       <p className="text-muted mt-3 max-w-3xl">
         {g.offers.length
           ? <>{g.models} modèle{g.models > 1 ? "s" : ""} et {g.offers.length} offre{g.offers.length > 1 ? "s" : ""} neuve{g.offers.length > 1 ? "s" : ""} ou reconditionnée{g.offers.length > 1 ? "s" : ""} {priceLabel}, {g.confirmed === 0 ? <>toutes avec un coût total à vérifier.</> : g.toVerify === 0 ? <>toutes frais inclus.</> : <>dont {g.confirmed} frais inclus et {g.toVerify} dont le coût total reste à vérifier.</>}</>
           : <>Aucune offre récente n&apos;est relevée {priceLabel} pour le moment.</>}{" "}
-        {lastSync && <>Dernier relevé retenu le {dateTimeFr(lastSync)}. </>}Aucun vendeur ne paie pour être mieux placé (
+        {lastSync && <>Dernier relevé retenu le {dateTimeFr(lastSync)}. </>}Vérifie la disponibilité et le montant final chez le vendeur. Aucun vendeur ne paie pour être mieux placé (
         <Link href="/classement" className="underline">méthode</Link>).
       </p>
 
       {range && <p className="text-muted mt-2 text-sm max-w-3xl">Le prix affiché doit être dans cette tranche ; les frais inconnus peuvent faire dépasser le plafond. Les modèles mis en avant ci-dessous disposent tous d’un total confirmé. Les choix reposent sur le moteur de recommandation et les données disponibles ; les avis sourcés complètent les critères techniques.</p>}
+      <p className="text-xs text-muted mt-2 max-w-3xl">Cette sélection concerne les smartphones classiques. Pour un format livre ou à clapet, consulte le <Link className="underline" href="/catalogue/pliables">catalogue des pliables</Link>.</p>
       <nav aria-label="Guides par plafond" className="flex flex-wrap gap-2 mt-5">
         {GUIDE_BUDGETS.map((b) => (
           <Link key={b} href={`/meilleurs-smartphones/${b}`} aria-current={!range && b === budget ? "page" : undefined}
@@ -88,7 +99,7 @@ export default async function Page({ params }: Params) {
       {selections.length > 0 && (
         <section aria-labelledby="gagnants" className="mt-10">
           <h2 id="gagnants" className="display text-2xl sm:text-3xl">Notre sélection par usage</h2>
-          <p className="text-sm text-muted mt-2">Sélections {range ? `entre ${euros(g.floor)} et ${euros(budget)}` : g.floor > 0 ? `au-dessus de ${euros(g.floor)} et jusqu’à ${euros(budget)}` : `jusqu’à ${euros(budget)}`}. {range ? "Seuls les modèles dont le prix total est confirmé sont mis en avant." : "Les offres moins chères restent consultables ci-dessous."}</p>
+          <p className="text-sm text-muted mt-2">Sélections {range ? `entre ${euros(g.floor)} et ${euros(budget)}` : g.floor > 0 ? `au-dessus de ${euros(g.floor)} et jusqu’à ${euros(budget)}` : `jusqu’à ${euros(budget)}`}. {range ? "Seuls les modèles dont le prix total est confirmé sont mis en avant." : "Les pistes dont le total est inconnu sont signalées ; les offres moins chères restent consultables ci-dessous."}</p>
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
             {selections.map((w) => (
               <li key={w.priority} className="bg-panel rounded-3xl flex flex-col">
@@ -96,27 +107,27 @@ export default async function Page({ params }: Params) {
                   <p className="eyebrow">{w.title}</p>
                   <p className="text-xs text-muted mt-2">{w.blurb}</p>
                 </div>
-                <div className="grid grid-cols-[104px_1fr] gap-4 p-4">
-                  <Thumb media={thumbs.get(w.item.entry.model.id) ?? null} alt={w.item.entry.model.name} brandId={w.item.entry.model.brand_id} seed={w.item.entry.model.id} form={w.item.entry.model.form_factor} size={104} refurb={w.item.entry.offer.condition === "reconditionne"} />
+                <div className="grid grid-cols-[80px_minmax(0,1fr)] gap-3 p-4">
+                  <Thumb media={thumbs.get(w.item.entry.model.id) ?? null} alt={w.item.entry.model.name} brandId={w.item.entry.model.brand_id} seed={w.item.entry.model.id} form={w.item.entry.model.form_factor} size={80} refurb={w.item.entry.offer.condition === "reconditionne"} />
                   <div className="min-w-0">
-                    <h3 className="font-extrabold text-lg leading-tight">
-                      <Link href={`/telephone/${w.item.entry.model.id}${w.item.entry.config.storage_gb ? `?go=${w.item.entry.config.storage_gb}` : ""}`} className="hover:text-red">
+                    <h3 className="font-extrabold text-lg leading-tight break-words">
+                      <Link href={guideVariantHref(w.item.entry)} className="hover:text-red">
                         {w.item.entry.model.name}
                       </Link>
                     </h3>
-                    <p className="text-xs text-muted mt-1">
+                    <p className="text-xs text-muted mt-1 break-words">
                       {w.item.entry.config.storage_gb ? storageLabel(w.item.entry.config.storage_gb) : "Capacité à choisir"} · {CONDITION_LABELS[w.item.entry.offer.condition]} · {w.item.entry.offer.seller}
                     </p>
                     <div className="mt-2"><GuidePrice item={w.item} budget={budget} /></div>
                   </div>
                 </div>
-                <p className="px-4 text-sm">{w.item.why}</p>
-                {range && <GuideReview modelId={w.item.entry.model.id} criterion={w.priority} /> }
+                <p className="px-4 text-sm">{w.item.total === null && w.priority === "prix" ? "Le prix affiché est une piste ; il ne s’agit pas du total le plus bas confirmé." : w.item.why}</p>
+                {(range || editorial) && <GuideReview modelId={w.item.entry.model.id} criterion={w.priority} /> }
                 <div className="p-4 mt-auto flex flex-wrap gap-2">
                   <a href={w.item.entry.offer.url} target="_blank" rel={offerRel()} className="btn btn-primary min-h-[44px] text-sm">
-                    {w.item.total !== null ? "Voir l'offre" : "Vérifier chez le vendeur"}<span className="sr-only"> {w.item.entry.offer.seller}, nouvel onglet</span>
+                    {w.item.total !== null ? "Voir l’offre" : "Vérifier chez le vendeur"}<span className="sr-only"> {w.item.entry.offer.seller}, nouvel onglet</span>
                   </a>
-                  <Link href={`/telephone/${w.item.entry.model.id}`} className="btn btn-ghost min-h-[44px] text-sm">Fiche</Link>
+                  <Link href={guideVariantHref(w.item.entry)} className="btn btn-ghost min-h-[44px] text-sm">Fiche</Link>
                 </div>
               </li>
             ))}
@@ -124,32 +135,33 @@ export default async function Page({ params }: Params) {
         </section>
       )}
 
-      {range && (
+      {(range || editorial) && (
         <section aria-labelledby="conseils" className="mt-10 bg-panel rounded-3xl p-5 sm:p-8">
           <h2 id="conseils" className="display text-2xl sm:text-3xl">Avant de choisir</h2>
           <ul className="mt-3 space-y-3 text-sm sm:text-base text-muted list-disc pl-5">
-            {range.tips.map((tip) => <li key={tip}>{tip}</li>)}
+            {[...(range?.tips ?? []), ...(editorial?.tips ?? [])].map((tip) => <li key={tip}>{tip}</li>)}
           </ul>
           <Link href="/classement" className="inline-flex items-center min-h-[44px] text-sm underline underline-offset-4 mt-2">Comment fonctionne le classement ?</Link>
         </section>
       )}
       <section aria-labelledby="toutes" className="mt-12">
         <h2 id="toutes" className="display text-2xl sm:text-3xl">Toutes les offres {priceLabel}</h2>
+        {g.offers.length > 0 && <p className="text-sm text-muted mt-2">Montants issus des relevés indiqués. Une offre avec frais inconnus n’est pas un prix total garanti.</p>}
         {g.offers.length ? (
-          <div className="overflow-x-auto mt-4 bg-panel rounded-3xl">
-            <table className="specs w-full text-sm min-w-[640px]">
-              <thead>
-                <tr><th>Modèle</th><th>Capacité</th><th>État</th><th>Vendeur</th><th>Prix</th><th>Source</th></tr>
+          <div className={`${styles.tableWrap} mt-4 bg-panel rounded-3xl`}>
+            <table aria-label={`Offres ${priceLabel}`} className={`${styles.table} specs w-full text-sm`} role="table">
+              <thead role="rowgroup">
+                <tr role="row"><th scope="col">Modèle</th><th scope="col">Capacité</th><th scope="col">État</th><th scope="col">Vendeur</th><th scope="col">Prix</th><th scope="col">Source</th></tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {g.offers.map((o) => (
-                  <tr key={o.entry.offer.id}>
-                    <th scope="row" className="font-semibold"><Link href={`/telephone/${o.entry.model.id}`} className="hover:text-red underline-offset-2 hover:underline">{o.entry.model.name}</Link></th>
-                    <td>{o.entry.config.storage_gb ? storageLabel(o.entry.config.storage_gb) : "À choisir"}</td>
-                    <td>{CONDITION_LABELS[o.entry.offer.condition]}</td>
-                    <td><a href={o.entry.offer.url} target="_blank" rel={offerRel()} className="underline">{o.entry.offer.seller}</a></td>
-                    <td><GuidePrice item={o} budget={budget} /></td>
-                    <td className="text-xs text-muted">{sourceLabel((o.entry.offer as { source?: string }).source)}<br />{dateTimeFr(o.entry.offer.checked_at)}</td>
+                  <tr key={o.entry.offer.id} role="row">
+                    <th scope="row" className="font-semibold"><Link href={guideVariantHref(o.entry)} className="hover:text-red underline-offset-2 hover:underline">{o.entry.model.name}</Link></th>
+                    <td role="cell"><span className="sm:hidden text-xs text-muted block">Capacité</span>{o.entry.config.storage_gb ? storageLabel(o.entry.config.storage_gb) : "À choisir"}</td>
+                    <td role="cell"><span className="sm:hidden text-xs text-muted block">État</span>{CONDITION_LABELS[o.entry.offer.condition]}</td>
+                    <td role="cell"><span className="sm:hidden text-xs text-muted block">Vendeur</span><a href={o.entry.offer.url} target="_blank" rel={offerRel()} className="underline">{o.entry.offer.seller}</a></td>
+                    <td role="cell"><span className="sm:hidden text-xs text-muted block">Prix</span><GuidePrice item={o} budget={budget} /></td>
+                    <td role="cell" className="text-xs text-muted"><span className="sm:hidden block">Source</span>{sourceLabel((o.entry.offer as { source?: string }).source)}<br />{dateTimeFr(o.entry.offer.checked_at)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -160,10 +172,15 @@ export default async function Page({ params }: Params) {
         )}
       </section>
 
-      <section className="mt-12 bg-panel border border-red cut p-6 sm:p-8">
+      <nav aria-label="Conseils par usage" className="mt-10">
+        <h2 className="display text-2xl sm:text-3xl">Des conseils pour ton usage</h2>
+        <ul className="grid sm:grid-cols-2 gap-3 mt-3">{(editorial?.links ?? EDITORIAL_GUIDES.slice(0,3).map(g=>({href:editorialGuideHref(g.slug),label:g.label}))).map(l=><li key={l.href}><Link className="block bg-panel rounded-2xl border border-line p-4 min-h-[44px] text-sm font-semibold hover:underline" href={l.href}>{l.label} <span aria-hidden>›</span></Link></li>)}</ul>
+        <Link href="/meilleurs-smartphones#conseils-achat" className="underline text-sm inline-flex items-center min-h-[44px] mt-2">Tous les guides d’achat</Link>
+      </nav>
+      <section className="mt-12 bg-panel border border-red cut p-5 sm:p-8">
         <h2 className="display text-2xl">Un choix fait pour toi</h2>
         <p className="text-muted mt-2">Trois questions suffisent pour trouver un smartphone selon tes priorités et ton système préféré.{range && " Le questionnaire considère toutes les offres sous ton plafond, y compris les modèles moins chers que cette tranche."}</p>
-        <Link href={`/trouver?budget=${budget}`} className="btn btn-primary mt-4">Trouver mon smartphone sous {euros(budget)}</Link>
+        <Link href={`/trouver?budget=${budget}`} className="btn btn-primary mt-4 text-sm max-w-full text-center">Trouver mon smartphone sous {euros(budget)}</Link>
       </section>
     </div>
   );

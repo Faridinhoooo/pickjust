@@ -566,13 +566,13 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       )}
 
       {current === "etat" && (
-        <div className="grid gap-3" role="group" aria-label="État d'achat">
+        <div className="grid gap-3 pj-quiz-conditions" role="group" aria-label="État d'achat">
           {CONDITIONS.map((c) => {
             const on = !s.anyCondition && s.conditions.includes(c.id);
             return (
               <button key={c.id} type="button" className={card} aria-pressed={on} onClick={() => toggleCondition(c.id)}>
                 <Tick on={on} />
-                <span><span className="block text-lg font-bold">{c.label}</span><Help text={c.help} /></span>
+                <span><span className="block text-lg font-bold">{s.mode === "quick" && c.id === "reconditionne" ? "Reconditionné" : s.mode === "quick" && c.id === "occasion" ? "Occasion" : c.label}</span><Help text={s.mode === "quick" && c.id === "reconditionne" ? "Testé et remis en état par un professionnel, avec garantie." : s.mode === "quick" && c.id === "occasion" ? "Entre particuliers, souvent moins cher et sans garantie professionnelle." : c.help} /></span>
               </button>
             );
           })}
@@ -679,7 +679,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
 
       {current === "os" && (
         <>
-        <div className="grid gap-3" role="radiogroup" onKeyDown={radioKeys} aria-label="Système">
+        <div className="grid gap-3 pj-quiz-systems" role="radiogroup" onKeyDown={radioKeys} aria-label="Système">
           {OS.map((o) => (
             <button key={o.id} type="button" role="radio" className={card} aria-checked={s.osKey === o.id} onClick={() => pick({ osKey: o.id })}>
               <Tick on={s.osKey === o.id} round />
@@ -687,9 +687,9 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
             </button>
           ))}
         </div>
-        {s.mode === "quick" && <fieldset className="mt-5 bg-panel rounded-2xl border border-line p-3">
-          <legend className="px-1 font-semibold">Format du téléphone</legend>
-          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Format du téléphone" onKeyDown={radioKeys}>
+        {s.mode === "quick" && <div className="pj-quick-format bg-panel rounded-2xl border border-line">
+          <h2 id="pj-quick-format-title" className="font-semibold">Format du téléphone</h2>
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="pj-quick-format-title" aria-describedby="pj-quick-format-help" onKeyDown={radioKeys}>
             {[{ foldable: false, label: "Classique" }, { foldable: true, label: "Pliable" }].map(({ foldable, label }) => {
               const on = (s.size === "pliable") === foldable;
               return <button key={label} type="button" role="radio" aria-checked={on}
@@ -697,8 +697,8 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
                 onClick={() => set((cur) => quickFormat(cur, foldable))}>{on && <span aria-hidden="true">✓ </span>}{label}</button>;
             })}
           </div>
-          <p className="text-sm text-muted mt-2">Indépendant du système choisi. Seul le format sélectionné sera proposé.</p>
-        </fieldset>}
+          <p id="pj-quick-format-help" className="text-sm text-muted">Seul le format choisi sera proposé, quel que soit ton système.</p>
+        </div>}
         </>
       )}
 
@@ -797,7 +797,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
 
       <p role="alert" className="text-sm text-warn mt-4 min-h-[1.25rem]">{error}</p>
 
-      {s.mode === "quick" && isLast && <p className="pj-quiz-saved text-sm text-muted">Tes réponses suffisent pour une première sélection. Pour préciser tes usages, le format ou les équipements indispensables, affine tes critères.</p>}
+      {s.mode === "quick" && isLast && <p className="pj-quiz-saved text-sm text-muted">Tes réponses suffisent pour une première sélection.</p>}
       <div className="pj-quiz-actions flex flex-wrap gap-3 mt-4" data-final-quick={s.mode === "quick" && isLast ? "true" : undefined}>
         {(step > 0 || s.mode === "refine") && (
           <button type="button" className="btn btn-ghost" onClick={() => step === 0 && s.mode === "refine" ? set({ mode: "quick", step: QUICK_STEPS.length - 1 }) : set({ step: step - 1 })}>
