@@ -6,7 +6,7 @@ import { lastKnownPrice, type LastKnownPrice } from "./last-known-price";
 const DATED_ALL: ReadonlySet<string> = { has: () => true } as unknown as ReadonlySet<string>;
 import { videoSources } from "./galaxy";
 import { video4k60 } from "./engine";
-import { getDb } from "./db";
+import { getDb, isReadOnlyRuntime } from "./db";
 import { excludedBrands, excludedSql, isExcludedBrand } from "./brand-policy";
 import { cardVisual } from "./visual";
 import { priceStatus, type PriceKind } from "./price";
@@ -392,7 +392,25 @@ function datedByModel(today = new Date()): Map<string, DatedPrice> {
   return out;
 }
 
+// La base embarquée est en lecture seule. Ne conserver que les entrées brutes,
+// jamais les résultats, la fraîcheur calculée ou les réponses des visiteurs.
+// La règle SQL change au jour UTC de publication. Les modèles conditionnés
+// par un prix récent exigent une nouvelle lecture à chaque appel.
+let candidateCache: { key: string; models: CandidateModel[] } | undefined;
+
 export function candidates(): CandidateModel[] {
+  const policy = catalogPolicy();
+  if (!isReadOnlyRuntime() || policy.publishOnlyPriced) return loadCandidates();
+  const version = db().prepare("PRAGMA data_version").get()?.data_version;
+  const key = publishedModelSql(policy) + ":" + version;
+  if (candidateCache?.key !== key) {
+    candidateCache = { key, models: loadCandidates() };
+  }
+  // Les appelants peuvent annoter les objets sans contaminer une autre requête.
+  return structuredClone(candidateCache.models);
+}
+
+function loadCandidates(): CandidateModel[] {
   const obs = observationsByConfig();
   const ids = rows<{ id: string }>(`SELECT DISTINCT c.model_id id FROM configs c JOIN models m ON m.id=c.model_id
     WHERE m.is_test=0 AND ${excludedSql("m.brand_id")} AND ${publishedModelSql()}
@@ -402,8 +420,9 @@ export function candidates(): CandidateModel[] {
   const net = new Map(rows<{ model_id: string; net5g: string }>("SELECT model_id, net5g FROM catalog_audit").map((r) => [r.model_id, r.net5g]));
   // Même échéance de sécurité que la fiche et le comparateur : celle qui s'applique en France (règle de publication).
   const pub = publicationSecurity();
+  const byId = new Map(allModels().map(m => [m.id, m]));
   return ids.map(({ id }) => {
-    const m = getModel(id)!;
+    const m = byId.get(id)!;
     const sp = specsFor(id);
     return {
       id, name: m.name, brand_id: m.brand_id, brand_name: m.brand_name, os: m.os, form_factor: m.form_factor, release_date: m.release_date,
@@ -447,6 +466,15 @@ export interface ModelSummary extends ModelRow {
   dated?: DatedPrice | null;
   /** Montant historique indicatif affichable si aucun prix actuel ou daté admissible ne subsiste. */
   historical?: LastKnownPrice | null;
+}
+
+/** Jauges du podium : éviter le chargement des prix et des historiques pour deux valeurs numériques. */
+export function gaugeSpecs() {
+  return rows<{ id: string; key: string; value: string }>(
+    `SELECT m.id, s.key, s.value FROM models m JOIN specs s ON s.model_id=m.id
+     WHERE s.kind='annonce' AND s.key IN ('battery_mah','chip_score')
+       AND m.is_test=0 AND ${excludedSql("m.brand_id")} AND ${publishedModelSql()}`
+  ).map(r => ({ ...r, value: JSON.parse(r.value) as unknown }));
 }
 
 /** Données légères pour le catalogue (une requête par table, pas par modèle). */

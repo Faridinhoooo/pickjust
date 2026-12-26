@@ -43,22 +43,24 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const today = new Date();
   const models = candidates();
   const result = recommend(answers, models, today);
-  const catalog = catalogSummaries().filter(m => meetsModelRequirements(m, answers)
+  // Le catalogue complet et ses prix historiques ne servent qu'aux pistes sans offre
+  // ou aux cotes disponibles. Ne pas les reconstruire pour chaque podium.
+  let catalog: ReturnType<typeof catalogSummaries> | undefined;
+  const matchingCatalog = () => catalog ??= catalogSummaries().filter(m => meetsModelRequirements(m, answers)
     && (!answers.minStorage || m.storages.some(g => g >= answers.minStorage!)));
   const ownChoices = podiumChoices(answers, models, today);
-  // Rien dans l'état demandé (souvent : aucun prix neuf) : le meilleur choix dans l'état suivant, signalé comme tel,
-  // plutôt qu'une piste sans prix.
+  // Un changement d’état exige une action explicite du visiteur.
   const widened = ownChoices.length ? null : widenedConditions(answers, models, today);
-  const choices = widened?.choices ?? ownChoices;
-  const remainder = choices.length ? podiumRemainder(widened?.answers ?? answers, models, today, choices) : [];
-  const measuredAlternatives = measuredScreenAlternatives(widened?.answers ?? answers, choices[0], remainder);
-  const photoAlternatives = photoVideoCompromises(widened?.answers ?? answers, choices[0], remainder);
+  const choices = ownChoices;
+  const remainder = choices.length ? podiumRemainder(answers, models, today, choices) : [];
+  const measuredAlternatives = measuredScreenAlternatives(answers, choices[0], remainder);
+  const photoAlternatives = photoVideoCompromises(answers, choices[0], [...choices.filter(c => c.role === "alternative"), ...remainder]);
   const measuredIds = new Set([...measuredAlternatives, ...photoAlternatives].map(r => r.choice.model.id));
   const otherRemainder = remainder.filter(c => !measuredIds.has(c.model.id));
   const groups = result.status === "ok" ? resultOfferGroups(answers, models, today, ownChoices.map(c => c.model.id)) : null;
   // Les choix et les repères datés restent visibles dans leurs sections, mais ne reviennent pas comme pistes sans prix.
   const alreadyShown = new Set([...choices, ...remainder].map(c => c.model.id));
-  const pool = result.status === "aucun" && !widened ? leadPool(answers, catalog, today, alreadyShown) : [];
+  const pool = result.status === "aucun" && !widened ? leadPool(answers, matchingCatalog(), today, alreadyShown) : [];
   const leads = personalizedLeads(answers, today, pool);
   const savings = rangeSavings(answers, models, today, choices);
   // « Haut de gamme uniquement » sans aucun modèle prouvé alors que des offres existent : le dire, proposer d'élargir.
@@ -68,13 +70,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     ? unchangedNotice(answers, choices.map(c => ({ id: c.model.id, norms: c.norms })), podiumChoices(before, models, today).map(c => c.model))
     : unchangedNotice(answers, leads, personalizedLeads(before, today, pool));
   const brandNames = new Map(brands().map((b) => [b.id, b.name]));
-  const eligible = new Set(catalog.map(m => m.id));
-  for (const c of choices) eligible.delete(c.model.id);
-  for (const m of leads) eligible.delete(m.id);
+  const shown = new Set([...choices.map(c => c.model.id), ...leads.map(m => m.id)]);
+  let eligible: Set<string> | undefined;
+  const thumbs = thumbnails();
   const premiumSelected = choices.some(c => rangeEvidence(c.model, today).level === "haut") || leads.some(m => rangeEvidence(m, today).level === "haut");
   const premiumMarketIds = premiumSelected ? new Set(models.filter(m => rangeEvidence(m, today).level === "haut").map(m => m.id)) : null;
-  const used = choices.length || leads.length || answers.conditions.includes("occasion")
-    ? usedMarketOptions(answers.budget, today, o => eligible.has(o.modelId)
+  const used = answers.conditions.includes("occasion")
+    ? usedMarketOptions(answers.budget, today, o => !shown.has(o.modelId) && (eligible ??= new Set(matchingCatalog().map(m => m.id))).has(o.modelId)
         && (!premiumMarketIds || premiumMarketIds.has(o.modelId))
         && (!answers.minStorage || o.storageGb >= answers.minStorage)).slice(0, 3)
     : [];
@@ -90,8 +92,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <a href="#reponses" className="btn btn-ghost min-h-[44px] text-sm">Modifier mes réponses</a>
         </div>
       </div>}
-      {choices.length > 0 && <ChoicesSection choices={choices} answers={widened?.answers ?? answers} scales={scales()} thumbs={thumbnails()} today={today} notice={notice} savings={savings} provisional={measuredAlternatives.length > 0 || photoAlternatives.length > 0} confirmedOfferCount={!widened && result.status === "ok" ? result.funnel.confirmee : 0}
-        widened={widened && <WidenedNote answers={answers} widened={widened} brandName={(id) => brandNames.get(id) ?? id} />} />}
+      {widened && <WidenedNote answers={answers} widened={widened} brandName={(id) => brandNames.get(id) ?? id} />}
+      {choices.length > 0 && <ChoicesSection choices={choices} answers={answers} scales={scales()} thumbs={thumbs} today={today} notice={notice} savings={savings} provisional={measuredAlternatives.length > 0 || photoAlternatives.length > 0} confirmedOfferCount={!widened && result.status === "ok" ? result.funnel.confirmee : 0} />}
       {choices.length > 0 && choices.length < 3 && <p role="note" className="text-sm text-muted mt-3">
         {remainder.length ? <>Nous ne forçons pas trois recommandations : les autres modèles restent consultables ci-dessous, avec leurs éventuels compromis et prix à vérifier.</> : <>Nous ne forçons pas trois choix : aucun autre modèle avec un montant admissible ne répond à cette sélection.</>}
       </p>}
@@ -100,8 +102,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <p className="text-sm text-muted">Des tests de laboratoire comparables relèvent des avantages ou des compromis sur l&apos;écran de ces modèles. Ce n&apos;est pas un classement global : les autres critères, le format et les prix peuvent différer.</p>
         <ul className="grid gap-3 sm:grid-cols-2">
           {measuredAlternatives.map(({choice:c,candidate:m,reference:r,referenceName,batteryComparable,tradeoff}) => <li key={c.model.id} className="rounded-2xl bg-panel-2 p-4 grid gap-2 text-sm">
-            <Link href={`/telephone/${c.model.id}${c.config.storage_gb ? `?go=${c.config.storage_gb}` : ""}`} className="font-bold text-base hover:underline">{c.model.name}</Link>
-            <span>{euros(c.total ?? c.shown)} · {c.kind === "date" ? `Repère du ${c.dated ? dateFr(c.dated.observedAt) : "relevé"}, à vérifier` : "Prix relevé, frais inclus"}</span>
+            <Link href={`/telephone/${c.model.id}?etat=${c.offer.condition}${c.config.storage_gb ? `&go=${c.config.storage_gb}` : ""}`} className="font-bold text-base hover:underline">{c.model.name}</Link>
+            <span>{euros(c.total ?? c.shown)} · {c.kind === "date" ? `Repère du ${c.dated ? dateFr(c.dated.observedAt) : "relevé"}, à vérifier` : c.offer.stock === "en_stock" ? "Prix relevé, frais inclus" : "Frais inclus, disponibilité à confirmer"}</span>
             {tradeoff && <span className="font-semibold">{tradeoff === "reflets" ? "Moins de reflets, mais une luminosité inférieure." : tradeoff === "luminosite" ? "Plus lumineux, mais davantage de reflets." : "Cadence quotidienne supérieure, avec un compromis d’affichage."}</span>}
             <span>{m.surface === "inner" ? "Écran intérieur · " : ""}Luminosité mesurée : {m.nits.toLocaleString("fr-FR")} cd/m² contre {r.nits.toLocaleString("fr-FR")} pour {referenceName}. Reflets : {m.reflectMin === m.reflectMax ? m.reflectMin.toLocaleString("fr-FR") : `au moins ${m.reflectMin.toLocaleString("fr-FR")}`}% contre {r.reflectMin === r.reflectMax ? r.reflectMin.toLocaleString("fr-FR") : `au moins ${r.reflectMin.toLocaleString("fr-FR")}`}%.</span>
             <span>Rafraîchissement quotidien : {m.ordinaryHz} Hz maximum (modes jeux exclus).</span>
@@ -129,7 +131,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <p className="text-sm text-muted mt-2">Ce ne sont pas des recommandations équivalentes. Les repères datés ne sont pas des offres actuelles.</p>
         <ul className="grid gap-2 mt-3 sm:grid-cols-2">
           {otherRemainder.map(c => <li key={c.model.id} className="rounded-xl bg-panel-2 p-3 text-sm grid gap-1">
-            <Link href={`/telephone/${c.model.id}${c.config.storage_gb ? `?go=${c.config.storage_gb}` : ""}`} className="font-semibold underline-offset-2 hover:underline">{c.model.name}</Link>
+            <a href={`/telephone/${c.model.id}?etat=${c.offer.condition}${c.config.storage_gb ? `&go=${c.config.storage_gb}` : ""}`} className="font-semibold underline-offset-2 hover:underline">{c.model.name}</a>
             <span>{c.config.storage_gb ? `${storageLabel(c.config.storage_gb)} · ` : ""}{CONDITION_LABELS[c.offer.condition]}</span>
             <span>{euros(c.total ?? c.shown)} · {c.kind === "date" ? `Repère du ${c.dated ? dateFr(c.dated.observedAt) : "relevé"}, prix et disponibilité à vérifier` : c.kind === "frais" ? "Frais ou capacité à vérifier" : "Prix relevé, frais inclus"}</span>
           </li>)}
@@ -147,9 +149,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       )}
       {leads.length > 0 && <CatalogPicks answers={answers} leads={leads} today={today} notice={notice} />}
       {!widened && <VerifiedAlternatives choices={verifiedAlternatives(answers, models, today, ownChoices)} today={today} />}
-      {groups && result.status === "ok" && <ResultOffers groups={groups} answers={answers} choices={choices} picks={result.picks} thumbs={thumbnails()} today={today} />}
+      {groups && result.status === "ok" && <ResultOffers groups={groups} answers={answers} choices={choices} picks={result.picks} thumbs={thumbs} today={today} />}
       <OccasionAdvice answers={answers} picks={choices.length ? choices.map(c => ({ ...c.model, storageGb: c.config.storage_gb || null, exactVerifiedTotal: c.kind === "verifie" ? c.total : null, newReference: newReferenceFor(answers, models, today, c.model.id, c.config.storage_gb || null) })) : leads} used={used} premiumSelected={premiumSelected} />
-      <BudgetAdvice a={widened?.answers ?? answers} models={models} today={today} podium={choices} />
+      <BudgetAdvice a={answers} models={models} today={today} podium={choices} />
     <div className="mt-12 grid lg:grid-cols-[340px_1fr] gap-8 items-start">
       <AnswerEditor key={toParams(answers).toString()} initial={answers} brandNames={brandNames} />
 
@@ -166,7 +168,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </p>
           );
         })()}
-        {!choices.length && !leads.length && <ElsewhereSection catalog={catalog} answers={answers} general={result.status === "ok"} />}
+        {!choices.length && !leads.length && <ElsewhereSection catalog={matchingCatalog()} answers={answers} general={result.status === "ok"} />}
         <DataFreshness />
       </div>
     </div>
@@ -186,7 +188,7 @@ function VerifiedAlternatives({ choices, today }: { choices: Choice[]; today: Da
           const warn = d.state === "inconnue" || d.state === "periode_terminee" || d.state === "support_termine" || (d.monthsLeft !== null && d.monthsLeft < SECURITY_MIN_MONTHS);
           return <li key={`${c.model.id}:${c.config.storage_gb}:${c.offer.condition}`} className="py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0"><p className="font-semibold">{c.model.name}</p><p className="text-sm text-muted">{storageLabel(c.config.storage_gb)} · {CONDITION_LABELS[c.offer.condition]} · <strong className="tabular-nums">{euros(c.total!)}</strong> frais inclus</p>
-              <p className="text-xs text-muted">{c.offer.seller} · Relevé le {dateFr(c.offer.checked_at)}</p>
+              <p className="text-xs text-muted">{c.offer.seller} · Relevé le {dateFr(c.offer.checked_at)}{c.offer.stock !== "en_stock" && " · Disponibilité à confirmer"}</p>
               {warn && <p className="text-xs text-warn mt-1">{securityHeadline(d)}</p>}
             </div>
             <Link className="btn btn-ghost min-h-11 text-sm" href={`/telephone/${c.model.id}?go=${c.config.storage_gb}&etat=${c.offer.condition}`}>Voir la fiche <IconNext /></Link>
@@ -400,7 +402,7 @@ function CatalogPicks({ answers, leads, today, notice }: { answers: Answers; lea
   );
 }
 
-/** Choix proposés dans un autre état que celui demandé : le dire avant les cartes, avec le retour possible. */
+/** Proposer un autre état sans modifier les critères du visiteur. */
 function WidenedNote({ answers, widened, brandName }: { answers: Answers; widened: NonNullable<ReturnType<typeof widenedConditions>>; brandName: (id: string) => string }) {
   const asked = answers.conditions.map((c) => CONDITION_LABELS[c].toLowerCase()).join(" ou ");
   const added = widened.added.map((c) => (c === "occasion" ? "d’occasion" : CONDITION_LABELS[c].toLowerCase())).join(" ou ");
@@ -409,9 +411,9 @@ function WidenedNote({ answers, widened, brandName }: { answers: Answers; widene
     .map((c) => (c === "occasion" ? "d’occasion" : CONDITION_LABELS[c].toLowerCase())).join(" ou ");
   return (
     <p role="note" className="mt-3 rounded-2xl border border-line bg-panel px-4 py-3 text-sm">
-      <strong>Aucun {searchSubject(answers, brandName)} {asked} à {euros(answers.budget)} ou moins chez les vendeurs suivis.</strong>{" "}
-      <span className="text-muted">Voici le meilleur choix {shown || added} pour tes autres critères.{!states.has("neuf") && answers.conditions.includes("neuf") && " Ce n’est pas un téléphone neuf : vérifie l’état de la batterie et la garantie du vendeur."}</span>{" "}
-      <Link href={`/resultats?${toParams(widened.answers)}`} className="underline underline-offset-2">Garder ce réglage</Link>
+      <strong>Aucun {searchSubject(answers, brandName)} {asked} retenu avec tes critères à {euros(answers.budget)} ou moins chez les vendeurs suivis.</strong>{" "}
+      <span className="text-muted">Autre possibilité · {shown || added}. Vérifie la batterie et la garantie du vendeur.</span>{" "}
+      <Link href={`/resultats?${toParams(widened.answers)}`} className="underline underline-offset-2">Inclure aussi cet état</Link>
     </p>
   );
 }

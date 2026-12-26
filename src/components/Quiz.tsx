@@ -1,7 +1,7 @@
 "use client";
 
 import { IconBack, IconCheck, IconCross, IconDown } from "@/components/Icons";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { localCount } from "./LocalStats";
 import { CompactSelect } from "./CompactSelect";
@@ -164,6 +164,7 @@ function Tick({ on, text, round }: { on: boolean; text?: string; round?: boolean
 
 export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers> & { budget?: number }; brands: { id: string; name: string }[]; budgetRaw?: string }) {
   const router = useRouter();
+  const [loadingResults, startResults] = useTransition();
   const fromResults = !!initial.conditions;
   const freshState = (): State => {
     const req = !!(initial.need5g || initial.minStorage || initial.needWireless || initial.needWater || initial.esim || initial.needDualSim || initial.sizeStrict);
@@ -413,7 +414,7 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
       setBudgetText(budgetRaw ?? budgetInput(initial.budget ?? 0));
       setAskBudget(!initial.budget && !budgetRaw);
     }
-    router.push(`/resultats?${params}`);
+    startResults(() => router.push(`/resultats?${params}`));
   }
 
   function next() {
@@ -443,6 +444,11 @@ export function Quiz({ initial, brands, budgetRaw }: { initial: Partial<Answers>
     onKeyDownCapture: () => { navigationOrigin.current = "keyboard"; if (heading.current) heading.current.dataset.focusOrigin = "keyboard"; },
   };
   if (!hydrated) return <div className="pj-quiz pj-quiz-flow mx-auto max-w-3xl px-4 sm:px-6 py-8" aria-busy="true"><p className="text-muted">Préparation du questionnaire…</p></div>;
+  if (loadingResults) return (
+    <div role="status" className="mx-auto max-w-3xl px-4 py-8 text-lg font-semibold">
+      Recherche des modèles qui correspondent à tes critères…
+    </div>
+  );
   if (choosing) return (
     <div className="pj-quiz pj-quiz-flow mx-auto max-w-3xl px-4 sm:px-6 py-8" data-quiz-mode="selection" {...capture}>
       <h1 ref={heading} tabIndex={-1} className="display pj-step-heading text-3xl sm:text-5xl mb-2">Nouvelle recherche</h1>

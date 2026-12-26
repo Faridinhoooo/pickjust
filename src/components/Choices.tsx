@@ -342,6 +342,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
           const score = num(sp.chip_score);
           const ram = c.config.ram_gb ?? num(sp.ram_gb);
           const mah = num(sp.battery_mah);
+          const energyHours = num(c.model.measured.autonomy_h);
           // Titre, « Voir la fiche » et lien vendeur mènent à la même configuration (capacité et état).
           const href = ficheHref(c);
           const item = ex.items[i];
@@ -349,15 +350,16 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
           const editorial=approvedReview(c.model.id);
           const buyerNotes=buyerPoints({id:c.model.id,name:c.model.name,release:c.model.release_date,specs:sp,formFactor:c.model.form_factor,condition:c.offer.condition,editorial},answers.priorities,answers.size);
           return (
-            <PodiumCard key={c.model.id} count={choices.length} index={i} model={c.model} unranked={leads} roleLabel={c.role === "mesure" ? (isDated ? "Choix mesuré · prix à vérifier" : "Choix prioritaire selon les mesures") : c.role === "reference" ? (isDated ? "Autre piste · prix daté" : "Autre candidat selon les caractéristiques") : first && provisional && !leads ? "Choix provisoire" : c.role === "valeur" ? "Meilleur rapport qualité-prix" : c.role === "piste" ? "Piste à prix daté" : c.role === "avantage" ? "Un avantage différent" : undefined}>
+            <PodiumCard key={c.model.id} count={choices.length} index={i} model={c.model} unranked={leads} roleLabel={c.weakPrimary ? "Choix avec réserve" : c.role === "mesure" ? (isDated ? "Choix mesuré · prix à vérifier" : "Choix prioritaire selon les mesures") : c.role === "reference" ? (isDated ? "Autre piste · prix daté" : "Autre candidat selon les caractéristiques") : first && isDated && !leads ? "Piste à prix daté" : first && provisional && !leads ? "Choix provisoire" : c.role === "valeur" ? "Meilleur rapport qualité-prix" : c.role === "piste" ? "Piste à prix daté" : c.role === "alternative" ? "Alternative à examiner" : c.role === "avantage" ? "Un avantage différent" : undefined}>
                 <Link href={href} tabIndex={-1} aria-hidden className={`pj-product block mx-auto overflow-hidden rounded-2xl ${first ? "w-[166px] sm:w-[178px]" : "w-[144px]"} aspect-[4/5]`}>
-                  <PhoneVisual visual={cardVisual(thumbs.get(c.model.id) ?? null, c.model.form_factor, c.model.brand_id, c.model.id)} alt={c.model.name} stage bare caption refurb={c.offer.condition === "reconditionne"} className="w-full h-full" />
+                  <PhoneVisual visual={cardVisual(thumbs.get(c.model.id) ?? null, c.model.form_factor, c.model.brand_id, c.model.id)} alt={c.model.name} stage bare caption eager={first} refurb={c.offer.condition === "reconditionne"} className="w-full h-full" />
                 </Link>
 
                 <div className="pj-pick-head">
                   <h3 className={`leading-tight ${first ? "display text-3xl sm:text-4xl" : "font-extrabold text-2xl"}`}><Link href={href} className="hover:underline">{c.model.name}</Link></h3>
                   <p className="text-sm text-muted mt-1">{[galaxyRange(c.model)?.label, c.config.storage_gb ? storageLabel(c.config.storage_gb) : "Capacité à vérifier", CONDITION_LABELS[c.offer.condition]].filter(Boolean).join(" · ")}</p>
                   <div className="pj-result-price" data-tone={isDated || c.total === null ? "caution" : "positive"}>{isDated ? <DatedPriceTag c={c} size={first ? "xl" : "lg"} /> : <PriceTag offer={c.offer} budget={answers.budget} size={first ? "xl" : "lg"} stacked />}</div>
+                  {!isDated && c.offer.stock !== "en_stock" && <p className="text-sm text-warn">Disponibilité à confirmer chez le vendeur.</p>}
                   {cheapest && !c.role && <p className="text-sm font-semibold">Le prix le plus bas du podium</p>}
                   {margin!==null && margin>0 && <p className="pj-margin">{euros(margin)} sous ton budget</p>}
                 </div>
@@ -435,7 +437,12 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                   <section className="pj-detail-block" aria-label="Notes sur 10">
                     <h4>Notes selon tes priorités</h4>
                     <dl className="pj-notes" aria-label="Notes sur 10">
-                      {rv.notes.map((nt) => (
+                      {rv.notes.map((nt) => nt.key === "autonomie" && energyHours !== null ? (
+                        <div key={nt.key} className="pj-note">
+                          <dt>{nt.label}</dt>
+                          <dd className="pj-note-val col-span-2">{energyHours} h <span className="text-muted">UE</span></dd>
+                        </div>
+                      ) : (
                         <div key={nt.key} className="pj-note">
                           <dt>{nt.label}</dt>
                           <dd className="pj-note-bar" aria-hidden><span style={{ width: `${(nt.value ?? 0) * 10}%` }} /></dd>
@@ -443,6 +450,8 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                         </div>
                       ))}
                     </dl>
+                    {energyHours !== null && rv.notes.some(n => n.key === "autonomie") &&
+                      <p className="text-sm text-muted">Autonomie UE mesurée sur le cycle standard de l’étiquette énergie, appareil neuf. L’autonomie réelle dépend de l’usage et de l’état de la batterie.</p>}
                     {rv.photoContext && <p className="text-sm text-muted">{rv.photoContext}</p>}
                   </section>
                   <section className="pj-detail-block">

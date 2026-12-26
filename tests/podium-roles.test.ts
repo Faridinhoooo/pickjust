@@ -102,6 +102,8 @@ it("compare le reconditionné seulement à grade, garantie et indication de batt
   first.configs[0].offers[0].battery_note="Batterie neuve";
   expect(podiumChoices(aValue,[first,other],TODAY).map(x=>x.role)).toEqual(["principal"]);
   other.configs[0].offers[0].battery_note="Batterie neuve";
+  expect(podiumChoices(aValue,[first,other],TODAY).map(x=>x.role)).toEqual(["principal"]);
+  first.configs[0].offers[0].warranty = other.configs[0].offers[0].warranty = "12 mois";
   expect(podiumChoices(aValue,[first,other],TODAY)[1]?.roleReason).toContain("même grade annoncé");
 });
 
@@ -158,4 +160,54 @@ it("un téléphone encore admissible mais au suivi court est signalé, pas silen
  const x=phone("phone-x",250,{support:support({security_end:"2027-03-01",security_end_precision:"jour",security_end_confirmed:1})},"reconditionne");
  const c=podiumChoices({...a,budget:300,priorities:["photo","fluidite"],conditions:["reconditionne"]},[x],TODAY);
  expect(c[0].roleReason).toContain("Moins de 12 mois");
+});
+
+it("vidéo : conserve le choix principal et propose une mesure directe sans certifier une économie", () => {
+  const answers: Answers = {...a, budget:800, priorities:["video","photo","autonomie"]};
+  const twin = phone("twin",460,{specs:{...specs,battery_mah:5000,video_dxomark_jumeau:155,photo_dxomark_jumeau:163},measured:{}});
+  const direct = phone("direct",799,{measured:{video_dxomark:159,photo_dxomark:157,autonomy_h:37}});
+  const weak = phone("weak",200,{measured:{video_dxomark:100,photo_dxomark:164}});
+  const excluded = phone("over",801,{measured:{video_dxomark:170}});
+  const result = podiumChoices(answers,[twin,direct,weak,excluded],TODAY);
+  expect(result.map(c=>[c.model.id,c.role])).toEqual([["twin","principal"],["direct","alternative"]]);
+  expect(result[0].roleReason).toContain("jumeau");
+  expect(result[1].roleReason).toContain("159 points");
+  expect(result[1].roleReason).toContain("incertaine");
+});
+
+it("ne complète pas avec un profil identique ou un stock inconnu", () => {
+  const answers: Answers = {...a, budget:850, priorities:["video","autonomie","fluidite"]};
+  const same = {measured:{video_dxomark:155}};
+  const first = phone("first",600,same);
+  const clone = phone("clone",650,same);
+  const unknown = phone("unknown",700,{measured:{video_dxomark:150}});
+  unknown.configs[0].offers[0].stock = "inconnu";
+  expect(podiumChoices(answers,[first,clone,unknown],TODAY).map(x=>x.model.id)).toEqual(["first"]);
+});
+
+it("signale le compromis quand le seul choix vidéo reste sous le plancher", () => {
+  const c = podiumChoices({...a, budget:150, priorities:["video","photo","autonomie"]},
+    [phone("limited",145,{measured:{video_dxomark:100}})], TODAY);
+  expect(c[0].weakPrimary).toBe(true);
+  expect(c[0].roleReason).toContain("reste limité");
+});
+
+it("départage un prix daté sur jumeau par une meilleure mesure vidéo à prix récent et en stock", () => {
+  const answers: Answers = {...a, budget:800, priorities:["video","photo","autonomie"]};
+  const twin = phone("dated",460,{specs:{...specs,battery_mah:5000,video_dxomark_jumeau:155,photo_dxomark_jumeau:163},measured:{}});
+  const cfg = twin.configs[0];
+  cfg.offers = [];
+  cfg.observations = [{id:"dated-obs",modelId:twin.id,storageGb:256,condition:"neuf",seller:"Test",url:"https://example.test/produit",
+    country:"FR",currency:"EUR",price:460,shipping:0,mandatoryFees:0,stock:"en_stock",offerType:"comptant",
+    observedAt:"2026-11-18T10:00:00Z",importedAt:"2026-11-18T12:00:00Z",method:"manuel",sourceId:"test",proof:"test",variantCheck:"ok"}];
+  const direct = phone("direct",799,{measured:{video_dxomark:159,photo_dxomark:157,autonomy_h:37}});
+  const pool = [twin,direct];
+  expect(topChoices(answers,pool,TODAY)[0].model.id).toBe("dated");
+  const podium = podiumChoices(answers,pool,TODAY);
+  expect(podium.map(c=>c.model.id)).toEqual(["direct","dated"]);
+  expect(podium[0].roleReason).toContain("37 h");
+  expect(podium[1].roleReason).toContain("jumeau");
+  expect(podiumChoices({...answers,budget:798},pool,TODAY).map(c=>c.model.id)).toEqual(["dated"]);
+  direct.configs[0].offers[0].stock = "inconnu";
+  expect(podiumChoices(answers,pool,TODAY)[0].model.id).toBe("dated");
 });

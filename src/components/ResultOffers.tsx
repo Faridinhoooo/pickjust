@@ -45,14 +45,15 @@ function OfferLine({ e, budget, showVariant }: { e: Entry; budget: number; showV
       <p className="text-xs text-muted leading-tight">
         Relevé le <time dateTime={e.offer.checked_at} title={`${dateTimeFr(e.offer.checked_at)} · ${source}`}>{offerDate.format(new Date(e.offer.checked_at))}</time>
         {confirmed && e.offer.shipping === 0 && " · Livraison gratuite"}
+        {e.offer.stock !== "en_stock" && " · Disponibilité à confirmer"}
         <span className="sr-only"> · {source}{e.offer.variant_check === "ok" ? " · variante retrouvée chez le vendeur" : ""}</span>
       </p>
       {!confirmed && p.budgetNote && <p className="text-xs text-warn leading-tight">{p.budgetNote}</p>}
       {!confirmed && e.offer.shipping_note && <p className="text-xs text-muted leading-tight">{e.offer.shipping_note}</p>}
       <div className="flex items-center justify-between gap-2">
-        <Link href={fiche(e)} aria-label="Fiche de cette variante" className="inline-flex items-center gap-1 min-h-[44px] min-w-[44px] text-sm font-semibold text-red hover:underline underline-offset-2">
+        <a href={fiche(e)} aria-label="Fiche de cette variante" className="inline-flex items-center gap-1 min-h-[44px] min-w-[44px] text-sm font-semibold text-red hover:underline underline-offset-2">
           Fiche <IconNext />
-        </Link>
+        </a>
         <a href={e.offer.url} target="_blank" rel={offerRel()} className={`btn ${confirmed ? "btn-primary" : "btn-ghost"} min-h-[44px] text-sm whitespace-normal`}>
           {confirmed ? "Voir l’offre" : "Vérifier l’offre"} <IconExternal /><span className="sr-only"> chez {seller} (nouvel onglet)</span>
         </a>
@@ -149,7 +150,7 @@ export function ResultOffers({ groups, answers, choices, picks, thumbs, today }:
     const { rows, confirmedCount, verifyCount, offerCount } = group;
     if (!rows.length) return null;
     return (
-      <details className="group/offers rounded-3xl bg-panel/70 border border-line" open={!secondary && !choices.length} data-result-group={secondary ? "other" : "primary"}>
+      <details className="group/offers min-w-0 rounded-3xl bg-panel/70 border border-line" open={!secondary && !choices.length} data-result-group={secondary ? "other" : "primary"}>
         <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer px-4 sm:px-6 py-4 min-h-[68px] flex items-center justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-red rounded-3xl">
           <span className="min-w-0">
             <span className="block font-semibold text-base sm:text-lg">{title} <span className="text-muted font-normal">· {countLabel(offerCount, "offre")}</span></span>
@@ -161,21 +162,21 @@ export function ResultOffers({ groups, answers, choices, picks, thumbs, today }:
           </span>
           <IconDown className="text-red transition-transform group-open/offers:rotate-180 shrink-0" />
         </summary>
-        <div className="px-3 sm:px-5 pb-4 grid gap-3">
+        <div className="px-3 sm:px-5 pb-4 grid grid-cols-1 gap-3">
           <p className="text-sm text-muted px-1">
-            {secondary ? "Ces modèles respectent tes critères obligatoires et ton plafond, mais ne sont pas retenus comme haut de gamme prouvé. Ils restent consultables si tu souhaites élargir ta recherche." : premium ? "Haut de gamme selon les caractéristiques documentées, classés selon tes priorités. Appuie sur un modèle pour voir ses offres." : "Appuie sur un modèle pour voir ses offres."}
+            {secondary ? "Ces modèles respectent tes critères obligatoires et ton plafond, mais ne sont pas retenus comme haut de gamme prouvé. Ils restent consultables si tu souhaites élargir ta recherche." : premium ? "Haut de gamme selon les caractéristiques documentées, classés selon tes priorités. Appuie sur un modèle pour voir ses offres." : "Tri par certitude du prix, puis place dans la sélection et prix croissant. Certains modèles répondent moins bien à tes priorités. Appuie sur un modèle pour voir ses offres."}
           </p>
           <ul className="grid grid-cols-1 lg:grid-cols-2 gap-2 items-start" aria-label="Modèles et offres">
-            {rows.map(row => <ModelRow key={row.model.id} row={row} thumb={thumbs.get(row.model.id) ?? null} recommended={recommended.has(row.model.id)} pick={picksByModel.get(row.model.id)} choice={choicesByModel.get(row.model.id)} answers={answers} />)}
+            {rows.map(row => <ModelRow key={row.model.id} row={row} thumb={thumbs.get(row.model.id) ?? null} recommended={choicesByModel.get(row.model.id)?.offer.id === row.featured.offer.id} pick={picksByModel.get(row.model.id)} choice={choicesByModel.get(row.model.id)} answers={answers} />)}
           </ul>
-          {showCompare && (secondary ? !compareInPrimary : compareInPrimary) && <Link href={`/comparer?ids=${picks.map(p => `${p.model.id}:${p.config.storage_gb}:${p.offer.condition}`).join(",")}&${toParams(answers)}`} className="btn btn-ghost justify-self-start text-sm min-h-[44px] whitespace-normal">Comparer les {picks.length} choix aux frais inclus{secondary ? " (toutes gammes)" : ""}</Link>}
+          {showCompare && (secondary ? !compareInPrimary : compareInPrimary) && <Link href={`/comparer?ids=${picks.map(p => `${p.model.id}:${p.config.storage_gb}:${p.offer.condition}`).join(",")}&${toParams(answers)}`} className="btn btn-ghost justify-self-start max-w-full min-w-0 text-sm min-h-[44px] whitespace-normal">Comparer les {picks.length} choix aux frais inclus{secondary ? " (toutes gammes)" : ""}</Link>}
         </div>
       </details>
     );
   };
   return (
     <section aria-label="Modèles et offres" className="mt-6 mb-8 scroll-mt-24 grid gap-3" id="toutes-les-offres">
-      {panel(primary, premium ? `Voir ${primary.rows.length === 1 ? "le modèle" : `les ${countLabel(primary.rows.length, "modèle")}`} haut de gamme` : `Voir ${primary.rows.length === 1 ? "le modèle" : `les ${countLabel(primary.rows.length, "modèle")}`}`)}
+      {panel(primary, premium ? `Voir ${primary.rows.length === 1 ? "le modèle" : `les ${countLabel(primary.rows.length, "modèle")}`} haut de gamme` : `Inventaire hors classement · Voir ${primary.rows.length === 1 ? "le modèle" : `les ${countLabel(primary.rows.length, "modèle")}`}`)}
       {panel(other, `Voir ${other.rows.length === 1 ? "le modèle" : `les ${countLabel(other.rows.length, "modèle")}`} d’autres gammes`, true)}
     </section>
   );

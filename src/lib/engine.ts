@@ -1224,8 +1224,9 @@ export interface Choice {
   coverage?: Partial<Record<Priority, Coverage>>;
   score?: number;
   /** Rôle éditorial du podium : ne change aucune note technique. */
-  role?: "principal" | "valeur" | "piste" | "avantage" | "mesure" | "reference";
+  role?: "alternative" | "principal" | "valeur" | "piste" | "avantage" | "mesure" | "reference";
   roleReason?: string;
+  weakPrimary?: boolean;
   measurementProof?: {source:string; url:string; referenceName:string; referenceUrl:string};
 }
 
@@ -1358,8 +1359,8 @@ export function topChoices(answers: Answers, models: CandidateModel[], today: Da
  */
 export function podiumChoices(answers: Answers, models: CandidateModel[], today: Date): Choice[] {
   const ranked = topChoices(answers, models, today, models.length);
-  const first = ranked[0];
-  if (!first) return [];
+  const leader = ranked[0];
+  if (!leader) return [];
   // Cas économie explicite : conserver la hiérarchie du moteur et ses pistes non classées si les prix sont inconnus.
   if (rangeMode(answers) === "eco" || answers.priorities[0] === "prix") return ranked.slice(0, 3);
 
@@ -1370,6 +1371,21 @@ export function podiumChoices(answers: Answers, models: CandidateModel[], today:
     const d=securityDeadline(c.model.support,today);
     return d.state!=="periode_terminee"&&d.state!=="support_termine"&&(d.monthsLeft===null||d.monthsLeft>=SECURITY_MIN_MONTHS);
   });
+  // Départage limité au podium. Préserver les notes, les guides et le mode économie.
+  const [p1, p2] = answers.priorities;
+  const direct = (p1 === "video" || p1 === "photo") && leader.kind === "date" &&
+    leader.coverage?.[p1] === "fiche" && p2 !== "prix" && !answers.preferZoom && !answers.preferOis
+    ? comparableCandidates.filter(c =>
+        c.kind === "verifie" && c.total !== null && c.offer.stock === "en_stock" &&
+        c.offer.capacity_status === "confirmee" && c.offer.variant_check === "ok" && c.config.storage_gb > 0 &&
+        c.coverage?.[p1] === "mesure" && (c.norms?.[p1] ?? 0) >= PRIORITY_FLOOR &&
+        (c.norms?.[p1] ?? 0) > (leader.norms?.[p1] ?? 0) &&
+        (leader.score ?? 0) - (c.score ?? 0) <= 0.03 &&
+        (!p2 || (c.norms?.[p2] != null && (leader.norms?.[p2] ?? 0) - c.norms[p2]! <= 0.10)) &&
+        (!answers.size || formatMatches(c.model, answers.size)))
+      .sort((a,b) => (b.norms?.[p1] ?? 0) - (a.norms?.[p1] ?? 0))[0]
+    : undefined;
+  const first = direct ?? leader;
   const measured=measuredPriorityLeader(answers,comparableCandidates);
   if(measured){
     const {choice,referenceChoice,measurement:m,reference:r,laterFluidityUnmeasured,batteryRelation}=measured;
@@ -1392,12 +1408,14 @@ export function podiumChoices(answers: Answers, models: CandidateModel[], today:
   const priorities = answers.priorities.filter(p => p !== "prix");
   const primary = priorities[0];
   const known = (c: Choice, p: Priority) => (c.coverage?.[p] === "mesure" || c.coverage?.[p] === "fiche") && c.norms?.[p] != null;
-  const close = (c: Choice, valueRole = false) => {
+  const close = (c: Choice, role: "valeur" | "alternative" | "avantage" = "avantage") => {
+    const alternative = role === "alternative";
     if (!primary || !known(c, primary) || !known(first, primary)) return false;
     // Une mesure comparable autorise un compromis légèrement plus large pour l’option économique, sans changer le gagnant.
-    const primaryLoss = valueRole && c.coverage?.[primary] === "mesure" && first.coverage?.[primary] === "mesure" ? 0.15 : 0.10;
+    const measuredValue = role === "valeur" && c.coverage?.[primary] === "mesure" && first.coverage?.[primary] === "mesure";
+    const primaryLoss = alternative || measuredValue ? 0.15 : 0.10;
     if ((c.norms?.[primary] ?? 0) < PRIORITY_FLOOR || (first.norms?.[primary] ?? 0) - (c.norms?.[primary] ?? 0) > primaryLoss) return false;
-    if ((first.score ?? 0) - (c.score ?? 0) > 0.10) return false;
+    if ((first.score ?? 0) - (c.score ?? 0) > (alternative ? 0.15 : 0.10)) return false;
     const deadline = securityDeadline(c.model.support, today);
     if (deadline.state === "periode_terminee" || deadline.state === "support_termine" || (deadline.monthsLeft !== null && deadline.monthsLeft < SECURITY_MIN_MONTHS)) return false;
     // Une demande d'équipement explicite n'est jamais présentée comme une concession involontaire.
@@ -1411,7 +1429,27 @@ export function podiumChoices(answers: Answers, models: CandidateModel[], today:
   const screenEvidence = priorities.includes("ecran") && first.coverage?.ecran !== "mesure" ? " Qualité d’écran estimée d’après les caractéristiques annoncées : luminosité, reflets et confort réel non comparés par une mesure commune." + (screenAdaptiveStatus(first.model.specs) === "conflit" ? " La technologie de rafraîchissement adaptatif est contradictoire dans les données : à vérifier." : "") : "";
   const support = securityDeadline(first.model.support, today);
   const supportEvidence = support.state === "periode_terminee" || support.state === "support_termine" ? " Suivi de sécurité connu terminé : achat à éviter pour un usage durable." : support.monthsLeft !== null && support.monthsLeft < SECURITY_MIN_MONTHS ? ` Moins de ${SECURITY_MIN_MONTHS} mois de suivi de sécurité estimé restant : à vérifier avant achat.` : "";
-  const out: Choice[] = [{ ...first, role: "principal", roleReason: first.why + firstEvidence + screenEvidence + supportEvidence }];
+  const cameraEvidence = (c: Choice) => {
+    const test = primary === "video" ? dxomarkVideo(c.model)
+      : primary === "photo" && !answers.preferZoom ? dxomarkPhoto(c.model) : null;
+    if (test?.twin) return " Repère DXOMARK sur un modèle jumeau, sans mesure directe sur cet appareil.";
+    if (test) return ` Score DXOMARK en ${primary === "video" ? "vidéo" : "photo"} sur ce modèle : ${test.score} points.`;
+    return primary === "video" || primary === "photo" ? " Les équipements annoncés ne garantissent pas la qualité du rendu." : "";
+  };
+  const weakPrimary = !!primary && known(first, primary) && floorMisses(first.norms ?? {}, [primary]).length > 0;
+  const lead = direct
+    ? `À scores proches, nous privilégions ${first.model.name} pour sa mesure directe et son prix récent relevé en stock. Le prix de ${leader.model.name} reste à confirmer.`
+    : weakPrimary
+    ? `Ce modèle respecte tes filtres mais reste limité pour ${PRIORITY_LABELS[primary]} selon notre grille.`
+    : primary === "video" && dxomarkVideo(first.model)
+      ? "Son classement repose en premier lieu sur le score vidéo."
+      : first.why;
+  const endurance = direct && priorities.includes("autonomie") && num(first.model.measured.autonomy_h) !== null
+    ? ` Étiquette énergie : ${first.model.measured.autonomy_h} h sur le cycle standard à neuf, pas une durée de tournage.` +
+      (first.offer.condition === "neuf" ? "" : " Vérifie l’état réel de la batterie.")
+    : "";
+  const reason = lead + (lead.includes("DXOMARK") ? "" : cameraEvidence(first)) + endurance + firstEvidence + screenEvidence + supportEvidence;
+  const out: Choice[] = [{ ...first, role: "principal", weakPrimary, roleReason: reason }];
   // En automatique, le choix principal reste haut de gamme ; l'économie peut venir d'une autre gamme.
   // Une gamme explicitement imposée ne peut jamais être élargie ici.
   // Rechercher la même capacité et le même état, y compris si le meilleur prix d'un modèle est une autre variante.
@@ -1427,6 +1465,7 @@ export function podiumChoices(answers: Answers, models: CandidateModel[], today:
   const normalized = (v: string | null) => v?.trim().toLowerCase() || null;
   const sameGrade = (c: Choice) => first.offer.condition === "neuf" ||
     first.offer.condition === "reconditionne" && !!normalized(first.offer.grade) && normalized(c.offer.grade) === normalized(first.offer.grade) &&
+    !!normalized(first.offer.battery_note) && !!normalized(first.offer.warranty) &&
     normalized(c.offer.battery_note) === normalized(first.offer.battery_note) && normalized(c.offer.warranty) === normalized(first.offer.warranty);
   const comparable = (c: Choice) => (exact(first) && exact(c) || !!datedComparable(c)) && c.offer.condition === first.offer.condition &&
     c.config.storage_gb > 0 && c.config.storage_gb === first.config.storage_gb && sameGrade(c);
@@ -1440,7 +1479,7 @@ export function podiumChoices(answers: Answers, models: CandidateModel[], today:
     if (p === "photo" || p === "video" || p === "autonomie") return c.coverage?.[p] === "mesure" && first.coverage?.[p] === "mesure";
     return known(c, p) && known(first, p);
   };
-  const value = valuePool.filter(c => c.model.id !== first.model.id && comparable(c) && close(c, true) &&
+  const value = valuePool.filter(c => c.model.id !== first.model.id && comparable(c) && close(c, "valeur") &&
     priorities.slice(0, 2).every(p => valueProof(c, p)) &&
     (priorities[1] === undefined || (first.norms?.[priorities[1]] ?? 0) - (c.norms?.[priorities[1]] ?? 0) <= 0.20) &&
     savings(c) >= Math.max(30, (first.total ?? 0) * 0.10))
@@ -1468,6 +1507,41 @@ export function podiumChoices(answers: Answers, models: CandidateModel[], today:
     if (!advantage) continue;
     out.push({ ...c, role: "avantage", roleReason: advantage });
     break;
+  }
+  // Le rôle non certifié ne remplace jamais une comparaison démontrée.
+  if ((primary === "video" || primary === "photo") && out.length < 3) {
+    const second = answers.priorities[1];
+    const loss = (c: Choice, p: Priority) => (first.norms?.[p] ?? 0) - (c.norms?.[p] ?? 0);
+    const pool = ranked.filter(c => !out.some(o => o.model.id === c.model.id) &&
+      close(c, "alternative") && c.total !== null && c.config.storage_gb > 0 &&
+      (exact(c) || (c.kind === "date" && c.dated?.configId === c.config.id && c.dated.amount === c.total &&
+        c.offer.capacity_status === "confirmee" && c.offer.variant_check === "ok")) &&
+      (!second || second === "prix" || !known(first, second) || !known(c, second) || loss(c, second) <= 0.23));
+    // À score proche de la tête, proposer d'abord le spécialiste mesuré sur le modèle exact.
+    const specialist = pool.filter(c => c.coverage?.[primary] === "mesure" &&
+      (first.score ?? 0) - (c.score ?? 0) <= 0.03 && loss(c, primary) < 0)
+      .sort((a,b) => loss(a, primary) - loss(b, primary))[0];
+    const measuredAlternative = first.coverage?.[primary] !== "mesure"
+      ? pool.find(c => c.coverage?.[primary] === "mesure" && loss(c, primary) <= 0.05)
+      : undefined;
+    const preferred = specialist ?? measuredAlternative;
+    for (const c of preferred ? [preferred, ...pool] : pool) {
+      if (out.length === 3) break;
+      // Éviter les doublons de profil, même si les noms ou prix diffèrent.
+      if (out.some(o => o.model.id === c.model.id || (o.offer.condition === c.offer.condition &&
+        priorities.every(p => !(c.coverage?.[p] === "mesure" && o.coverage?.[p] !== "mesure") &&
+          Math.abs((o.norms?.[p] ?? 0) - (c.norms?.[p] ?? 0)) < 0.02)))) continue;
+      const losses = priorities.filter(p => known(first, p) && known(c, p) && loss(c, p) >= 0.05);
+      const limits = priorities.filter(p => !known(first, p) || !known(c, p) ||
+        (["photo","video","ecran"].includes(p) && (first.coverage?.[p] !== "mesure" || c.coverage?.[p] !== "mesure")));
+      const reason = `Autre option pour ${PRIORITY_LABELS[primary]} (${CONDITION_LABELS[c.offer.condition]}, ${storageLabel(c.config.storage_gb)}).` +
+        cameraEvidence(c) +
+        (losses.length ? ` En retrait dans notre grille par rapport au modèle ${first.model.name} pour ${joinFr(losses.map(p => PRIORITY_LABELS[p]))}.` : "") +
+        (limits.length ? ` Comparaison incertaine pour ${joinFr(limits.map(p => PRIORITY_LABELS[p]))}.` : "") +
+        (c.kind === "date" ? " Prix daté et disponibilité à vérifier." : " Prix récent relevé en stock.") +
+        (c.offer.condition !== "neuf" ? " Batterie réelle à contrôler." : "");
+      out.push({ ...c, role: "alternative", roleReason: reason });
+    }
   }
   return out;
 }
@@ -1508,16 +1582,16 @@ function concreteAdvantage(c: Choice, others: Choice[], p: Priority, answers: An
 
 /** Alternatives réellement vérifiées pour les états acceptés, sans réserver artificiellement de place au podium.
  * Si aucun prix du podium n'est confirmé, donner une voie d'achat vérifiable par état. Sinon proposer uniquement
- * un état absent du podium dont le meilleur choix vérifié est proche du dernier choix (écart score <= 0,10).
+ * un état sans prix confirmé sur le podium dont le meilleur choix vérifié est proche du dernier choix (écart score <= 0,10).
  * Le même moteur, budget, stockage, système, gamme et autres exigences restent applicables. */
 export function verifiedAlternatives(answers: Answers, models: CandidateModel[], today: Date, podium: Choice[]): Choice[] {
   if (!podium.length) return [];
   const hasVerified = podium.some(c => c.kind === "verifie" && c.total !== null);
-  const kinds = new Set(podium.map(c => c.offer.condition));
+  const kinds = new Set(podium.filter(c => c.kind === "verifie" && c.total !== null).map(c => c.offer.condition));
   const shown = new Set(podium.map(c => `${c.model.id}:${c.config.storage_gb}:${c.offer.condition}`));
   const limit = Math.min(...podium.map(c => c.score ?? 0));
-  return answers.conditions.flatMap(condition => {
-    if (hasVerified && kinds.has(condition)) return [];
+  return [...new Set(answers.conditions)].flatMap(condition => {
+    if (kinds.has(condition)) return [];
     const alternative = topChoices({ ...answers, conditions: [condition], verifiedOnly: true }, models, today, 1)[0];
     if (!alternative || alternative.kind !== "verifie" || alternative.total === null ||
       shown.has(`${alternative.model.id}:${alternative.config.storage_gb}:${condition}`)) return [];
