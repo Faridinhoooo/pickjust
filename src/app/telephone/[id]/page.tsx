@@ -47,6 +47,7 @@ import { lowerUnconfirmedPrice } from "@/lib/catalog-price";
 import { cardVisual } from "@/lib/visual";
 import { offerRel, siteConfig } from "@/lib/site-config";
 import { buildFaq } from "@/lib/faq";
+import { productJsonLd } from "@/lib/product-json-ld";
 import { zoomGlance } from "@/lib/photo-language";
 import { hasEditorialAutonomy } from "@/lib/autonomyReading";
 import { alternatives, verdict } from "@/lib/insights";
@@ -93,39 +94,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: m.name,
     description: `${m.name} : prix neuf et reconditionné en France, ${facts.length ? facts.join(", ") + ", " : ""}suivi des mises à jour et sources.`,
     alternates: { canonical: `/telephone/${id}` },
-  };
-}
-
-/** Données structurées schema.org : uniquement des offres réelles, récentes et en vente. */
-function productJsonLd(m: { id: string; name: string; brand_name: string }, image: string | null, offers: { price: number; seller: string; url: string; condition: string }[], base: string) {
-  const prices = offers.map((o) => o.price);
-  return {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: m.name,
-    brand: { "@type": "Brand", name: m.brand_name },
-    url: `${base}/telephone/${m.id}`,
-    ...(image ? { image } : {}),
-    ...(offers.length
-      ? {
-          offers: {
-            "@type": "AggregateOffer",
-            priceCurrency: "EUR",
-            lowPrice: Math.min(...prices),
-            highPrice: Math.max(...prices),
-            offerCount: offers.length,
-            offers: offers.map((o) => ({
-              "@type": "Offer",
-              price: o.price,
-              priceCurrency: "EUR",
-              url: o.url,
-              availability: "https://schema.org/InStock",
-              itemCondition: o.condition === "neuf" ? "https://schema.org/NewCondition" : "https://schema.org/RefurbishedCondition",
-              seller: { "@type": "Organization", name: o.seller },
-            })),
-          },
-        }
-      : {}),
   };
 }
 
@@ -519,21 +487,21 @@ export default async function Page({ params, searchParams }: Params) {
       })()
   );
 
-  const jsonLd = (
+  const product = productJsonLd(
+    m,
+    media.find((x) => x.quality === "detoure")?.url ?? null,
+    sel,
+    heroOffers?.best,
+    today,
+    siteConfig().url,
+    requestedCondition,
+  );
+  const jsonLd = product ? (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(
-          productJsonLd(
-            m,
-            media.find((x) => x.quality === "detoure")?.url ?? null,
-            configs.flatMap((c) => c.offers).filter((o) => isFresh(o, today) && o.capacity_status !== "prix_de_depart"),
-            siteConfig().url.replace(/\/$/, ""),
-          ),
-        ).replace(/</g, "\u003c"),
-      }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(product).replace(/</g, "\\u003c") }}
     />
-  );
+  ) : null;
   const crumbs = <Crumbs items={[{ href: "/catalogue", label: "Catalogue" }, { href: `/catalogue?marque=${m.brand_id}`, label: m.brand_name }, ...(m.series_id ? [{ href: `/catalogue?marque=${m.brand_id}&gamme=${m.series_id}`, label: m.series_name ?? "" }] : []), { label: m.name }]} />;
 
   const ram = sel?.ram_gb ?? num(specs.ram_gb);

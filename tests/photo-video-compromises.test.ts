@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { photoVideoCompromises, PHOTO_VIDEO_COMPARISONS } from "../src/lib/photo-video-evidence";
+import { splitPhotoVideoEvidence, photoVideoCompromises, PHOTO_VIDEO_COMPARISONS } from "../src/lib/photo-video-evidence";
 import type { Answers, Choice } from "../src/lib/engine";
 import { model, offer } from "./fixtures";
 const a: Answers={budget:2500,conditions:["neuf","reconditionne","occasion"],priorities:["photo","video","fluidite"],os:"any"};
@@ -42,4 +42,13 @@ it("équivalence caméra explicite Pro Max, jamais extrapolée à un autre modè
  expect(photoVideoCompromises(a,mk("apple-iphone-17-pro",1000),[p])).toEqual([]);
  const x=mk("reference",1000),y=mk("alternative",900);
  expect(photoVideoCompromises(a,x,[y],[{...PHOTO_VIDEO_COMPARISONS[0],photoModel:y.model.id,videoModels:[x.model.id]}])[0]?.advantage).toBe("photo");
+});
+
+it("rattache le compromis au modèle déjà classé et conserve les sources", () => {
+  const alt: Choice = { ...p, role: "alternative" };
+  const expected = photoVideoCompromises(a, i, [alt]);
+  expect(expected).toHaveLength(1);
+  expect(splitPhotoVideoEvidence(a, [i, alt], [p])).toEqual({ cards: expected, others: [] });
+  expect(splitPhotoVideoEvidence(a, [i], [alt])).toEqual({ cards: [], others: expected });
+  expect(splitPhotoVideoEvidence({ ...a, verifiedOnly: true }, [i, alt], [])).toEqual({ cards: [], others: [] });
 });

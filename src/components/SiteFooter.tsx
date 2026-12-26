@@ -21,6 +21,23 @@ export function SiteFooter() {
           <p className="text-sm text-muted mt-3 leading-relaxed text-balance"><span className="block">Comparateur de smartphones</span> <span className="block">indépendant et français.</span></p>
           <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block mt-3 text-sm font-medium underline underline-offset-4 decoration-line hover:decoration-text">{CONTACT_EMAIL}</a>
         </div>
+        <nav className="gp-footer-mobile-nav" aria-label="Navigation du pied de page">
+          {COLUMNS.slice(0, 2).map(([title, links]) => (
+            <details key={title}>
+              <summary>{title}</summary>
+              <ul>
+                {links.filter(([href]) => href !== "/contact").map(([href, label]) => <li key={href}><Link href={href} className={pLink}>{label}</Link></li>)}
+              </ul>
+            </details>
+          ))}
+        </nav>
+        <nav className="gp-footer-mobile-legal" aria-label="Informations">
+          <p className={heading}>Informations</p>
+          <ul>
+            {COLUMNS[2][1].map(([href, label]) => <li key={href}><Link href={href} className={pLink}>{label}</Link></li>)}
+            <li><Link href="/contact" className={pLink}>Contact</Link></li>
+          </ul>
+        </nav>
         {COLUMNS.map(([title, links]) => (
           <nav key={title} aria-label={title} className="gp-footer-nav">
             <p className={heading}>{title}</p>

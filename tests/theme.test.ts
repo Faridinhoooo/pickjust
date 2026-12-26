@@ -1,6 +1,6 @@
 import {it,expect} from "vitest";
 import {runInNewContext} from "node:vm";
-import {themeInitScript} from "../src/lib/theme";
+import {themeInitScript,restoreSavedTheme} from "../src/lib/theme";
 
 it.each([null,"dark","light","inconnu","bloqué"])("thème initial avec stockage %s", value => {
   const root={dataset:{theme:"light"}};
@@ -9,16 +9,23 @@ it.each([null,"dark","light","inconnu","bloqué"])("thème initial avec stockage
   const localStorage={getItem:()=>{if(value==="bloqué")throw Error("bloqué");return value;}};
   runInNewContext(themeInitScript,{document,localStorage});
   expect(root.dataset.theme).toBe(value==="dark"?"dark":"light");
-  expect(metaColor).toBe(value==="dark"?"#15171c":"#fafafa");
+  expect(metaColor).toBe(""); // La couleur SSR reste intacte jusqu’au montage.
 });
 
-// La balise est ajoutée par le script, sans concurrence avec les métadonnées gérées par Next.
-it("crée la balise couleur avant l’affichage", () => {
+// Le bootstrap ne crée ni ne modifie la méta gérée par React.
+it("ne crée pas de balise pendant l’hydratation", () => {
   const root={dataset:{theme:"light"}};
-  const attrs:Record<string,string>={};
-  const meta={setAttribute:(name:string,value:string)=>{attrs[name]=value;}};
-  const head={appendChild:(el:typeof meta)=>expect(el).toBe(meta)};
-  const document={documentElement:root,querySelector:()=>null,createElement:(tag:string)=>{expect(tag).toBe("meta");return meta;},head};
+  const document={documentElement:root,querySelector:()=>{throw Error("méta SSR intacte")},createElement:()=>{throw Error("injection DOM interdite")}};
   runInNewContext(themeInitScript,{document,localStorage:{getItem:()=>"dark"}});
-  expect(attrs).toEqual({name:"theme-color",content:"#15171c"});
+  expect(root.dataset.theme).toBe("dark");
+});
+
+it.each([["light","dark","dark"],["dark","light","light"],["dark",null,"dark"],["light","inconnu","light"],["dark","bloqué","dark"]] as const)("récupération avec racine %s et stockage %s", (initial,saved,expected) => {
+  const root={dataset:{theme:initial}};
+  let metaColor="";
+  const doc={documentElement:root,querySelector:()=>({setAttribute:(name:string,value:string)=>{if(name==="content")metaColor=value;}})} as unknown as Parameters<typeof restoreSavedTheme>[0];
+  const result=restoreSavedTheme(doc,()=>{if(saved==="bloqué")throw Error("bloqué");return saved;});
+  expect(result).toBe(expected);
+  expect(root.dataset.theme).toBe(expected);
+  expect(metaColor).toBe(expected==="dark"?"#15171c":"#fafafa");
 });

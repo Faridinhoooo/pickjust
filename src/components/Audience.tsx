@@ -78,7 +78,7 @@ export default function Audience(){
       url.search="";url.hash="";
       return {...event,url:url.href};
     }}/>}
-    {value&&!editing?<button className="block mx-auto text-xs text-muted underline p-4" onClick={()=>setEditing(true)}>Mes préférences de mesure d’audience</button>:
+    {value&&!editing?<button className="gp-audience-preferences block mx-auto text-xs text-muted underline p-4" onClick={()=>setEditing(true)}>Mes préférences de mesure d’audience</button>:
     <aside aria-label="Mesure d’audience" className="pj-card mx-auto max-w-xl p-4 mb-5 text-sm fixed bottom-2 inset-x-3 z-50 shadow-xl max-h-[45dvh] overflow-y-auto">
       <p>Autorises-tu GuidePhone à compter les visites avec Vercel Web Analytics{measurement?" et Google Analytics (cookies de mesure)":""} ? Ce choix est facultatif et modifiable en bas de page. <a className="underline" href="/confidentialite">Confidentialité</a></p>
       <div className="flex gap-3 mt-3">{["no","yes"].map(k=><button key={k} className="flex-1 border rounded-full p-2" onClick={()=>choose(k)}>{k==="yes"?"Accepter":"Refuser"}</button>)}</div>

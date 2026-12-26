@@ -296,7 +296,7 @@ export function SavingsList({ savings, reference, answers }: { savings: Choice[]
   );
 }
 
-export function ChoicesSection({ choices, answers, scales, thumbs, today, notice, savings = [], widened, confirmedOfferCount = 0, provisional = false }: { choices: Choice[]; answers: Answers; scales: Scales; thumbs: Map<string, MediaRow>; today: Date; notice?: string; savings?: Choice[]; widened?: React.ReactNode; confirmedOfferCount?: number; provisional?: boolean }) {
+export function ChoicesSection({ photoNotes, showVerified, choices, answers, scales, thumbs, today, notice, savings = [], widened, confirmedOfferCount = 0, provisional = false }: { choices: Choice[]; answers: Answers; scales: Scales; thumbs: Map<string, MediaRow>; today: Date; notice?: string; savings?: Choice[]; widened?: React.ReactNode; confirmedOfferCount?: number; provisional?: boolean; photoNotes?: Map<string, React.ReactNode>; showVerified?: boolean }) {
   const lowest=Math.min(...choices.map(c=>c.kind==="date"?Infinity:c.total??Infinity));
   const leads = choices.length > 0 && choices.every((c) => c.datedLead);
   const ex = explainChoices(choices, answers, today);
@@ -371,7 +371,16 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                       {c.otherCondition ? `, en ${c.offer.condition === "occasion" ? "occasion" : "reconditionné"} (un état que tu n'avais pas coché)` : ""}.
                     </p>
                   )}
-                  {(c.roleReason || rv.verdict) && <p className={`pj-verdict pj-result-verdict ${first ? "text-[1.15rem]" : ""}`}>{c.roleReason || rv.verdict}</p>}
+                  {(c.roleReason || rv.verdict) && (
+                    <div className="pj-result-verdict">
+                      <p className="pj-result-verdict-label">Pourquoi ce choix ?</p>
+                      <p className="pj-result-verdict-text">{c.roleReason || rv.verdict}</p>
+                    </div>
+                  )}
+                  {photoNotes?.has(c.model.id) && <details className="text-sm">
+                    <summary>Comparaison photo et vidéo avec le premier choix</summary>
+                    <div className="grid gap-2">{photoNotes.get(c.model.id)}</div>
+                  </details>}
                   {c.measurementProof && <p className="text-sm text-muted"><a href={c.measurementProof.url} target="_blank" rel="noopener noreferrer" className="underline">{c.measurementProof.source} : test du modèle</a> · <a href={c.measurementProof.referenceUrl} target="_blank" rel="noopener noreferrer" className="underline">test du {c.measurementProof.referenceName}</a>.</p>}
                   {ASPECTS.filter(a => answers.priorities.includes(a)).map(a => {
                     const review = c.model.reviews?.[a];
@@ -502,6 +511,10 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
         <ForWhoNote choices={choices} answers={answers} />
         <GamingAdvice a={answers} models={choices.map(c => c.model)} />
         <div className="mt-3"><PriceKinds choices={choices} confirmedOfferCount={confirmedOfferCount} /></div>
+        {showVerified && <p className="mt-2 text-sm">
+          <Link className="underline" href={"/resultats?" + withPatch(answers, { verifiedOnly: true })}>Voir uniquement les prix vérifiés</Link>
+          {" "}· Les modèles proposés peuvent être moins adaptés à tes priorités.
+        </p>}
       </div>
       <SavingsList savings={savings} reference={choices[0]} answers={answers} />
       <p className="text-xs text-muted">
