@@ -33,15 +33,20 @@
 .results{margin:28px 3% 46px}
 .notice{display:flex;align-items:flex-start;gap:14px;background:color-mix(in srgb,var(--blue) 8%,var(--page));padding:20px 24px;border-radius:18px}
 .notice>div:first-child{border:1.8px solid;border-radius:50%;height:22px;width:22px;line-height:19px;color:var(--blue);text-align:center;flex:none;margin-top:2px;font-weight:bold}
-.page h2,.grid h3{letter-spacing:-.01em;font-weight:600}
+.page h2,.grid h3,.grid h4{letter-spacing:-.01em;font-weight:600}
 .page h2{font-size:clamp(27px,3vw,40px);line-height:1.15}
 .notice h2{font-size:18px;line-height:1.4}
 .results p,.about p,.grid small{color:var(--muted);font-size:15px;line-height:1.55;margin-top:5px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0}
+.offerGroup{margin-top:24px}
+.offerGroup + .offerGroup{padding-top:20px;border-top:1px solid var(--line)}
+.groupHeading{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;font-size:clamp(20px,2.4vw,27px);line-height:1.25;font-weight:650;letter-spacing:-.01em}
+.groupHeading span{color:var(--muted);font-size:13px;font-weight:550;white-space:nowrap}
+.offerGroup .grid{margin:12px 0 0}
 .grid article{display:flex;flex-direction:column;align-items:flex-start;padding:24px;border-radius:22px;background:var(--panel);overflow-wrap:anywhere}
-.grid h3{font-size:20px;margin-top:12px}
+.grid h3,.grid h4{font-size:20px;margin-top:12px}
 .grid strong{font-size:clamp(24px,2.4vw,30px);font-weight:550;letter-spacing:-.015em;margin-top:12px}
-.grid h3.plan{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:8px;line-height:1.1}
+.grid .plan{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:8px;line-height:1.1}
 .plan b{font-size:34px;font-weight:780}
 .plan span{font-size:20px;font-weight:650;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
 .grid a{display:block;width:100%;border-radius:25px;padding:13px;font-weight:650;text-align:center;margin-top:14px}

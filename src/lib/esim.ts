@@ -8,10 +8,11 @@ export const hiddenDestinations = new Set(["IL"]);
 const names = new Intl.DisplayNames("fr", { type: "region" });
 const aliases: Record<string,string> = { RE:"Reunion", US:"USA Etats Unis Amerique", GB:"UK Angleterre Grande Bretagne", AE:"Dubai EAU", KR:"Coree du Sud", TR:"Turquie", ID:"Bali", JP:"Japon Tokyo", ES:"Canaries", CI:"Cote d Ivoire" };
 const normalize = (s:string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
-export const destinations = codes.filter(code => !hiddenDestinations.has(code)).map(code => ({code, name:names.of(code) || code})).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
-export function searchCountries(query:string) {
+export type Destination = {code:string;name:string};
+export const destinations:Destination[] = codes.filter(code => !hiddenDestinations.has(code)).map(code => ({code, name:names.of(code) || code})).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
+export function searchCountries(query:string, countries:readonly Destination[]=destinations) {
   const q = normalize(query);
-  return destinations.filter(({name,code})=>!q || [name,name.replace(/^(la |le |les )/i,""),code,...(aliases[code]?.split(" ") ?? []),aliases[code]||""].some(s=>normalize(s).startsWith(q)));
+  return countries.filter(({name,code})=>!q || [name,name.replace(/^(la |le |les )/i,""),code,...(aliases[code]?.split(" ") ?? []),aliases[code]||""].some(s=>normalize(s).startsWith(q)));
 }
 
 export type Plan = {
@@ -56,6 +57,16 @@ export function filterOffers(offers:Offer[], c:Criteria) {
     (!c.maxEUR||o.priceCents<=Math.round(c.maxEUR*100)) &&
     (o.dataGB==="unlimited"||o.dataGB>=c.minGB) && o.days>=c.minDays)
     .sort((a,b)=>a.priceCents-b.priceCents || b.days-a.days || a.provider.localeCompare(b.provider,"fr"));
+}
+
+/** Partition d’une liste déjà filtrée et triée ; le pays seul passe avant les forfaits régionaux. */
+export function groupDestinationOffers(offers:readonly Offer[], country:string):{local:Offer[];multi:Offer[]} {
+  const local:Offer[]=[], multi:Offer[]=[];
+  for(const offer of offers){
+    if(country&&offer.countries.every(code=>code===country))local.push(offer);
+    else multi.push(offer);
+  }
+  return {local,multi};
 }
 
 /** Volumes minimum en accès direct, uniquement lorsqu'un forfait répond déjà aux autres filtres. */

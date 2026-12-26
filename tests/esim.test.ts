@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { destinations, filterOffers, publishable, searchCountries, simbyePrice, dataQuickChoices, type Provider } from "../src/lib/esim";
+import { destinations, filterOffers, groupDestinationOffers, publishable, searchCountries, simbyePrice, dataQuickChoices, type Provider } from "../src/lib/esim";
 
 // Bornes synthétiques réservées aux tests, jamais importées par le site.
 const now=Date.UTC(2026,0,1);
@@ -15,6 +15,12 @@ describe("eSIM de voyage",()=>{
     expect(new Set(destinations.map(d=>d.code)).size).toBe(249);
     for(const [q,code] of [["etats unis","US"],["Japon","JP"],["Dubai","AE"],["Reunion","RE"],["Bali","ID"]])
       expect(searchCountries(q).map(d=>d.code)).toContain(code);
+  });
+  it("recherche dans les noms de destination transmis par le serveur, sans changer l’ordre ni les libellés",()=>{
+    const canonical=[{code:"HK",name:"R.A.S. chinoise de Hong Kong"},{code:"JP",name:"Japon"}];
+    expect(searchCountries("",canonical)).toEqual(canonical);
+    expect(searchCountries("hk",canonical)).toEqual([canonical[0]]);
+    expect(searchCountries("japon",canonical)).toEqual([canonical[1]]);
   });
   it("ne transmet que les promotions actives et confirmées",()=>{
     expect(JSON.stringify(publishable([provider],now))).not.toContain("TEST");
@@ -54,4 +60,37 @@ describe("eSIM de voyage",()=>{
     expect(filterOffers(offers,{...c,country:"US"})).toEqual([]);
     expect(filterOffers(offers,{...c,minDays:2})).toEqual([]);
   });
+  it("sépare les forfaits locaux et multi-pays sans perdre de lien ni modifier le tri filtré",()=>{
+    const offers=publishable([{...provider,name:"Simbye",plans:[
+      {...provider.plans[0],id:"multi-cheap",countries:["SA","FR"],priceCents:300,dataGB:1,days:7},
+      {...provider.plans[0],id:"local-cheap",countries:["SA"],priceCents:500,dataGB:1,days:7},
+      {...provider.plans[0],id:"local-long",countries:["SA"],priceCents:900,dataGB:3,days:30},
+      {...provider.plans[0],id:"multi-long",countries:["SA","JP"],priceCents:900,dataGB:"unlimited",days:90},
+      {...provider.plans[0],id:"other",countries:["JP"],priceCents:100,dataGB:5,days:30},
+    ]}],now);
+    for(const criteria of [
+      {country:"SA",maxEUR:0,minGB:0,minDays:0},
+      {country:"SA",maxEUR:0,minGB:0,minDays:7},
+      {country:"SA",maxEUR:0,minGB:0,minDays:10},
+      {country:"SA",maxEUR:0,minGB:0,minDays:30},
+      {country:"SA",maxEUR:0,minGB:0,minDays:90},
+      {country:"SA",maxEUR:8,minGB:0,minDays:7},
+      {country:"SA",maxEUR:0,minGB:Infinity,minDays:0},
+      {country:"SA",maxEUR:0,minGB:3,minDays:30},
+      {country:"JP",maxEUR:0,minGB:0,minDays:0},
+    ]){
+      const filtered=filterOffers(offers,criteria);
+      const before=JSON.stringify(filtered),{local,multi}=groupDestinationOffers(filtered,criteria.country);
+      expect(local).toEqual(filtered.filter(o=>o.countries.every(c=>c===criteria.country)));
+      expect(multi).toEqual(filtered.filter(o=>o.countries.some(c=>c!==criteria.country)));
+      expect([...local,...multi].map(o=>o.id).sort()).toEqual(filtered.map(o=>o.id).sort());
+      expect(new Set([...local,...multi].map(o=>o.id)).size).toBe(filtered.length);
+      expect(JSON.stringify(filtered)).toBe(before);
+      for(const row of [...local,...multi])expect(row).toBe(filtered.find(o=>o.id===row.id));
+    }
+    const {local,multi}=groupDestinationOffers(filterOffers(offers,{country:"SA",maxEUR:0,minGB:0,minDays:0}),"SA");
+    expect([...local,...multi].map(o=>o.id)).toEqual(["local-cheap","local-long","multi-cheap","multi-long"]);
+    expect(groupDestinationOffers(offers,"").multi).toEqual(offers);
+  });
+
 });

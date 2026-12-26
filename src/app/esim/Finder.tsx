@@ -3,7 +3,7 @@
 import { IconExternal } from "@/components/Icons";
 import { CompactSelect } from "@/components/CompactSelect";
 import { useState } from "react";
-import { SIMBYE_CODE, simbyePrice, travelGB, destinations, searchCountries, filterOffers, dataQuickChoices, type Offer } from "@/lib/esim";
+import { SIMBYE_CODE, simbyePrice, travelGB, searchCountries, filterOffers, groupDestinationOffers, dataQuickChoices, type Destination, type Offer } from "@/lib/esim";
 import s from "./travel.module.css";
 
 import Globe from "./Globe";
@@ -16,7 +16,7 @@ const price=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
 const date=new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeZone:"Europe/Paris"});
 const presets=["DZ","SA","JP","US","MA","TR","TH"];
 
-export default function Finder({offers,initial="",children}:{offers:Offer[];initial?:string;children?:React.ReactNode}){
+export default function Finder({offers,countryList,initial="",children}:{offers:Offer[];countryList:readonly Destination[];initial?:string;children?:React.ReactNode}){
   const [query,setQuery]=useState(initial);
   const [daily,setDaily]=useState(0);
   const [trip,setTrip]=useState("7");
@@ -29,11 +29,14 @@ export default function Finder({offers,initial="",children}:{offers:Offer[];init
   const [budget,setBudget]=useState("");
   const [gb,setGB]=useState("");
   const [days,setDays]=useState("");
-  const options=searchCountries(query.trim());
+  const options=searchCountries(query.trim(),countryList);
   const selected=options.find(o=>o.name.toLowerCase()===query.trim().toLowerCase() || o.code===query.trim().toUpperCase()) ?? (query.trim() && options.length===1 ? options[0] : undefined);
   const incomplete=!!query.trim()&&!selected;
   const matches=filterOffers(offers,{country:selected?.code??"",maxEUR:Number(budget),minGB:estimate||Number(gb),minDays:estimate?duration:Number(days)});
-  const results=estimate&&!expanded?matches.slice(0,3):matches;
+  const grouped=groupDestinationOffers(matches,selected?.code??"");
+  const ordered=[...grouped.local,...grouped.multi];
+  const results=estimate&&!expanded?ordered.slice(0,3):ordered;
+  const shown=groupDestinationOffers(results,selected?.code??"");
   const dataChoices=estimate||incomplete?[]:dataQuickChoices(offers,{country:selected?.code??"",maxEUR:Number(budget),minDays:Number(days)});
   const pick=(name:string)=>{setExpanded(false);setQuery(name);setOpen(false);setActive(0)};
   const reset=()=>{setDaily(0);setTrip("7");pick("");setBudget("");setGB("");setDays("")};
@@ -86,7 +89,7 @@ export default function Finder({offers,initial="",children}:{offers:Offer[];init
         </div>
       </div>
       <div className={`${s.presets} ${s.countryPresets}`}>{presets.map(code=>{
-        const name=destinations.find(d=>d.code===code)!.name;
+        const name=countryList.find(d=>d.code===code)!.name;
         return <button key={code} aria-pressed={selected?.code===code} onClick={()=>pick(selected?.code===code?"":name)}><Flag code={code}/>{name}</button>
       })}
         {(query||gb||days||budget||daily > 0)&&<button onClick={reset}>Réinitialiser</button>}
@@ -122,22 +125,27 @@ export default function Finder({offers,initial="",children}:{offers:Offer[];init
         <p>Choisis un pays pour comparer les forfaits disponibles sur place.</p>
       </div></div>:!results.length?<p>Aucun forfait vérifié pour ces critères. {Number(budget)>0&&<>Le plafond s’applique avant remise. </>}<button onClick={reset}>Effacer les filtres</button></p>:<>
         <h2>{estimate&&!expanded?"Notre sélection · ":""}{results.length} forfait{results.length>1?"s":""} {selected?"· "+selected.name:""} </h2>
-        <p>Filtre budget et classement avant remise, du moins cher au plus cher. Le lien ouvre le forfait choisi chez Simbye : vérifie le volume et la durée, puis utilise le code <b>{SIMBYE_CODE}</b> pour obtenir −15 % sur ton eSIM. <a href="#conditions-simbye">Conditions</a></p>
+        <p>Budget avant remise. Forfaits locaux en premier, puis multi-pays, du moins cher au plus cher dans chaque groupe. Le lien ouvre le forfait choisi chez Simbye : vérifie le volume et la durée, puis utilise le code <b>{SIMBYE_CODE}</b> pour obtenir −15 % sur ton eSIM. <a href="#conditions-simbye">Conditions</a></p>
         <p>GuidePhone peut recevoir une commission via ces liens. Elle ne modifie pas le classement.</p>
-        <div className={s.grid}>{results.map(o=><article key={o.provider+":"+o.id}>
+        {[{key:"local",title:"Forfaits pour "+selected.name,offers:shown.local},{key:"multi",title:"Forfaits multi-pays",offers:shown.multi}].map(group=>
+          (group.offers.length>0 || group.key==="local"&&!shown.local.length)&&<section key={group.key} aria-labelledby={"esim-"+group.key} className={s.offerGroup}>
+          <h3 id={"esim-"+group.key} className={s.groupHeading}>{group.title}<span>{group.offers.length} forfait{group.offers.length>1?"s":""}</span></h3>
+          {group.key==="multi"?<p>Incluent {selected.name} et d’autres destinations.</p>:!group.offers.length?<p>Aucun forfait réservé à ce pays ne correspond à tes critères.</p>:null}
+          {group.offers.length>0&&<div className={s.grid}>{group.offers.map(o=><article key={o.provider+":"+o.id}>
           <small>{o.name} · {o.provider}</small>
-          <h3 className={s.plan}><b>{o.dataGB==="unlimited"?"Illimité":o.dataGB.toLocaleString("fr-FR")+" Go"}</b><span>{o.days} jour{o.days>1?"s":""}</span></h3>
+          <h4 className={s.plan}><b>{o.dataGB==="unlimited"?"Illimité":o.dataGB.toLocaleString("fr-FR")+" Go"}</b><span>{o.days} jour{o.days>1?"s":""}</span></h4>
           {o.provider==="Simbye"?<>
             <strong>{price.format(simbyePrice(o.priceCents)/100)}</strong>
             <p>Avec <b>{SIMBYE_CODE}</b> · au lieu de <s>{price.format(o.priceCents/100)}</s></p>
             <small>Économie estimée de {price.format((o.priceCents-simbyePrice(o.priceCents))/100)}. Saisis le code et vérifie le total chez Simbye.</small>
           </>:<strong>{price.format(o.priceCents/100)}</strong>}
           <details><summary>Destinations couvertes ({o.countries.length})</summary>
-            <p>{destinations.filter(d=>o.countries.includes(d.code)).map(d=>d.name).join(", ")}</p></details>
+            <p>{countryList.filter(d=>o.countries.includes(d.code)).map(d=>d.name).join(", ")}</p></details>
           <p>{o.conditions}</p><small>Tarif relevé le {date.format(new Date(o.checkedAt))}</small>
           {o.promo&&<p>Code <b>{o.promo.code}</b> · {o.promo.terms}</p>}
           <a href={o.url} target="_blank" rel="sponsored noopener noreferrer">Voir l’offre <IconExternal /></a>
-        </article>)}</div>
+        </article>)}</div>}
+          </section>)}
         {!!estimate && matches.length>3 && <button className="underline mt-4" onClick={()=>setExpanded(!expanded)}>{expanded?"Revenir au top 3":"Voir les "+matches.length+" forfaits"}</button>}
       </>}
     </div>
