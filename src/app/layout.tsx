@@ -39,6 +39,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" data-theme="light" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
       <head>
+        {/* React doit retrouver la couleur SSR intacte pendant l’hydratation. */}
+        <meta name="theme-color" content="#fafafa" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         {/* Photos fabricant servies par Icecat : connexion ouverte dès l'en-tête pour gagner le temps de poignée de main. */}
         <link rel="preconnect" href="https://images.icecat.biz" />

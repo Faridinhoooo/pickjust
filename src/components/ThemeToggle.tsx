@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
-type Theme = "light" | "dark";
-import { KEY } from "@/lib/theme";
+import { KEY, applyTheme, restoreSavedTheme, type Theme } from "@/lib/theme";
 
 /** Thème affiché : choix enregistré (posé sur <html> avant l'affichage), sinon thème clair. */
 function current(): Theme {
@@ -18,16 +17,16 @@ export function ThemeToggle() {
 
   // Le thème ne suit pas le réglage du système (clair par défaut) : aucune écoute de matchMedia, dont
   // addEventListener manque dans les anciennes WebView et ferait échouer le composant.
-  useEffect(() => {
-    setTheme(current());
+  // Réappliquer avant la peinture lorsqu’une récupération React remonte la racine.
+  useLayoutEffect(() => {
+    setTheme(restoreSavedTheme(document, () => localStorage.getItem(KEY)));
   }, []);
 
   function toggle() {
     const next: Theme = current() === "dark" ? "light" : "dark";
     const root = document.documentElement;
     root.classList.add("theme-switching");
-    root.dataset.theme = next;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",next === "light" ? "#fafafa" : "#15171c");
+    applyTheme(document, next);
     try {
       localStorage.setItem(KEY, next);
     } catch {

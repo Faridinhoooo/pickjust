@@ -1524,11 +1524,28 @@ export function podiumChoices(answers: Answers, models: CandidateModel[], today:
     const measuredAlternative = first.coverage?.[primary] !== "mesure"
       ? pool.find(c => c.coverage?.[primary] === "mesure" && loss(c, primary) <= 0.05)
       : undefined;
-    const preferred = specialist ?? measuredAlternative;
-    for (const c of preferred ? [preferred, ...pool] : pool) {
+    // Un tarif récent n'efface pas un écart important sur les usages demandés.
+    // Si la tête est déjà vérifiée, chercher une option sensiblement moins chère.
+    const recent = pool.find(c => exact(c) && c.coverage?.[primary] === "mesure" &&
+      loss(c, primary) <= 0.08 && (first.score ?? 0) - (c.score ?? 0) <= 0.10 &&
+      (!second || second === "prix" || (known(c, second) && loss(c, second) <= 0.15)) &&
+      (!answers.size || formatMatches(c.model, answers.size)) &&
+      (first.kind === "date" || savings(c) >= Math.max(30, (first.total ?? 0) * 0.10)));
+    const preferred = specialist ?? recent ?? measuredAlternative;
+    for (const c of preferred ? [preferred, ...pool.filter(x => x !== preferred)] : pool) {
       if (out.length === 3) break;
+      // À état et stockage comparables, un surcoût doit apporter un avantage concret.
+      if (first.total !== null && c.total !== null && c.total > first.total &&
+        c.offer.condition === first.offer.condition && sameGrade(c) &&
+        (first.offer.condition === "neuf" || !/inconnu|non (?:précisé|renseigné|publié)|sans grade|^n\/?a$|^[-—]$/i.test(first.offer.grade!.trim())) &&
+        c.config.storage_gb <= first.config.storage_gb &&
+        !(first.kind === "date" && c.kind === "verifie") &&
+        !(answers.size && formatMatches(c.model, answers.size) && !formatMatches(first.model, answers.size)) &&
+        !priorities.some(p => (c.coverage?.[p] === "mesure" && first.coverage?.[p] !== "mesure") ||
+          (known(first, p) && known(c, p) && loss(c, p) <= -0.05))) continue;
       // Éviter les doublons de profil, même si les noms ou prix diffèrent.
       if (out.some(o => o.model.id === c.model.id || (o.offer.condition === c.offer.condition &&
+        !(c === recent && (o.kind === "date" || (o.total !== null && c.total !== null && o.total - c.total >= Math.max(30, o.total * 0.10)))) &&
         priorities.every(p => !(c.coverage?.[p] === "mesure" && o.coverage?.[p] !== "mesure") &&
           Math.abs((o.norms?.[p] ?? 0) - (c.norms?.[p] ?? 0)) < 0.02)))) continue;
       const losses = priorities.filter(p => known(first, p) && known(c, p) && loss(c, p) >= 0.05);

@@ -211,3 +211,55 @@ it("départage un prix daté sur jumeau par une meilleure mesure vidéo à prix 
   direct.configs[0].offers[0].stock = "inconnu";
   expect(podiumChoices(answers,pool,TODAY)[0].model.id).toBe("dated");
 });
+
+it("ne recommande pas une variante plus chère et moins bonne en vidéo sans avantage significatif", () => {
+  const answers: Answers = { ...a, budget: 850, priorities: ["video", "autonomie", "fluidite"] };
+  const best = phone("best", 600, { measured: { video_dxomark: 155, autonomy_h: 70 } });
+  const weaker = phone("costly", 799, { specs: { ...specs, chip_score: 99 }, measured: { video_dxomark: 150, autonomy_h: 70 } });
+  expect(topChoices(answers, [best, weaker], TODAY)).toHaveLength(2);
+  expect(podiumChoices(answers, [best, weaker], TODAY).map(c => c.model.id)).toEqual(["best"]);
+});
+
+it("distingue un prix récent moins élevé sans prétendre au même état de batterie", () => {
+  const answers: Answers = { ...a, budget: 800, priorities: ["video", "photo", "autonomie"], conditions: ["reconditionne"] };
+  const top = phone("top", 799, { measured: { video_dxomark: 159, photo_dxomark: 157, autonomy_h: 65 } }, "reconditionne");
+  const near = phone("near", 620, { measured: { video_dxomark: 158, photo_dxomark: 156, autonomy_h: 65 } }, "reconditionne");
+  const picks = podiumChoices(answers, [top, near], TODAY);
+  expect(picks.map(c => c.role)).toEqual(["principal", "alternative"]);
+  expect(picks[1].roleReason).toContain("Batterie réelle à contrôler");
+  near.configs[0].offers[0].stock = "rupture";
+  expect(podiumChoices(answers, [top, near], TODAY)).toHaveLength(1);
+});
+
+it.each([
+  ["État correct", "Excellent état", 2],
+  ["Bon état", "Excellent état", 2],
+  ["Excellent état", "État correct", 2],
+  ["Bon état", " bon état ", 1],
+  ["Excellent état", "Excellent état", 1],
+  ["État correct", "État correct", 1],
+  [null, null, 2],
+  ["Bon état", null, 2],
+  [null, "Excellent état", 2],
+  [" ", " ", 2],
+  ["Inconnu", "Inconnu", 2],
+  ["Sans grade esthétique publié", "Sans grade esthétique publié", 2],
+] as const)("surcoût reconditionné : %s face à %s, %i choix", (gradeA, gradeB, count) => {
+  const answers: Answers = { ...a, budget: 850, priorities: ["video", "autonomie", "fluidite"], conditions: ["reconditionne"] };
+  const make = (id: string, price: number, score: number, grade: string | null) => {
+    const m = phone(id, price, { measured: { video_dxomark: score, autonomy_h: 70 } }, "reconditionne");
+    Object.assign(m.configs[0].offers[0], { grade, battery_note: "90 %", warranty: "12 mois" });
+    return m;
+  };
+  const best = make("best", 600, 155, gradeA);
+  const other = make("other", 799, 150, gradeB);
+  const picks = () => podiumChoices(answers, [best, other], TODAY).map(c => c.model.id);
+  expect(picks()).toEqual(count === 1 ? ["best"] : ["best", "other"]);
+  if (count === 1) {
+    other.configs[0].offers[0].battery_note = null;
+    expect(picks()).toEqual(["best", "other"]);
+    other.configs[0].offers[0].battery_note = "90 %";
+    other.configs[0].offers[0].warranty = null;
+    expect(picks()).toEqual(["best", "other"]);
+  }
+});

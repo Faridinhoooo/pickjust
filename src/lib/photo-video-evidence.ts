@@ -50,3 +50,15 @@ export function photoVideoCompromises(
       referenceName: first.model.name, equivalentSource: equivalent ? comparison.equivalentSource : undefined }];
   }));
 }
+
+/** Une comparaison qui précise une carte ne doit pas compter comme un autre téléphone. */
+export function splitPhotoVideoEvidence(answers: Answers, podium: Choice[], remainder: Choice[]) {
+  const ids = new Set(podium.map(c => c.model.id));
+  const evidence = photoVideoCompromises(answers, podium[0], [
+    ...podium.filter(c => c.role === "alternative"), ...remainder,
+  ]);
+  return {
+    cards: evidence.filter(item => ids.has(item.choice.model.id)),
+    others: evidence.filter(item => !ids.has(item.choice.model.id)),
+  };
+}

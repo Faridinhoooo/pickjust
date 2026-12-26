@@ -16,7 +16,7 @@ import { ShopLinks } from "@/components/ShopLinks";
 import { ChoicesSection, UsedMarketSection } from "@/components/Choices";
 import { ResultOffers } from "@/components/ResultOffers";
 import { measuredScreenAlternatives } from "@/lib/measured-screen-evidence";
-import { photoVideoCompromises } from "@/lib/photo-video-evidence";
+import { splitPhotoVideoEvidence } from "@/lib/photo-video-evidence";
 import { resultOfferGroups, occasionSearches, occasionAdviceText, newReferenceFor, type OccasionSearchChoice } from "@/lib/result-offers";
 import { AnswerEditor } from "@/components/AnswerEditor";
 import { scales } from "@/lib/scales";
@@ -36,6 +36,16 @@ export const metadata: Metadata = { title: "Ton résultat", robots: { index: fal
 /** Gamme prouvée (rangeEvidence) : jamais déduite de la seule puce. « non » : aucune étiquette. */
 const RANGE_LABEL: Record<"haut" | "incertain" | "non", string | null> = { haut: "Haut de gamme", incertain: "Gamme incertaine", non: null };
 
+function PhotoEvidence({ item }: { item: ReturnType<typeof splitPhotoVideoEvidence>["cards"][number] }) {
+  const { comparison: e, advantage, referenceName, equivalentSource } = item;
+  return <>
+    <span className="font-semibold">{advantage === "photo" ? "À considérer davantage pour la photo" : "À considérer davantage pour la vidéo"} face au {referenceName}.</span>
+    <span>{e.photoFinding} {e.videoFinding}</span>
+    <span>{e.equipment}</span>
+    <span className="text-muted"><a href={e.source.url} className="underline" target="_blank" rel="noopener noreferrer">{e.source.label}</a> · <a href={e.videoSource.url} className="underline" target="_blank" rel="noopener noreferrer">{e.videoSource.label}</a>{equivalentSource && <> · <a href={equivalentSource.url} className="underline" target="_blank" rel="noopener noreferrer">{equivalentSource.label}</a></>} · <a href={e.manufacturerSource.url} className="underline" target="_blank" rel="noopener noreferrer">{e.manufacturerSource.label}</a>.</span>
+  </>;
+}
+
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const answers = parseAnswers(sp);
@@ -54,7 +64,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const choices = ownChoices;
   const remainder = choices.length ? podiumRemainder(answers, models, today, choices) : [];
   const measuredAlternatives = measuredScreenAlternatives(answers, choices[0], remainder);
-  const photoAlternatives = photoVideoCompromises(answers, choices[0], [...choices.filter(c => c.role === "alternative"), ...remainder]);
+  const { cards: photoCards, others: photoAlternatives } = splitPhotoVideoEvidence(answers, choices, remainder);
+  const photoNotes = new Map(photoCards.map(item => [item.choice.model.id, <PhotoEvidence key={item.choice.model.id} item={item} />]));
+  const showVerified = !answers.verifiedOnly && choices.every(c => c.kind === "date") &&
+    remainder.some(c => c.kind === "verifie" && c.total !== null && c.offer.stock === "en_stock");
   const measuredIds = new Set([...measuredAlternatives, ...photoAlternatives].map(r => r.choice.model.id));
   const otherRemainder = remainder.filter(c => !measuredIds.has(c.model.id));
   const groups = result.status === "ok" ? resultOfferGroups(answers, models, today, ownChoices.map(c => c.model.id)) : null;
@@ -93,7 +106,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </div>
       </div>}
       {widened && <WidenedNote answers={answers} widened={widened} brandName={(id) => brandNames.get(id) ?? id} />}
-      {choices.length > 0 && <ChoicesSection choices={choices} answers={answers} scales={scales()} thumbs={thumbs} today={today} notice={notice} savings={savings} provisional={measuredAlternatives.length > 0 || photoAlternatives.length > 0} confirmedOfferCount={!widened && result.status === "ok" ? result.funnel.confirmee : 0} />}
+      {choices.length > 0 && <ChoicesSection photoNotes={photoNotes} showVerified={showVerified} choices={choices} answers={answers} scales={scales()} thumbs={thumbs} today={today} notice={notice} savings={savings} provisional={measuredAlternatives.length > 0 || photoAlternatives.length > 0 || photoCards.length > 0} confirmedOfferCount={!widened && result.status === "ok" ? result.funnel.confirmee : 0} />}
       {choices.length > 0 && choices.length < 3 && <p role="note" className="text-sm text-muted mt-3">
         {remainder.length ? <>Nous ne forçons pas trois recommandations : les autres modèles restent consultables ci-dessous, avec leurs éventuels compromis et prix à vérifier.</> : <>Nous ne forçons pas trois choix : aucun autre modèle avec un montant admissible ne répond à cette sélection.</>}
       </p>}
@@ -116,14 +129,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <h2 id="alternatives-photo-video" className="display text-xl sm:text-2xl">Photo et vidéo : un autre compromis documenté</h2>
         <p className="text-sm text-muted">Les tests n’établissent pas un vainqueur pour tous les usages. Voici une autre piste compatible avec tes critères, sans modifier le score ni supposer que les deux appareils sont aussi bons en vidéo.</p>
         <ul className="grid gap-3 sm:grid-cols-2">
-          {photoAlternatives.map(({choice:c,comparison:e,advantage,referenceName,equivalentSource}) => <li key={c.model.id} className="rounded-2xl bg-panel-2 p-4 grid gap-2 text-sm">
+          {photoAlternatives.map(item => { const c = item.choice; return <li key={c.model.id} className="rounded-2xl bg-panel-2 p-4 grid gap-2 text-sm">
             <Link href={`/telephone/${c.model.id}?go=${c.config.storage_gb}&etat=${c.offer.condition}`} className="font-bold text-base hover:underline">{c.model.name}</Link>
             <span>{storageLabel(c.config.storage_gb)} · {CONDITION_LABELS[c.offer.condition]} · {euros(c.total ?? c.shown)} · {c.kind === "date" ? `Repère du ${dateFr(c.dated!.observedAt)}, prix et disponibilité à vérifier` : c.offer.stock === "en_stock" ? "Prix récent relevé en stock, frais inclus" : "Prix récent, frais inclus · disponibilité à confirmer"}</span>
-            <span className="font-semibold">{advantage === "photo" ? "À considérer davantage pour la photo" : "À considérer davantage pour la vidéo"} face au {referenceName}.</span>
-            <span>{e.photoFinding} {e.videoFinding}</span>
-            <span>{e.equipment}</span>
-            <span className="text-muted"><a href={e.source.url} className="underline" target="_blank" rel="noopener noreferrer">{e.source.label}</a> · <a href={e.videoSource.url} className="underline" target="_blank" rel="noopener noreferrer">{e.videoSource.label}</a>{equivalentSource && <> · <a href={equivalentSource.url} className="underline" target="_blank" rel="noopener noreferrer">{equivalentSource.label}</a></>} · <a href={e.manufacturerSource.url} className="underline" target="_blank" rel="noopener noreferrer">{e.manufacturerSource.label}</a>.</span>
-          </li>)}
+            <PhotoEvidence item={item} />
+          </li>; })}
         </ul>
       </section>}
       {otherRemainder.length > 0 && <details className="rounded-3xl bg-panel border border-line p-4 sm:p-5 mt-5">

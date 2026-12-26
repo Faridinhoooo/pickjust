@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { allModels } from "@/lib/queries";
 import { siteConfig } from "@/lib/site-config";
 import { GUIDE_BUDGETS, GUIDE_RANGES } from "@/lib/budget-guide";
+import { EDITORIAL_GUIDES, editorialGuideHref } from "@/lib/editorial-guides";
 import { altPool } from "@/lib/alt-pool";
 import { duelPairs, duelSlug } from "@/lib/insights";
 
@@ -22,5 +23,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
   // Duels « X vs Y » : chaque modèle face à ses alternatives (pas toutes les paires possibles).
   const duels = duelPairs(altPool()).map(([a, b]) => ({ url: `${base}/duel/${duelSlug(a, b)}`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.5 }));
-  return [...pages, ...guides, ...models, ...duels];
+  const advice = EDITORIAL_GUIDES.map(g => ({ url: `${base}${editorialGuideHref(g.slug)}`, changeFrequency:"weekly" as const, priority:0.7 }));
+  return [...pages, ...guides, ...advice, ...models, ...duels];
 }
