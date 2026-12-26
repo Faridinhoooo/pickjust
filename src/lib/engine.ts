@@ -12,6 +12,8 @@ import { datedWithinBudget, latestDated, type DatedPrice, type PriceObservation 
 import { reviewSign, type PressReviews } from "./reviews";
 import { PREMIUM_AUTO_FROM, PRIORITY_FLOOR, PRIORITY_FLOOR_MIN, SECURITY_MIN_MONTHS, PRIORITY_RANK_WEIGHTS, PROFILE_WEIGHT, RANGE_MARKS, RANGE_MIN_DISTINCT, RANGE_MIN_STRONG, SCALES, SIZE_TOLERANCE_IN, UNKNOWN_PROFILE, UNKNOWN_VALUE, USAGES_WEIGHT, PHOTO_UNTESTED, AUTONOMY_PRESS_SCORE, untestedVideo } from "./weights";
 import { sizeClass, sizeDistance } from "./size";
+import { measuredPriorityLeader } from "./measured-screen-evidence";
+import { positioning } from "./duelContext";
 export { sizeClass, SIZE_BOUNDS, SIZE_HELP } from "./size";
 
 /** Un prix non revu depuis 3 jours sort des recommandations : relevé quotidien, une journée d'échec tolérée. */
@@ -147,6 +149,8 @@ export interface CandidateModel {
   id: string;
   name: string;
   release_date?: string | null;
+  /** Positionnement de lancement documenté lorsqu’il est disponible ; sinon contexte éditorial des familles. */
+  launchTier?: 0 | 1 | 2 | 3;
   brand_id: string;
   brand_name: string;
   os: "ios" | "android" | null;
@@ -353,6 +357,7 @@ const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 export type PhotoKey = "zoom" | "ois" | "uw" | "chip";
 /** Poids des avis des tests : face à l'équipement (somme 1), un verdict « très bon » ou « faible » pèse 0,35. */
 export const REVIEW_PHOTO_WEIGHT = 0.35;
+/** Ancienne constante, conservée pour compatibilité documentaire : non utilisée par quality. */
 export const REVIEW_AUTONOMY_FACTOR = 0.15;
 const ZOOM_WEIGHTS: Record<PhotoKey, number> = { zoom: 0.65, ois: 0.18, uw: 0.10, chip: 0.07 };
 const PHOTO_WEIGHTS: Record<PhotoKey, number> = { zoom: 0.45, ois: 0.28, uw: 0.17, chip: 0.1 };
@@ -414,6 +419,17 @@ export type TechnicalEntry = {
   config: Pick<ConfigLite, "ram_gb">;
   total: number | null;
 };
+
+/** Une valeur structurée explicite prime sur un simple libellé de dalle. Une contradiction reste signalée,
+ * jamais transformée en avantage. Aucun booléen ne prouve à lui seul la qualité réelle de l'écran. */
+export function screenAdaptiveStatus(specs: Record<string, unknown>): "oui" | "non" | "inconnu" | "conflit" {
+  const tech = typeof specs.screen_tech === "string" ? specs.screen_tech : "";
+  const textAdaptive = /LTPO|ProMotion/i.test(tech);
+  if (specs.ltpo === false) return textAdaptive ? "conflit" : "non";
+  if (specs.ltpo === true) return tech && !/OLED/i.test(tech) ? "conflit" : "oui";
+  if (textAdaptive) return /OLED/i.test(tech) ? "oui" : "conflit";
+  return "inconnu";
+}
 
 export function rawMetric(p: Priority, e: TechnicalEntry, answers: Answers, today: Date, mask?: Set<PhotoKey>): number | null {
   const s = e.model.specs;
@@ -498,7 +514,7 @@ export function rawMetric(p: Priority, e: TechnicalEntry, answers: Answers, toda
       const tech = typeof s.screen_tech === "string" ? s.screen_tech : null;
       const hz = num(s.refresh_hz);
       if (tech === null && hz === null) return null;
-      const panel = tech === null ? 0 : /OLED/i.test(tech) ? (/LTPO|ProMotion/i.test(tech) ? 0.65 : 0.55) : 0.2;
+      const panel = tech === null ? 0 : /OLED/i.test(tech) ? (screenAdaptiveStatus(s) === "oui" ? 0.65 : 0.55) : 0.2;
       return panel + (hz === null ? 0 : hz >= 120 ? 0.35 : hz >= 90 ? 0.2 : 0);
     }
     case "resistance": {
@@ -583,9 +599,11 @@ export function quality(p: Priority, e: TechnicalEntry, answers: Answers, today:
   if (raw === null) return { value: null, coverage: "inconnu" };
   switch (p) {
     case "autonomie": {
-      // L'avis des tests intervient dans la note uniquement, sans ajouter d'heures à la mesure.
-      const factor = 1 + REVIEW_AUTONOMY_FACTOR * reviewSign(e.model.reviews?.autonomie?.verdict);
-      const v = clamp01((raw * factor - SCALES.autonomie.min) / (SCALES.autonomie.max - SCALES.autonomie.min));
+      // La mesure EPREL constitue un protocole distinct. Un jugement de presse n'est pas une quantité
+      // d'heures : ne jamais multiplier cette mesure (ni l'estimation en mAh) par un verdict.
+      // Les avis concordants en absence de mesure passent par autonomyPressEstimate ci-dessus ;
+      // les comparaisons viSer, autres protocoles et réserves restent présentées séparément.
+      const v = clamp01((raw - SCALES.autonomie.min) / (SCALES.autonomie.max - SCALES.autonomie.min));
       return { value: v, coverage: num(e.model.measured.autonomy_h) !== null ? "mesure" : "estimation" };
     }
     case "longevite": {
@@ -1205,6 +1223,10 @@ export interface Choice {
   contrib?: Scored["contrib"];
   coverage?: Partial<Record<Priority, Coverage>>;
   score?: number;
+  /** Rôle éditorial du podium : ne change aucune note technique. */
+  role?: "principal" | "valeur" | "piste" | "avantage" | "mesure" | "reference";
+  roleReason?: string;
+  measurementProof?: {source:string; url:string; referenceName:string; referenceUrl:string};
 }
 
 // ───────────── Intention de gamme ─────────────
@@ -1231,7 +1253,7 @@ export interface RangeEvidence { level: RangeLevel; strengths: string[]; known: 
  * RANGE_MIN_STRONG repères connus sans atteindre le seuil : gamme incertaine (signalée, jamais validée).
  * Un ancien haut de gamme soldé reste haut de gamme s'il atteint encore les repères (le suivi restant en est un).
  */
-export function rangeEvidence(m: Pick<CandidateModel, "specs" | "measured" | "support">, today: Date): RangeEvidence {
+export function technicalRangeEvidence(m: Pick<CandidateModel, "specs" | "measured" | "support">, today: Date): RangeEvidence {
   const s = m.specs;
   const strengths: string[] = [];
   let known = 0, possible = 0;
@@ -1261,6 +1283,17 @@ export function rangeEvidence(m: Pick<CandidateModel, "specs" | "measured" | "su
   return { level, strengths, known };
 }
 
+/** Le positionnement de lancement n’ajoute aucun point au score. Un modèle de la gamme « performance/prix » peut égaler les repères techniques d’un flagship.
+ * Cette classification désigne la sélection premium de référence, pas une négation de la qualité technique. Un ancien flagship doit encore les satisfaire.
+ * Un lancement inconnu ne confirme pas une gamme. Une famille connue ne remplace jamais les preuves techniques. */
+export function rangeEvidence(m: Pick<CandidateModel, "id" | "release_date" | "launchTier" | "specs" | "measured" | "support">, today: Date): RangeEvidence {
+  const technical = technicalRangeEvidence(m, today);
+  const tier = positioning(m.id, m.release_date, m.launchTier).tier;
+  const level: RangeLevel = technical.level === "non" || (tier !== undefined && tier < 3)
+    ? "non" : tier === 3 ? technical.level : "incertain";
+  return { ...technical, level };
+}
+
 /**
  * Aucun choix dans l'état demandé : plutôt qu'une piste sans prix, proposer les mêmes critères dans l'état suivant,
  * d'abord en ajoutant le reconditionné (garanti), puis l'occasion. Toutes les autres réponses restent inchangées.
@@ -1274,7 +1307,7 @@ export function widenedConditions(answers: Answers, models: CandidateModel[], to
     if (conds.includes(next)) continue;
     conds = order.filter((c) => conds.includes(c) || c === next);
     const widened = { ...answers, conditions: conds };
-    const choices = topChoices(widened, models, today);
+    const choices = podiumChoices(widened, models, today);
     if (choices.length) return { answers: widened, choices, added: conds.filter((c) => !answers.conditions.includes(c)) };
   }
   return null;
@@ -1314,6 +1347,165 @@ export function topChoices(answers: Answers, models: CandidateModel[], today: Da
   return out;
 }
 
+/**
+ * Podium éditorial : un choix principal selon le score existant, puis au plus deux rôles distincts.
+ * Aucun rôle ne crée une offre, n'assouplit une exigence ni ne modifie les pondérations.
+ * Le rôle « valeur » compare uniquement deux totaux récents, exacts, même état et capacité. Une piste à prix daté
+ * ne compare que des relevés admissibles exacts du même jour, sans garantie d’économie.
+ * Écart significatif retenu : au moins 30 € ET 10 %, score global et priorité principale proches.
+ * Une alternative technique a un avantage documenté sur une priorité demandée (au moins 0,15 de l'échelle fixe),
+ * sans être sensiblement en retrait sur la priorité principale. Aucune note estimée ne justifie cet avantage.
+ */
+export function podiumChoices(answers: Answers, models: CandidateModel[], today: Date): Choice[] {
+  const ranked = topChoices(answers, models, today, models.length);
+  const first = ranked[0];
+  if (!first) return [];
+  // Cas économie explicite : conserver la hiérarchie du moteur et ses pistes non classées si les prix sont inconnus.
+  if (rangeMode(answers) === "eco" || answers.priorities[0] === "prix") return ranked.slice(0, 3);
+
+  // L'overlay documente une comparaison ciblée sans recalculer la note. Les modèles sans test commun restent
+  // admissibles, et le premier score est conservé comme repère explicite plutôt qu'effacé.
+  const comparableCandidates = ranked.filter((c,i) => {
+    if(i===0)return true;
+    const d=securityDeadline(c.model.support,today);
+    return d.state!=="periode_terminee"&&d.state!=="support_termine"&&(d.monthsLeft===null||d.monthsLeft>=SECURITY_MIN_MONTHS);
+  });
+  const measured=measuredPriorityLeader(answers,comparableCandidates);
+  if(measured){
+    const {choice,referenceChoice,measurement:m,reference:r,laterFluidityUnmeasured,batteryRelation}=measured;
+    const h=(minutes:number)=>`${Math.floor(minutes/60)} h ${String(minutes%60).padStart(2,"0")}`;
+    const refl=(n:number,x:number)=>n===x?`${n.toLocaleString("fr-FR")} %`:`${n.toLocaleString("fr-FR")} à ${x.toLocaleString("fr-FR")} %`;
+    const reason=`Tests comparables de ${m.source} face au ${referenceChoice.model.name} : ${m.surface==="inner"?"écran intérieur, ":""}luminosité ${m.nits.toLocaleString("fr-FR")} contre ${r.nits.toLocaleString("fr-FR")} cd/m², reflets ${refl(m.reflectMin,m.reflectMax)} contre ${refl(r.reflectMin,r.reflectMax)}, autonomie mixte viSer ${h(m.batteryMinutes)} contre ${h(r.batteryMinutes)}.`+
+      (batteryRelation==="better"?" Les deux premières priorités sont ainsi favorisées par les mesures disponibles.":" L’autonomie moyenne est proche, et l’écran est ta première priorité.")+
+      (m.surface==="inner"&&m.batteryOpenMinutes&&r.batteryOpenMinutes&&m.batteryClosedMinutes&&r.batteryClosedMinutes?` Ouvert : ${h(m.batteryOpenMinutes)} contre ${h(r.batteryOpenMinutes)} ; fermé : ${h(m.batteryClosedMinutes)} contre ${h(r.batteryClosedMinutes)}.`:"")+
+      (laterFluidityUnmeasured?" Fluidité : niveau de puissance indicatif et cadence courante proches, sans mesure directe comparable.":"")+
+      (choice.kind==="date"?" Dernier prix relevé : à vérifier, pas une offre actuelle.":choice.offer.stock!=="en_stock"?" Prix récent, disponibilité à confirmer.":" Prix récent relevé en stock.")+
+      " Ce n’est pas un classement universel : les autres modèles sans test commun restent admissibles.";
+    const refReason="Ce modèle ressort dans le score fondé sur les caractéristiques publiées. "+(batteryRelation==="better"?"Les mesures d'écran et d'autonomie mixte comparables favorisent l'autre choix.":"L'autre choix a un écran mieux mesuré et une autonomie moyenne proche ; les usages peuvent départager.")+
+      " L'étiquette énergie relève d'un protocole distinct."+
+      (referenceChoice.kind==="date"?" Dernier prix relevé : à vérifier, pas une offre actuelle.":"");
+    return [
+      {...choice,why:reason,role:"mesure",roleReason:reason,measurementProof:{source:m.source,url:m.url,referenceName:referenceChoice.model.name,referenceUrl:r.url}},
+      {...referenceChoice,why:refReason,role:"reference",roleReason:refReason},
+    ];
+  }
+  const priorities = answers.priorities.filter(p => p !== "prix");
+  const primary = priorities[0];
+  const known = (c: Choice, p: Priority) => (c.coverage?.[p] === "mesure" || c.coverage?.[p] === "fiche") && c.norms?.[p] != null;
+  const close = (c: Choice, valueRole = false) => {
+    if (!primary || !known(c, primary) || !known(first, primary)) return false;
+    // Une mesure comparable autorise un compromis légèrement plus large pour l’option économique, sans changer le gagnant.
+    const primaryLoss = valueRole && c.coverage?.[primary] === "mesure" && first.coverage?.[primary] === "mesure" ? 0.15 : 0.10;
+    if ((c.norms?.[primary] ?? 0) < PRIORITY_FLOOR || (first.norms?.[primary] ?? 0) - (c.norms?.[primary] ?? 0) > primaryLoss) return false;
+    if ((first.score ?? 0) - (c.score ?? 0) > 0.10) return false;
+    const deadline = securityDeadline(c.model.support, today);
+    if (deadline.state === "periode_terminee" || deadline.state === "support_termine" || (deadline.monthsLeft !== null && deadline.monthsLeft < SECURITY_MIN_MONTHS)) return false;
+    // Une demande d'équipement explicite n'est jamais présentée comme une concession involontaire.
+    if (answers.preferZoom && telephotoStatus(c.model.specs) !== "oui") return false;
+    if (answers.preferOis && c.model.specs.ois !== true) return false;
+    return true;
+  };
+  const uncertain = priorities.filter(p => !known(first, p));
+  const firstEvidence = uncertain.length ? ` Données comparables insuffisantes ou estimées pour ${joinFr(uncertain.map(p => PRIORITY_LABELS[p]))}.` : "";
+  // Une dalle et sa cadence maximale ne constituent pas une mesure de qualité d'affichage.
+  const screenEvidence = priorities.includes("ecran") && first.coverage?.ecran !== "mesure" ? " Qualité d’écran estimée d’après les caractéristiques annoncées : luminosité, reflets et confort réel non comparés par une mesure commune." + (screenAdaptiveStatus(first.model.specs) === "conflit" ? " La technologie de rafraîchissement adaptatif est contradictoire dans les données : à vérifier." : "") : "";
+  const support = securityDeadline(first.model.support, today);
+  const supportEvidence = support.state === "periode_terminee" || support.state === "support_termine" ? " Suivi de sécurité connu terminé : achat à éviter pour un usage durable." : support.monthsLeft !== null && support.monthsLeft < SECURITY_MIN_MONTHS ? ` Moins de ${SECURITY_MIN_MONTHS} mois de suivi de sécurité estimé restant : à vérifier avant achat.` : "";
+  const out: Choice[] = [{ ...first, role: "principal", roleReason: first.why + firstEvidence + screenEvidence + supportEvidence }];
+  // En automatique, le choix principal reste haut de gamme ; l'économie peut venir d'une autre gamme.
+  // Une gamme explicitement imposée ne peut jamais être élargie ici.
+  // Rechercher la même capacité et le même état, y compris si le meilleur prix d'un modèle est une autre variante.
+  const comparableModels = models.map(m => ({ ...m, configs: m.configs.filter(c => c.storage_gb === first.config.storage_gb) }));
+  const valuePool = topChoices({ ...answers, range: rangeMode(answers) === "haut-auto" ? "meilleur" : answers.range,
+    conditions: [first.offer.condition], verifiedOnly: first.kind !== "date" }, comparableModels, today, models.length);
+  const exact = (c: Choice) => c.kind === "verifie" && c.total !== null &&
+    c.config.storage_gb > 0 && c.offer.stock === "en_stock" && c.offer.capacity_status === "confirmee" && c.offer.variant_check === "ok";
+  // Les deux derniers relevés exacts du même jour peuvent servir de piste, jamais d’économie actuelle.
+  const datedComparable = (c: Choice) => first.kind === "date" && c.kind === "date" && first.dated && c.dated &&
+    first.dated.observedAt.slice(0, 10) === c.dated.observedAt.slice(0, 10) && first.total !== null && c.total !== null;
+  // « Reconditionné » seul ne prouve pas l’équivalence d’état. Un exemplaire en grade correct n’est pas un grade excellent.
+  const normalized = (v: string | null) => v?.trim().toLowerCase() || null;
+  const sameGrade = (c: Choice) => first.offer.condition === "neuf" ||
+    first.offer.condition === "reconditionne" && !!normalized(first.offer.grade) && normalized(c.offer.grade) === normalized(first.offer.grade) &&
+    normalized(c.offer.battery_note) === normalized(first.offer.battery_note) && normalized(c.offer.warranty) === normalized(first.offer.warranty);
+  const comparable = (c: Choice) => (exact(first) && exact(c) || !!datedComparable(c)) && c.offer.condition === first.offer.condition &&
+    c.config.storage_gb > 0 && c.config.storage_gb === first.config.storage_gb && sameGrade(c);
+  const savings = (c: Choice) => (first.total ?? 0) - (c.total ?? 0);
+  // Un rapport qualité-prix n'est pas certifié sur les seuls équipements annoncés pour une qualité de rendu.
+  // Photo/vidéo : DXOMARK exact, pas une estimation ou un jumeau. Autonomie : étiquette énergie commune.
+  // Écran : aucune mesure commune dans la grille actuelle ; rester dans les autres modèles non certifiés.
+  // Fluidité/jeux : indice GuidePhone de puce (et non mesure de confort du téléphone), présenté comme tel.
+  const valueProof = (c: Choice, p: Priority) => {
+    if (p === "ecran") return false;
+    if (p === "photo" || p === "video" || p === "autonomie") return c.coverage?.[p] === "mesure" && first.coverage?.[p] === "mesure";
+    return known(c, p) && known(first, p);
+  };
+  const value = valuePool.filter(c => c.model.id !== first.model.id && comparable(c) && close(c, true) &&
+    priorities.slice(0, 2).every(p => valueProof(c, p)) &&
+    (priorities[1] === undefined || (first.norms?.[priorities[1]] ?? 0) - (c.norms?.[priorities[1]] ?? 0) <= 0.20) &&
+    savings(c) >= Math.max(30, (first.total ?? 0) * 0.10))
+    // Seulement parmi les options déjà proches et documentées : valeur par euro, puis qualité.
+    .sort((a, b) => ((b.score ?? 0) / b.total!) - ((a.score ?? 0) / a.total!) || (b.score ?? 0) - (a.score ?? 0))[0];
+  if (value) {
+    const losses = priorities.filter(p => known(first, p) && known(value, p) && (first.norms?.[p] ?? 0) - (value.norms?.[p] ?? 0) >= 0.05);
+    const unknownThird = priorities.slice(2).filter(p => !known(first, p) || !known(value, p));
+    const uncertainty = unknownThird.length ? ` Comparaison incertaine pour ${joinFr(unknownThird.map(p => PRIORITY_LABELS[p]))} : données comparables insuffisantes.` : "";
+    const concession = losses.length ? `; le premier choix reste mieux placé selon notre grille pour ${joinFr(losses.map(p => PRIORITY_LABELS[p]))}` : "";
+    const otherRange = rangeMode(answers) === "haut-auto" && rangeEvidence(value.model, today).level !== "haut" ? " Hors sélection premium principale." : "";
+    const formatNote = answers.size && !formatMatches(value.model, answers.size) ? " Le format préféré n’est pas respecté." : "";
+    const date = value.dated?.observedAt.slice(0, 10).split("-").reverse().join("/");
+    const role = datedComparable(value) ? "piste" : "valeur";
+    const conditionText = first.offer.condition === "neuf" ? "à état et capacité identiques" : `au même grade annoncé (${first.offer.grade}) et à capacité identique, batterie réelle à contrôler`;
+    const reason = role === "piste"
+      ? `Repères du ${date} : ${euros(value.total!)} contre ${euros(first.total!)} pour le ${first.model.name}, ${conditionText}${concession}. Prix et disponibilité à vérifier : aucune économie garantie.`
+      : `${euros(Math.round(savings(value) * 100) / 100)} de moins que le ${first.model.name}, ${conditionText}${concession}.`;
+    out.push({ ...value, model: models.find(m => m.id === value.model.id) ?? value.model, role, roleReason: reason + uncertainty + otherRange + formatNote });
+  }
+  for (const c of ranked) {
+    if (out.some(o => o.model.id === c.model.id) || !close(c)) continue;
+    const advantage = priorities.map(p => known(c, p) && out.every(o => known(o, p) && (c.norms?.[p] ?? 0) - (o.norms?.[p] ?? 0) >= 0.15)
+      ? concreteAdvantage(c, out, p, answers, today) : null).find(Boolean);
+    if (!advantage) continue;
+    out.push({ ...c, role: "avantage", roleReason: advantage });
+    break;
+  }
+  return out;
+}
+
+/** Tous les autres modèles admissibles dans la même gamme et le même profil, sans rôle certifié.
+ * Les prix datés conservent leur nature ; aucune offre ni aucun critère n'est inventé. */
+export function podiumRemainder(answers: Answers, models: CandidateModel[], today: Date, podium: Choice[]): Choice[] {
+  const ids = new Set(podium.map(c => c.model.id));
+  return topChoices(answers, models, today, models.length).filter(c => !ids.has(c.model.id));
+}
+
+/** Vérifier le sens de chaque avantage avec des mesures/indicateurs comparables, pas seulement la note composite. */
+function concreteAdvantage(c: Choice, others: Choice[], p: Priority, answers: Answers, today: Date): string | null {
+  const better = (get: (x: Choice) => number | null, delta: number, label: (n: number) => string) => {
+    const n = get(c), rest = others.map(get);
+    return n !== null && rest.every(v => v !== null && n - v >= delta) ? label(n) : null;
+  };
+  const lower = (get: (x: Choice) => number | null, delta: number, label: (n: number) => string) =>
+    better(x => { const n = get(x); return n === null ? null : -n; }, delta, n => label(-n));
+  const spec = (k: string) => (x: Choice) => num(x.model.specs[k]);
+  const measured = (k: string) => (x: Choice) => num(x.model.measured[k]);
+  switch (p) {
+    case "autonomie": return better(measured("autonomy_h"), 5, n => `Plus d'endurance mesurée à neuf : ${n} h sur l'étiquette énergie européenne.`);
+    case "photo": return answers.preferZoom
+      ? better(x => telephotoStatus(x.model.specs) === "oui" ? num(x.model.specs.optical_zoom) : null, 1, n => `Téléobjectif au grossissement optique annoncé plus élevé (${n}x). Ce n'est pas une mesure de qualité d'image.`)
+      : better(measured("photo_dxomark"), 5, n => `Meilleur score photo mesuré ici par DXOMARK (${n} points).`);
+    case "video": return better(measured("video_dxomark"), 5, n => `Meilleur score vidéo mesuré ici par DXOMARK (${n} points).`);
+    case "fluidite": return better(spec("chip_score"), 10, n => `Indice de puissance de la puce plus élevé (${n}/100 selon GuidePhone).`);
+    case "jeux": return better(spec("chip_gaming"), 10, n => `Indice de puissance graphique plus élevé (${n}/100 selon GuidePhone).`);
+    // Une fréquence maximale peut être réservée à quelques jeux, pas un meilleur écran au quotidien.
+    case "ecran": return null;
+    case "une_main": return lower(spec("width_mm"), 2, n => `Format moins large (${n} mm), ce qui facilite la prise en main.`);
+    case "longevite": return better(x => securityDeadline(x.model.support, today).monthsLeft, 12, n => `Suivi de sécurité annoncé plus long (encore ${n} mois).`);
+    case "resistance": return better(x => waterDigit(x.model.specs.ip), 1, () => `Indice d'étanchéité annoncé supérieur (${String(c.model.specs.ip)}).`);
+    default: return null;
+  }
+}
+
 /** Alternatives réellement vérifiées pour les états acceptés, sans réserver artificiellement de place au podium.
  * Si aucun prix du podium n'est confirmé, donner une voie d'achat vérifiable par état. Sinon proposer uniquement
  * un état absent du podium dont le meilleur choix vérifié est proche du dernier choix (écart score <= 0,10).
@@ -1341,7 +1533,7 @@ export function verifiedAlternatives(answers: Answers, models: CandidateModel[],
  *   sinon le classement est inchangé (la page le signale) ;
  * - eco et meilleur : classement inchangé ici (le tri économie est fait par rank()).
  */
-export function rangeFilter<T extends { model: Pick<CandidateModel, "specs" | "measured" | "support"> }>(answers: Answers, entries: T[], today: Date): T[] {
+export function rangeFilter<T extends { model: Pick<CandidateModel, "id" | "release_date" | "launchTier" | "specs" | "measured" | "support"> }>(answers: Answers, entries: T[], today: Date): T[] {
   const mode = rangeMode(answers);
   if (mode !== "haut-exige" && mode !== "haut-auto") return entries;
   const premium = entries.filter((x) => rangeEvidence(x.model, today).level === "haut");

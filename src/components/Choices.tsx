@@ -18,6 +18,7 @@ import { usedLinks } from "@/lib/shop-links";
 import type { MediaRow, UsedMarketOption } from "@/lib/queries";
 import { concessions, explainChoices, le } from "@/lib/explain";
 import { reviewChoices } from "@/lib/review";
+import { ASPECTS, aspectPhrase, reviewDisplayVerdict, reviewHasDissent, reviewVoteDetail, reviewEditorialReference } from "@/lib/reviews";
 import { approvedReview } from "@/components/ApprovedReview";
 import { buyerPoints } from "@/lib/buyerBrief";
 import { toParams, withPatch } from "@/lib/answers";
@@ -243,18 +244,18 @@ export function RangeNote({ answers, choices, today }: { answers: Answers; choic
   const premium = choices.filter((c) => rangeEvidence(c.model, today).level === "haut").length;
   const off = <Link href={`/resultats?${withPatch(answers, { range: "meilleur" })}`} className="underline underline-offset-2">Voir le meilleur dans mon budget, toutes gammes</Link>;
   if (mode === "haut-auto") {
-    if (premium === choices.length) return (
+    if (premium > 0) return (
       <p role="note" className="mt-2 text-sm">
-        <span className="font-semibold">Sélection haut de gamme.</span>{" "}
-        <span className="text-muted">À partir de {euros(PREMIUM_AUTO_FROM)}, on retient les modèles dont la puissance, la photo ou la vidéo le prouvent{choices.length < 3 ? ` (${choices.length === 1 ? "un seul convient" : "seuls deux conviennent"} à tes critères)` : ""}.</span>{" "}{off}
+        <span className="font-semibold">Sélection premium.</span>{" "}
+        <span className="text-muted">À partir de {euros(PREMIUM_AUTO_FROM)}, le premier choix privilégie les familles premium de référence dont les qualités techniques restent prouvées. Une option économique peut compléter ce choix si elle répond à tes priorités.</span>{" "}{off}
       </p>
     );
-    return <p role="note" className="mt-2 text-sm"><span className="font-semibold">Aucun haut de gamme confirmé</span> <span className="text-muted">dans ton budget avec tes critères : voici les meilleurs choix disponibles.</span></p>;
+    return <p role="note" className="mt-2 text-sm"><span className="font-semibold">Aucun modèle de la sélection premium confirmé</span> <span className="text-muted">dans ton budget avec tes critères : voici les meilleurs choix disponibles.</span></p>;
   }
   if (mode === "haut-exige") return (
     <p role="note" className="mt-2 text-sm">
       <span className="font-semibold">Haut de gamme uniquement.</span>{" "}
-      <span className="text-muted">{choices.length < 3 ? `${choices.length === 1 ? "Un seul modèle" : "Seuls deux modèles"} haut de gamme prouvé${choices.length === 1 ? "" : "s"} correspond${choices.length === 1 ? "" : "ent"} à tes critères.` : "Seuls les modèles dont la gamme est prouvée sont proposés."}{answers.priorities[0] === "prix" ? " Le moins cher passe devant." : ""}</span>
+      <span className="text-muted">Seuls les modèles issus des familles premium de référence dont les qualités techniques restent prouvées sont proposés.{answers.priorities[0] === "prix" ? " Le moins cher passe devant." : ""}</span>
     </p>
   );
   if (mode === "eco") {
@@ -295,7 +296,7 @@ export function SavingsList({ savings, reference, answers }: { savings: Choice[]
   );
 }
 
-export function ChoicesSection({ choices, answers, scales, thumbs, today, notice, savings = [], widened, confirmedOfferCount = 0 }: { choices: Choice[]; answers: Answers; scales: Scales; thumbs: Map<string, MediaRow>; today: Date; notice?: string; savings?: Choice[]; widened?: React.ReactNode; confirmedOfferCount?: number }) {
+export function ChoicesSection({ choices, answers, scales, thumbs, today, notice, savings = [], widened, confirmedOfferCount = 0, provisional = false }: { choices: Choice[]; answers: Answers; scales: Scales; thumbs: Map<string, MediaRow>; today: Date; notice?: string; savings?: Choice[]; widened?: React.ReactNode; confirmedOfferCount?: number; provisional?: boolean }) {
   const lowest=Math.min(...choices.map(c=>c.kind==="date"?Infinity:c.total??Infinity));
   const leads = choices.length > 0 && choices.every((c) => c.datedLead);
   const ex = explainChoices(choices, answers, today);
@@ -305,7 +306,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
     <section aria-labelledby="choix" className="grid grid-cols-1 gap-5">
       <div>
         <h1 id="choix" className="display text-[1.6rem] leading-tight sm:text-4xl">
-          {leads ? <>Pistes à vérifier</> : choices.length > 1 ? <>Nos <span className="text-red">{choices.length} choix</span> pour toi</> : <>Notre choix pour toi</>}
+          {leads ? <>Pistes à vérifier</> : choices[0]?.role === "mesure" ? <>{choices[0].kind === "date" ? "Notre piste selon les mesures disponibles" : "Notre choix selon les mesures disponibles"}</> : provisional ? <>Notre choix selon les données disponibles</> : choices.length > 1 ? <>Nos <span className="text-red">{choices.length} choix</span> pour toi</> : <>Notre choix pour toi</>}
         </h1>
         {/* Une seule ligne avant les téléphones : le N°1 doit être visible dès l'arrivée, le reste est sous les cartes. */}
         <p className="pj-res-recap">
@@ -348,7 +349,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
           const editorial=approvedReview(c.model.id);
           const buyerNotes=buyerPoints({id:c.model.id,name:c.model.name,release:c.model.release_date,specs:sp,formFactor:c.model.form_factor,condition:c.offer.condition,editorial},answers.priorities,answers.size);
           return (
-            <PodiumCard key={c.model.id} count={choices.length} index={i} model={c.model} unranked={leads}>
+            <PodiumCard key={c.model.id} count={choices.length} index={i} model={c.model} unranked={leads} roleLabel={c.role === "mesure" ? (isDated ? "Choix mesuré · prix à vérifier" : "Choix prioritaire selon les mesures") : c.role === "reference" ? (isDated ? "Autre piste · prix daté" : "Autre candidat selon les caractéristiques") : first && provisional && !leads ? "Choix provisoire" : c.role === "valeur" ? "Meilleur rapport qualité-prix" : c.role === "piste" ? "Piste à prix daté" : c.role === "avantage" ? "Un avantage différent" : undefined}>
                 <Link href={href} tabIndex={-1} aria-hidden className={`pj-product block mx-auto overflow-hidden rounded-2xl ${first ? "w-[166px] sm:w-[178px]" : "w-[144px]"} aspect-[4/5]`}>
                   <PhoneVisual visual={cardVisual(thumbs.get(c.model.id) ?? null, c.model.form_factor, c.model.brand_id, c.model.id)} alt={c.model.name} stage bare caption refurb={c.offer.condition === "reconditionne"} className="w-full h-full" />
                 </Link>
@@ -357,7 +358,7 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                   <h3 className={`leading-tight ${first ? "display text-3xl sm:text-4xl" : "font-extrabold text-2xl"}`}><Link href={href} className="hover:underline">{c.model.name}</Link></h3>
                   <p className="text-sm text-muted mt-1">{[galaxyRange(c.model)?.label, c.config.storage_gb ? storageLabel(c.config.storage_gb) : "Capacité à vérifier", CONDITION_LABELS[c.offer.condition]].filter(Boolean).join(" · ")}</p>
                   <div className="pj-result-price" data-tone={isDated || c.total === null ? "caution" : "positive"}>{isDated ? <DatedPriceTag c={c} size={first ? "xl" : "lg"} /> : <PriceTag offer={c.offer} budget={answers.budget} size={first ? "xl" : "lg"} stacked />}</div>
-                  {cheapest && <p className="text-sm font-semibold">Le prix le plus bas du podium</p>}
+                  {cheapest && !c.role && <p className="text-sm font-semibold">Le prix le plus bas du podium</p>}
                   {margin!==null && margin>0 && <p className="pj-margin">{euros(margin)} sous ton budget</p>}
                 </div>
 
@@ -368,7 +369,16 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                       {c.otherCondition ? `, en ${c.offer.condition === "occasion" ? "occasion" : "reconditionné"} (un état que tu n'avais pas coché)` : ""}.
                     </p>
                   )}
-                  {rv.verdict && <p className={`pj-verdict pj-result-verdict ${first ? "text-[1.15rem]" : ""}`}>{rv.verdict}</p>}
+                  {(c.roleReason || rv.verdict) && <p className={`pj-verdict pj-result-verdict ${first ? "text-[1.15rem]" : ""}`}>{c.roleReason || rv.verdict}</p>}
+                  {c.measurementProof && <p className="text-sm text-muted"><a href={c.measurementProof.url} target="_blank" rel="noopener noreferrer" className="underline">{c.measurementProof.source} : test du modèle</a> · <a href={c.measurementProof.referenceUrl} target="_blank" rel="noopener noreferrer" className="underline">test du {c.measurementProof.referenceName}</a>.</p>}
+                  {ASPECTS.filter(a => answers.priorities.includes(a)).map(a => {
+                    const review = c.model.reviews?.[a];
+                    if (!review || !reviewHasDissent(review)) return null;
+                    const reference = reviewEditorialReference(review);
+                    return <p key={a} className="text-sm text-muted" role="note">{aspectPhrase(a, reviewDisplayVerdict(review)!)} ({reviewVoteDetail(review)}).
+                      {reference && <> Repère GuidePhone : <a className="underline" href={reference.url} target="_blank" rel="noopener noreferrer">{reference.publisher} ({aspectPhrase(a, reference.level)})</a>. Il s’agit d’un avis de départage, pas d’une mesure ni d’un consensus.</>}
+                    </p>;
+                  })}
                   {rv.pros.length > 0 && (
                     <div className="pj-result-review-block" data-tone="positive">
                       <p className="pj-review-label">Points forts</p>
@@ -399,11 +409,11 @@ export function ChoicesSection({ choices, answers, scales, thumbs, today, notice
                     {buyerNotes.map(point=><p key={point.label}><b>{point.label} :</b> {point.text}</p>)}
                     <details className="text-xs text-muted"><summary className="cursor-pointer min-h-8">Sources et avis complet</summary><ul className="flex flex-wrap gap-x-3">{editorial.sources.map(source=><li key={source.url}><a className="underline inline-flex items-center min-h-11" href={source.url}>{source.name}</a></li>)}</ul><Link href={href} className="underline inline-flex items-center min-h-11">Lire l’avis complet</Link></details>
                   </section>}
-                  <section className="pj-detail-block" aria-label="Pourquoi ce classement">
-                    <h4>{first ? "Pourquoi il est N°1" : item.versus ? "Ce qu'il fait mieux que le N°1" : `Pourquoi il est N°${i + 1}`}</h4>
-                    {item.lead && <p className="pj-detail-lead">{item.lead}</p>}
-                    {item.versus && <p>{item.versus}</p>}
-                    {item.behind && !leads && (item.versus
+                  <section className="pj-detail-block" aria-label="Pourquoi ce choix">
+                    <h4>{c.role ? "Pourquoi ce choix" : first ? "Pourquoi il est N°1" : item.versus ? "Ce qu'il fait mieux que le N°1" : `Pourquoi il est N°${i + 1}`}</h4>
+                    {c.role ? <p className="pj-detail-lead">{c.roleReason}</p> : item.lead && <p className="pj-detail-lead">{item.lead}</p>}
+                    {!c.role && item.versus && <p>{item.versus}</p>}
+                    {item.behind && !leads && !c.role && (item.versus
                       ? <><h4 className="pj-detail-sub">Pourquoi il est N°{i + 1}</h4><p>{item.behind}</p></>
                       : <p>{item.behind}</p>)}
                   </section>

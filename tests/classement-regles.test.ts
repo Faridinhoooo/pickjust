@@ -133,11 +133,15 @@ describe("Constats du diagnostic 4.20.22 (it = corrigé à l'étape 2, it.fails 
     expect(fit === 1).toBe(formatMatches(m, "standard"));
   });
 
-  it("« Pourquoi il est N°1 » cite une priorité sur laquelle le N°1 devance le N°2 (cas C : S26 contre S26 FE)", () => {
+  it("un seul premium n’invente pas de comparatif; toutes gammes conserve le duel S26 / S26 FE", () => {
     const a = CAS.find((c) => c.id === "C-compact")!.answers;
     const choices = topChoices(a, catalogueFige(), FIGE);
-    const text = explainChoices(choices, a, FIGE).items[0].versus ?? "";
-    expect(text).toMatch(/puce|puissan|fluid|autonomie|batterie|tient/);
+    expect(choices.map(c => c.model.name)).toEqual(["Galaxy S26"]);
+    expect(explainChoices(choices, a, FIGE).items[0].versus).toBeFalsy();
+    const all = { ...a, range: "meilleur" as const };
+    const alternatives = topChoices(all, catalogueFige(), FIGE);
+    expect(alternatives.map(c => c.model.name)).toEqual(["Galaxy S26", "Galaxy S26 FE"]);
+    expect(explainChoices(alternatives, all, FIGE).items[0].versus).toMatch(/puce|puissan|fluid|autonomie|batterie|tient/);
   });
 
   it("aucun avantage n'est justifié par la seule gamme (« comme le veut sa gamme »)", () => {

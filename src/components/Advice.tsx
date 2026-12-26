@@ -134,11 +134,11 @@ export function BudgetAdvice({ a, models, today, podium }: { a: Answers; models:
     <details className="my-6 rounded-3xl bg-panel border border-line px-5 sm:px-6">
       <summary className="cursor-pointer py-5 font-bold">Faut-il ajouter {max - a.budget > 50 ? "50 ou 100" : "50"} € à ton budget ?</summary>
       {base && <p className="text-sm mb-3">
-        Ton n° 1 · <strong>{base.model.name}</strong> · {CONDITION_LABELS[base.offer.condition]} · {euros(base.total ?? base.shown)}
-        {base.total === null ? " (total à confirmer)" : " frais inclus"}
+        {base.kind==="date"?"Ton choix à vérifier":base.role==="mesure"?"Ton choix selon les mesures":"Ton n° 1"} · <strong>{base.model.name}</strong> · {CONDITION_LABELS[base.offer.condition]} · {euros(base.total ?? base.shown)}
+        {base.kind === "date" ? ` (repère daté${base.dated ? " du "+dateFr(base.dated.observedAt) : ""}, prix à vérifier)` : base.total === null ? " (total à confirmer)" : " frais inclus"}
       </p>}
       {!options.length ? <p className="mt-2 text-muted">
-        {hasMore ? "Avec les offres et les données disponibles, on ne peut pas justifier ce supplément pour tes priorités." :
+        {base?.role === "mesure" ? "Aucun supplément ne peut être justifié par des mesures comparables à ce choix." : base?.kind === "date" ? "Vérifie d’abord le prix daté de ce choix, avant de calculer un supplément." : hasMore ? "Avec les offres et les données disponibles, on ne peut pas justifier ce supplément pour tes priorités." :
           "Aucune offre supplémentaire avec un prix total vérifié dans cette tranche."}
         {base?.total === null && " Vérifie d’abord les frais du premier choix."}
       </p> : <>

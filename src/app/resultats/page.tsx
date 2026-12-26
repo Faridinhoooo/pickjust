@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { parseAnswers, toParams, withPatch } from "@/lib/answers";
-import { CONDITION_LABELS, OFFER_MAX_AGE_DAYS, meetsModelRequirements, rangeEvidence, rangeMode, rangeSavings, recommend, topChoices, verifiedAlternatives, widenedConditions, type Choice, type Answers, type Condition, type Result } from "@/lib/engine";
+import { CONDITION_LABELS, OFFER_MAX_AGE_DAYS, meetsModelRequirements, rangeEvidence, rangeMode, rangeSavings, recommend, podiumChoices, podiumRemainder, verifiedAlternatives, widenedConditions, type Choice, type Answers, type Condition, type Result } from "@/lib/engine";
 import { brands, candidates, catalogSummaries, thumbnails, usedMarketOptions } from "@/lib/queries";
 import { dateFr, euros, storageLabel } from "@/lib/format";
 import { securityDeadline, securityHeadline } from "@/lib/support";
@@ -15,6 +15,8 @@ import { Thumb } from "@/components/ui";
 import { ShopLinks } from "@/components/ShopLinks";
 import { ChoicesSection, UsedMarketSection } from "@/components/Choices";
 import { ResultOffers } from "@/components/ResultOffers";
+import { measuredScreenAlternatives } from "@/lib/measured-screen-evidence";
+import { photoVideoCompromises } from "@/lib/photo-video-evidence";
 import { resultOfferGroups, occasionSearches, occasionAdviceText, newReferenceFor, type OccasionSearchChoice } from "@/lib/result-offers";
 import { AnswerEditor } from "@/components/AnswerEditor";
 import { scales } from "@/lib/scales";
@@ -43,20 +45,27 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const result = recommend(answers, models, today);
   const catalog = catalogSummaries().filter(m => meetsModelRequirements(m, answers)
     && (!answers.minStorage || m.storages.some(g => g >= answers.minStorage!)));
-  const ownChoices = topChoices(answers, models, today);
+  const ownChoices = podiumChoices(answers, models, today);
   // Rien dans l'état demandé (souvent : aucun prix neuf) : le meilleur choix dans l'état suivant, signalé comme tel,
   // plutôt qu'une piste sans prix.
   const widened = ownChoices.length ? null : widenedConditions(answers, models, today);
   const choices = widened?.choices ?? ownChoices;
+  const remainder = choices.length ? podiumRemainder(widened?.answers ?? answers, models, today, choices) : [];
+  const measuredAlternatives = measuredScreenAlternatives(widened?.answers ?? answers, choices[0], remainder);
+  const photoAlternatives = photoVideoCompromises(widened?.answers ?? answers, choices[0], remainder);
+  const measuredIds = new Set([...measuredAlternatives, ...photoAlternatives].map(r => r.choice.model.id));
+  const otherRemainder = remainder.filter(c => !measuredIds.has(c.model.id));
   const groups = result.status === "ok" ? resultOfferGroups(answers, models, today, ownChoices.map(c => c.model.id)) : null;
-  const pool = result.status === "aucun" && !widened ? leadPool(answers, catalog, today) : [];
+  // Les choix et les repères datés restent visibles dans leurs sections, mais ne reviennent pas comme pistes sans prix.
+  const alreadyShown = new Set([...choices, ...remainder].map(c => c.model.id));
+  const pool = result.status === "aucun" && !widened ? leadPool(answers, catalog, today, alreadyShown) : [];
   const leads = personalizedLeads(answers, today, pool);
   const savings = rangeSavings(answers, models, today, choices);
   // « Haut de gamme uniquement » sans aucun modèle prouvé alors que des offres existent : le dire, proposer d'élargir.
   const noPremium = !choices.length && rangeMode(answers) === "haut-exige" && result.status === "ok" && result.picks.length > 0;
   const before = previousAnswers(answers, sp.rangInitial);
   const notice = !before ? undefined : choices.length
-    ? unchangedNotice(answers, choices.map(c => ({ id: c.model.id, norms: c.norms })), topChoices(before, models, today).map(c => c.model))
+    ? unchangedNotice(answers, choices.map(c => ({ id: c.model.id, norms: c.norms })), podiumChoices(before, models, today).map(c => c.model))
     : unchangedNotice(answers, leads, personalizedLeads(before, today, pool));
   const brandNames = new Map(brands().map((b) => [b.id, b.name]));
   const eligible = new Set(catalog.map(m => m.id));
@@ -81,8 +90,51 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <a href="#reponses" className="btn btn-ghost min-h-[44px] text-sm">Modifier mes réponses</a>
         </div>
       </div>}
-      {choices.length > 0 && <ChoicesSection choices={choices} answers={widened?.answers ?? answers} scales={scales()} thumbs={thumbnails()} today={today} notice={notice} savings={savings} confirmedOfferCount={!widened && result.status === "ok" ? result.funnel.confirmee : 0}
+      {choices.length > 0 && <ChoicesSection choices={choices} answers={widened?.answers ?? answers} scales={scales()} thumbs={thumbnails()} today={today} notice={notice} savings={savings} provisional={measuredAlternatives.length > 0 || photoAlternatives.length > 0} confirmedOfferCount={!widened && result.status === "ok" ? result.funnel.confirmee : 0}
         widened={widened && <WidenedNote answers={answers} widened={widened} brandName={(id) => brandNames.get(id) ?? id} />} />}
+      {choices.length > 0 && choices.length < 3 && <p role="note" className="text-sm text-muted mt-3">
+        {remainder.length ? <>Nous ne forçons pas trois recommandations : les autres modèles restent consultables ci-dessous, avec leurs éventuels compromis et prix à vérifier.</> : <>Nous ne forçons pas trois choix : aucun autre modèle avec un montant admissible ne répond à cette sélection.</>}
+      </p>}
+      {measuredAlternatives.length > 0 && <section aria-labelledby="alternatives-mesurees" className="rounded-3xl bg-panel border border-line p-5 sm:p-6 mt-5 grid gap-3">
+        <h2 id="alternatives-mesurees" className="display text-xl sm:text-2xl">Autres écrans, avantages et compromis mesurés</h2>
+        <p className="text-sm text-muted">Des tests de laboratoire comparables relèvent des avantages ou des compromis sur l&apos;écran de ces modèles. Ce n&apos;est pas un classement global : les autres critères, le format et les prix peuvent différer.</p>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {measuredAlternatives.map(({choice:c,candidate:m,reference:r,referenceName,batteryComparable,tradeoff}) => <li key={c.model.id} className="rounded-2xl bg-panel-2 p-4 grid gap-2 text-sm">
+            <Link href={`/telephone/${c.model.id}${c.config.storage_gb ? `?go=${c.config.storage_gb}` : ""}`} className="font-bold text-base hover:underline">{c.model.name}</Link>
+            <span>{euros(c.total ?? c.shown)} · {c.kind === "date" ? `Repère du ${c.dated ? dateFr(c.dated.observedAt) : "relevé"}, à vérifier` : "Prix relevé, frais inclus"}</span>
+            {tradeoff && <span className="font-semibold">{tradeoff === "reflets" ? "Moins de reflets, mais une luminosité inférieure." : tradeoff === "luminosite" ? "Plus lumineux, mais davantage de reflets." : "Cadence quotidienne supérieure, avec un compromis d’affichage."}</span>}
+            <span>{m.surface === "inner" ? "Écran intérieur · " : ""}Luminosité mesurée : {m.nits.toLocaleString("fr-FR")} cd/m² contre {r.nits.toLocaleString("fr-FR")} pour {referenceName}. Reflets : {m.reflectMin === m.reflectMax ? m.reflectMin.toLocaleString("fr-FR") : `au moins ${m.reflectMin.toLocaleString("fr-FR")}`}% contre {r.reflectMin === r.reflectMax ? r.reflectMin.toLocaleString("fr-FR") : `au moins ${r.reflectMin.toLocaleString("fr-FR")}`}%.</span>
+            <span>Rafraîchissement quotidien : {m.ordinaryHz} Hz maximum (modes jeux exclus).</span>
+            {batteryComparable && answers.priorities.includes("autonomie") && <span>Autonomie mixte viSer sur appareils neufs : {Math.floor(m.batteryMinutes/60)} h {String(m.batteryMinutes%60).padStart(2,"0")} contre {Math.floor(r.batteryMinutes/60)} h {String(r.batteryMinutes%60).padStart(2,"0")} ; protocole distinct de l&apos;étiquette énergie.</span>}
+            <span className="text-muted"><a href={m.url} target="_blank" rel="noopener noreferrer" className="underline">Test {m.source}</a> · <a href={r.url} target="_blank" rel="noopener noreferrer" className="underline">Test du modèle de référence</a>.</span>
+          </li>)}
+        </ul>
+      </section>}
+      {photoAlternatives.length > 0 && <section aria-labelledby="alternatives-photo-video" className="rounded-3xl bg-panel border border-line p-5 sm:p-6 mt-5 grid gap-3">
+        <h2 id="alternatives-photo-video" className="display text-xl sm:text-2xl">Photo et vidéo : un autre compromis documenté</h2>
+        <p className="text-sm text-muted">Les tests n’établissent pas un vainqueur pour tous les usages. Voici une autre piste compatible avec tes critères, sans modifier le score ni supposer que les deux appareils sont aussi bons en vidéo.</p>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {photoAlternatives.map(({choice:c,comparison:e,advantage,referenceName,equivalentSource}) => <li key={c.model.id} className="rounded-2xl bg-panel-2 p-4 grid gap-2 text-sm">
+            <Link href={`/telephone/${c.model.id}?go=${c.config.storage_gb}&etat=${c.offer.condition}`} className="font-bold text-base hover:underline">{c.model.name}</Link>
+            <span>{storageLabel(c.config.storage_gb)} · {CONDITION_LABELS[c.offer.condition]} · {euros(c.total ?? c.shown)} · {c.kind === "date" ? `Repère du ${dateFr(c.dated!.observedAt)}, prix et disponibilité à vérifier` : c.offer.stock === "en_stock" ? "Prix récent relevé en stock, frais inclus" : "Prix récent, frais inclus · disponibilité à confirmer"}</span>
+            <span className="font-semibold">{advantage === "photo" ? "À considérer davantage pour la photo" : "À considérer davantage pour la vidéo"} face au {referenceName}.</span>
+            <span>{e.photoFinding} {e.videoFinding}</span>
+            <span>{e.equipment}</span>
+            <span className="text-muted"><a href={e.source.url} className="underline" target="_blank" rel="noopener noreferrer">{e.source.label}</a> · <a href={e.videoSource.url} className="underline" target="_blank" rel="noopener noreferrer">{e.videoSource.label}</a>{equivalentSource && <> · <a href={equivalentSource.url} className="underline" target="_blank" rel="noopener noreferrer">{equivalentSource.label}</a></>} · <a href={e.manufacturerSource.url} className="underline" target="_blank" rel="noopener noreferrer">{e.manufacturerSource.label}</a>.</span>
+          </li>)}
+        </ul>
+      </section>}
+      {otherRemainder.length > 0 && <details className="rounded-3xl bg-panel border border-line p-4 sm:p-5 mt-5">
+        <summary className="font-semibold cursor-pointer min-h-[44px] flex items-center">Autres modèles admissibles ({otherRemainder.length}), sans rôle certifié</summary>
+        <p className="text-sm text-muted mt-2">Ce ne sont pas des recommandations équivalentes. Les repères datés ne sont pas des offres actuelles.</p>
+        <ul className="grid gap-2 mt-3 sm:grid-cols-2">
+          {otherRemainder.map(c => <li key={c.model.id} className="rounded-xl bg-panel-2 p-3 text-sm grid gap-1">
+            <Link href={`/telephone/${c.model.id}${c.config.storage_gb ? `?go=${c.config.storage_gb}` : ""}`} className="font-semibold underline-offset-2 hover:underline">{c.model.name}</Link>
+            <span>{c.config.storage_gb ? `${storageLabel(c.config.storage_gb)} · ` : ""}{CONDITION_LABELS[c.offer.condition]}</span>
+            <span>{euros(c.total ?? c.shown)} · {c.kind === "date" ? `Repère du ${c.dated ? dateFr(c.dated.observedAt) : "relevé"}, prix et disponibilité à vérifier` : c.kind === "frais" ? "Frais ou capacité à vérifier" : "Prix relevé, frais inclus"}</span>
+          </li>)}
+        </ul>
+      </details>}
       {noPremium && (
         <section aria-labelledby="aucun-haut" className="rounded-3xl bg-panel border border-line p-6 grid gap-3">
           <h2 id="aucun-haut" className="display text-2xl sm:text-3xl">Aucun haut de gamme prouvé</h2>
@@ -236,9 +288,9 @@ function OccasionAdvice({ answers, picks, used, premiumSelected }: {
             {searches.map(p => (
               <li key={p.id} className="min-w-0 rounded-2xl border border-line bg-panel p-3 grid gap-2">
                 <div><p className="font-semibold text-sm">{p.name}</p>{p.storageGb ? <p className="text-xs text-muted">{storageLabel(p.storageGb)}</p> : null}</div>
-                {p.newReference ? <p className="text-xs text-muted">Neuf : <strong>{euros(p.newReference.amount)}</strong> frais inclus · {p.newReference.seller}, relevé le {dateFr(p.newReference.checkedAt)}.<br />−20 % : {euros(p.target20!)} · −25 % : {euros(p.target25!)}</p> : <p className="text-xs text-muted">Pas de prix neuf récent confirmé pour cette capacité : aucun objectif en pourcentage.</p>}
+                {p.newReference ? <p className="text-xs text-muted">Neuf : <strong>{euros(p.newReference.amount)}</strong> frais inclus · {p.newReference.seller}, relevé le {dateFr(p.newReference.checkedAt)}.<br />−20 % : {euros(p.target20!)} · −25 % : {euros(p.target25!)}</p> : <p className="text-xs text-muted">Pas de prix neuf récent avec disponibilité confirmée pour cette capacité : aucun objectif en pourcentage.</p>}
                 <a className="btn btn-ghost min-h-[44px] w-full !whitespace-normal text-sm flex justify-between gap-2 mt-auto" href={p.url} target="_blank" rel="noopener noreferrer nofollow">
-                  <span className="text-left min-w-0"><span className="font-semibold block">Chercher sur Leboncoin</span><span className="block text-xs text-muted">Jusqu’à {euros(p.max)}{p.newReference ? " · objectif −20 % ou mieux" : p.cheaperTarget ? " · sous le prix vérifié" : ""}</span></span><IconExternal />
+                  <span className="text-left min-w-0"><span className="font-semibold block">Chercher sur Leboncoin</span><span className="block text-xs text-muted">Jusqu’à {euros(p.max)}{p.newReference ? " · objectif −20 % ou mieux" : p.cheaperTarget ? " · sous le dernier montant relevé" : ""}</span></span><IconExternal />
                 </a>
               </li>
             ))}
@@ -268,9 +320,9 @@ function OccasionAdvice({ answers, picks, used, premiumSelected }: {
   );
 }
 
-function leadPool(a: Answers, catalog: ReturnType<typeof catalogSummaries>, today: Date) {
+function leadPool(a: Answers, catalog: ReturnType<typeof catalogSummaries>, today: Date, alreadyShown: ReadonlySet<string> = new Set()) {
   const pub = publicationSecurity();
-  return catalogLeads(catalog, a, Infinity, today).map(m => ({
+  return catalogLeads(catalog, a, Infinity, today, alreadyShown).map(m => ({
     ...m, support: displaySupportFor(m.id, pub), reviews: pressReviewsFor(m.id),
     measured: specMap(specsFor(m.id), "mesure"),
   }));

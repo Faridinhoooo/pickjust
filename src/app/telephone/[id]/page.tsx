@@ -17,14 +17,14 @@ import {allModels} from "@/lib/queries";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ASPECTS, verdictLabel } from "@/lib/reviews";
+import { ASPECTS, verdictLabel, reviewDisplayVerdict, reviewHasDissent, reviewVoteDetail, reviewEditorialReference, editorialReferenceLabel, type AspectReview } from "@/lib/reviews";
 import { era, eraNote } from "@/lib/duelContext";
 import { elide } from "@/lib/elide";
 import { skinFor } from "@/lib/skins";
 import { DATED_LABELS, type DatedPrice } from "@/lib/dated-prices";
 import { datedFor, lastKnownPricesForModel } from "@/lib/queries";
 import { LAST_KNOWN_LABELS, type LastKnownPrice } from "@/lib/last-known-price";
-import { auditFor, pressReviewsFor, configsFor, getBrand, getModel, marketFor, mediaFor, specsFor, specMap, displaySupportFor, supportCommitmentSourceFor, type OfferRow, type SpecRow } from "@/lib/queries";
+import { auditFor, pressReviewsFor, pressReferencesFor, configsFor, getBrand, getModel, marketFor, mediaFor, specsFor, specMap, displaySupportFor, supportCommitmentSourceFor, type OfferRow, type SpecRow } from "@/lib/queries";
 import { isFresh, OFFER_MAX_AGE_DAYS, offerTotal, shownPrice } from "@/lib/engine";
 import { priceStatus } from "@/lib/price";
 import { PriceTag } from "@/components/PriceTag";
@@ -62,11 +62,11 @@ import { chipMeasure } from "@/lib/chip-measure";
 
 const hoursLabel = (h: number) => { const H = Math.floor(h), M = Math.round((h - H) * 60); return M ? `${H} h ${String(M).padStart(2, "0")}` : `${H} h`; };
 /** Autonomie en un coup d'œil : avis des tests d'abord, sinon l'étiquette énergie UE, sinon la capacité (jamais présentée comme une mesure). */
-function autonomyGlance(rev: { verdict: "tres_bon" | "correct" | "faible" | "partage"; count: number } | undefined, eprel: number | null, mah: number | null): GlanceItem {
+function autonomyGlance(rev: AspectReview | undefined, eprel: number | null, mah: number | null): GlanceItem {
   const base = { icon: "battery" as const, target: "autonomie", label: "Autonomie" };
   if (rev) {
-    const value = { tres_bon: "Très bonne", correct: "Correcte", faible: "Faible", partage: "Avis partagés" }[rev.verdict];
-    return { ...base, value, note: `Selon ${rev.count} test${rev.count > 1 ? "s" : ""} de la presse` };
+    const value = { tres_bon: "Très bonne", correct: "Correcte", faible: "Faible", partage: "Avis partagés" }[reviewDisplayVerdict(rev)!];
+    return { ...base, value, note: reviewHasDissent(rev) ? `Avis différents de ${rev.count} tests de presse` : `Selon ${rev.count} test${rev.count > 1 ? "s" : ""} de la presse` };
   }
   if (eprel) return { ...base, value: `${hoursLabel(eprel)} par charge`, note: "Mesure européenne, pas une durée garantie au quotidien" };
   if (mah) return { ...base, value: `${mah.toLocaleString("fr-FR")} mAh`, note: "Capacité annoncée, autonomie à confirmer" };
@@ -273,13 +273,14 @@ export default async function Page({ params, searchParams }: Params) {
   const policySource = support?.upgrade_commitment ? supportCommitmentSourceFor(id, support.upgrade_commitment) : undefined;
   const audit = auditFor(id);
   const press = pressReviewsFor(id);
+  const pressReferences = pressReferencesFor(id);
   const pressEra = era(id, m.release_date);
   const supported = specs.esim === true && esimDevices().some(d => d.id===id && d.verified && d.value===true);
   const review = approvedReview(id);
   const notes = testNotes(id,["photo","video","jeux"]);
   const evidence = ASPECTS.filter(a => (press[a]?.count ?? 0)>=2);
-  const strengths = evidence.filter(a=>press[a]?.verdict==="tres_bon");
-  const limits = evidence.filter(a=>press[a]?.verdict==="faible" || press[a]?.verdict==="partage");
+  const strengths = evidence.filter(a=>reviewDisplayVerdict(press[a])==="tres_bon");
+  const limits = evidence.filter(a=>reviewDisplayVerdict(press[a])==="faible" || reviewDisplayVerdict(press[a])==="partage");
   const configs = configsFor(id);
   const media = mediaFor(id);
   const lastKnown=lastKnownPricesForModel(id,today);
@@ -444,16 +445,17 @@ export default async function Page({ params, searchParams }: Params) {
   );
   const testsBody = (
     <>
-        {ASPECTS.some((a) => press[a]) ? (
+        {ASPECTS.some((a) => press[a] || pressReferences[a]) ? (
             <dl className="gp-detail-group gp-detail-grid mt-4">
               {ASPECTS.map((a) => {
                 const r = press[a];
+                const reference = r ? reviewEditorialReference(r) : pressReferences[a];
                 const name = a === "video" ? "Vidéo" : a === "photo" ? "Photo" : "Autonomie réelle";
                 return (
                   <div key={a} className="gp-detail-card">
                     <dt className="text-sm text-muted">{name}</dt>
-                    <dd className={`font-bold text-lg ${r?.verdict === "tres_bon" ? "text-ok" : r?.verdict === "faible" ? "text-warn" : ""}`}>
-                      {r ? verdictLabel(r.verdict) : <span className="text-muted font-normal text-base">Pas assez de tests</span>}
+                    <dd className={`font-bold text-lg ${reviewDisplayVerdict(r) === "tres_bon" ? "text-ok" : reviewDisplayVerdict(r) === "faible" ? "text-warn" : ""}`}>
+                      {r ? verdictLabel(reviewDisplayVerdict(r)!) : <span className="text-muted font-normal text-base">Pas assez de tests</span>}
                     </dd>
                     {r && (
                       <dd className="text-xs text-muted mt-1">
@@ -463,6 +465,16 @@ export default async function Page({ params, searchParams }: Params) {
                         ))}
                       </dd>
                     )}
+                    {r && reviewHasDissent(r) && (
+                      <dd className="text-xs text-muted mt-2">{reviewVoteDetail(r)}. {reference && (
+                        <a href={reference.url} target="_blank" rel="noopener noreferrer" className="underline">{editorialReferenceLabel(a, r)}</a>
+                      )}</dd>
+                    )}
+                    {!r && reference && (
+                      <dd className="text-xs text-muted mt-2">Repère individuel, pas un verdict partagé :{" "}
+                        <a href={reference.url} target="_blank" rel="noopener noreferrer" className="underline">{reference.publisher} ({aspectPhrase(a, reference.level)}).</a>
+                      </dd>
+                    )}
                   </div>
                 );
               })}
@@ -470,7 +482,7 @@ export default async function Page({ params, searchParams }: Params) {
           ) : null}
         {ASPECTS.some((a) => press[a]) && pressEra && (
           <p className="gp-detail-card text-sm text-muted mt-3">
-            {elide(eraNote(m.name, pressEra, "en photo et en vidéo", pressEra.top || press.photo?.verdict === "tres_bon" || press.video?.verdict === "tres_bon"))}
+            {elide(eraNote(m.name, pressEra, "en photo et en vidéo", pressEra.top || reviewDisplayVerdict(press.photo) === "tres_bon" || reviewDisplayVerdict(press.video) === "tres_bon"))}
           </p>
         )}
         {ASPECTS.some((a) => press[a]) ? null : (
@@ -628,11 +640,11 @@ export default async function Page({ params, searchParams }: Params) {
         {review ? <ReviewText review={review} specs={specs} autonomyDetails={reviewAutonomy ? <BatteryDetails {...batteryDetails} /> : undefined} /> : <>
           <p>{strengths.length ? "À privilégier pour "+strengths.map(a=>a==="video"?"la vidéo":a==="photo"?"la photo":"l’autonomie").join(" et ")+"."
             : "Les tests disponibles ne font pas ressortir de point fort décisif."}</p>
-          {limits.length>0 && <p><b>À surveiller · </b>{limits.map(a=>aspectPhrase(a,press[a]!.verdict)).join(" · ")}</p>}
+          {limits.length>0 && <p><b>À surveiller · </b>{limits.map(a=>aspectPhrase(a,reviewDisplayVerdict(press[a])!)).join(" · ")}</p>}
         </>}
         {notes.map(n=><p key={n.topic}>{n.text} <a className="underline" href={n.url}>{n.source} <IconExternal /></a></p>)}
         <details><summary className="cursor-pointer text-sm">Synthèse des tests et sources</summary>
-          {evidence.map(a=><p key={a} className="mt-2 text-sm">{aspectPhrase(a,press[a]!.verdict)} · {press[a]!.sources.map(r=><a key={r.url} href={r.url} className="underline mr-2">{r.source}</a>)}</p>)}
+          {evidence.map(a=><p key={a} className="mt-2 text-sm">{aspectPhrase(a,reviewDisplayVerdict(press[a])!)} · {press[a]!.sources.map(r=><a key={r.url} href={r.url} className="underline mr-2">{r.source}</a>)}</p>)}
         </details>
       </section>}
       {!reviewAutonomy && <Battery tests={null} testsListed={testsListed} {...batteryDetails} />}
