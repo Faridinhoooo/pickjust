@@ -569,13 +569,55 @@ function altWhy(p0: Priority, alt: Choice, first: Choice, answers: Answers, toda
   return { why, behind };
 }
 
-/** Différences du comparateur qui n'ont pas compté dans le classement (critères non demandés), sans argument de gamme. */
-function otherDifferences(x: Choice, y: Choice, counted: FactorKey[], today: Date): string | null {
+/** Libellés de gains du comparateur : un gain peut concerner plusieurs axes (ex. autonomie en vidéo).
+ * Un libellé inconnu ne doit jamais être affirmé comme hors critères. */
+type DifferenceAxis = FactorKey | "stockage";
+const DIFFERENCE_AXES: Record<DifferenceAxis, RegExp> = {
+  photo: /photo|nuit|zoom|téléobjectif|grand.angle|capteur|mpx|selfie|portrait|stabilisation/i,
+  video: /vidéo|film|4k|8k|images par seconde|i\/s|ips|fps|stabilisation/i,
+  autonomie: /autonomie|tient|batterie|recharge|endurance|mah/i,
+  fluidite: /puce|puissance|puissante|fluid|défilement|mémoire vive/i,
+  jeux: /puce|puissance|puissante|jeu|graphique|mémoire vive/i,
+  ecran: /écran|soleil|lumine|défilement|contraste|oled|hz|nits/i,
+  longevite: /mises à jour|correctifs|suivi|support/i,
+  une_main: /main|léger|compact|format|moins large|g de moins|mm de moins/i,
+  resistance: /résistan|étanch|protection|poussière|chute|\bip[\dx]/i,
+  prix: /prix|€/i,
+  taille: /écran|format|compact|moins large|main|léger|mm de moins/i,
+  duree: /mises à jour|correctifs|suivi|support/i,
+  lisible: /écran|soleil|lumine|contraste|oled|nits/i,
+  stockage: /stockage/i,
+};
+/** Parler uniquement des gains véritablement hors critères : les priorités perdantes, proches ou non évaluées
+ * ont autant été demandées que les priorités gagnantes. Les facteurs de profil et exigences sont aussi exclus. */
+function otherDifferences(x: Choice, y: Choice, answers: Answers, today: Date): string | null {
+  const counted = new Set<DifferenceAxis>([
+    ...answers.priorities, ...Object.keys(x.contrib ?? {}) as FactorKey[], ...Object.keys(y.contrib ?? {}) as FactorKey[],
+  ]);
+  if (answers.preferZoom || answers.preferOis) counted.add("photo");
+  if (answers.preferOis) counted.add("video");
+  if (answers.keepYears) counted.add("longevite");
+  if (answers.size) counted.add("taille");
+  if (answers.minStorage) counted.add("stockage");
+  if (answers.needWater) counted.add("resistance");
+  if (answers.needWireless) counted.add("autonomie");
+  // La puce contribue à la photo et à la vidéo : ce n'est pas un gain indépendant de ces priorités.
+  if (counted.has("photo") || counted.has("video")) counted.add("fluidite");
   const g = gainsBetween(x, y, today).x.filter((t) => !/gamme/i.test(t));
-  const skip = counted.map((k) => FIRST[k as Priority]).filter((r): r is RegExp => !!r);
-  // La puce compte déjà dans la photo, la vidéo, la fluidité et les jeux : ne pas la présenter comme « hors critères ».
-  if (counted.some((k) => k === "photo" || k === "video" || k === "fluidite" || k === "jeux")) skip.push(/puce/);
-  const rest = g.filter((t) => !skip.some((r) => r.test(t))).slice(0, 2);
+  const rest = g.filter(t => {
+    const axes = (Object.keys(DIFFERENCE_AXES) as DifferenceAxis[]).filter(k => DIFFERENCE_AXES[k].test(t));
+    return axes.length > 0 && axes.every(k => !counted.has(k));
+  }).map(t => {
+    // Le comparateur général peut donner un avantage selon un autre protocole. Ne pas l'affirmer
+    // globalement sur les résultats si les scores comparables utilisés par notre grille ne le confirment pas.
+    const aspect = /meilleures? photos?/i.test(t) ? "photo" : /meilleure vidéo/i.test(t) ? "video" : null;
+    if (!aspect) return t;
+    const metric = aspect === "photo" ? dxomarkPhoto : dxomarkVideo;
+    const a = metric(x.model), b = metric(y.model);
+    if (!a || !b || a.score - b.score < 5) return null;
+    const twin = a.twin || b.twin ? " (caméra identique testée sur le modèle jumeau)" : "";
+    return `une meilleure note ${aspect === "photo" ? "photo" : "vidéo"} chez DXOMARK (${a.score} contre ${b.score} points)${twin}`;
+  }).filter((t): t is string => t !== null).slice(0, 2);
   return rest.length ? `Hors de tes critères, il a aussi ${joinFr(rest)}.` : null;
 }
 
@@ -654,12 +696,12 @@ export function explainChoices(choices: Choice[], answers: Answers, today: Date)
       versus = twins.length === n - 1 || !rival
         ? `À égalité avec ${joinFr(twins.map((o) => le(o.model.name)))} : ${twins.some((o) => datedPair(c, o)) ? "" : "même prix et "}même résultat sur tes critères.`
         : leaderWhy(p0, c, rival, answers, today);
-      if (rival) others = otherDifferences(c, rival, decisiveFactors(c, rival).wins.map((w) => w.k), today);
+      if (rival) others = otherDifferences(c, rival, answers, today);
     } else if (i >= 1) {
       const r = altWhy(p0, c, choices[0], answers, today);
       versus = r.why;
       behind = !documentedReason(choices[0], c, answers, today) && equivalent(p0, choices[0], c, today) ? null : r.behind;
-      others = otherDifferences(c, choices[0], decisiveFactors(c, choices[0]).wins.map((w) => w.k), today);
+      others = otherDifferences(c, choices[0], answers, today);
     }
     if (!lead) {
       // Première phrase en tête (mise en avant), la suite en détail.
