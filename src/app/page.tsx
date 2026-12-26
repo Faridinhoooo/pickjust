@@ -213,11 +213,11 @@ export default function Home() {
         <div className="mt-6 sm:hidden">
           <Link href="/catalogue" className="btn btn-primary w-full">Voir tout le catalogue <IconNext /></Link>
         </div>
-        {/* Ordinateur : présentation d'origine. */}
-        <ul className="hidden sm:flex flex-wrap gap-2.5 mt-8">
+        {/* Tablette : trois colonnes ; ordinateur : cinq colonnes, avec des cartes équilibrées. */}
+        <ul className="hidden sm:grid sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mt-8">
           {brandTiles.map((b) => (
-            <li key={b.id}>
-              <Link href={`/catalogue?marque=${b.id}`} className="home-pill inline-flex items-baseline gap-2.5 px-5 py-2.5">
+            <li key={b.id} className="min-w-0">
+              <Link href={`/catalogue?marque=${b.id}`} className="home-pill flex h-full w-full flex-col items-center justify-center gap-1 px-3 py-3 text-center">
                 <span className="font-semibold">{b.name}</span>
                 <span className="text-xs text-muted tabular-nums">{b.n}{Number.isFinite(b.from) && <> · dès {euros(b.from)}</>}</span>
               </Link>
