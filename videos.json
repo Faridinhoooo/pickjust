@@ -1,6 +1,24 @@
 {
   "version": 1,
   "models": {
+    "apple-iphone-12-mini": [
+      {
+        "id": "VZssdwaDPGc",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "apple-iphone-12-pro": [
+      {
+        "id": "i66xnG6yoXk",
+        "channel": "Jojol",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
     "apple-iphone-12-pro-max": [
       {
         "id": "r_50cZ_i6v4",
@@ -64,6 +82,15 @@
         "commercial": "Sponsor déclaré : RhinoShield"
       }
     ],
+    "apple-iphone-14-pro": [
+      {
+        "id": "sutHPCZyq8M",
+        "channel": "Jojol",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Partenariat déclaré : RhinoShield"
+      }
+    ],
     "apple-iphone-14-pro-max": [
       {
         "id": "kJQ7z6s8kTo",
@@ -73,12 +100,39 @@
         "commercial": "Sponsor déclaré : RhinoShield"
       }
     ],
+    "apple-iphone-15": [
+      {
+        "id": "qaUFa3ZY2fo",
+        "channel": "Les Numériques",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
     "apple-iphone-15-plus": [
       {
         "id": "Ssj0yO-5AkM",
         "channel": "Thomas Carreyre",
         "manual": true,
         "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "apple-iphone-15-pro": [
+      {
+        "id": "cOKjLGZT1HQ",
+        "channel": "Jojol",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "apple-iphone-15-pro-max": [
+      {
+        "id": "F4Faktx9ZPk",
+        "channel": "Les Numériques",
+        "manual": true,
+        "checked": "2026-12-26",
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
@@ -91,12 +145,30 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "apple-iphone-16-pro": [
+      {
+        "id": "KtgeWP6u0lI",
+        "channel": "Les Numériques",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
     "apple-iphone-16-pro-max": [
       {
         "id": "ugJyWbFDrkw",
         "channel": "Brandon Le Proktor",
         "manual": true,
         "checked": "2026-12-23",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "apple-iphone-16e": [
+      {
+        "id": "ILSyqrUA13I",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-26",
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
@@ -172,6 +244,15 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "apple-iphone-se-2022": [
+      {
+        "id": "XySsOxmbwKc",
+        "channel": "Jojol",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
     "google-pixel-10": [
       {
         "id": "c9Q7YOCds0Y",
@@ -197,6 +278,13 @@
         "manual": true,
         "checked": "2026-12-24",
         "commercial": "Liens affiliés déclarés"
+      },
+      {
+        "id": "Mt42zS2ACkU",
+        "channel": "Les Numériques",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Mentions commerciales non vérifiées"
       }
     ],
     "google-pixel-11-pro": [
@@ -206,6 +294,13 @@
         "manual": true,
         "checked": "2026-12-25",
         "commercial": "Sponsor déclaré : Bitdefender ; liens affiliés possibles"
+      },
+      {
+        "id": "GlRxXjIhGG4",
+        "channel": "Les Numériques",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Mentions commerciales non vérifiées"
       }
     ],
     "google-pixel-6a": [
@@ -224,6 +319,13 @@
         "manual": true,
         "checked": "2026-12-24",
         "commercial": "Liens affiliés déclarés"
+      },
+      {
+        "id": "reC49MxZNJs",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Mentions commerciales non vérifiées"
       }
     ],
     "google-pixel-7-pro": [
@@ -233,6 +335,13 @@
         "manual": true,
         "checked": "2026-12-24",
         "commercial": "Sponsor déclaré : RhinoShield ; liens affiliés déclarés"
+      },
+      {
+        "id": "GRt68I6Bn4A",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Mentions commerciales non vérifiées"
       }
     ],
     "google-pixel-7a": [
@@ -242,6 +351,13 @@
         "manual": true,
         "checked": "2026-12-24",
         "commercial": "Liens affiliés déclarés"
+      },
+      {
+        "id": "gpVreBKuPpg",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-26",
+        "commercial": "Mentions commerciales non vérifiées"
       }
     ],
     "google-pixel-8": [
@@ -289,6 +405,15 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "google-pixel-9-pro-fold": [
+      {
+        "id": "9HlPq_MGz_w",
+        "channel": "FRED",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Vidéo déclarée non sponsorisée ; liens affiliés déclarés"
+      }
+    ],
     "google-pixel-9-pro-xl": [
       {
         "id": "7cfruqcmkFo",
@@ -316,6 +441,15 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "honor-400-pro": [
+      {
+        "id": "PfYkqf_B2NM",
+        "channel": "Espritnewgen",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Téléphone envoyé par Phonedroid ; lien marchand, relation commerciale non précisée"
+      }
+    ],
     "honor-magic-v5": [
       {
         "id": "ciodWaZtRRI",
@@ -323,6 +457,15 @@
         "manual": true,
         "checked": "2026-12-25",
         "commercial": "Vidéo déclarée non sponsorisée par le créateur"
+      }
+    ],
+    "honor-magic7-pro": [
+      {
+        "id": "Jde68ORa5ok",
+        "channel": "iBordelais",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Prêt presse déclaré ; non sponsorisée déclarée ; liens affiliés"
       }
     ],
     "honor-magic8-pro": [
@@ -338,6 +481,15 @@
       {
         "id": "CnM7g3IHddY",
         "channel": "DaddyFamtech",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "motorola-razr-60-ultra": [
+      {
+        "id": "zX-LI-YME40",
+        "channel": "Frandroid",
         "manual": true,
         "checked": "2026-12-25",
         "commercial": "Mentions commerciales non vérifiées"
@@ -388,6 +540,24 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "oneplus-nord-4": [
+      {
+        "id": "qUz_jk8G9mE",
+        "channel": "NIGHT PRODUCTION",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Liens Amazon affiliés déclarés"
+      }
+    ],
+    "oneplus-nord-5": [
+      {
+        "id": "rUOkK1bFGUk",
+        "channel": "DaddyFamtech",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
     "oppo-find-x10-pro-max": [
       {
         "id": "M-rsksGnAvA",
@@ -415,6 +585,15 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "poco-f7": [
+      {
+        "id": "JQbvBEq8Nj0",
+        "channel": "Jérémy Dufour",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Produit acheté ; non sponsorisée déclarée ; liens affiliés possibles"
+      }
+    ],
     "poco-f7-pro": [
       {
         "id": "UbQKLo8B0PI",
@@ -433,6 +612,15 @@
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
+    "poco-x7-pro": [
+      {
+        "id": "rQYAD4hKGh0",
+        "channel": "Dadoutech",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
     "realme-14-pro-5g": [
       {
         "id": "xYe5LDgu8JI",
@@ -440,6 +628,33 @@
         "manual": true,
         "checked": "2026-12-25",
         "commercial": "Commission Amazon déclarée"
+      }
+    ],
+    "redmi-note-14-pro-5g": [
+      {
+        "id": "gS7V7FGJKCE",
+        "channel": "Cmonavis 🇫🇷",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Commission Amazon déclarée"
+      }
+    ],
+    "samsung-galaxy-a15": [
+      {
+        "id": "fU72wID_c9Y",
+        "channel": "Cmonavis 🇫🇷",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-a16-5g": [
+      {
+        "id": "kvDH7v98Y1U",
+        "channel": "YanNick TECH",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Liens affiliés possibles, commission déclarée"
       }
     ],
     "samsung-galaxy-a33-5g": [
@@ -458,6 +673,15 @@
         "manual": true,
         "checked": "2026-12-24",
         "commercial": "Liens affiliés déclarés ; mention RhinoShield"
+      }
+    ],
+    "samsung-galaxy-a35-5g": [
+      {
+        "id": "2SSm_zyfXwQ",
+        "channel": "Cmonavis 🇫🇷",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
       }
     ],
     "samsung-galaxy-a53-5g": [
@@ -494,6 +718,15 @@
         "manual": true,
         "checked": "2026-12-23",
         "commercial": "Sponsor déclaré : Dreame"
+      }
+    ],
+    "samsung-galaxy-s21-fe-5g": [
+      {
+        "id": "ZXoqD34d4Po",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
       }
     ],
     "samsung-galaxy-s22": [
@@ -640,12 +873,66 @@
         "commercial": "Partenaire déclaré : Back Market"
       }
     ],
+    "samsung-galaxy-z-flip4": [
+      {
+        "id": "3340gFnSpnU",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-z-flip5": [
+      {
+        "id": "UaZZDgt1EII",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-z-flip6": [
+      {
+        "id": "qGU-On4l0LE",
+        "channel": "TheiCollection",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Code créateur matériel vidéo déclaré ; lien achat téléphone, relation non précisée"
+      }
+    ],
     "samsung-galaxy-z-flip7": [
       {
         "id": "b6qzjhJVv2k",
         "channel": "Frandroid",
         "manual": true,
         "checked": "2026-12-24",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-z-fold4": [
+      {
+        "id": "5C8dBhFjoEQ",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Mentions commerciales non vérifiées"
+      }
+    ],
+    "samsung-galaxy-z-fold5": [
+      {
+        "id": "6o9oyA_Ovb0",
+        "channel": "iBordelais",
+        "manual": true,
+        "checked": "2026-12-25",
+        "commercial": "Prêt constructeur déclaré ; non sponsorisée déclarée ; liens affiliés"
+      }
+    ],
+    "samsung-galaxy-z-fold6": [
+      {
+        "id": "roDkrAR3L1o",
+        "channel": "Frandroid",
+        "manual": true,
+        "checked": "2026-12-25",
         "commercial": "Mentions commerciales non vérifiées"
       }
     ],
@@ -719,177 +1006,6 @@
         "manual": true,
         "checked": "2026-12-25",
         "commercial": "Code promotionnel Xiaomi et liens affiliés déclarés"
-      }
-    ],
-    "samsung-galaxy-z-flip6": [
-      {
-        "id": "qGU-On4l0LE",
-        "channel": "TheiCollection",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Code créateur matériel vidéo déclaré ; lien achat téléphone, relation non précisée"
-      }
-    ],
-    "samsung-galaxy-z-fold6": [
-      {
-        "id": "roDkrAR3L1o",
-        "channel": "Frandroid",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Mentions commerciales non vérifiées"
-      }
-    ],
-    "google-pixel-9-pro-fold": [
-      {
-        "id": "9HlPq_MGz_w",
-        "channel": "FRED",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Vidéo déclarée non sponsorisée ; liens affiliés déclarés"
-      }
-    ],
-    "poco-x7-pro": [
-      {
-        "id": "rQYAD4hKGh0",
-        "channel": "Dadoutech",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Mentions commerciales non vérifiées"
-      }
-    ],
-    "motorola-razr-60-ultra": [
-      {
-        "id": "zX-LI-YME40",
-        "channel": "Frandroid",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Mentions commerciales non vérifiées"
-      }
-    ],
-    "honor-400-pro": [
-      {
-        "id": "PfYkqf_B2NM",
-        "channel": "Espritnewgen",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Téléphone envoyé par Phonedroid ; lien marchand, relation commerciale non précisée"
-      }
-    ],
-    "samsung-galaxy-z-fold5": [
-      {
-        "id": "6o9oyA_Ovb0",
-        "channel": "iBordelais",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Prêt constructeur déclaré ; non sponsorisée déclarée ; liens affiliés"
-      }
-    ],
-    "samsung-galaxy-z-flip5": [
-      {
-        "id": "UaZZDgt1EII",
-        "channel": "Frandroid",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Mentions commerciales non vérifiées"
-      }
-    ],
-    "samsung-galaxy-z-flip4": [
-      {
-        "id": "3340gFnSpnU",
-        "channel": "Frandroid",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Mentions commerciales non vérifiées"
-      }
-    ],
-    "samsung-galaxy-z-fold4": [
-      {
-        "id": "5C8dBhFjoEQ",
-        "channel": "Frandroid",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Mentions commerciales non vérifiées"
-      }
-    ],
-    "samsung-galaxy-s21-fe-5g": [
-      {
-        "id": "ZXoqD34d4Po",
-        "channel": "Frandroid",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Mentions commerciales non vérifiées"
-      }
-    ],
-    "samsung-galaxy-a35-5g": [
-      {
-        "id": "2SSm_zyfXwQ",
-        "channel": "Cmonavis 🇫🇷",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Mentions commerciales non vérifiées"
-      }
-    ],
-    "samsung-galaxy-a15": [
-      {
-        "id": "fU72wID_c9Y",
-        "channel": "Cmonavis 🇫🇷",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Mentions commerciales non vérifiées"
-      }
-    ],
-    "samsung-galaxy-a16-5g": [
-      {
-        "id": "kvDH7v98Y1U",
-        "channel": "YanNick TECH",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Liens affiliés possibles, commission déclarée"
-      }
-    ],
-    "oneplus-nord-4": [
-      {
-        "id": "qUz_jk8G9mE",
-        "channel": "NIGHT PRODUCTION",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Liens Amazon affiliés déclarés"
-      }
-    ],
-    "oneplus-nord-5": [
-      {
-        "id": "rUOkK1bFGUk",
-        "channel": "DaddyFamtech",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Mentions commerciales non vérifiées"
-      }
-    ],
-    "redmi-note-14-pro-5g": [
-      {
-        "id": "gS7V7FGJKCE",
-        "channel": "Cmonavis 🇫🇷",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Commission Amazon déclarée"
-      }
-    ],
-    "poco-f7": [
-      {
-        "id": "JQbvBEq8Nj0",
-        "channel": "Jérémy Dufour",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Produit acheté ; non sponsorisée déclarée ; liens affiliés possibles"
-      }
-    ],
-    "honor-magic7-pro": [
-      {
-        "id": "Jde68ORa5ok",
-        "channel": "iBordelais",
-        "manual": true,
-        "checked": "2026-12-25",
-        "commercial": "Prêt presse déclaré ; non sponsorisée déclarée ; liens affiliés"
       }
     ]
   }
